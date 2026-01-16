@@ -1,0 +1,23 @@
+{
+  "name": "2026_589_scouting_app",
+  "version": "0.0.1",
+  "description": "Falkon Robotics' FRC Rebuilt Scouting App",
+  "homepage": "https://github.com/CVHSFRC589/2026_589_Scouting_App#readme",
+  "bugs": {
+    "url": "https://github.com/CVHSFRC589/2026_589_Scouting_App/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CVHSFRC589/2026_589_Scouting_App.git"
+  },
+  "license": "MIT",
+  "author": "Falkon Robotics 589",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
