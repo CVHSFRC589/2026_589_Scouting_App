@@ -1,11 +1,16 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { createClient } from 'supabase-js';
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const supaBaseClient = createClient(
+    process.env.SUPABASE_URL || '',
+    process.env.SUPABASE_KEY || ''
+);
 
 app.use(cors());
 app.use(express.json());
