@@ -372,7 +372,6 @@ const styles = StyleSheet.create({
 
     vertGroup: {
         width: '100%',
-        gap: 15,
         marginBottom: 40,
     },
 
@@ -490,6 +489,7 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
         justifyContent: 'center',
         alignItems: 'center',
+        marginBottom: 40,
     },
     quickTagBox: {
         width: '80%',
@@ -514,7 +514,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         width: '100%',
         marginBottom: 15,
-        marginTop: 10,
+        //marginTop: 10,
     },
     climbButton: {
         flex: 1,
