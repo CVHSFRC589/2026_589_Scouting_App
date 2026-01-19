@@ -80,8 +80,8 @@ The Scouting Team Lead (database owner) will provide you with two values:
 
 | Credential | Format | Example |
 |------------|--------|---------|
-| **Project URL** | `https://zrgralboiwmbunmsrehz.supabase.co` |
-| **Publishable Key** | `sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0` (new)|
+| **Project URL** | `https://...supabase.co` | https://zrgralboiwmbunmsrehz.supabase.co
+| **Publishable Key** | `sb_publishable...` | sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0
 
 ### Where These Come From
 
@@ -155,8 +155,8 @@ Frontend/
 Open `.env` and add your credentials (replace with actual values from Team Lead):
 
 ```env
-EXPO_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
-EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key-here
+EXPO_PUBLIC_SUPABASE_URL=https://zrgralboiwmbunmsrehz.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0
 ```
 
 > **Important**: The `EXPO_PUBLIC_` prefix is required! Expo only exposes environment variables that start with this prefix to your app code.
