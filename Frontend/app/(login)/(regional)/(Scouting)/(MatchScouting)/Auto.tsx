@@ -146,7 +146,10 @@ const Auto = () => {
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={styles.countButton}
+                            style={[
+                                styles.countButton,
+                                counts.FuelScored === 0 && styles.disabledButton
+                            ]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelScored', -1)
@@ -176,7 +179,10 @@ const Auto = () => {
 
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={styles.countButton}
+                            style={[
+                                styles.countButton,
+                                counts.FuelScored === 0 && styles.disabledButton
+                            ]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelScored', -5)
@@ -209,7 +215,10 @@ const Auto = () => {
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={styles.countButton}
+                            style={[
+                                styles.countButton,
+                                counts.FuelPassed === 0 && styles.disabledButton
+                            ]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelPassed', -1)
@@ -239,7 +248,10 @@ const Auto = () => {
 
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={styles.countButton}
+                            style={[
+                                styles.countButton,
+                                counts.FuelPassed === 0 && styles.disabledButton
+                            ]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelPassed', -5)
@@ -444,6 +456,9 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    disabledButton: {
+        backgroundColor: '#949494',
     },
     numberText: {
         fontFamily: 'InterBold',
