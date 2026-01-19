@@ -173,7 +173,7 @@ const Home = () => {
             onPress={() => router.push("../(login)/(regional)/(Scouting)/PitScouting")}>
             <Text style={styles.text}>Pit</Text>
             <Image
-              source={require("../../assets/images/Diver Helmet.png")}
+              source={require("../../assets/images/pit icon 26.png")}
               style={styles.buttonImage}
             />
           </Pressable>
@@ -183,7 +183,7 @@ const Home = () => {
             onPress={() => router.push("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
             <Text style={styles.text}>Match</Text>
             <Image
-              source={require("../../assets/images/Coral icon.png")}
+              source={require("../../assets/images/match icon fuel.png")}
               style={styles.buttonImage}
             />
           </Pressable>
