@@ -38,23 +38,22 @@ const PitScouting = () => {
 
 
     //form data
-    const [team, setTeam] = useState<string>("")
+    const [team, setTeam] = useState(0)
     const [regional, setRegional] = useState<string>("")
     const [vision, setVision] = useState<string>("")
     const [driveTrain, setDriveTrain] = useState<string>("")
+    const [fuelCapacity, setFuelCapacity] = useState<string>("")
     const [ground_intake, set_ground_intake] = useState<boolean>(false)
-    const [source_intake, set_source_intake] = useState<boolean>(false)
+    const [outpost_intake, set_outpost_intake] = useState<boolean>(false)
 
     const [L1, set_L1] = useState<boolean>(false)
     const [L2, set_L2] = useState<boolean>(false)
     const [L3, set_L3] = useState<boolean>(false)
-    const [L4, set_L4] = useState<boolean>(false)
+    const [no_climb, set_no_climb] = useState<boolean>(false)
 
-    const [algae_removed, set_algae_removed] = useState<boolean>(false)
-    const [algae_processor, set_algae_processor] = useState<boolean>(false)
+    const [trench, set_trench] = useState<boolean>(false)
+    const [bump, set_bump] = useState<boolean>(false)
 
-    const [climb_deep, set_climb_deep] = useState<boolean>(false)
-    const [climb_shallow, set_climb_shallow] = useState<boolean>(false)
     
     useEffect(() => {
         const getRegional = async () => {
@@ -90,16 +89,16 @@ const PitScouting = () => {
         );
       }
      
-      useEffect(() => {
-        (async () => {
-          if (!permission || !permission.granted) {
-            const newPermission = await requestPermission();
-            if (!newPermission.granted && Platform.OS === 'ios') {
-              alert("Go to Settings to enable camera permissions.");
-            }
-          }
-        })();
-      }, []);
+    //   useEffect(() => {
+    //     (async () => {
+    //       if (!permission || !permission.granted) {
+    //         const newPermission = await requestPermission();
+    //         if (!newPermission.granted && Platform.OS === 'ios') {
+    //           alert("Go to Settings to enable camera permissions.");
+    //         }
+    //       }
+    //     })();
+    //   }, []);
 
 
       function toggleCameraFacing() {
@@ -134,6 +133,7 @@ if(!fontLoaded){
                 style={styles.input}
                 placeholder="Enter Team Number"
                 value={team}
+                keyboardType="number-pad"
                 onChangeText={setTeam}
             />
 
@@ -152,6 +152,13 @@ if(!fontLoaded){
                 value={driveTrain}
                 onChangeText={setDriveTrain}
             />
+            <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text> 
+            <TextInput
+                style={styles.input}
+                placeholder="Enter Fuel Capacity"
+                value={fuelCapacity}
+                onChangeText={setFuelCapacity}
+            />
             
             <Text style={styles.Smallsubtitle}>Intake</Text>
             <View style={styles.group}>
@@ -166,79 +173,79 @@ if(!fontLoaded){
   
                 <Pressable
                     onPress={() => {
-                        set_source_intake(!source_intake)
+                        set_outpost_intake(!outpost_intake)
                     }}
-                    style={[styles.button, source_intake ? styles.pressed : styles.button]}
+                    style={[styles.button, outpost_intake ? styles.pressed : styles.button]}
                     >
-                    <Text style={styles.buttonText}>Station</Text>
+                    <Text style={styles.buttonText}>Outpost</Text>
                 </Pressable>
-                </View>
+            </View>
             
-            <Text style={styles.Smallsubtitle}>Coral</Text>
-            <View style={styles.group}>
-                <Pressable 
-                    onPress={() => {
-                        set_L1(!L1)
-                    }}
-                    style={[styles.button, L1 ? styles.pressed : styles.button]}
-                    >
-                    <Text style={styles.buttonText}>L1</Text>
-                </Pressable>
-                <Pressable 
-                    onPress={() => {
-                        set_L2(!L2)
-                    }}
-                    style={[styles.button, L2 ? styles.pressed : styles.button]}
-                    >
-                    <Text style={styles.buttonText}>L2</Text>
-                </Pressable>
-                <Pressable
-                    onPress={() => {
-                        set_L3(!L3)
-                    }}
-                    style={[styles.button, L3 ? styles.pressed : styles.button]}
-                    >
-                    <Text style={styles.buttonText}>L3</Text>
-                </Pressable>
-                <Pressable 
-                    onPress={() => {
-                        set_L4(!L4)
-                    }}
-                    style={[styles.button, L4 ? styles.pressed : styles.button]}
-                    >
-                    <Text style={styles.buttonText}>L4</Text>
-                </Pressable>
-            </View>
-
-            <Text style={styles.Smallsubtitle}>Algae</Text>
-            <View style={styles.group}>
-                <Pressable 
-                    onPress={() => set_algae_removed(!algae_removed)} 
-                    style={[styles.button, algae_removed ? styles.pressed : styles.button]}
-                >
-                    <Text style={styles.buttonText}>Removal</Text>
-                </Pressable>
-                <Pressable 
-                    onPress={() => set_algae_processor(!algae_processor)} 
-                    style={[styles.button, algae_processor ? styles.pressed : styles.button]}
-                >
-                    <Text style={styles.buttonText}>Processor</Text>
-                </Pressable>
-            </View>
             
             <Text style={styles.Smallsubtitle}>Climb</Text>
             <View style={styles.group}>
                 <Pressable 
-                    onPress={() => set_climb_deep(!climb_deep)} 
-                    style={[styles.button, climb_deep ? styles.pressed : styles.button]}
+                    onPress={() => {
+                        if(!no_climb)
+                        set_L1(!L1)
+                    }}
+                    style={[styles.button, L1 ? styles.pressed : styles.button]}
                 >
-                    <Text style={styles.buttonText}>Deep</Text>
+                    <Text style={styles.buttonText}>L1</Text>
                 </Pressable>
                 <Pressable 
-                    onPress={() => set_climb_shallow(!climb_shallow)} 
-                    style={[styles.button, climb_shallow ? styles.pressed : styles.button]}
+                    onPress={() => {
+                        if(!no_climb)
+                        set_L2(!L2)
+                    }}
+                    style={[styles.button, L2 ? styles.pressed : styles.button]}
                 >
-                    <Text style={styles.buttonText}>Shallow</Text>
+                    <Text style={styles.buttonText}>L2</Text>
+                </Pressable>
+                <Pressable 
+                    onPress={() => {
+                        if(!no_climb)
+                        set_L3(!L3)
+                    }}
+                    style={[styles.button, L3 ? styles.pressed : styles.button]}
+                >
+                    <Text style={styles.buttonText}>L3</Text>
+                </Pressable>
+                <Pressable 
+                    onPress={() => {
+                        const newNoClimb = !no_climb;
+                        set_no_climb(newNoClimb);
+                        if (newNoClimb) {
+                            set_L1(false);
+                            set_L2(false);
+                            set_L3(false);
+                        }
+                    }}
+                    style={[styles.button, no_climb ? styles.pressed : styles.button ]}
+                >
+                    <Text style={styles.buttonText}>None</Text>
+                </Pressable>
+                
+            </View>
+            
+            <Text style={styles.Smallsubtitle}>Terrain</Text>
+            <View style={styles.group}>
+                <Pressable 
+                    onPress={() => {
+                        set_bump(!bump)
+                    }}
+                    style={[styles.button, bump ? styles.pressed : styles.button]}
+                    >
+                    <Text style={styles.buttonText}>Bump</Text>
+                </Pressable>
+  
+                <Pressable
+                    onPress={() => {
+                        set_trench(!trench)
+                    }}
+                    style={[styles.button, trench ? styles.pressed : styles.button]}
+                    >
+                    <Text style={styles.buttonText}>Trench</Text>
                 </Pressable>
             </View>
             

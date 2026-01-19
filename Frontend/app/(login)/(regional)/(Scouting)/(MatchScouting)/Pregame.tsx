@@ -19,7 +19,7 @@ const Pregame = () => {
     // const options = ['1', '2', '3', '4', '5', 'Can add more in code']; // MUST ONLY BE NUMBERS, OR BAD STUFF HAPPENS
     // const secondOptions = ['1', '2', '3', 'Can add more in code']; // Still must only be numbers
 
-    const pan = useRef(new Animated.Value(0)).current;
+    // const pan = useRef(new Animated.Value(0)).current;
 
     //robot dropdown functions
     const [isDropdownVisible, setDropdownVisible] = useState(false);
@@ -40,7 +40,9 @@ const Pregame = () => {
     const [searchRegionalQuery, setSearchRegionalQuery] = useState<string>('');
     const [filteredRegionalOptions, setFilteredRegionalOptions] = useState(regionalOptions);
     
-    const [auto_starting_position, setAutoStartingPosition] = useState<number>(0);
+    const [auto_outpost, setAutoOutpost] = useState(false);
+    const [auto_tower, setAutoTower] = useState(false);
+    const [auto_depot, setAutoDepot] = useState(false);
 
     // const [matchNumber, setMatchNumber] = useState<number | null>(null);
 
@@ -54,13 +56,33 @@ const Pregame = () => {
     }
     
     // Team Number Dropdown functions
+    // const toggleTeamDropdown = async () => {
+    //     let formatted_regional = ''
+    //     if (selectedRegionalValue == null) {
+    //         alert("Please select a regional first")
+    //         return
+    //     }
+    //     else if (selectedRegionalValue == "Orange County") {
+    //         formatted_regional = 'oc'
+    //     }
+    //     else if (selectedRegionalValue == "East Bay") {
+    //         formatted_regional = 'eb'
+    //     }
+    //     else if (selectedRegionalValue == "Ventura") {
+    //         formatted_regional = 've'
+    //     }
+    //     else if (selectedRegionalValue == "Hueneme") {
+    //         //check if hueneme regional key is "port hueneme -> ph" or "hueneme -> hu"
+    //         formatted_regional = 'ph'
+    //     }
+        
+    //     setDropdownVisible(!isDropdownVisible);
+    //     setSearchQuery('');
+    //     await fetchRobots(formatted_regional!);
+    // };
     const toggleTeamDropdown = async () => {
         let formatted_regional = ''
-        if (selectedRegionalValue == null) {
-            alert("Please select a regional first")
-            return
-        }
-        else if (selectedRegionalValue == "Orange County") {
+        if (selectedRegionalValue == "Orange County") {
             formatted_regional = 'oc'
         }
         else if (selectedRegionalValue == "East Bay") {
@@ -98,13 +120,35 @@ const Pregame = () => {
     };
 
     // Dropdown 2 functions
+    // const toggleMatchDropdown = async () => {
+    //     let formatted_regional = ''
+    //     if (selectedRegionalValue == null) {
+    //         alert("Please select a regional first")
+    //         return
+    //     }
+    //     else if (selectedRegionalValue == "Orange County") {
+    //         formatted_regional = 'oc'
+    //     }
+    //     else if (selectedRegionalValue == "East Bay") {
+    //         formatted_regional = 'eb'
+    //     }
+    //     else if (selectedRegionalValue == "Ventura") {
+    //         formatted_regional = 've'
+    //     }
+    //     else if (selectedRegionalValue == "Hueneme") {
+    //         //check if hueneme regional key is "port hueneme -> ph" or "hueneme -> hu"
+    //         formatted_regional = 'ph'
+    //     }
+
+    //     setSecondDropdownVisible(!isSecondDropdownVisible);
+    //     setSearchSecondQuery('');
+        
+    //     await fetchRemainingMatches(formatted_regional, selectedTeam!);
+    // };
+
     const toggleMatchDropdown = async () => {
         let formatted_regional = ''
-        if (selectedRegionalValue == null) {
-            alert("Please select a regional first")
-            return
-        }
-        else if (selectedRegionalValue == "Orange County") {
+        if (selectedRegionalValue == "Orange County") {
             formatted_regional = 'oc'
         }
         else if (selectedRegionalValue == "East Bay") {
@@ -130,17 +174,17 @@ const Pregame = () => {
         setSecondDropdownVisible(false);
     };
 
-    // const handleMatchSearch = (query: string) => {
-    //     setSearchSecondQuery(query);
-    //     if (query.trim() === '') {
-    //         setFilteredMatches(filteredMatches);
-    //     } else {
-    //         const filtered = filteredMatches.filter((option) =>
-    //             option.match_num.toString().toLowerCase().includes(query.toLowerCase())
-    //         );
-    //         setFilteredMatches(filtered);
-    //     }
-    // };
+    const handleMatchSearch = (query: string) => {
+        setSearchSecondQuery(query);
+        if (query.trim() === '') {
+            setFilteredMatches(filteredMatches);
+        } else {
+            const filtered = filteredMatches.filter((option) =>
+                option.match_num.toString().toLowerCase().includes(query.toLowerCase())
+            );
+            setFilteredMatches(filtered);
+        }
+    };
 
     // Dropdown 3 functions (regional)
     const toggleRegionalDropdown = () => {
@@ -179,35 +223,35 @@ const Pregame = () => {
     const tickCount = 5;
     const tickSpacing = screenWidth / (tickCount); // Use full screen width for tick spacing
     
-    const panResponder = PanResponder.create({
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderMove: (e, gestureState) => {
-            let newX = gestureState.dx + pan._value;
-            if (newX < 0) newX = 0;
-            if (newX > trackWidth - 20) newX = trackWidth - 20; // Clamp thumb to track width minus thumb width
+    // const panResponder = PanResponder.create({
+    //     onMoveShouldSetPanResponder: () => true,
+    //     onPanResponderMove: (e, gestureState) => {
+    //         let newX = gestureState.dx + pan._value;
+    //         if (newX < 0) newX = 0;
+    //         if (newX > trackWidth - 20) newX = trackWidth - 20; // Clamp thumb to track width minus thumb width
         
-            const nearestTick = Math.round(newX / tickSpacing) * tickSpacing;
-            Animated.timing(pan, {
-                toValue: nearestTick,
-                duration: 45,
-                useNativeDriver: false,
-            }).start();
+    //         const nearestTick = Math.round(newX / tickSpacing) * tickSpacing;
+    //         Animated.timing(pan, {
+    //             toValue: nearestTick,
+    //             duration: 45,
+    //             useNativeDriver: false,
+    //         }).start();
         
-            valueRef.current = Math.round((nearestTick / trackWidth) * (max - min) + min);
-            setAutoStartingPosition(Math.round(valueRef.current));
-        },
-        onPanResponderRelease: () => {
-            const nearestTick = Math.round(pan._value / tickSpacing) * tickSpacing;
-            Animated.spring(pan, {
-                toValue: nearestTick,
-                useNativeDriver: false,
-            }).start();
-            valueRef.current = Math.round((nearestTick / screenWidth) * (max - min) + min);
+    //         valueRef.current = Math.round((nearestTick / trackWidth) * (max - min) + min);
+    //         setAutoStartingPosition(Math.round(valueRef.current));
+    //     },
+    //     onPanResponderRelease: () => {
+    //         const nearestTick = Math.round(pan._value / tickSpacing) * tickSpacing;
+    //         Animated.spring(pan, {
+    //             toValue: nearestTick,
+    //             useNativeDriver: false,
+    //         }).start();
+    //         valueRef.current = Math.round((nearestTick / screenWidth) * (max - min) + min);
         
-            setAutoStartingPosition(Math.round(valueRef.current));
-            // auto_starting_positionConst = Math.round(valueRef.current);
-        },
-    });
+    //         setAutoStartingPosition(Math.round(valueRef.current));
+    //         // auto_starting_positionConst = Math.round(valueRef.current);
+    //     },
+    // });
     
     // Ensure ticks are placed correctly inside the track
     const renderTicks = () => {
@@ -295,96 +339,16 @@ const Pregame = () => {
 
             <Text style={styles.title}>Pregame</Text>
 
-            <Text style={styles.Smallsubtitle}>Regional</Text>
-
             {/* Dropdown 2 */}
-            <TouchableOpacity style={styles.dropdownButton} onPress={toggleRegionalDropdown}>
-                <View style={styles.dropdownContent}>
-                    <Text style={styles.dropdownButtonText}>
-                        {selectedRegionalValue || 'Select Regional'}
-                    </Text>
-                    <Text style={styles.dropdownArrow}>
-                        {isRegionalDropdownVisible ? '∧' : '∨'}
-                    </Text>
-                </View>
-            </TouchableOpacity>
 
-            {isRegionalDropdownVisible && (
-                <View style={styles.dropdownContainer}>
-                    <TextInput
-                        style={styles.searchInput}
-                        placeholder="Search..."
-                        value={searchRegionalQuery}
-                        onChangeText={handleRegionalSearch}
-                    />
-
-                    <FlatList
-                        data={filteredRegionalOptions}
-                        keyExtractor={(item, index) => index.toString()}
-                        renderItem={({ item }) => (
-                            <TouchableOpacity
-                                style={styles.option}
-                                onPress={() => handleRegionalSelect(item)}
-                            >
-                                <Text style={styles.optionText}>{item}</Text>
-                            </TouchableOpacity>
-                        )}
-                        ListEmptyComponent={() => (
-                            <Text style={styles.noResultsText}>No results found</Text>
-                        )}
-                    />
-                </View>
-            )}
-
-            <Text style={styles.Smallsubtitle}>Team</Text>
-
-            { /* Team Number Dropdown */ }
-            <TouchableOpacity style={styles.dropdownButton} onPress={toggleTeamDropdown}>
-                <View style={styles.dropdownContent}>
-                    <Text style={styles.dropdownButtonText}>
-                        {selectedTeam || 'Select Team Number'}
-                    </Text>
-                    <Text style={styles.dropdownArrow}>
-                        {isDropdownVisible ? '∧' : '∨'}
-                    </Text>
-                </View>
-            </TouchableOpacity>
-
-            {isDropdownVisible &&(
-                <View style={styles.dropdownContainer}>
-                    <TextInput
-                        style={styles.searchInput}
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChangeText={handleTeamSearch}
-                    />
-
-                    <FlatList
-                        data={filteredRobots}
-                        keyExtractor={(item: RobotOption) => item.value}
-                        renderItem={({ item }: { item: RobotOption }) => (
-                            <TouchableOpacity
-                                style={styles.option}
-                                onPress={() => {
-                                    handleTeamSelect(Number(item.value))
-                                }}
-                            >
-                                <Text style={styles.optionText}>{item.label}</Text>
-                            </TouchableOpacity>
-                        )}
-                        ListEmptyComponent={() => (
-                            <Text style={styles.noResultsText}>No results found</Text>
-                        )}
-                    />
-                </View>
-            )}
+            
             <Text style={styles.Smallsubtitle}>Match</Text>
-            <TextInput
+            {/* <TextInput
                         style={styles.dropdownButton}
                         placeholder="Match Number"
                         value={selectedMatch?.toString()}
                         onChangeText={(text: string) => handleMatchSelect(Number(text))}
-            />
+            /> */}
 
             
             <TouchableOpacity style={styles.dropdownButton} onPress={toggleMatchDropdown}>
@@ -397,10 +361,6 @@ const Pregame = () => {
                     </Text>
                 </View>
             </TouchableOpacity>
-
-            {/* Does not work because no way to access unplayed matches */}
-            {/*
-
             {isSecondDropdownVisible && (
                 <View style={styles.dropdownContainer}>
                     <TextInput
@@ -426,32 +386,88 @@ const Pregame = () => {
                         )}
                     />
                 </View>
-            )} */}
+            )}
+
+            <Text style={styles.Smallsubtitle}>Team</Text>
+
+                { /* Team Number Dropdown */ }
+                <TouchableOpacity style={styles.dropdownButton} onPress={toggleTeamDropdown}>
+                    <View style={styles.dropdownContent}>
+                        <Text style={styles.dropdownButtonText}>
+                            {selectedTeam || 'Select Team Number'}
+                        </Text>
+                        <Text style={styles.dropdownArrow}>
+                            {isDropdownVisible ? '∧' : '∨'}
+                        </Text>
+                    </View>
+                </TouchableOpacity>
+
+                {isDropdownVisible &&(
+                    <View style={styles.dropdownContainer}>
+                        <TextInput
+                            style={styles.searchInput}
+                            placeholder="Search..."
+                            value={searchQuery}
+                            onChangeText={handleTeamSearch}
+                        />
+
+                        <FlatList
+                            data={filteredRobots}
+                            keyExtractor={(item: RobotOption) => item.value}
+                            renderItem={({ item }: { item: RobotOption }) => (
+                                <TouchableOpacity
+                                    style={styles.option}
+                                    onPress={() => {
+                                        handleTeamSelect(Number(item.value))
+                                    }}
+                                >
+                                    <Text style={styles.optionText}>{item.label}</Text>
+                                </TouchableOpacity>
+                            )}
+                            ListEmptyComponent={() => (
+                                <Text style={styles.noResultsText}>No results found</Text>
+                            )}
+                        />
+                    </View>
+                )}
+            {/* Does not work because no way to access unplayed matches */}
+            
 
             <Text style={styles.Smallsubtitle}>Starting Position</Text>
-            <View style={styles.sliderContainer}>
-                <View style={[styles.track, { width: trackWidth }]}>
-                    {/* Render tick marks */}
-                    {renderTicks()}
-                    <Animated.View
-                        {...panResponder.panHandlers}
-                        style={[ 
-                            styles.thumb,
-                            {
-                                transform: [{ translateX: pan }],
-                            },
-                        ]}
-                    />
-                </View>
-            </View>
+                        <View style={styles.group}>
+                            <Pressable 
+                                onPress={() => {
+                                    setAutoOutpost(!auto_outpost)
+                                }}
+                                style={[styles.button, auto_outpost ? styles.pressed : styles.button]}
+                                >
+                                <Text style={styles.buttonText}>Outpost</Text>
+                            </Pressable>
+              
+                            <Pressable
+                                onPress={() => {
+                                    setAutoTower(!auto_tower)
+                                }}
+                                style={[styles.button, auto_tower ? styles.pressed : styles.button]}
+                                >
+                                <Text style={styles.buttonText}>Tower</Text>
+                            </Pressable>
 
-            <View style={styles.row}>
-                <Text style={[styles.text, { flex: 1, textAlign: 'left' }]}>Opposite</Text>
-                <Text style={[styles.text, { flex: 1, textAlign: 'right' }]}>Processor</Text>
-            </View>
+                            <Pressable
+                                onPress={() => {
+                                    setAutoDepot(!auto_depot)
+                                }}
+                                style={[styles.button, auto_depot ? styles.pressed : styles.button]}
+                                >
+                                <Text style={styles.buttonText}>Depot</Text>
+                            </Pressable>
+                        </View>
 
-            <Pressable style={styles.button} onPress={() => nextButton(selectedRegionalValue, selectedTeam, selectedMatch, auto_starting_position)}>)
+            <Pressable style={styles.nextButton} onPress={() => nextButton(selectedRegionalValue, selectedTeam, selectedMatch, auto_starting_position)}>)
                 <Text style={styles.buttonText}>Next</Text>
+            </Pressable>
+            <Pressable style={styles.nextButton} onPress={() => router.push("/Auto")}>
+                <Text style={styles.buttonText}>Skip to Auto</Text>
             </Pressable>
         </View>
         </ScrollView>
@@ -459,16 +475,7 @@ const Pregame = () => {
 };
 
 async function nextButton(regional: string | null, team_num: number | null, match_num: number | null, auto_starting_position: number | null) {
-    let formatted_regional = ""
-    if (regional == "Hueneme") {
-        formatted_regional = "ph"
-    }
-    else if (regional == "Ventura") {
-        formatted_regional = "ve"
-    }
-    else if (regional == "East Bay") {
-        formatted_regional = "eb"
-    }
+
     console.log("Selected Team: " + team_num);
     console.log("Selected Match: " + match_num);
     console.log("Selected Regional: " + formatted_regional);
@@ -500,7 +507,9 @@ const styles = StyleSheet.create({
         padding: 25,
     },
     group: {
-        flexDirection: 'row', // Arranges items horizontally (side by side)
+        flexDirection: 'row',
+        gap: '1%',
+        marginBottom: 5
     },
     row: {
         flexDirection: 'row', // Ensures items are placed in a row
@@ -545,6 +554,9 @@ const styles = StyleSheet.create({
         position: "absolute",
         top: -7.5,
         left: -7, // Center thumb on the track
+    },
+    pressed: {
+        backgroundColor: "#041347", // Change background color on press
     },
     numberContainer: {
         flexDirection: "row",
@@ -628,16 +640,25 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: '#999',
     },
-    button: {
+    nextButton: {
         width: '48%',
         height: 40,
         backgroundColor: '#00BCF0',
-        marginTop: 50,
-        marginBottom: 20,
+        marginTop: 20,
         borderRadius: 5,
         justifyContent: 'center',
         alignItems: 'center',
         alignSelf: 'center',
+    },
+    button: {
+        flex: 1,
+        width: '100%',
+        flexDirection: "row",
+        height: 35,
+        justifyContent: "center",
+        alignItems: "center",
+        backgroundColor: "#0071BC",
+        borderRadius: 10,
     },
     buttonText: {
         fontFamily: 'InterBold',

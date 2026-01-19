@@ -156,12 +156,11 @@ const Auto = () => {
 
             <Text style={styles.title}>Autonomous</Text>
 
-            <Text style={styles.subtitle}>Coral</Text>
+            <Text style={styles.subtitle}>Fuel Scored</Text>
             <View style={styles.line}></View>
 
             <View style={styles.horGroup}>
                 {/* Adjust the image width and height to align with buttons */}
-                <Image source={require('../../../../../assets/images/coral.png')} style={styles.image} resizeMode="contain" />
 
                 <View style={styles.vertGroup}>
                     {/* Each button group */}
@@ -226,72 +225,6 @@ const Auto = () => {
                               />
                         </Pressable>
                     </View>
-
-                    <View style={styles.butGroup}>
-                    <View style={styles.butGroup}>
-                        <Pressable 
-                            style={() => decrementButtonStyle('coral3')} 
-                            onPress={() => {
-                                popCoral;
-                                decrementCount('coral3')
-                            }}
-                            disabled={counts.coral3 === 0}
-                        >
-                            <Image
-                            source={require("../../../../../assets/images/Subtract.png")}
-                            style={styles.minusIcon}
-                              />
-                        </Pressable>
-                        <Text style={styles.numberText}>{counts.coral3}</Text> {/* Display the current count */}
-                        <Pressable 
-                            style={incrementButtonStyle('coral3')} 
-                            onPress={() => {
-                                let now = new Date(Date.now())
-                                addCoral(createTimeDelta(eventStartTime, now), 3)
-    
-                                incrementCount('coral3')
-                            }}
-                        >
-                            <Image
-                            source={require("../../../../../assets/images/Plus Math.png")}
-                            style={styles.plusIcon}
-                              />
-                        </Pressable>
-                    </View>
-                    </View>
-
-                    <View style={styles.butGroup}>
-                    <View style={styles.butGroup}>
-                        <Pressable 
-                              style={() => decrementButtonStyle('coral4')} 
-                              onPress={() => {
-                                popCoral;
-                                decrementCount('coral4')
-                              }}
-                              disabled={counts.coral4 === 0}
-                        >
-                          <Image
-                            source={require("../../../../../assets/images/Subtract.png")}
-                            style={styles.minusIcon}
-                              />
-                        </Pressable>
-                        <Text style={styles.numberText}>{counts.coral4}</Text> {/* Display the current count */}
-                        <Pressable 
-                            style={incrementButtonStyle('coral4')} 
-                            onPress={() => {
-                                let now = new Date(Date.now())
-                                addCoral(createTimeDelta(eventStartTime, now), 4)
-    
-                                incrementCount('coral4')
-                            }}
-                        >
-                            <Image
-                            source={require("../../../../../assets/images/Plus Math.png")}
-                            style={styles.plusIcon}
-                              />
-                        </Pressable>
-                    </View>
-                    </View>
                 </View>
             </View>
             
@@ -301,95 +234,9 @@ const Auto = () => {
 
 
             {/* ALGAEOIAJSKLHDFKLSJFHSKFH */}
-            <Text style={styles.subtitle}>Algae</Text>
+            <Text style={styles.subtitle}>Fuel Passed</Text>
             <View style={styles.line}></View>
-
-
-            <View style= {styles.algaeHorGroup}>
-            
-                <View style= {styles.algaeVertGroup}>
-                    <View style= {{alignItems: 'center'}}> 
-                        <Text style={styles.algaeSubtitle}>Removed</Text>
-                        <View style={styles.algaeButGroup}>
-                        <Pressable 
-                              style={() => decrementButtonStyle('removed')} 
-                              onPress={() => {
-                                popAlgae;
-                                decrementCount('removed')
-                              }}
-                              disabled={counts.removed === 0}
-                        >
-                          <Image
-                            source={require("../../../../../assets/images/Subtract.png")}
-                            style={styles.minusIcon}
-                              />
-                        </Pressable>
-                        <Text style={styles.algaeNumberText}>{counts.removed}</Text>
-                        <Pressable 
-                            style={incrementButtonStyle('removed')} 
-                            onPress={() => {
-                                let now = new Date(Date.now())
-                                addAlgae(createTimeDelta(eventStartTime, now), "removed")
-    
-                                incrementCount('removed')
-                            }}
-                        >
-                            <Image
-                            source={require("../../../../../assets/images/Plus Math.png")}
-                            style={styles.plusIcon}
-                              />
-                        </Pressable>
-                    </View>
-                    </View>
-                </View>
-
-                <View style= {styles.algaeVertGroup}>
-                    <View style= {{alignItems: 'center'}}> 
-                        <Text style={styles.algaeSubtitle}>Processed</Text>
-                        <View style={styles.algaeButGroup}>
-                        <Pressable 
-                              style={() => decrementButtonStyle('processed')} 
-                              onPress={() => {
-                                popAlgae;
-                                decrementCount('processed')
-                              }}
-                              disabled={counts.processed === 0}
-                        >
-                          <Image
-                            source={require("../../../../../assets/images/Subtract.png")}
-                            style={styles.minusIcon}
-                              />
-                        </Pressable>
-                        <Text style={styles.algaeNumberText}>{counts.processed}</Text>
-                        <Pressable 
-                            style={incrementButtonStyle('processed')} 
-                            onPress={() => {
-                                let now = new Date(Date.now())
-                                addAlgae(createTimeDelta(eventStartTime, now), "processor")
-    
-                                incrementCount('processed')
-                            }}
-                        >
-                            <Image
-                            source={require("../../../../../assets/images/Plus Math.png")}
-                            style={styles.plusIcon}
-                              />
-                        </Pressable>
-                    </View>
-                    </View>
-                </View>
-                </View>
-            
-                <Pressable
-                    onPress={() => toggle()}
-                    style={[
-                        styles.quickTagBox,
-                        isToggled ? styles.pressed : null, // Apply pressed style when toggled
-                    ]}
-                >
-                    <Text style={styles.quickTagText}>Taxi</Text>
-                </Pressable>
-
+                
             <Pressable style={styles.buttonSubmit} onPress={async () => {
                 //TODO: add info to a teammatch object, then send it forward for further changes.
                 // router.push(`./Auto?team=${selectedTeam}&regional=${selectedRegional}&match=${selectedMatch}`); 
