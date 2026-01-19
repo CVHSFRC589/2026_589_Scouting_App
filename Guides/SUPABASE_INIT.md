@@ -412,9 +412,9 @@ You can test the auto-generated API using curl or your browser:
 ```bash
 # Replace YOUR_PROJECT_URL and YOUR_PUBLISHABLE_KEY with your actual values
 # (The publishable key starts with sb_publishable_... or eyJ... for legacy keys)
-curl 'https://YOUR_PROJECT_URL.supabase.co/rest/v1/scouting_reports' \
-  -H "apikey: YOUR_PUBLISHABLE_KEY" \
-  -H "Authorization: Bearer YOUR_PUBLISHABLE_KEY"
+curl 'https://zrgralboiwmbunmsrehz.supabase.co/rest/v1/scouting_reports' \
+  -H "apikey: sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0" \
+  -H "Authorization: Bearer sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0"
 ```
 
 This should return JSON with your scouting reports data.

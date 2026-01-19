@@ -80,8 +80,8 @@ The Scouting Team Lead (database owner) will provide you with two values:
 
 | Credential | Format | Example |
 |------------|--------|---------|
-| **Project URL** | `https://[project-id].supabase.co` | `https://abcdefghijk.supabase.co` |
-| **Publishable Key** | `sb_publishable_...` (new) or `eyJ...` (legacy) | `sb_publishable_abc123xyz...` |
+| **Project URL** | `https://zrgralboiwmbunmsrehz.supabase.co` |
+| **Publishable Key** | `sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0` (new)|
 
 ### Where These Come From
 
@@ -94,9 +94,6 @@ The Team Lead finds these in the Supabase dashboard:
 - Click "Create new API Keys" if none exist
 - Copy the **Publishable key**
 
-**For legacy anon keys:**
-- Dashboard → **Project Settings** → **API** → **Legacy API Keys** tab
-- Copy the **anon/public** key
 
 You don't need dashboard access yourself - just the two values from your Team Lead.
 

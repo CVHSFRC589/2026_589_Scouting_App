@@ -417,10 +417,10 @@ If your frontend connects directly to Supabase (using the anon key):
 // lib/supabase.ts
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseUrl = process.env.https://zrgralboiwmbunmsrehz.supabase.co!;
+const supabasePublishableKey = process.env.sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0!;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabasePublishableKey);
 ```
 
 ### Submitting a Match Report
