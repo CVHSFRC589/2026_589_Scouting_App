@@ -1,1 +1,7 @@
+<<<<<<< HEAD
 node_modules
+=======
+/node_modules
+.env
+.mentor-context
+>>>>>>> fea6c3da8b8d0fe0e82a9795b80b44deeb9d7db2
