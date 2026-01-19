@@ -10,10 +10,11 @@ This guide walks through setting up a Supabase project and creating the initial 
 3. [Understanding the Dashboard](#understanding-the-dashboard)
 4. [Database Concepts](#database-concepts)
 5. [Creating Your Schema](#creating-your-schema)
-6. [Getting Your Connection Credentials](#getting-your-connection-credentials)
-7. [Row Level Security (RLS)](#row-level-security-rls)
-8. [Testing Your Setup](#testing-your-setup)
-9. [Common Issues](#common-issues)
+6. [Row Level Security (RLS)](#row-level-security-rls)
+7. [Testing Your Setup](#testing-your-setup)
+8. [Common Issues](#common-issues)
+
+> **Note**: For connection credentials and frontend setup, see [FRONTEND_CONNECTION_GUIDE.md](./FRONTEND_CONNECTION_GUIDE.md).
 
 ---
 
@@ -348,49 +349,7 @@ INSERT INTO scouting_reports (
 
 ---
 
-## 6. Getting Your Connection Credentials
-
-Your backend needs credentials to connect to Supabase.
-
-### Step 1: Find Your API Settings
-
-1. Click **"Project Settings"** (gear icon) in the left sidebar
-2. Click **"API"** in the settings menu
-
-### Step 2: Copy Your Credentials
-
-You'll need two values:
-
-| Credential | Where to Find | What It's For |
-|------------|---------------|---------------|
-| **Project URL** | Under "Project URL" | The base URL for API requests |
-| **anon/public key** | Under "Project API keys" | Public key for client-side requests |
-| **service_role key** | Under "Project API keys" | **SECRET** - Server-side only! |
-
-> ⚠️ **SECURITY WARNING**:
-> - The `anon` key is safe to use in frontend code
-> - The `service_role` key is **SECRET** - never expose it in frontend code or commit it to Git!
-
-### Step 3: Update Your Backend .env File
-
-Open `backend/.env` and update these values:
-
-```env
-SUPABASE_URL=https://your-project-id.supabase.co
-SUPABASE_KEY=your-anon-key-here
-```
-
-For server-side operations that need elevated permissions, you might also add:
-
-```env
-SUPABASE_SERVICE_KEY=your-service-role-key-here
-```
-
-> **Remember**: The `.env` file should already be in `.gitignore` so it won't be committed!
-
----
-
-## 7. Row Level Security (RLS)
+## 6. Row Level Security (RLS)
 
 Supabase uses **Row Level Security** to control who can read/write data. By default, RLS is enabled but no policies exist, meaning **no one can access your data** through the API.
 
@@ -413,7 +372,7 @@ CREATE POLICY "Allow all access to scouting_reports" ON scouting_reports FOR ALL
 
 ---
 
-## 8. Testing Your Setup
+## 7. Testing Your Setup
 
 ### Test 1: Insert Sample Data via SQL Editor
 
@@ -451,17 +410,20 @@ WHERE report_type = 'match' AND regional_code = 'CAFR';
 You can test the auto-generated API using curl or your browser:
 
 ```bash
-# Replace YOUR_PROJECT_URL and YOUR_ANON_KEY with your actual values
+# Replace YOUR_PROJECT_URL and YOUR_PUBLISHABLE_KEY with your actual values
+# (The publishable key starts with sb_publishable_... or eyJ... for legacy keys)
 curl 'https://YOUR_PROJECT_URL.supabase.co/rest/v1/scouting_reports' \
-  -H "apikey: YOUR_ANON_KEY" \
-  -H "Authorization: Bearer YOUR_ANON_KEY"
+  -H "apikey: YOUR_PUBLISHABLE_KEY" \
+  -H "Authorization: Bearer YOUR_PUBLISHABLE_KEY"
 ```
 
 This should return JSON with your scouting reports data.
 
+> **Note**: See [FRONTEND_CONNECTION_GUIDE.md](./FRONTEND_CONNECTION_GUIDE.md) for details on obtaining and using the publishable key.
+
 ---
 
-## 9. Common Issues
+## 8. Common Issues
 
 ### "Permission denied" or Empty Results
 
@@ -487,20 +449,21 @@ This should return JSON with your scouting reports data.
 
 ### "Invalid API key"
 
-**Cause**: Wrong API key or URL in your `.env` file.
+**Cause**: Wrong publishable key or URL in your `.env` file.
 
 **Solution**:
-1. Double-check the values in Project Settings → API
+1. Double-check the values in Project Settings → API Keys
 2. Make sure there are no extra spaces or quotes
-3. Restart your backend server after changing `.env`
+3. Restart your app/server after changing `.env`
+4. See [FRONTEND_CONNECTION_GUIDE.md](./FRONTEND_CONNECTION_GUIDE.md) for key format details
 
-### Backend Not Connecting
+### App Not Connecting
 
 **Checklist**:
 1. Is the Supabase project URL correct?
-2. Is the API key correct?
-3. Is the `.env` file in the right location (`backend/.env`)?
-4. Did you restart the server after changing `.env`?
+2. Is the publishable key correct (starts with `sb_publishable_` or `eyJ` for legacy)?
+3. Is the `.env` file in the right location?
+4. Did you restart the app after changing `.env`?
 5. Is your Supabase project active (not paused)?
 
 ---
@@ -510,9 +473,10 @@ This should return JSON with your scouting reports data.
 Once your schema is set up:
 
 1. **Add seed data** - Insert some test scouting reports
-2. **Connect frontend to Supabase** - Update the app to submit reports to the database
-3. **Create Supabase functions** - Build functions to aggregate data into statistics and rankings
-4. **Test the full flow** - Frontend → Supabase → Query results
+2. **Connect frontend to Supabase** - Follow the [FRONTEND_CONNECTION_GUIDE.md](./FRONTEND_CONNECTION_GUIDE.md)
+3. **Understand the schema** - Review the [DATABASE_SCHEMA_GUIDE.md](./DATABASE_SCHEMA_GUIDE.md)
+4. **Create Supabase functions** - Build functions to aggregate data into statistics and rankings
+5. **Test the full flow** - Frontend → Supabase → Query results
 
 ---
 
