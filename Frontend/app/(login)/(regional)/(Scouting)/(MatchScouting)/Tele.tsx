@@ -1,7 +1,7 @@
 import { Link, router, useGlobalSearchParams, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useState } from "react";
-import { View, Text, Pressable, StyleSheet, Image, ScrollView } from "react-native";
+import React, { useState, useRef } from "react";
+import { View, Text, Pressable, StyleSheet, Image, ScrollView, Animated } from "react-native";
 import { underDampedSpringCalculations } from "react-native-reanimated/lib/typescript/animation/springUtils";
 import { time } from "console";
 import { start } from "repl";
@@ -23,6 +23,16 @@ const Tele = () => {
     const toggle = () => {
         setIsToggled((prev) => !prev); // Toggle the current state
       };
+
+    // Animation values for fuel buttons
+    const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
+    const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
+    const fuelPassedMinus1 = useRef(new Animated.Value(0)).current;
+    const fuelPassedMinus5 = useRef(new Animated.Value(0)).current;
+    const fuelScoredPlus1 = useRef(new Animated.Value(0)).current;
+    const fuelScoredPlus5 = useRef(new Animated.Value(0)).current;
+    const fuelPassedPlus1 = useRef(new Animated.Value(0)).current;
+    const fuelPassedPlus5 = useRef(new Animated.Value(0)).current;
 
 
     // Initialize the state variable `count` with an initial value of 0
@@ -130,6 +140,24 @@ const Tele = () => {
         return `PT${delta/1000}S`
     }
 
+    // Animation function for button press feedback
+    const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
+        if (isDisabled) return;
+        
+        Animated.sequence([
+            Animated.timing(animatedValue, {
+                toValue: 1,
+                duration: 150,
+                useNativeDriver: false,
+            }),
+            Animated.timing(animatedValue, {
+                toValue: 0,
+                duration: 150,
+                useNativeDriver: false,
+            }),
+        ]).start();
+    };
+
 
     return (
         <ScrollView>
@@ -149,29 +177,52 @@ const Tele = () => {
                 {/* Fuel Scored section */}
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
-                        <Pressable
-                            style={styles.countButton}
-                            onPress={() => {
-                                popFuel;
-                                incrementCount('FuelScored', -1)
-                            }}
+                        <Animated.View
+                            style={[styles.countButton, 
+                                {
+                                    backgroundColor: fuelScoredMinus1.interpolate({
+                                        inputRange: [0, 1],
+                                        outputRange: [counts.FuelScored === 0 ? '#ccc' : '#4fb2f4', '#0071BC']
+                                    })
+                                },
+                                counts.FuelScored === 0 && { backgroundColor: '#ccc' }
+                            ]}
                         >
-                            <Text style={styles.buttonText}>-1</Text>
-                        </Pressable>
+                            <Pressable
+                                onPress={() => {
+                                    animateButtonPress(fuelScoredMinus1, counts.FuelScored === 0);
+                                    popFuel;
+                                    incrementCount('FuelScored', -1)
+                                }}
+                                style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
+                            >
+                                <Text style={[styles.buttonText, counts.FuelScored === 0 && { color: '#888' }]}>-1</Text>
+                            </Pressable>
+                        </Animated.View>
 
 
-                        <Pressable
-                            style={styles.countButton}
-                            onPress={() => {
-                                let now = new Date(Date.now())
-                                addFuel(createTimeDelta(eventStartTime, now), 1)
-
-
-                                incrementCount('FuelScored', 1)
-                            }}
+                        <Animated.View
+                            style={[styles.countButton,
+                                {
+                                    backgroundColor: fuelScoredPlus1.interpolate({
+                                        inputRange: [0, 1],
+                                        outputRange: ['#4fb2f4', '#0071BC']
+                                    })
+                                }
+                            ]}
                         >
-                            <Text style={styles.buttonText}>+1</Text>
-                        </Pressable>
+                            <Pressable
+                                onPress={() => {
+                                    animateButtonPress(fuelScoredPlus1, false);
+                                    let now = new Date(Date.now())
+                                    addFuel(createTimeDelta(eventStartTime, now), 1)
+                                    incrementCount('FuelScored', 1)
+                                }}
+                                style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
+                            >
+                                <Text style={styles.buttonText}>+1</Text>
+                            </Pressable>
+                        </Animated.View>
                     </View>
 
 
@@ -179,29 +230,52 @@ const Tele = () => {
 
 
                     <View style={styles.buttonRow}>
-                        <Pressable
-                            style={styles.countButton}
-                            onPress={() => {
-                                popFuel;
-                                incrementCount('FuelScored', -5)
-                            }}
+                        <Animated.View
+                            style={[styles.countButton,
+                                {
+                                    backgroundColor: fuelScoredMinus5.interpolate({
+                                        inputRange: [0, 1],
+                                        outputRange: [counts.FuelScored === 0 ? '#ccc' : '#4fb2f4', '#0071BC']
+                                    })
+                                },
+                                counts.FuelScored === 0 && { backgroundColor: '#ccc' }
+                            ]}
                         >
-                            <Text style={styles.buttonText}>-5</Text>
-                        </Pressable>
+                            <Pressable
+                                onPress={() => {
+                                    animateButtonPress(fuelScoredMinus5, counts.FuelScored === 0);
+                                    popFuel;
+                                    incrementCount('FuelScored', -5)
+                                }}
+                                style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
+                            >
+                                <Text style={[styles.buttonText, counts.FuelScored === 0 && { color: '#888' }]}>-5</Text>
+                            </Pressable>
+                        </Animated.View>
 
 
-                        <Pressable
-                            style={styles.countButton}
-                            onPress={() => {
-                                let now = new Date(Date.now())
-                                addFuel(createTimeDelta(eventStartTime, now), 2)
-
-
-                                incrementCount('FuelScored', 5)
-                            }}
+                        <Animated.View
+                            style={[styles.countButton,
+                                {
+                                    backgroundColor: fuelScoredPlus5.interpolate({
+                                        inputRange: [0, 1],
+                                        outputRange: ['#4fb2f4', '#0071BC']
+                                    })
+                                }
+                            ]}
                         >
-                            <Text style={styles.buttonText}>+5</Text>
-                        </Pressable>
+                            <Pressable
+                                onPress={() => {
+                                    animateButtonPress(fuelScoredPlus5, false);
+                                    let now = new Date(Date.now())
+                                    addFuel(createTimeDelta(eventStartTime, now), 2)
+                                    incrementCount('FuelScored', 5)
+                                }}
+                                style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
+                            >
+                                <Text style={styles.buttonText}>+5</Text>
+                            </Pressable>
+                        </Animated.View>
                     </View>
                 </View>
 
@@ -212,29 +286,52 @@ const Tele = () => {
                 {/* Fuel Passed section */}
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
-                        <Pressable
-                            style={styles.countButton}
-                            onPress={() => {
-                                popFuel;
-                                incrementCount('FuelPassed', -1)
-                            }}
+                        <Animated.View
+                            style={[styles.countButton,
+                                {
+                                    backgroundColor: fuelPassedMinus1.interpolate({
+                                        inputRange: [0, 1],
+                                        outputRange: [counts.FuelPassed === 0 ? '#ccc' : '#4fb2f4', '#0071BC']
+                                    })
+                                },
+                                counts.FuelPassed === 0 && { backgroundColor: '#ccc' }
+                            ]}
                         >
-                            <Text style={styles.buttonText}>-1</Text>
-                        </Pressable>
+                            <Pressable
+                                onPress={() => {
+                                    animateButtonPress(fuelPassedMinus1, counts.FuelPassed === 0);
+                                    popFuel;
+                                    incrementCount('FuelPassed', -1)
+                                }}
+                                style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
+                            >
+                                <Text style={[styles.buttonText, counts.FuelPassed === 0 && { color: '#888' }]}>-1</Text>
+                            </Pressable>
+                        </Animated.View>
 
 
-                        <Pressable
-                            style={styles.countButton}
-                            onPress={() => {
-                                let now = new Date(Date.now())
-                                addFuel(createTimeDelta(eventStartTime, now), 3)
-
-
-                                incrementCount('FuelPassed', 1)
-                            }}
+                        <Animated.View
+                            style={[styles.countButton,
+                                {
+                                    backgroundColor: fuelPassedPlus1.interpolate({
+                                        inputRange: [0, 1],
+                                        outputRange: ['#4fb2f4', '#0071BC']
+                                    })
+                                }
+                            ]}
                         >
-                            <Text style={styles.buttonText}>+1</Text>
-                        </Pressable>
+                            <Pressable
+                                onPress={() => {
+                                    animateButtonPress(fuelPassedPlus1, false);
+                                    let now = new Date(Date.now())
+                                    addFuel(createTimeDelta(eventStartTime, now), 3)
+                                    incrementCount('FuelPassed', 1)
+                                }}
+                                style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
+                            >
+                                <Text style={styles.buttonText}>+1</Text>
+                            </Pressable>
+                        </Animated.View>
                     </View>
 
 
@@ -242,29 +339,52 @@ const Tele = () => {
 
 
                     <View style={styles.buttonRow}>
-                        <Pressable
-                            style={styles.countButton}
-                            onPress={() => {
-                                popFuel;
-                                incrementCount('FuelPassed', -5)
-                            }}
+                        <Animated.View
+                            style={[styles.countButton,
+                                {
+                                    backgroundColor: fuelPassedMinus5.interpolate({
+                                        inputRange: [0, 1],
+                                        outputRange: [counts.FuelPassed === 0 ? '#ccc' : '#4fb2f4', '#0071BC']
+                                    })
+                                },
+                                counts.FuelPassed === 0 && { backgroundColor: '#ccc' }
+                            ]}
                         >
-                            <Text style={styles.buttonText}>-5</Text>
-                        </Pressable>
+                            <Pressable
+                                onPress={() => {
+                                    animateButtonPress(fuelPassedMinus5, counts.FuelPassed === 0);
+                                    popFuel;
+                                    incrementCount('FuelPassed', -5)
+                                }}
+                                style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
+                            >
+                                <Text style={[styles.buttonText, counts.FuelPassed === 0 && { color: '#888' }]}>-5</Text>
+                            </Pressable>
+                        </Animated.View>
 
 
-                        <Pressable
-                            style={styles.countButton}
-                            onPress={() => {
-                                let now = new Date(Date.now())
-                                addFuel(createTimeDelta(eventStartTime, now), 4)
-
-
-                                incrementCount('FuelPassed', 5)
-                            }}
+                        <Animated.View
+                            style={[styles.countButton,
+                                {
+                                    backgroundColor: fuelPassedPlus5.interpolate({
+                                        inputRange: [0, 1],
+                                        outputRange: ['#4fb2f4', '#0071BC']
+                                    })
+                                }
+                            ]}
                         >
-                            <Text style={styles.buttonText}>+5</Text>
-                        </Pressable>
+                            <Pressable
+                                onPress={() => {
+                                    animateButtonPress(fuelPassedPlus5, false);
+                                    let now = new Date(Date.now())
+                                    addFuel(createTimeDelta(eventStartTime, now), 4)
+                                    incrementCount('FuelPassed', 5)
+                                }}
+                                style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
+                            >
+                                <Text style={styles.buttonText}>+5</Text>
+                            </Pressable>
+                        </Animated.View>
                     </View>
                 </View>
             </View>
