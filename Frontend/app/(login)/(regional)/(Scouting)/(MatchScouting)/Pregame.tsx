@@ -365,7 +365,6 @@ const styles = StyleSheet.create({
         color: '#fff',
     },
     buttonContainer: {
-        flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         width: '100%',
@@ -375,7 +374,7 @@ const styles = StyleSheet.create({
         width: '48%',
         height: 40,
         backgroundColor: '#FF6B6B',
-        marginBottom: 20,
+        marginBottom: -30,
         borderRadius: 5,
         justifyContent: 'center',
         alignItems: 'center',
