@@ -420,6 +420,7 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         backgroundColor: '#00BCF0',
         marginTop: 40,
+        marginBottom: 60,
         alignSelf: 'center', // This will center the button within its container
         justifyContent: 'center',  // Ensure the text is centered vertically inside the button
         alignItems: 'center',
