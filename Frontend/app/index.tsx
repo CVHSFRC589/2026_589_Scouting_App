@@ -170,8 +170,18 @@ const Login: React.FC = () => {
             <Image source={require('../assets/images/589_logo.png')} style={styles.logo} />
             <Text style={styles.title}>Login</Text>
             <Text style={styles.subtitle}>Welcome to the 589 Scouting App!</Text>
-
+            <Text style={styles.Smallsubtitle}>Team Number</Text> 
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Enter Team Number"
+                        />
+            <Text style={styles.Smallsubtitle}>Username</Text> 
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Enter Username"
+                        />
             {/* Competition Dropdown */}
+            <Text style={styles.Smallsubtitle}>Competition</Text> 
             <View style={{ position: 'relative' }}>
                 <TouchableOpacity style={styles.dropdownButton} onPress={toggleSecondDropdown}>
                     <View style={styles.dropdownContent}>
@@ -183,7 +193,6 @@ const Login: React.FC = () => {
                         </Text>
                     </View>
                 </TouchableOpacity>
-
                 {isSecondDropdownVisible && (
                     <View style={styles.dropdownContainer}>
                         <TextInput
@@ -214,59 +223,7 @@ const Login: React.FC = () => {
 
             <View style={styles.container2}></View>
 
-            {/* Team Number Dropdown */}
-            <View style={{ position: 'relative' }}>
-                <TouchableOpacity 
-                    style={[
-                        styles.dropdownButton,
-                        !selectedSecondValue && styles.dropdownButtonDisabled
-                    ]} 
-                    onPress={toggleDropdown}
-                    disabled={!selectedSecondValue}
-                >
-                    <View style={styles.dropdownContent}>
-                        <Text style={styles.dropdownButtonText}>
-                            {selectedValue ? `Team ${selectedValue}` : 'Select Team Number'}
-                        </Text>
-                        <Text style={styles.dropdownArrow}>
-                            {isDropdownVisible ? '∧' : '∨'}
-                        </Text>
-                    </View>
-                </TouchableOpacity>
-
-                {isDropdownVisible && (
-                    <View style={styles.dropdownContainer}>
-                        <TextInput
-                            style={styles.searchInput}
-                            placeholder="Search team number..."
-                            value={searchQuery}
-                            onChangeText={handleSearch}
-                            keyboardType="numeric"
-                        />
-                        {!(filteredRobots) ? (
-                            <Text style={styles.loadingText}>Loading teams...</Text>
-                        ) : error ? (
-                            <Text style={styles.errorText}>{error}</Text>
-                        ) : (
-                            <FlatList
-                                data={filteredRobots}
-                                keyExtractor={(item: RobotOption) => item.value}
-                                renderItem={({ item }: { item: RobotOption }) => (
-                                    <TouchableOpacity 
-                                        style={styles.option} 
-                                        onPress={() => handleSelect(item.value)}
-                                    >
-                                        <Text style={styles.optionText}>{item.label}</Text>
-                                    </TouchableOpacity>
-                                )}
-                                ListEmptyComponent={() => (
-                                    <Text style={styles.noResultsText}>No teams found</Text>
-                                )}
-                            />
-                        )}
-                    </View>
-                )}
-            </View>
+            
 
             <Pressable 
                 style={[
@@ -280,6 +237,16 @@ const Login: React.FC = () => {
                 disabled={!selectedValue || !selectedSecondValue}
             >
                 <Text style={styles.buttonText}>Log in</Text>
+            </Pressable>
+            <Pressable 
+                style={[
+                    styles.buttonLogin,
+                ]} 
+                onPress={async () => {
+                    router.push("/(login)/home")
+                }}
+            >
+                <Text style={styles.buttonText}>Skip to Home</Text>
             </Pressable>
         </View>
     );
@@ -338,6 +305,15 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         backgroundColor: '#fff',
     },
+    input: {
+        width: '100%',
+        height: 40,
+        borderColor: 'gray',
+        borderWidth: 1,
+        textAlign: 'left',
+        marginBottom: 10,
+        borderRadius: 10,
+      },
     dropdownContent: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -370,6 +346,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         fontSize: 16,
         backgroundColor: '#f8f8f8',
+    },
+    Smallsubtitle: {
+        fontFamily: 'InterBold',
+        fontSize: 16,
+        textAlign: 'left',
+        color: '#0071BC',
     },
     option: {
         padding: 10,
