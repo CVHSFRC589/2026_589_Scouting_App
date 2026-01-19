@@ -28,7 +28,7 @@ const qualData = () => {
     const tickCount = 5;
     const tickSpacing = screenWidth / (tickCount); // Use full screen width for tick spacing
     
-    const options = ['Qualification Matches', 'L1 Coral', 'L2 Coral', 'L3 Coral', 'L4 Coral', 'All Coral', 'Removed Algae', 'Processed Algae', 'All Algae', 'Can add more in code']; // MUST ONLY BE NUMBERS, OR BAD STUFF HAPPENS
+    const options = ['Qualification Matches']; // MUST ONLY BE NUMBERS, OR BAD STUFF HAPPENS
     const pan = useRef(new Animated.Value(0)).current;
     const tickPositions = [tickSpacing];
     const selectedTick = 1; // Change this to 0, 1, or 2 to move the thumb
@@ -120,62 +120,62 @@ const qualData = () => {
     );
   }
 //[50, 10, 20, 10, 14, 12],
-  const legend = [
-    { label: "Processed: 50 - 43%", color: "#10942b" },
-    { label: "Removed: 10 - 9%", color: "#0cad85" },
-    { label: "L1: 20 - 17%", color: "#00bcf0" },
-    { label: "L2: 10 - 9%", color: "#0f7bd4" },
-    { label: "L3: 14 - 12%", color: "#124eb5" },
-    { label: "L4: 12 - 10%", color: "#0e159c" },
+  // const legend = [
+  //   { label: "Processed: 50 - 43%", color: "#10942b" },
+  //   { label: "Removed: 10 - 9%", color: "#0cad85" },
+  //   { label: "L1: 20 - 17%", color: "#00bcf0" },
+  //   { label: "L2: 10 - 9%", color: "#0f7bd4" },
+  //   { label: "L3: 14 - 12%", color: "#124eb5" },
+  //   { label: "L4: 12 - 10%", color: "#0e159c" },
 
-  ];
+  // ];
 
-  const data = [
-    {
-      name: "Deep Climb",
-      population: 20,
-      color: "#0f3eab",
-      legendFontColor: "#7F7F7F",
-      legendFontSize: 15
-    },
-    {
-      name: "Shallow Climb",
-      population: 30,
-      color: "#076ddb",
-      legendFontColor: "#7F7F7F",
-      legendFontSize: 15
-    },
-    {
-      name: "Park",
-      population: 10,
-      color: "#029ef2",
-      legendFontColor: "#7F7F7F",
-      legendFontSize: 15
-    },
-    {
-      name: "N/A",
-      population: 10,
-      color: "#00bcf0",
-      legendFontColor: "#7F7F7F",
-      legendFontSize: 15
-    },
+  // const data = [
+  //   {
+  //     name: "Deep Climb",
+  //     population: 20,
+  //     color: "#0f3eab",
+  //     legendFontColor: "#7F7F7F",
+  //     legendFontSize: 15
+  //   },
+  //   {
+  //     name: "Shallow Climb",
+  //     population: 30,
+  //     color: "#076ddb",
+  //     legendFontColor: "#7F7F7F",
+  //     legendFontSize: 15
+  //   },
+  //   {
+  //     name: "Park",
+  //     population: 10,
+  //     color: "#029ef2",
+  //     legendFontColor: "#7F7F7F",
+  //     legendFontSize: 15
+  //   },
+  //   {
+  //     name: "N/A",
+  //     population: 10,
+  //     color: "#00bcf0",
+  //     legendFontColor: "#7F7F7F",
+  //     legendFontSize: 15
+  //   },
    
-  ];
+  // ];
 
   const [activeLegend, setActiveLegend] = useState([true, true, true, true, true, true]); // All legend items active by default
 
   // Original chart data
-  const originalData = [
-    [50, 10, 20, 10, 14, 12],
-    [50, 10, 20, 10, 14, 12],
-    [50, 10, 20, 10, 14, 12],
-    [50, 10, 20, 10, 14, 12],
-  ];
+  // const originalData = [
+  //   [50, 10, 20, 10, 14, 12],
+  //   [50, 10, 20, 10, 14, 12],
+  //   [50, 10, 20, 10, 14, 12],
+  //   [50, 10, 20, 10, 14, 12],
+  // ];
 
   // Filter chart data based on activeLegend
-  const filteredData = originalData.map((stack) =>
-    stack.map((value, index) => (activeLegend[index] ? value : 0))
-  );
+  // const filteredData = originalData.map((stack) =>
+  //   stack.map((value, index) => (activeLegend[index] ? value : 0))
+  // );
 
   return(
     <ScrollView>
@@ -289,7 +289,7 @@ const qualData = () => {
         {/* <View style = {styles.container}></View> */}
         <Text style={styles.subtitle}>Starting Position</Text>
         <View style={styles.sliderContainer}>
-            <View style={[styles.track, { width: trackWidth }]}>
+            {/* <View style={[styles.track, { width: trackWidth }]}>
                 {renderTicks()}
                 {tickPositions.map((position, index) => (
                     <View
@@ -300,22 +300,22 @@ const qualData = () => {
                         ]}
                     />
                 ))}
-            </View>
+            </View> */}
         </View>
 
         <View style={styles.rowContainer}>
-            <Text style={[styles.text, { flex: 1, textAlign: 'left' }]}>Opposite</Text>
-            <Text style={[styles.text, { flex: 1, textAlign: 'right' }]}>Processor</Text>
+            {/* <Text style={[styles.text, { flex: 1, textAlign: 'left' }]}>Opposite</Text>
+            <Text style={[styles.text, { flex: 1, textAlign: 'right' }]}>Processor</Text> */}
         </View>
         <View style = {styles.container}></View>
 
         <View style = {styles.rowContainer}>
             <Text style={styles.subtitle}>Climb: </Text> 
-            <Text style={styles.miniSubtitle}>Deep Climb</Text>
+            
         </View>
         <View style = {styles.rowContainer}>
             <Text style={styles.subtitle}>Driver Rating: </Text> 
-            <Text style={styles.miniSubtitle}>09/10</Text>
+            
         </View>
             {/* <View style = {styles.rowContainer}> */}
             {/* Don't want to implement this today. A tomorrow problem */}

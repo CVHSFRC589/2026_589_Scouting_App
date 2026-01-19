@@ -38,15 +38,15 @@ const matchData = () => {
 
   //bar chart active quantities
   const [activeLegend, setActiveLegend] = useState([true, true, true, true, true, true]); // All legend items active by default
-  const legend = [
-    { label: "Algae Processed", color: "#129448" },
-    { label: "Algae Removed", color: "#0cad85" },
-    { label: "L1", color: "#00bcf0" },
-    { label: "L2", color: "#11a4ed" },
-    { label: "L3", color: "#1f8ded" },
-    { label: "L4", color: "#3f65d9" },
+  // const legend = [
+  //   { label: "Algae Processed", color: "#129448" },
+  //   { label: "Algae Removed", color: "#0cad85" },
+  //   { label: "L1", color: "#00bcf0" },
+  //   { label: "L2", color: "#11a4ed" },
+  //   { label: "L3", color: "#1f8ded" },
+  //   { label: "L4", color: "#3f65d9" },
 
-  ];
+  // ];
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +61,7 @@ const matchData = () => {
   const tickSpacing = screenWidth / (tickCount); // Use full screen width for tick spacing
 
   //Qualification Matches? What are we sorting by there
-  const queryOptions = [/*'Qualification Matches'*/'L1 Coral', 'L2 Coral', 'L3 Coral', 'L4 Coral', 'All Coral', 'Removed Algae', 'Processed Algae', 'All Algae']; // MUST ONLY BE NUMBERS, OR BAD STUFF HAPPENS
+  const queryOptions = ['Qualification Matches']; // MUST ONLY BE NUMBERS, OR BAD STUFF HAPPENS
   const pan = useRef(new Animated.Value(0)).current;
   const tickPositions = [0, tickSpacing, tickSpacing * 3]; // First, second, fourth tick
   const selectedTick = 1; // Change this to 0, 1, or 2 to move the thumb
@@ -186,37 +186,7 @@ useEffect(() => {
 
       // setClimbData(climbDataResult);
 
-      setClimbPieChartVals([
-      {
-          name: "% Deep",
-          population: (climbDataResult.deep / matchData!.length) * 100,
-          color: "#0f3eab",
-          legendFontColor: "#7F7F7F",
-          legendFontSize: 15
-        },
-        {
-          name: "% Shallow",
-          population: (climbDataResult.shallow / matchData!.length) * 100,
-          color: "#076ddb",
-          legendFontColor: "#7F7F7F",
-          legendFontSize: 15
-        },
-        {
-          name: "% Park",
-          // Fixed: Using park instead of deep
-          population: (climbDataResult.park / matchData!.length) * 100, 
-          color: "#029ef2",
-          legendFontColor: "#7F7F7F",
-          legendFontSize: 15
-        },
-        {
-          name: "% None",
-          population: 100 - (climbDataResult.total / matchData!.length) * 100,
-          color: "#00bcf0",
-          legendFontColor: "#7F7F7F",
-          legendFontSize: 15
-        },
-      ]);
+      
     } catch (err) {
       console.error('Error loading data:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch data');
@@ -229,19 +199,7 @@ useEffect(() => {
 }, [team, readyForData]);
 // 2. Process match data after it's loaded
 // order: processed, removed, L1, L2, L3, L4
-useEffect(() => {
-  if (matchData) {
-    const processedData = matchData.map((match) => [
-      match.match_algae.processed,
-      match.match_algae.removed,
-      match.match_coral.L1.total_made,
-      match.match_coral.L2.total_made,
-      match.match_coral.L3.total_made,
-      match.match_coral.L4.total_made,
-    ]);
-    setRawData(processedData);
-  }
-}, [matchData]);
+
 
 // //climbdata use effect
 // useEffect(() => {
@@ -452,32 +410,7 @@ return(
         {/* This is the climb in a single match. Wouldn't
         it be better to include the pie chart in the robotDisplay? */}
         <Text style={styles.subtitle}>Climb</Text> 
-            <View style = {{alignItems: 'center', justifyContent: 'center', alignContent: 'center'}}>
-            {readyForData && climbPieChartVals && climbPieChartVals.length > 0 ? (
-              <PieChart
-                data={climbPieChartVals}
-                paddingLeft="15"
-                width={screenWidth - 50}
-                height={190}
-                chartConfig={{
-                  backgroundGradientFrom: "#1E2923",
-                  backgroundGradientFromOpacity: 0,
-                  backgroundGradientTo: "#08130D",
-                  backgroundGradientToOpacity: 0.5,
-                  color: (opacity = 1) => `rgba(26, 255, 146, ${opacity})`,
-                  strokeWidth: 2,
-                  barPercentage: 0.5,
-                }}
-                accessor={"population"}
-                backgroundColor={"transparent"}
-                center={[0, 0]}
-                absolute
-                style={{ alignSelf: 'center', marginBottom: "10%" }}
-              />
-            ) : (
-              <Text>Loading climb data...</Text>
-            )}
-            </View>
+            
 {/* 
             <View style={[styles.quickTagBox, { backgroundColor: matchData?.climb_deep ? '#0071BC' : '#d3d3d3' }]}>
               <Text style={styles.quickTagText}>Deep</Text>

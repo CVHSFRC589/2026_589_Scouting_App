@@ -38,19 +38,10 @@ const Projection = () => {
           <Text style={styles.subtitle2}>99%</Text>
 
           <Text style={styles.subtitleBlue}>00000</Text>
-            <Text style={styles.textBlue}>L1: </Text>
-            <Text style={styles.textBlue}>L2: </Text>
-            <Text style={styles.textBlue}>L3: </Text>
 
           <Text style={styles.subtitleBlue}>00000</Text>
-            <Text style={styles.textBlue}>L1: </Text>
-            <Text style={styles.textBlue}>L2: </Text>
-            <Text style={styles.textBlue}>L3: </Text>
 
           <Text style={styles.subtitleBlue}>00000</Text>
-            <Text style={styles.textBlue}>L1: </Text>
-            <Text style={styles.textBlue}>L2: </Text>
-            <Text style={styles.textBlue}>L3: </Text>
         </View>
 
         <View style={styles.column}>
@@ -58,19 +49,10 @@ const Projection = () => {
           <Text style={styles.subtitle2}>99%</Text>
 
           <Text style={styles.subtitleRed}>00000</Text>
-            <Text style={styles.textBlue}>L1: </Text>
-            <Text style={styles.textBlue}>L2: </Text>
-            <Text style={styles.textBlue}>L3: </Text>
 
           <Text style={styles.subtitleRed}>00000</Text>
-            <Text style={styles.textBlue}>L1: </Text>
-            <Text style={styles.textBlue}>L2: </Text>
-            <Text style={styles.textBlue}>L3: </Text>
 
           <Text style={styles.subtitleRed}>00000</Text>
-            <Text style={styles.textBlue}>L1: </Text>
-            <Text style={styles.textBlue}>L2: </Text>
-            <Text style={styles.textBlue}>L3: </Text>
 
         </View>
       </View>

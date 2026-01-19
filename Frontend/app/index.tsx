@@ -63,7 +63,7 @@ const Login: React.FC = () => {
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
-    const secondOptions: string[] = ['Hueneme', 'Ventura', 'East Bay', "Orange County"];
+    const secondOptions: string[] = ['Ventura', 'Aerospace'];
     const [regional, setRegional] = useState<string>('')
 
     useEffect(() => {
@@ -128,17 +128,11 @@ const Login: React.FC = () => {
 
     const handleSecondSelect = async (value: string): Promise<void> => {
         setSelectedSecondValue(value);
-        if (value == "Hueneme") {
-            setRegional('ph')
+        if (value == "Aerospace") {
+            setRegional('as')
         }
         else if (value == "Ventura") {
             setRegional('ve')
-        }
-        else if (value == "East Bay") {
-            setRegional('be')
-        }
-        else if (value == "Orange County") {
-            setRegional('oc')
         }
         
         setLoading(true);

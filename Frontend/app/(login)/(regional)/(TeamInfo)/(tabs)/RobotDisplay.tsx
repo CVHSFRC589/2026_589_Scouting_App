@@ -94,34 +94,13 @@ const robotDisplay = () => {
       {/* Algae and Removal row */}
       {/* <View style={styles.rowContainer}> */}
         <View style={styles.textWithBoxContainer}>
-          <View style={styles.roundedBox}>
-            <Image
-              source={require("../../../../../assets/images/algae.png")}
-              style={styles.AlgaeContainer}
-            />
-          </View>
-          <Text style={styles.text}>Processed: </Text>
-          {robot?.avg_algae_processed && (
-            <View style={styles.smallBox}>
-              <Text style={styles.textinABox}>{robot.avg_algae_processed.toFixed(1)}</Text>
-            </View>
-          )}
         
         {/* </View> */}
         </View>
       {/* </View> */}
 
       <View style={styles.textWithBoxContainer}>
-          <View style={styles.roundedBox}>
-            <Image
-              source={require("../../../../../assets/images/algae.png")}
-              style={styles.AlgaeContainer}
-            />
-          </View>
-          <Text style={styles.text}>Removed: </Text>
-          <Text style={styles.textinABox}>
-            {robot?.avg_algae_removed}
-          </Text>
+          
         {/* </View> */}
         </View>
       {/* </View> */}
@@ -136,35 +115,15 @@ const robotDisplay = () => {
         </View>
         <Text style={styles.text}>Climb: </Text>
         {/* <View style={styles.box2}> */}
-          <Text style={styles.textinABox}>
-            {robot?.climb_deep ? 'Deep' : robot?.climb_shallow ? 'Shallow' : 'None'}
-          </Text>
+          
         {/* </View> */}
       </View>
 
-      {/* Coral Section */}
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
-          <Image
-            source={require("../../../../../assets/images/FigmaCoral.png")}
-            style={styles.CoralContainer}
-          />
         </View>
         
-        <Text style={styles.text}>Coral: </Text>
-      
-        <View style={styles.coralLevelcontainer}>
-          {[
-            { key: 'L1', value: robot?.avg_L1 },
-            { key: 'L2', value: robot?.avg_L2 },
-            { key: 'L3', value: robot?.avg_L3 },
-            { key: 'L4', value: robot?.avg_L4 }
-          ].map((level) => (
-            <View key={level.key} style={[styles.coralLevel, !level.value && { opacity: 0.3 }]}>
-              <Text style={styles.coralLeveltext}>{level.key}</Text>
-            </View>
-          ))}
-        </View>
+    
       </View>
 
       {/* Vision System Section */}
@@ -193,16 +152,7 @@ const robotDisplay = () => {
 
       {/* Intake Section */}
       <View style={styles.textWithBoxContainer}>
-        <View style={styles.roundedBox}>
-          <Image
-            source={require("../../../../../assets/images/enter-2.png")}
-            style={styles.IntakeContainer}
-          />
-        </View>
-        <Text style={styles.text}>Intake:</Text>
-        <Text style={styles.textsmall}>
-          {robot?.source_intake && robot?.ground_intake ? 'All' : robot?.source_intake ? 'Source' : robot?.ground_intake ? 'Ground' : 'None'}
-        </Text>
+        
       </View>
 
       <View>

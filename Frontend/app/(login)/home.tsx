@@ -72,16 +72,6 @@ const Home = () => {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            "RANK": true,
-            "ALGAE_SCORED": false,
-            "ALGAE_REMOVED": false,
-            "ALGAE_PROCESSED": false,
-            "ALGAE_AVG": false,
-            "CORAL_L1": false,
-            "CORAL_L2": false,
-            "CORAL_L3": false,
-            "CORAL_L4": false,
-            "CORAL_AVG": false
           }),
         });
         

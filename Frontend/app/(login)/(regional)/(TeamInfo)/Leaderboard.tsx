@@ -14,15 +14,6 @@ const Leaderboard = () => {
   const [showFields, setShowFields] = useState<boolean>(true); // Keep navigation bar visible
   const [searchParams, setSearchParams] = useState<SortFieldParams>({
     RANK: true, // Default to true for Rank
-    ALGAE_SCORED: false,
-    ALGAE_REMOVED: false,
-    ALGAE_PROCESSED: false,
-    ALGAE_AVG: false,
-    CORAL_L1: false,
-    CORAL_L2: false,
-    CORAL_L3: false,
-    CORAL_L4: false,
-    CORAL_AVG: false
   });
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filtered, setFiltered] = useState<RobotStats[]>([]);
@@ -31,15 +22,6 @@ const Leaderboard = () => {
   const [selectedValue, setSelectedValue] = useState<string | null>("Rank");
   const [items] = useState([
     { label: "Rank", value: "RANK" },
-    { label: "Algae Scored", value: "ALGAE_SCORED" },
-    { label: "Algae Removed", value: "ALGAE_REMOVED" },
-    { label: "Algae Processed", value: "ALGAE_PROCESSED" },
-    { label: "Algae Average", value: "ALGAE_AVG" },
-    { label: "Coral L1", value: "CORAL_L1" },
-    { label: "Coral L2", value: "CORAL_L2" },
-    { label: "Coral L3", value: "CORAL_L3" },
-    { label: "Coral L4", value: "CORAL_L4" },
-    { label: "Coral Average", value: "CORAL_AVG" },
   ]);
 
   const handleSearch = (query: string): void => {
@@ -49,30 +31,12 @@ const Leaderboard = () => {
   const handleParams = async () => {
     setSearchParams({
       RANK: searchParams.RANK,
-      ALGAE_SCORED: searchParams.ALGAE_SCORED,
-      ALGAE_REMOVED: searchParams.ALGAE_REMOVED,
-      ALGAE_PROCESSED: searchParams.ALGAE_PROCESSED,
-      ALGAE_AVG: searchParams.ALGAE_AVG,
-      CORAL_L1: searchParams.CORAL_L1,
-      CORAL_L2: searchParams.CORAL_L2,
-      CORAL_L3: searchParams.CORAL_L3,
-      CORAL_L4: searchParams.CORAL_L4,
-      CORAL_AVG: searchParams.CORAL_AVG,
     });
   };
 
   const clearAllBools = () => {
     setSearchParams({
       RANK: false,
-      ALGAE_SCORED: false,
-      ALGAE_REMOVED: false,
-      ALGAE_PROCESSED: false,
-      ALGAE_AVG: false,
-      CORAL_L1: false,
-      CORAL_L2: false,
-      CORAL_L3: false,
-      CORAL_L4: false,
-      CORAL_AVG: false,
     });
   };
 
@@ -89,16 +53,7 @@ const Leaderboard = () => {
     // Update the search parameters for the new sort field
     setSearchParams(prevParams => ({
       ...prevParams,
-      RANK: newSortField === "Rank", // Reset RANK to true when Rank is selected, or false for others
-      // ALGAE_SCORED: newSortField === "Algae Scored",
-      ALGAE_REMOVED: newSortField === "Algae Removed",
-      ALGAE_PROCESSED: newSortField === "Algae Processed",
-      // ALGAE_AVG: newSortField === "Algae Average",
-      CORAL_L1: newSortField === "Coral L1",
-      CORAL_L2: newSortField === "Coral L2",
-      CORAL_L3: newSortField === "Coral L3",
-      CORAL_L4: newSortField === "Coral L4",
-      // CORAL_AVG: newSortField === "Coral Average",
+      RANK: newSortField === "Rank",
     }));
 
     // Fetch the sorted robots with the updated search params immediately after selection
