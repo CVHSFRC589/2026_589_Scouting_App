@@ -488,7 +488,6 @@ const styles = StyleSheet.create({
 
     vertGroup: {
         width: '100%',
-        gap: 15,
         marginBottom: 40,
     },
 
@@ -604,6 +603,7 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         backgroundColor: '#00BCF0',
         marginTop: 40,
+        marginBottom: 40,
         alignSelf: 'center',
         justifyContent: 'center',
         alignItems: 'center',
