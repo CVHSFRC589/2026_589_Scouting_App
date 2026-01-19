@@ -10,64 +10,54 @@ import ProgressBar from '../../../../../components/ProgressBar'
 import { stringify } from "querystring";
 
 
+
+
 const Auto = () => {
     const router = useRouter();
     const {team} = useGlobalSearchParams<{ team:string } > ();
-    //regional string needs formatting to match backend naming scheme. 
+    //regional string needs formatting to match backend naming scheme.
     const {regional} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
-    
+   
     const [isToggled, setIsToggled] = useState(false);
     const toggle = () => {
         setIsToggled((prev) => !prev); // Toggle the current state
       };
 
+
     // Initialize the state variable `count` with an initial value of 0
     const [counts, setCounts] = useState<{ [key: string]: number }>({
-        coral1: 0,
-        coral2: 0,
-        coral3: 0,
-        coral4: 0,
-        removed: 0,
-        processed: 0
+        FuelScored: 0,
+        FuelPassed: 0,
+        Leve1: 0,
+        Fail: 0
     });
 
 
-    const incrementCount = (key: string) => {
+
+
+    const incrementCount = (key: string, amount: number) => {
         setCounts((prev) => {
-            let newValue = prev[key] + 1;
-            
-            // Set limits for each count key
-            if (key === 'coral1' || key === 'coral2' || key === 'coral3') {
-            newValue = newValue <= 12 ? newValue : 12;
-            } else if (key === 'coral4') {
-            newValue = newValue <= 36 ? newValue : 36;
-            } else if (key === 'removed') {
-            newValue = newValue <= 12 ? newValue : 12;
-            } else if (key === 'processed') {
-            newValue = newValue <= 18 ? newValue : 18;
+            let newValue = prev[key] + amount;
+           
+            // Ensure value doesn't go negative
+            if (newValue < 0) {
+                newValue = 0;
             }
-        
-            return { ...prev, [key]: newValue };
-        });
-    };
-  
-  
-        
-    const decrementCount = (key: string) => {
-        setCounts((prev) => {
-            const newValue = prev[key] > 0 ? prev[key] - 1 : 0;
+       
             return { ...prev, [key]: newValue };
         });
     };
 
 
-    // arrays of coral and algae used to format the api request
-    const [coral, setCoral] = useState<Coral[]>([])
-    const [algae, setAlgae] = useState<Algae[]>([])
-    
-    const addAlgae = (timedelta: string, where_scored: string) => {
-        const algae_data: Algae = {
+
+
+    // arrays of fuel and climb used to format the api request
+    const [fuel, setFuel] = useState<Fuel[]>([])
+    const [climb, setClimb] = useState<Climb[]>([])
+   
+    const addClimb = (timedelta: string, where_scored: string) => {
+        const climb_data: Fuel = {
             team_num: Number(team),
             match_num: Number(match),
             regional: regional,
@@ -76,12 +66,14 @@ const Auto = () => {
             timestamp: timedelta
         }
 
-        const new_algae = [...algae, algae_data]
-        setAlgae(new_algae)
-    } 
 
-    const addCoral = (timedelta: string, level: number) => {
-        const coral_data: Coral = {
+        const new_climb = [...climb, climb_data]
+        setClimb(new_climb)
+    }
+
+
+    const addFuel = (timedelta: string, level: number) => {
+        const fuel_data: Climb = {
             team_num: Number(team),
             match_num: Number(match),
             regional: regional,
@@ -90,63 +82,50 @@ const Auto = () => {
             timestamp: timedelta
         }
 
-        const new_corals = [...coral, coral_data]
-        setCoral(new_corals)
-    } 
+
+        const new_fuels = [...fuel, fuel_data]
+        setFuel(new_fuels)
+    }
 
 
-    //note: popping functions remove the last algae added to the array. So we are
+
+
+    //note: popping functions remove the last climb added to the array. So we are
     //counting on the scouter to not make long-lasting mistakes (basically just decrease
     //immediately in case of a misclick)
-    const popAlgae = () => {
-        const new_algae = [...algae];
+    const popClimb = () => {
+        const new_climb = [...climb];
 
-        new_algae.pop();
 
-        setAlgae(new_algae);
-    } 
+        new_climb.pop();
 
-    const popCoral = (timedelta: string, level: number) => {
-        const new_coral = [...coral];
 
-        new_coral.pop();
+        setClimb(new_climb);
+    }
 
-        setCoral(new_coral);
-    } 
+
+    const popFuel = (timedelta: string, level: number) => {
+        const new_fuel = [...fuel];
+
+
+        new_fuel.pop();
+
+
+        setFuel(new_fuel);
+    }
 
 
     const eventStartTime = new Date(Date.now());
 
+
     const createTimeDelta = (t_initial: Date, t_final: Date): string => {
         const delta = t_final.valueOf() - eventStartTime.valueOf();
-        
+       
         //should be in seconds. Formatting to a string
         // PT110S
         return `PT${delta/1000}S`
     }
 
-    const decrementButtonStyle = (key: string) => {
-      const isAlgaeKey = key === 'removed' || key === 'processed'; // Check if it's 'removed' or 'processed'
-      return {
-        ...styles.countButton,
-        ...(isAlgaeKey ? styles.algaeCountButton : {}),
-        backgroundColor: counts[key] === 0 ? '#5792B9' : '#4fb2f4', // Ensure color updates
-      };
-    };
-    
-    const incrementButtonStyle = (key: string) => {
-      const isMax = 
-        (key === 'coral1' || key === 'coral2' || key === 'coral3') && counts[key] === 12 ||
-        key === 'coral4' && counts[key] === 36 ||
-        key === 'removed' && counts[key] === 6 ||
-        key === 'processed' && counts[key] === 9;
-    
-      // Check if the key is 'removed' or 'processed' to use algaeCountButton style
-      const buttonStyle = 
-        key === 'removed' || key === 'processed' ? styles.algaeCountButton : styles.countButton;
-    
-      return isMax ? { ...buttonStyle, backgroundColor: '#5792B9' } : buttonStyle;
-    };
 
     return (
         <ScrollView>
@@ -154,120 +133,221 @@ const Auto = () => {
             <BackButton buttonName="Home Page" />
             <ProgressBar currentStep="Auto" />
 
+
             <Text style={styles.title}>Autonomous</Text>
+
 
             <Text style={styles.subtitle}>Fuel Scored</Text>
             <View style={styles.line}></View>
 
-            <View style={styles.horGroup}>
-                {/* Adjust the image width and height to align with buttons */}
 
-                <View style={styles.vertGroup}>
-                    {/* Each button group */}
-                    <View style={styles.butGroup}>
-                      <Pressable 
-                          style={() => decrementButtonStyle('coral1')} 
-                          onPress={() => {
-                            popCoral;
-                            decrementCount('coral1')
-                          }} 
-                          disabled={counts.coral1 === 0}
-                      >
-                          <Image
-                            source={require("../../../../../assets/images/Subtract.png")}
-                            style={styles.minusIcon}
-                              />
-                      </Pressable>
-
-                        <Text style={styles.numberText}>{counts.coral1}</Text> {/* Display the current count */}
-                        <Pressable 
-                            style={incrementButtonStyle('coral1')} 
+            <View style={styles.vertGroup}>
+                {/* Fuel Scored section */}
+                <View style={styles.sectionGroup}>
+                    <View style={styles.buttonRow}>
+                        <Pressable
+                            style={styles.countButton}
                             onPress={() => {
-                                let now = new Date(Date.now())
-                                addCoral(createTimeDelta(eventStartTime, now), 1)
-    
-                                incrementCount('coral1')
+                                popFuel;
+                                incrementCount('FuelScored', -1)
                             }}
                         >
-                            <Image
-                            source={require("../../../../../assets/images/Plus Math.png")}
-                            style={styles.plusIcon}
-                              />
+                            <Text style={styles.buttonText}>-1</Text>
+                        </Pressable>
+
+
+                        <Pressable
+                            style={styles.countButton}
+                            onPress={() => {
+                                let now = new Date(Date.now())
+                                addFuel(createTimeDelta(eventStartTime, now), 1)
+
+
+                                incrementCount('FuelScored', 1)
+                            }}
+                        >
+                            <Text style={styles.buttonText}>+1</Text>
                         </Pressable>
                     </View>
 
-                    <View style={styles.butGroup}>
-                    <Pressable 
-                          style={() => decrementButtonStyle('coral2')} 
-                          onPress={() => {
-                            popCoral;
-                            decrementCount('coral2')
-                          }} 
-                          disabled={counts.coral2 === 0}
-                      >
-                    <Image
-                            source={require("../../../../../assets/images/Subtract.png")}
-                            style={styles.minusIcon}
-                              />                      </Pressable>
-                        <Text style={styles.numberText}>{counts.coral2}</Text> {/* Display the current count */}
-                        <Pressable 
-                            style={incrementButtonStyle('coral2')} 
+
+                    <Text style={styles.centerNumberText}>{counts.FuelScored}</Text>
+
+
+                    <View style={styles.buttonRow}>
+                        <Pressable
+                            style={styles.countButton}
                             onPress={() => {
-                                let now = new Date(Date.now())
-                                addCoral(createTimeDelta(eventStartTime, now), 2)
-    
-                                incrementCount('coral2')
+                                popFuel;
+                                incrementCount('FuelScored', -5)
                             }}
                         >
-                            <Image
-                            source={require("../../../../../assets/images/Plus Math.png")}
-                            style={styles.plusIcon}
-                              />
+                            <Text style={styles.buttonText}>-5</Text>
+                        </Pressable>
+
+
+                        <Pressable
+                            style={styles.countButton}
+                            onPress={() => {
+                                let now = new Date(Date.now())
+                                addFuel(createTimeDelta(eventStartTime, now), 2)
+
+
+                                incrementCount('FuelScored', 5)
+                            }}
+                        >
+                            <Text style={styles.buttonText}>+5</Text>
+                        </Pressable>
+                    </View>
+                </View>
+
+
+                <Text style={styles.subtitle}>Fuel Passed</Text>
+                <View style={styles.line}></View>
+                   
+                {/* Fuel Passed section */}
+                <View style={styles.sectionGroup}>
+                    <View style={styles.buttonRow}>
+                        <Pressable
+                            style={styles.countButton}
+                            onPress={() => {
+                                popFuel;
+                                incrementCount('FuelPassed', -1)
+                            }}
+                        >
+                            <Text style={styles.buttonText}>-1</Text>
+                        </Pressable>
+
+
+                        <Pressable
+                            style={styles.countButton}
+                            onPress={() => {
+                                let now = new Date(Date.now())
+                                addFuel(createTimeDelta(eventStartTime, now), 3)
+
+
+                                incrementCount('FuelPassed', 1)
+                            }}
+                        >
+                            <Text style={styles.buttonText}>+1</Text>
+                        </Pressable>
+                    </View>
+
+
+                    <Text style={styles.centerNumberText}>{counts.FuelPassed}</Text>
+
+
+                    <View style={styles.buttonRow}>
+                        <Pressable
+                            style={styles.countButton}
+                            onPress={() => {
+                                popFuel;
+                                incrementCount('FuelPassed', -5)
+                            }}
+                        >
+                            <Text style={styles.buttonText}>-5</Text>
+                        </Pressable>
+
+
+                        <Pressable
+                            style={styles.countButton}
+                            onPress={() => {
+                                let now = new Date(Date.now())
+                                addFuel(createTimeDelta(eventStartTime, now), 4)
+
+
+                                incrementCount('FuelPassed', 5)
+                            }}
+                        >
+                            <Text style={styles.buttonText}>+5</Text>
                         </Pressable>
                     </View>
                 </View>
             </View>
-            
-            
 
 
-
-
-            {/* ALGAEOIAJSKLHDFKLSJFHSKFH */}
-            <Text style={styles.subtitle}>Fuel Passed</Text>
+            {/* CLIMB SECTION */}
+            <Text style={styles.subtitle}>Climb</Text>
             <View style={styles.line}></View>
-                
-            <Pressable style={styles.buttonSubmit} onPress={async () => {
-                //TODO: add info to a teammatch object, then send it forward for further changes.
-                // router.push(`./Auto?team=${selectedTeam}&regional=${selectedRegional}&match=${selectedMatch}`); 
-                
-                const team_match_auto: TeamMatchAuto = {
-                    team_num: Number(team),
-                    match_num: Number(match),
-                    regional: regional,
-                    
-                    algae: algae,
-                    coral: coral,
-                }
+                           
+            <View style={styles.climbButtonRow}>
+                <Pressable
+                    style={[
+                        styles.climbButton,
+                        counts.Level1 === 1 && styles.selectedClimbButton
+                    ]}
+                    onPress={() => {
+                        setCounts(prev => ({
+                            ...prev,
+                            Level1: prev.Level1 === 1 ? 0 : 1,
+                            Fail: 0  // Unselect Fail when Level 1 is selected
+                        }));
+                    }}
+                >
+                    <Text style={[
+                        styles.climbButtonText,
+                        counts.Level1 === 1 && styles.selectedClimbButtonText
+                    ]}>Level 1</Text>
+                </Pressable>
+               
+                <Pressable
+                    style={[
+                        styles.climbButton,
+                        counts.Fail === 1 && styles.selectedClimbButton
+                    ]}
+                    onPress={() => {
+                        setCounts(prev => ({
+                            ...prev,
+                            Fail: prev.Fail === 1 ? 0 : 1,
+                            Level1: 0  // Unselect Level 1 when Fail is selected
+                        }));
+                    }}
+                >
+                    <Text style={[
+                        styles.climbButtonText,
+                        counts.Fail === 1 && styles.selectedClimbButtonText
+                    ]}>Fail</Text>
+                </Pressable>
+            </View>
 
-                console.log("Sending Auto Data: ", team_match_auto)
 
-                await robotApiService.sendAutoData(team_match_auto)
-                router.push(`../(MatchScouting)/Tele?team=${team}&regional=${regional}&match=${match}`)
-                // router.push('../(MatchScouting)/Tele')
-            }}>
-                <Text style={styles.algaeCountButtonText}>Next</Text>
+            <Pressable
+                style={styles.buttonSubmit}
+                onPress={() => {
+                    // Create your team match object
+                    const team_match_auto: TeamMatchAuto = {
+                        team_num: Number(team),
+                        match_num: Number(match),
+                        regional: regional,
+                        algae: climb,
+                        coral: fuel,
+                    }
+
+
+                    // Navigate to Tele page with Expo Router
+                    router.push({
+                        pathname: './Tele',
+                        params: {
+                            team: team,
+                            regional: regional,
+                            match: match,
+                            // If you need to pass the auto data, stringify it:
+                            // autoData: JSON.stringify(team_match_auto)
+                        }
+                    });
+                }}
+            >
+                <Text style={styles.climbCountButtonText}>Next</Text>
             </Pressable>
 
-        {/* <Pressable style={styles.buttonSubmit} onPress={() => router.push("./Tele")}> 
-                <Text style={styles.algaeCountButtonText}>Next</Text>
-        </Pressable> */}
 
         </View>
+
 
         </ScrollView>
     );
 };
+
 
 const styles = StyleSheet.create({
     container: {
@@ -275,62 +355,63 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-start',
         padding: 25,
     },
-    image: {
-        width: '15%',  // Set the width of the image
-        height: 260,   // Set a fixed height to align with buttons
-        // backgroundColor: 'black',
-    },
     horGroup: {
         flexDirection: 'row',
-        justifyContent: 'space-between',  // Ensure space between image and buttons
-        alignItems: 'flex-start',         // Align the items to the top
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
         width: '100%',
-        // backgroundColor:'green',
     },
 
-    algaeHorGroup: {
+
+    climbHorGroup: {
         flexDirection: 'row',
-        alignItems: 'flex-start',         // Align the items to the top
-        // marginHorizontal: 25,
-        // backgroundColor:'green',
+        alignItems: 'flex-start',
         justifyContent: 'space-between',
     },
 
+
     vertGroup: {
-        width: '80%',  // Adjust width for the buttons to fit alongside the image
-        gap: 8,
-        // backgroundColor: 'red',
-        justifyContent: 'space-evenly',  // Evenly space the button groups
-        height: 260,
-        margin: '5%',
-    },
-
-    algaeVertGroup: {
-        width: '50%',  // Adjust width for the buttons to fit alongside the image
-        // backgroundColor: 'red',
-        // height: 260,
-        // margin: '5%',
-        justifyContent: 'center',
-
-
-    },
-    butGroup: {
-        flexDirection: 'row',  // Ensure buttons are aligned horizontally
-        alignItems: 'center',  // Vertically align buttons and text
-        justifyContent: 'space-between',  // Space between button and text
-        // backgroundColor: 'purple',
         width: '100%',
-        
+        gap: 15,
+        marginBottom: 40,
     },
 
-    algaeButGroup: {
-        flexDirection: 'row',  // Ensure buttons are aligned horizontally
-        alignItems: 'center',  // Vertically align buttons and text
-        justifyContent: 'space-between',  // Space between button and text
-        // backgroundColor: 'purple',
+
+    sectionGroup: {
+        width: '100%',
+        gap: 10,
+        alignItems: 'center',
+    },
+
+
+    centerNumberText: {
+        fontFamily: 'InterBold',
+        fontSize: 50,
+        color: '#000',
+        marginVertical: -40,
+    },
+
+
+    buttonRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: '100%',
+    },
+
+
+    climbVertGroup: {
+        width: '50%',
+        justifyContent: 'center',
+    },
+
+
+    climbButGroup: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
         width: '90%',
         alignContent: 'center',
-        
     },
     title: {
         fontFamily: 'Koulen',
@@ -350,64 +431,55 @@ const styles = StyleSheet.create({
         marginBottom: 20,
         borderRadius: 5,
     },
-    plusIcon: {
-        width: "50%",
-        height: "50%",
-      },
-    minusIcon: {
-        width: "50%",
-        height: "50%",
-        alignSelf: 'center',
-
-      },
+    buttonText: {
+        fontFamily: 'InterBold',
+        fontSize: 40,
+        color: '#fff',
+        marginLeft: -5,
+    },
     countButton: {
-        width: 45,
-        height: 45,
+        width: 100,
+        height: 100,
         backgroundColor: '#4fb2f4',
-        borderRadius: 100,
+        borderRadius: 10,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    /*
-    countButtonText: {
-        fontFamily: 'InterBold',
-        fontSize: 30,
-        color: '#fff',
-    },
-    */
     numberText: {
         fontFamily: 'InterBold',
         fontSize: 40,
         color: '#000',
     },
 
-    algaeCountButton: {
-        width: 30,
-        height: 30,
+
+    climbCountButton: {
+        width: 40,
+        height: 40,
         backgroundColor: '#4fb2f4',
-        borderRadius: 100,
+        borderRadius: 8,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    algaeCountButtonText: {
+    climbCountButtonText: {
         fontFamily: 'InterBold',
         fontSize: 15,
         color: '#fff',
     },
-    
-    algaeNumberText: {
+   
+    climbNumberText: {
         fontFamily: 'InterBold',
         fontSize: 25,
         color: '#000',
     },
 
-    algaeSubtitle: {
+
+    climbSubtitle: {
         fontFamily: 'InterBold',
         fontSize: 20,
         color: '#000',
-        // backgroundColor: 'green',
         justifyContent: 'center',
     },
+
 
     buttonSubmit: {
         width: 200,
@@ -415,8 +487,8 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         backgroundColor: '#00BCF0',
         marginTop: 40,
-        alignSelf: 'center', // This will center the button within its container
-        justifyContent: 'center',  // Ensure the text is centered vertically inside the button
+        alignSelf: 'center',
+        justifyContent: 'center',
         alignItems: 'center',
     },
     quickTagBox: {
@@ -435,8 +507,39 @@ const styles = StyleSheet.create({
         color: "#F5FAFA",
       },
       pressed: {
-        backgroundColor: "#041347", // Change background color on press
+        backgroundColor: "#041347",
       },
+    climbButtonRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        width: '100%',
+        marginBottom: 15,
+        marginTop: 10,
+    },
+    climbButton: {
+        flex: 1,
+        height: 50,
+        backgroundColor: '#0071BC',
+        borderWidth: 1,
+        borderColor: '#0071BC',
+        borderRadius: 8,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginHorizontal: 5,
+    },
+    selectedClimbButton: {
+        backgroundColor: '#041347',
+        borderColor: '#041347',
+    },
+    climbButtonText: {
+        fontFamily: 'InterBold',
+        fontSize: 18,
+        color: '#fff',
+    },
+    selectedClimbButtonText: {
+        color: '#fff',
+    },
 });
+
 
 export default Auto;
