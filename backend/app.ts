@@ -11,6 +11,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
+import routes from './routes/routes';
 
 dotenv.config(); // Reads secrets from .env file
 
@@ -43,7 +44,7 @@ app.post('/', (req: express.Request, res: express.Response) => { // Route that h
     })
 });
 
-app.use(require("./routes/routes.ts"));
+app.use(routes);
 
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);

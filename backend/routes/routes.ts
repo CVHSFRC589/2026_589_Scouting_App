@@ -1,8 +1,13 @@
 import express from "express";
+
+import authRouter from "./auth/auth";
+import dataRouter from "./data/data";
+import scoutRouter from "./scout/scout";
+
 const router = express.Router();
 
-router.use("/auth", require("./auth/auth.ts"));
-router.use("/data", require("./data/data.ts"));
-router.use("/scout", require("./scout/scout.ts"));
+router.use("/auth", authRouter);
+router.use("/data", dataRouter);
+router.use("/scout", scoutRouter);
 
-module.exports = router;
+export default router;
