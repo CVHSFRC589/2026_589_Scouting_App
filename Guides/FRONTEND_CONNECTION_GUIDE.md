@@ -181,20 +181,10 @@ The existing `.gitignore` should already include this, but double-check!
 # Supabase Configuration
 # Get these values from the Scouting Team Lead
 
-EXPO_PUBLIC_SUPABASE_URL=https://abcdefghijk.supabase.co
-EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_abcdef123456789xyz
+EXPO_PUBLIC_SUPABASE_URL=https://zrgralboiwmbunmsrehz.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0
 ```
 
-**With legacy anon key (still supported):**
-```env
-# Supabase Configuration (Legacy Format)
-# Get these values from the Scouting Team Lead
-
-EXPO_PUBLIC_SUPABASE_URL=https://abcdefghijk.supabase.co
-EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFiY2RlZmdoaWprIiwicm9sZSI6ImFub24iLCJpYXQiOjE2NDUxOTIwMDAsImV4cCI6MTk2MDc2ODAwMH0.abc123xyz
-```
-
-> Both key formats work the same way - use whichever one your Team Lead provides.
 
 ---
 
