@@ -174,38 +174,35 @@ const Pregame = () => {
 
             <Text style={styles.Smallsubtitle}>Starting Position</Text>
             <View style={styles.buttonRow}>
-                <TouchableOpacity
+                <Pressable
                     style={[
                         styles.positionButton,
                         auto_starting_position === 0 && styles.selectedPositionButton
                     ]}
                     onPress={() => setAutoStartingPosition(auto_starting_position === 0 ? null : 0)}
-                    activeOpacity={0.7}
                 >
                     <Text style={styles.positionButtonText}>Outpost</Text>
-                </TouchableOpacity>
+                </Pressable>
                
-                <TouchableOpacity
+                <Pressable
                     style={[
                         styles.positionButton,
                         auto_starting_position === 50 && styles.selectedPositionButton
                     ]}
                     onPress={() => setAutoStartingPosition(auto_starting_position === 50 ? null : 50)}
-                    activeOpacity={0.7}
                 >
                     <Text style={styles.positionButtonText}>Tower</Text>
-                </TouchableOpacity>
+                </Pressable>
                
-                <TouchableOpacity
+                <Pressable
                     style={[
                         styles.positionButton,
                         auto_starting_position === 100 && styles.selectedPositionButton
                     ]}
                     onPress={() => setAutoStartingPosition(auto_starting_position === 100 ? null : 100)}
-                    activeOpacity={0.7}
                 >
                     <Text style={styles.positionButtonText}>Depot</Text>
-                </TouchableOpacity>
+                </Pressable>
             </View>
 
 
@@ -368,7 +365,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         width: '100%',
-        marginTop: 20,
+        marginTop: 0,
     },
     skipButton: {
         width: '48%',

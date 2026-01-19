@@ -170,6 +170,7 @@ const Post = () => {
                 styles.ratingButton,
                 driverRating === rating && styles.ratingButtonActive
               ]}
+              activeOpacity={0.7}
             >
               <Text style={[
                 styles.ratingButtonText,
@@ -193,12 +194,14 @@ const Post = () => {
             <Pressable
               onPress={() => set_disabled(!disabled)}
               style={[styles.quickTagBox, disabled && styles.pressed]}
+              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>Disabled</Text>
             </Pressable>
             <Pressable
               onPress={() => set_noshow(!noshow)}
               style={[styles.quickTagBox, noshow && styles.pressed]}
+              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>No Show</Text>
             </Pressable>
@@ -207,12 +210,14 @@ const Post = () => {
             <Pressable
               onPress={() => set_malfunction(!malfunction)}
               style={[styles.quickTagBox, malfunction && styles.pressed]}
+              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>Malfunction</Text>
             </Pressable>
             <Pressable
               onPress={() => set_defense(!defense)}
               style={[styles.quickTagBox, defense && styles.pressed]}
+              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>Defense</Text>
             </Pressable>

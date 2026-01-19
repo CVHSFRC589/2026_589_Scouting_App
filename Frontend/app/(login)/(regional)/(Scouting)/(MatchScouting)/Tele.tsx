@@ -421,6 +421,7 @@ const Tele = () => {
                                     Fail3: 0,
                                 }));
                             }}
+                            activeOpacity={0.7}
                         >
                             <Text style={[
                                 styles.climbButtonText,
@@ -442,6 +443,7 @@ const Tele = () => {
                                     Level3: 0
                                 }));
                             }}
+                            activeOpacity={0.7}
                         >
                             <Text style={[
                                 styles.climbButtonText,
@@ -469,6 +471,7 @@ const Tele = () => {
                                     Fail3: 0,
                                 }));
                             }}
+                            activeOpacity={0.7}
                         >
                             <Text style={[
                                 styles.climbButtonText,
@@ -490,6 +493,7 @@ const Tele = () => {
                                     Level3: 0
                                 }));
                             }}
+                            activeOpacity={0.7}
                         >
                             <Text style={[
                                 styles.climbButtonText,
@@ -517,6 +521,7 @@ const Tele = () => {
                                     Fail3: 0,
                                 }));
                             }}
+                            activeOpacity={0.7}
                         >
                             <Text style={[
                                 styles.climbButtonText,
@@ -538,6 +543,7 @@ const Tele = () => {
                                     Level3: 0
                                 }));
                             }}
+                            activeOpacity={0.7}
                         >
                             <Text style={[
                                 styles.climbButtonText,
