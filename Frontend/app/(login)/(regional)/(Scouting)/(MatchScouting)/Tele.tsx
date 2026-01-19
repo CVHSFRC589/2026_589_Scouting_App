@@ -563,8 +563,6 @@ const Tele = () => {
                         team_num: Number(team),
                         match_num: Number(match),
                         regional: regional,
-                        algae: climb,
-                        coral: fuel,
                     }
 
 

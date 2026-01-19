@@ -303,24 +303,24 @@ if(!fontLoaded){
             <Pressable style={styles.buttonSubmit} onPress={async () => 
                 {
                     let team_num = Number(team)
-                    let pitData: RobotPitData = {
-                        team_num: team_num,
-                        regional: regional, 
-                        vision_sys: vision,
-                        drive_train: driveTrain,
-                        ground_intake: ground_intake,
-                        source_intake: source_intake,
-                        L1_scoring: L1,
-                        L2_scoring: L2,
-                        L3_scoring: L3,
-                        L4_scoring: L4,
-                        remove: algae_removed,
-                        processor: algae_processor,
-                        net: false,
-                        climb_deep: climb_deep,
-                        climb_shallow: climb_shallow,
-                        comments: comments
-                    }
+                    // let pitData: RobotPitData = {
+                    //     team_num: team_num,
+                    //     regional: regional, 
+                    //     vision_sys: vision,
+                    //     drive_train: driveTrain,
+                    //     ground_intake: ground_intake,
+                    //     source_intake: source_intake,
+                    //     L1_scoring: L1,
+                    //     L2_scoring: L2,
+                    //     L3_scoring: L3,
+                    //     L4_scoring: L4,
+                    //     remove: algae_removed,
+                    //     processor: algae_processor,
+                    //     net: false,
+                    //     climb_deep: climb_deep,
+                    //     climb_shallow: climb_shallow,
+                    //     comments: comments
+                    // }
                     await robotApiService.updatePitData(team_num, pitData)
                     router.push("/(login)/home")
                 }}>

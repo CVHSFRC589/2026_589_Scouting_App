@@ -39,23 +39,6 @@ export default function TabLayout() {
           headerShown: false,
         }}
       />
-       <Tabs.Screen
-        name="QualData"
-        options={{
-          title: 'Qual',
-          tabBarIcon: ({ color, focused }) => (
-            <Image
-              source={require("../../../../../assets/images/game-controller.png")} // replace with your own image path
-              style={{
-                width: 28,
-                height: 28,
-                tintColor: focused ? color : 'gray',  // Set gray when inactive
-              }}
-            />
-          ),
-          headerShown: false,
-        }}
-      />
     </Tabs>
   );
 }
