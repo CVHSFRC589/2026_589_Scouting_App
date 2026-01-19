@@ -146,16 +146,13 @@ const Auto = () => {
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={[
-                                styles.countButton,
-                                counts.FuelScored === 0 && styles.disabledButton
-                            ]}
+                            style={[styles.countButton, counts.FuelScored === 0 && { backgroundColor: '#ccc' }]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelScored', -1)
                             }}
                         >
-                            <Text style={styles.buttonText}>-1</Text>
+                            <Text style={[styles.buttonText, counts.FuelScored === 0 && { color: '#888' }]}>-1</Text>
                         </Pressable>
 
 
@@ -179,16 +176,13 @@ const Auto = () => {
 
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={[
-                                styles.countButton,
-                                counts.FuelScored === 0 && styles.disabledButton
-                            ]}
+                            style={[styles.countButton, counts.FuelScored === 0 && { backgroundColor: '#ccc' }]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelScored', -5)
                             }}
                         >
-                            <Text style={styles.buttonText}>-5</Text>
+                            <Text style={[styles.buttonText, counts.FuelScored === 0 && { color: '#888' }]}>-5</Text>
                         </Pressable>
 
 
@@ -215,16 +209,14 @@ const Auto = () => {
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={[
-                                styles.countButton,
-                                counts.FuelPassed === 0 && styles.disabledButton
-                            ]}
+                            style={[styles.countButton, counts.FuelPassed === 0 && { backgroundColor: '#ccc' }]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelPassed', -1)
+                                
                             }}
                         >
-                            <Text style={styles.buttonText}>-1</Text>
+                            <Text style={[styles.buttonText, counts.FuelPassed === 0 && { color: '#888' }]}>-1</Text>
                         </Pressable>
 
 
@@ -248,16 +240,13 @@ const Auto = () => {
 
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={[
-                                styles.countButton,
-                                counts.FuelPassed === 0 && styles.disabledButton
-                            ]}
+                            style={[styles.countButton, counts.FuelPassed === 0 && { backgroundColor: '#ccc' }]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelPassed', -5)
                             }}
                         >
-                            <Text style={styles.buttonText}>-5</Text>
+                            <Text style={[styles.buttonText, counts.FuelPassed === 0 && { color: '#888' }]}>-5</Text>
                         </Pressable>
 
 
@@ -457,9 +446,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
-    disabledButton: {
-        backgroundColor: '#949494',
-    },
     numberText: {
         fontFamily: 'InterBold',
         fontSize: 40,
@@ -505,7 +491,6 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
         justifyContent: 'center',
         alignItems: 'center',
-        marginBottom: 40,
     },
     quickTagBox: {
         width: '80%',
@@ -530,7 +515,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         width: '100%',
         marginBottom: 15,
-        //marginTop: 10,
+        marginTop: 10,
     },
     climbButton: {
         flex: 1,

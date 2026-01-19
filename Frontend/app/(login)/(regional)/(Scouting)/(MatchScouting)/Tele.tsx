@@ -150,13 +150,13 @@ const Tele = () => {
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={styles.countButton}
+                            style={[styles.countButton, counts.FuelScored === 0 && { backgroundColor: '#ccc' }]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelScored', -1)
                             }}
                         >
-                            <Text style={styles.buttonText}>-1</Text>
+                            <Text style={[styles.buttonText, counts.FuelScored === 0 && { color: '#888' }]}>-1</Text>
                         </Pressable>
 
 
@@ -180,13 +180,13 @@ const Tele = () => {
 
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={styles.countButton}
+                            style={[styles.countButton, counts.FuelScored === 0 && { backgroundColor: '#ccc' }]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelScored', -5)
                             }}
                         >
-                            <Text style={styles.buttonText}>-5</Text>
+                            <Text style={[styles.buttonText, counts.FuelScored === 0 && { color: '#888' }]}>-5</Text>
                         </Pressable>
 
 
@@ -213,13 +213,13 @@ const Tele = () => {
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={styles.countButton}
+                            style={[styles.countButton, counts.FuelPassed === 0 && { backgroundColor: '#ccc' }]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelPassed', -1)
                             }}
                         >
-                            <Text style={styles.buttonText}>-1</Text>
+                            <Text style={[styles.buttonText, counts.FuelPassed === 0 && { color: '#888' }]}>-1</Text>
                         </Pressable>
 
 
@@ -243,13 +243,13 @@ const Tele = () => {
 
                     <View style={styles.buttonRow}>
                         <Pressable
-                            style={styles.countButton}
+                            style={[styles.countButton, counts.FuelPassed === 0 && { backgroundColor: '#ccc' }]}
                             onPress={() => {
                                 popFuel;
                                 incrementCount('FuelPassed', -5)
                             }}
                         >
-                            <Text style={styles.buttonText}>-5</Text>
+                            <Text style={[styles.buttonText, counts.FuelPassed === 0 && { color: '#888' }]}>-5</Text>
                         </Pressable>
 
 
