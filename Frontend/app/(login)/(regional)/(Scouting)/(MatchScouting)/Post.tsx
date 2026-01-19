@@ -32,74 +32,57 @@ const Post = () => {
 
 
 
+  const [driverRating, setDriverRating] = useState<number>(3);
   const pan = useRef(new Animated.Value(0)).current;
-  const valueRef = useRef(50);
-  const min = 0;
-  const max = 100;
   const screenWidth = Dimensions.get('window').width;
-  const trackPadding = 20;
   const trackWidth = screenWidth * 0.8;
-  const tickCount = 5;
-  const tickSpacing = (trackWidth) / (tickCount-1);
+  const ratings = [1, 2, 3, 4, 5];
+  const tickSpacing = trackWidth / (ratings.length - 1);
  
   const panResponder = PanResponder.create({
       onMoveShouldSetPanResponder: () => true,
       onPanResponderMove: (e, gestureState) => {
-          let newX = gestureState.dx + pan._value;
-          if (newX < 0) newX = 0;
-          if (newX > trackWidth) newX = trackWidth;
-     
-          // Move smoothly without snapping during drag
-          pan.setValue(newX);
-         
-          const calculatedRating = Math.round((newX / trackWidth) * 9) + 1;
-          valueRef.current = calculatedRating;
-          setDriverRating(calculatedRating);
+          const totalDrag = gestureState.dx + pan._value;
+          const clampedX = Math.max(0, Math.min(totalDrag, trackWidth));
+          
+          // Find nearest rating based on finger position
+          const ratingIndex = Math.round(clampedX / tickSpacing);
+          const snappedX = ratingIndex * tickSpacing;
+          const rating = ratings[Math.min(ratingIndex, ratings.length - 1)];
+          
+          pan.setValue(snappedX);
+          setDriverRating(rating);
         },
       onPanResponderRelease: () => {
-          // Snap to nearest tick only on release
-          const nearestTick = Math.round(pan._value / tickSpacing) * tickSpacing;
-          Animated.spring(pan, {
-              toValue: nearestTick,
-              useNativeDriver: false,
-              tension: 100,
-              friction: 10,
-          }).start();
-         
-          const calculatedRating = Math.round((nearestTick / trackWidth) * 9) + 1;
-          valueRef.current = calculatedRating;
-          setDriverRating(calculatedRating);
+          // Finalize position
+          const finalX = pan._value;
+          const ratingIndex = Math.round(finalX / tickSpacing);
+          const rating = ratings[Math.min(ratingIndex, ratings.length - 1)];
+          setDriverRating(rating);
         },
   });
 
 
   // Function to handle clicking on a specific rating
   const handleRatingPress = (rating: number) => {
-    const targetPosition = ((rating - 1) / 9) * trackWidth;
-    Animated.spring(pan, {
-      toValue: targetPosition,
-      useNativeDriver: false,
-      tension: 75,
-      friction: 10,
-    }).start();
+    const ratingIndex = ratings.indexOf(rating);
+    const targetPosition = ratingIndex * tickSpacing;
+    pan.setValue(targetPosition);
     setDriverRating(rating);
-    valueRef.current = rating;
   };
  
   const renderTicks = () => {
-      return Array.from({ length: tickCount }).map((_, index) => {
-          return (
-              <View
-                  key={index}
-                  style={[
-                      styles.tick,
-                      {
-                          left: `${(index / (tickCount - 1)) * 100}%`,
-                      },
-                  ]}
-              />
-          );
-      });
+      return ratings.map((_, index) => (
+          <View
+              key={index}
+              style={[
+                  styles.tick,
+                  {
+                      left: `${(index / (ratings.length - 1)) * 100}%`,
+                  },
+              ]}
+          />
+      ));
   };
 
 
@@ -108,7 +91,6 @@ const Post = () => {
   const [noshow, set_noshow] = useState<boolean>(false);
   const [defense, set_defense] = useState<boolean>(false);
   const [malfunction, set_malfunction] = useState<boolean>(false);
-  const [driverRating, setDriverRating] = useState<number>(5);
 
 
   const handleSubmit = async () => {
@@ -175,13 +157,28 @@ const Post = () => {
             />
         </View>
 
+        <View style={styles.ratingDisplay}>
+          <Text style={styles.ratingValue}>{driverRating}</Text>
+        </View>
 
         <View style={styles.numberContainer}>
-          <Text style={styles.text}>1</Text>
-          <Text style={styles.text}>2</Text>
-          <Text style={styles.text}>3</Text>
-          <Text style={styles.text}>4</Text>
-          <Text style={styles.text}>5</Text>
+          {ratings.map((rating) => (
+            <Pressable
+              key={rating}
+              onPress={() => handleRatingPress(rating)}
+              style={[
+                styles.ratingButton,
+                driverRating === rating && styles.ratingButtonActive
+              ]}
+            >
+              <Text style={[
+                styles.ratingButtonText,
+                driverRating === rating && styles.ratingButtonTextActive
+              ]}>
+                {rating}
+              </Text>
+            </Pressable>
+          ))}
         </View>
       </View>
      
@@ -316,7 +313,38 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     width: '95%',
-    marginTop: 5,
+    marginTop: 15,
+    gap: 8,
+  },
+  ratingButton: {
+    flex: 1,
+    height: 40,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#d3d3d3",
+    borderRadius: 8,
+  },
+  ratingButtonActive: {
+    backgroundColor: "#0071BC",
+  },
+  ratingButtonText: {
+    fontFamily: "InterBold",
+    fontSize: 16,
+    color: "#666",
+  },
+  ratingButtonTextActive: {
+    color: "#fff",
+  },
+  ratingDisplay: {
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 15,
+    marginBottom: 5,
+  },
+  ratingValue: {
+    fontFamily: "InterBold",
+    fontSize: 36,
+    color: "#0071BC",
   },
   text: {
     fontFamily: "InterBold",
