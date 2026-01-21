@@ -6,6 +6,11 @@ import { underDampedSpringCalculations } from "react-native-reanimated/lib/types
 import { time } from "console";
 import { start } from "repl";
 import { robotApiService } from "@/data/processing";
+import { supabase } from '@/lib/supabase';
+import { useScoutingReport } from '../../../../_ScoutingReportContext';
+// Or, if the file is named differently, adjust accordingly:
+// import { useScoutingReport } from '../../scoutingReportContext';
+// If the file does not exist, create it at the expected path.
 import ProgressBar from '../../../../../components/ProgressBar'
 import { stringify } from "querystring";
 
@@ -14,6 +19,7 @@ import { stringify } from "querystring";
 
 const Auto = () => {
     const router = useRouter();
+    const { scoutingReport } = useScoutingReport();
     const {team} = useGlobalSearchParams<{ team:string } > ();
     //regional string needs formatting to match backend naming scheme.
     const {regional} = useGlobalSearchParams<{ regional:string } > ();
@@ -39,7 +45,7 @@ const Auto = () => {
     const [counts, setCounts] = useState<{ [key: string]: number }>({
         FuelScored: 0,
         FuelPassed: 0,
-        Leve1: 0,
+        Level: 0,
         Fail: 0
     });
 
@@ -433,16 +439,39 @@ const Auto = () => {
 
             <Pressable
                 style={styles.buttonSubmit}
-                onPress={() => {
+                onPress={async () => {
                     // Create your team match object
-                    const team_match_auto: TeamMatchAuto = {
-                        team_num: Number(team),
-                        match_num: Number(match),
-                        regional: regional,
-                        algae: climb,
-                        coral: fuel,
-                    }
+                    // const team_match_auto: TeamMatchAuto = {
+                    //     auto_fuel_scored: counts.FuelScored > 0,
+                    //     auto_fuel_passed: counts.FuelPassed > 0,
+                    //     auto_climb_level1: counts.Level1 === 1,
+                    //     auto_climb_failed: counts.Fail === 1,
+                    // };
 
+                    // Insert auto data into Supabase
+                    try {
+                        const { data, error } = await supabase
+                            .from('scouting_reports')
+                            .insert({
+                                ...scoutingReport,
+                                report_type: 'auto',
+                                auto_fuel_scored: counts.FuelScored,
+                                auto_fuel_passed: counts.FuelPassed,
+                                auto_climb_level1: counts.Level1 || 0,
+                                auto_climb_fail: counts.Fail || 0,
+                            })
+                            .select()
+                            .single();
+                        if (error) {
+                            console.error('Error submitting auto report:', error);
+                            // Optionally show error to user
+                            return;
+                        }
+                        // Optionally show success to user
+                    } catch (err) {
+                        console.error('Failed to submit auto report:', err);
+                        return;
+                    }
 
                     // Navigate to Tele page with Expo Router
                     router.push({
