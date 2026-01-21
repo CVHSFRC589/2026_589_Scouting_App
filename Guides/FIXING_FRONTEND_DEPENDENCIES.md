@@ -139,9 +139,11 @@ Change these three lines:
 
 | Before | After |
 |--------|-------|
-| `"@types/react": "~18.3.12"` | `"@types/react": "~19.1.0"` |
-| `"@types/react-dom": "^18.3.5"` | `"@types/react-dom": "~19.1.0"` |
+| `"@types/react": "~18.3.12"` | `"@types/react": "^19.1.0"` |
+| `"@types/react-dom": "^18.3.5"` | `"@types/react-dom": "^19.1.0"` |
 | `"react-test-renderer": "18.2.0"` | `"react-test-renderer": "19.1.0"` |
+
+> **Note**: We use `^` (caret) for both `@types/react` and `@types/react-dom` so npm can resolve them to compatible versions (e.g., both at 19.2.x). Using `~` (tilde) would restrict updates too much and cause conflicts.
 
 ### Step 4: Your Updated devDependencies
 
@@ -152,8 +154,8 @@ After changes, it should look like:
     "@babel/core": "^7.20.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.10.10",
-    "@types/react": "~19.1.0",         // ✓ Updated
-    "@types/react-dom": "~19.1.0",     // ✓ Updated
+    "@types/react": "^19.1.0",         // ✓ Updated (note the ^)
+    "@types/react-dom": "^19.1.0",     // ✓ Updated (note the ^)
     "@types/react-native": "^0.73.0",
     "@types/react-test-renderer": "^18.0.7",
     "expo-cli": "^6.3.12",
@@ -169,8 +171,8 @@ After changes, it should look like:
 
 Before saving, double-check that you changed ALL THREE lines:
 
-- [ ] `@types/react` changed from `~18.3.12` to `~19.1.0`
-- [ ] `@types/react-dom` changed from `^18.3.5` to `~19.1.0`
+- [ ] `@types/react` changed from `~18.3.12` to `^19.1.0` (note: use `^` not `~`)
+- [ ] `@types/react-dom` changed from `^18.3.5` to `^19.1.0`
 - [ ] `react-test-renderer` changed from `18.2.0` to `19.1.0`
 
 ### Step 6: Save and Install
@@ -357,9 +359,9 @@ npm install
 
 **Cause 1**: You didn't change all three packages.
 
-**Fix**: Go back to Section 5 and verify you changed ALL THREE:
-- `@types/react` → `~19.1.0`
-- `@types/react-dom` → `~19.1.0`
+**Fix**: Go back to Section 5 and verify you changed ALL THREE with correct specifiers:
+- `@types/react` → `^19.1.0` (use `^` not `~`)
+- `@types/react-dom` → `^19.1.0`
 - `react-test-renderer` → `19.1.0`
 
 **Cause 2**: npm cache may have stale data.
