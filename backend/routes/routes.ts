@@ -5,6 +5,7 @@ import homeRouter from "./home/home";
 import matchRouter from "./matches/matches";
 import teamRouter from "./teams/teams";
 import alliancesRouter from "./alliances/alliances";
+import leaderboardRouter from "./leaderboard/leaderboard";
 
 const router = express.Router();
 
@@ -13,5 +14,6 @@ router.use("/home", homeRouter);
 router.use("/matches", matchRouter);
 router.use("/teams", teamRouter);
 router.use("/alliances", alliancesRouter);
+router.use("/leaderboard", leaderboardRouter);
 
 export default router;
