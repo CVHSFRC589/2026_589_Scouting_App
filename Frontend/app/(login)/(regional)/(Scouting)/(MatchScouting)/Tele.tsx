@@ -8,6 +8,8 @@ import { start } from "repl";
 import { robotApiService } from "@/data/processing";
 import ProgressBar from '../../../../../components/ProgressBar'
 import { stringify } from "querystring";
+import { useScoutingReport } from '../../../../_ScoutingReportContext';
+import { supabase } from "@/lib/supabase";
 
 
 
@@ -18,6 +20,7 @@ const Tele = () => {
     //regional string needs formatting to match backend naming scheme.
     const {regional} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
+    const { scoutingReport, setScoutingReport } = useScoutingReport();
    
     const [isToggled, setIsToggled] = useState(false);
     const toggle = () => {
@@ -73,7 +76,7 @@ const Tele = () => {
     const addClimb = (timedelta: string, where_scored: string) => {
         const climb_data: Fuel = {
             team_num: Number(team),
-            match_num: Number(match),
+            match_number: Number(match),
             regional: regional,
             where_scored: where_scored,
             made: true,
@@ -89,7 +92,7 @@ const Tele = () => {
     const addFuel = (timedelta: string, level: number) => {
         const fuel_data: Climb = {
             team_num: Number(team),
-            match_num: Number(match),
+            match_number: Number(match),
             regional: regional,
             level: level,
             made: true,
@@ -558,15 +561,18 @@ const Tele = () => {
             <Pressable
                 style={styles.buttonSubmit}
                 onPress={() => {
-                    // Create your team match object
-                    const team_match_auto: TeamMatchAuto = {
-                        team_num: Number(team),
-                        match_num: Number(match),
-                        regional: regional,
-                    }
-
-
-                    // Navigate to next page with Expo Router
+                    setScoutingReport(prev => ({
+                        ...prev,
+                        tele_fuel_scored: counts.FuelScored,
+                        tele_fuel_passed: counts.FuelPassed,
+                        tele_climb_level1: counts.Level1 > 0,
+                        tele_climb_level2: counts.Level2 > 0,
+                        tele_climb_level3: counts.Level3 > 0,
+                        tele_climb_fail1: counts.Fail1 > 0,
+                        tele_climb_fail2: counts.Fail2 > 0,
+                        tele_climb_fail3: counts.Fail3 > 0,
+                    }));
+                    // Only navigate to Post page, do not submit to Supabase here
                     router.push({
                         pathname: './Post',
                         params: {

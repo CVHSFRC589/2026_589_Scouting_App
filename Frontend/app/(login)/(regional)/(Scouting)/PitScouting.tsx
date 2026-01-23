@@ -6,8 +6,12 @@ import { useFonts } from "expo-font";
 import { robotApiService } from "@/data/processing";
 import AppCache from "@/data/cache";
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
+// Update the path below to the correct location of _ScoutingReportContext
+import { useScoutingReport } from '../../../_ScoutingReportContext';
+
 
 const PitScouting = () => {
+    const { scoutingReport, setScoutingReport } = useScoutingReport();
 
     const [facing, setFacing] = useState<CameraType>('back');
     const [permission, requestPermission] = useCameraPermissions();
@@ -300,30 +304,67 @@ if(!fontLoaded){
                                </View>
 
             
-            <Pressable style={styles.buttonSubmit} onPress={async () => 
-                {
-                    let team_num = Number(team)
-                    // let pitData: RobotPitData = {
-                    //     team_num: team_num,
-                    //     regional: regional, 
-                    //     vision_sys: vision,
-                    //     drive_train: driveTrain,
-                    //     ground_intake: ground_intake,
-                    //     source_intake: source_intake,
-                    //     L1_scoring: L1,
-                    //     L2_scoring: L2,
-                    //     L3_scoring: L3,
-                    //     L4_scoring: L4,
-                    //     remove: algae_removed,
-                    //     processor: algae_processor,
-                    //     net: false,
-                    //     climb_deep: climb_deep,
-                    //     climb_shallow: climb_shallow,
-                    //     comments: comments
-                    // }
-                    await robotApiService.updatePitData(team_num, pitData)
-                    router.push("/(login)/home")
-                }}>
+            <Pressable style={styles.buttonSubmit} onPress={async () => {
+                setScoutingReport((prev: any) => ({
+                    ...prev,
+                    team_number: Number(team),
+                    regional_code: regional,
+                    vision_system: vision,
+                    drivetrain_type: driveTrain,
+                    fuel_capacity: fuelCapacity,
+                    ground_intake: ground_intake,
+                    outpost_intake: outpost_intake,
+                    pit_climb_l1: L1,
+                    pit_climb_l2: L2,
+                    pit_climb_l3: L3,
+                    pit_no_climb: no_climb,
+                    can_bump: bump,
+                    can_trench: trench,
+                    pit_comments: comments,
+                    robot_photo_url: photo || '',
+                    report_type: 'pit',
+                    submitted_at: new Date().toISOString(),
+                    driver_rating: 1, // Default value for pit scouting
+                }));
+                try {
+                    const { supabase } = await import("@/lib/supabase");
+                    const { data, error } = await supabase
+                        .from('scouting_reports')
+                        .insert({
+                            ...scoutingReport,
+                            team_number: Number(team),
+                            regional_code: regional,
+                            vision_system: vision,
+                            drivetrain_type: driveTrain,
+                            fuel_capacity: fuelCapacity,
+                            ground_intake: ground_intake,
+                            outpost_intake: outpost_intake,
+                            pit_climb_l1: L1,
+                            pit_climb_l2: L2,
+                            pit_climb_l3: L3,
+                            pit_no_climb: no_climb,
+                            can_bump: bump,
+                            can_trench: trench,
+                            pit_comments: comments,
+                            robot_photo_url: photo || '',
+                            report_type: 'pit',
+                            submitted_at: new Date().toISOString(),
+                            driver_rating: 1, // Default value for pit scouting
+                        })
+                        .select()
+                        .single();
+                    if (error) {
+                        console.error('Error submitting pit report:', error);
+                        alert('Submission Error: ' + error.message);
+                        return;
+                    }
+                    alert('Pit report submitted to Supabase!');
+                    router.push("/(login)/home");
+                } catch (err) {
+                    console.error('Failed to submit pit report:', err);
+                    alert('Submission Error: Failed to submit report.');
+                }
+            }}>
                 <Text style={styles.algaeCountButtonText}>Submit</Text>
             </Pressable>
         {/* </View> */}

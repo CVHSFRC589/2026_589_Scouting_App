@@ -47,4 +47,4 @@ export async function checkConnection(): Promise<boolean> {
         console.error('Failed to connect to Supabase:', err);
         return false;
     }
-}c d\
+}
