@@ -52,9 +52,7 @@ A **peer dependency** is when a package says "I need you to also have package X 
 
 ## 3. The Errors You'll See
 
-When running `npm install` for the first time, you'll see errors like this:
-
-### Error 1: react-test-renderer Conflict
+When running `npm install` for the first time, you'll see an error like this:
 
 ```
 npm error ERESOLVE unable to resolve dependency tree
@@ -70,21 +68,13 @@ npm error peer react@"^18.2.0" from react-test-renderer@18.2.0
 
 **Translation**: The `react-test-renderer` package at version 18.2.0 requires React 18, but our project uses React 19.
 
-### Error 2: @types/react Conflict
+There are actually **three related packages** that all need to be updated together. You might only see one error message, but all three must be fixed at the same time:
 
-After fixing the first error, you may see:
+1. `react-test-renderer` - expects React 18
+2. `@types/react` - TypeScript types for React 18
+3. `@types/react-dom` - TypeScript types for React DOM 18
 
-```
-npm error ERESOLVE could not resolve
-npm error
-npm error While resolving: react-native@0.81.4
-npm error Found: @types/react@18.3.27
-npm error
-npm error Could not resolve dependency:
-npm error peerOptional @types/react@"^19.1.0" from react-native@0.81.4
-```
-
-**Translation**: React Native 0.81.4 expects TypeScript types for React 19, but `package.json` specifies React 18 types.
+> **⚠️ Important**: You must fix ALL THREE packages before running `npm install` again. Fixing just one will cause a different error to appear.
 
 ---
 
@@ -110,6 +100,10 @@ When YOU clone the repo fresh, npm tries to install everything from scratch and 
 ---
 
 ## 5. Fixing Peer Dependency Conflicts
+
+> **⚠️ IMPORTANT: Make ALL THREE changes below BEFORE running `npm install`!**
+>
+> If you only change one or two packages, you'll get a different error. All three must be updated together.
 
 You need to update three packages in `Frontend/package.json` to match React 19.
 
@@ -145,9 +139,11 @@ Change these three lines:
 
 | Before | After |
 |--------|-------|
-| `"@types/react": "~18.3.12"` | `"@types/react": "~19.1.0"` |
-| `"@types/react-dom": "^18.3.5"` | `"@types/react-dom": "~19.1.0"` |
+| `"@types/react": "~18.3.12"` | `"@types/react": "^19.1.0"` |
+| `"@types/react-dom": "^18.3.5"` | `"@types/react-dom": "^19.1.0"` |
 | `"react-test-renderer": "18.2.0"` | `"react-test-renderer": "19.1.0"` |
+
+> **Note**: We use `^` (caret) for both `@types/react` and `@types/react-dom` so npm can resolve them to compatible versions (e.g., both at 19.2.x). Using `~` (tilde) would restrict updates too much and cause conflicts.
 
 ### Step 4: Your Updated devDependencies
 
@@ -158,8 +154,8 @@ After changes, it should look like:
     "@babel/core": "^7.20.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.10.10",
-    "@types/react": "~19.1.0",         // ✓ Updated
-    "@types/react-dom": "~19.1.0",     // ✓ Updated
+    "@types/react": "^19.1.0",         // ✓ Updated (note the ^)
+    "@types/react-dom": "^19.1.0",     // ✓ Updated (note the ^)
     "@types/react-native": "^0.73.0",
     "@types/react-test-renderer": "^18.0.7",
     "expo-cli": "^6.3.12",
@@ -171,7 +167,15 @@ After changes, it should look like:
 }
 ```
 
-### Step 5: Save and Install
+### Step 5: Verify All Three Changes
+
+Before saving, double-check that you changed ALL THREE lines:
+
+- [ ] `@types/react` changed from `~18.3.12` to `^19.1.0` (note: use `^` not `~`)
+- [ ] `@types/react-dom` changed from `^18.3.5` to `^19.1.0`
+- [ ] `react-test-renderer` changed from `18.2.0` to `19.1.0`
+
+### Step 6: Save and Install
 
 Save the file and run:
 
@@ -353,7 +357,14 @@ npm install
 
 ### Still Getting Peer Dependency Errors
 
-**Cause**: npm cache may have stale data.
+**Cause 1**: You didn't change all three packages.
+
+**Fix**: Go back to Section 5 and verify you changed ALL THREE with correct specifiers:
+- `@types/react` → `^19.1.0` (use `^` not `~`)
+- `@types/react-dom` → `^19.1.0`
+- `react-test-renderer` → `19.1.0`
+
+**Cause 2**: npm cache may have stale data.
 
 **Fix**:
 ```bash

@@ -33,7 +33,6 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.2.1",
     "nodemon": "^3.1.11",
-    "supabase-js": "^1.0.4",
     "tsc": "^2.0.4",
     "typescript": "^5.9.3"
   },
