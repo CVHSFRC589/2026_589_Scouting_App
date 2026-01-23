@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert } from "react-native";
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
+import { useScoutingReport } from '../../../../_ScoutingReportContext';
 
 
 
@@ -12,7 +13,7 @@ import { robotApiService } from "@/data/processing";
 const Post = () => {
   const params = useLocalSearchParams<{
     team_num: string;
-    match_num: string;
+    match_number: string;
     regional: string;
   }>();
 
@@ -91,46 +92,47 @@ const Post = () => {
   const [noshow, set_noshow] = useState<boolean>(false);
   const [defense, set_defense] = useState<boolean>(false);
   const [malfunction, set_malfunction] = useState<boolean>(false);
+  const { scoutingReport, setScoutingReport } = useScoutingReport();
 
 
   const handleSubmit = async () => {
-    if (isSubmitting) return;
     setIsSubmitting(true);
+    // Update context with Post data
+    const updatedReport = {
+        ...scoutingReport,
+        driver_rating: driverRating,
+        was_disabled: disabled,
+        was_no_show: noshow,
+        played_defense: defense,
+        had_malfunction: malfunction,
+        match_comments: text,
+        submitted_at: new Date().toISOString(),
+    };
 
+    setScoutingReport(updatedReport);
 
     try {
-      // Log the data instead of submitting to API (for testing)
-      const postGameData = {
-        team_num: params.team_num ? parseInt(params.team_num) : 0,
-        match_num: params.match_num ? parseInt(params.match_num) : 0,
-        regional: params.regional || 'test',
-        driverRating: driverRating,
-        disabled: disabled,
-        defence: defense,
-        malfunction: malfunction,
-        noShow: noshow,
-        comments: text,
-      };
-
-
-      console.log('Post-Game Data:', postGameData);
-
-
-      // Simulate successful submission
-      Alert.alert('Success', 'Post-game data logged successfully (API not connected)');
-     
-      // Navigate back to home
+      // Import supabase client
+      const { supabase } = await import("@/lib/supabase");
+      const { data, error } = await supabase
+        .from('scouting_reports')
+        .insert(updatedReport)
+        .select()
+        .single();
+      if (error) {
+        console.error('Error submitting scouting report:', error);
+        Alert.alert('Submission Error', error.message);
+        setIsSubmitting(false);
+        return;
+      }
+      Alert.alert('Success', 'Report submitted to Supabase!');
       router.push("/(login)/home");
-    } catch (error) {
-      Alert.alert(
-        'Error',
-        'Something went wrong. Please try again.',
-        [{ text: 'OK' }]
-      );
-    } finally {
+    } catch (err) {
+      console.error('Failed to submit scouting report:', err);
+      Alert.alert('Submission Error', 'Failed to submit report.');
       setIsSubmitting(false);
     }
-  };
+};
 
 
   return (

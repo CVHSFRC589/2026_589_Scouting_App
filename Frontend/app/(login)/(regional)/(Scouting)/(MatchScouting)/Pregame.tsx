@@ -5,6 +5,7 @@ import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TouchableOpa
 import { useFonts } from 'expo-font';
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
+import { useScoutingReport } from '../../../../_ScoutingReportContext';
 
 
 let aws_url = "ec2-18-220-35-32.us-east-2.compute.amazonaws.com"
@@ -26,8 +27,7 @@ const Pregame = () => {
     const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
    
     const [auto_starting_position, setAutoStartingPosition] = useState<number | null>(null);
-
-
+    const { scoutingReport, setScoutingReport } = useScoutingReport();    
     interface RobotOption {
         value: string;
         label: string;
@@ -207,11 +207,10 @@ const Pregame = () => {
 
 
             <View style={styles.buttonContainer}>
-                <Pressable style={styles.button} onPress={() => nextButton(selectedTeam, selectedMatch, auto_starting_position, false)}>
+                <Pressable style={styles.button} onPress={() => nextButton(selectedTeam, selectedMatch, auto_starting_position, false, setScoutingReport, router)}>
                     <Text style={styles.buttonText}>Next</Text>
                 </Pressable>
-               
-                <Pressable style={styles.skipButton} onPress={() => nextButton(null, null, null, true)}>
+                <Pressable style={styles.skipButton} onPress={() => nextButton(null, null, null, true, setScoutingReport, router)}>
                     <Text style={styles.skipButtonText}>Skip</Text>
                 </Pressable>
             </View>
@@ -221,39 +220,61 @@ const Pregame = () => {
 };
 
 
-async function nextButton(team_num: number | null, match_num: number | null, auto_starting_position: number | null, skipValidation: boolean = false) {
+async function nextButton(
+    team_num: number | null,
+    match_number: number | null,
+    auto_starting_position: number | null,
+    skipValidation: boolean = false,
+    setScoutingReport: any,
+    router: any
+) {
     const formatted_regional = "ph"; // Hardcoded to Hueneme
-   
+
     console.log("Selected Team: " + team_num);
-    console.log("Selected Match: " + match_num);
+    console.log("Selected Match: " + match_number);
     console.log("Selected Regional: " + formatted_regional);
     console.log("Starting Position: " + auto_starting_position);
-   
-    if (!skipValidation && (team_num == null || match_num == null || auto_starting_position == null)) {
-        alert("Please fill out all fields")
+
+    if (!skipValidation && (team_num == null || match_number == null || auto_starting_position == null)) {
+        alert("Please fill out all fields");
+        return;
     }
-    else {
-        // Use fake data if skipping
-        const finalTeamNum = team_num ?? 589;
-        const finalMatchNum = match_num ?? 1;
-        const finalStartingPos = auto_starting_position ?? 0;
-       
-        let teamMatch: TeamMatchPregame = {
-            team_num: finalTeamNum,
-            match_num: finalMatchNum,
-            regional: formatted_regional!,
-            auto_starting_position: finalStartingPos
-        }
 
+    // Use fake data if skipping
+    const finalTeamNum = team_num ?? 589;
+    const finalMatchNum = match_number ?? 1;
+    const finalStartingPos = auto_starting_position ?? 0;
 
-        console.log("Sending data to server: ", teamMatch);
+    // let teamMatch: TeamMatchPregame = {
+    //     team_num: finalTeamNum,
+    //     match_number: finalMatchNum,
+    //     regional: formatted_regional!,
+    //     auto_starting_position: finalStartingPos
+    // };
 
+    // console.log("Sending data to server: ", teamMatch);
 
-        if (!skipValidation) {
-            await robotApiService.sendPregameData(teamMatch)
-        }
-        router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${formatted_regional}&match=${finalMatchNum.toString()}`);
-    }
+    // if (!skipValidation) {
+    //     await robotApiService.sendPregameData(teamMatch);
+    // }
+
+    // Map numeric starting position to string
+    let startingPositionStr = '';
+    if (auto_starting_position === 0) startingPositionStr = 'outpost';
+    else if (auto_starting_position === 50) startingPositionStr = 'tower';
+    else if (auto_starting_position === 100) startingPositionStr = 'depot';
+
+    setScoutingReport((prev: any) => ({
+        ...prev,
+        team_number: finalTeamNum,
+        regional_code: formatted_regional,
+        match_number: finalMatchNum,
+        starting_position: startingPositionStr,
+        report_type: 'match',  // This is a match scouting report
+    }));
+
+    // Always navigate to Auto page
+    router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${formatted_regional}&match=${finalMatchNum.toString()}`);
 }
 
 
