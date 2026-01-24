@@ -86,15 +86,34 @@ const Pregame = () => {
     };
 
 
-    // Add fake team 589 for development
-    const fakeTeam: RobotOption = {
-        value: '589',
-        label: 'Team 589 (Dev)'
-    };
+
+    // Add fake teams for development
+    const fakeTeams: RobotOption[] = [
+        {
+            value: '589',
+            label: 'Team 589 (Dev)'
+        },
+        {
+            value: '1',
+            label: 'Scoring, L1' // fuel scoring, l1
+        },
+        {
+            value: '2',
+            label: 'Passing, L2' // fuel passing, l2
+        },
+        {
+            value: '3',
+            label: 'Scoring & Passing, L3' // scoring and passing, l3
+        },
+        {
+            value: '4',
+            label: 'Scoring & Passing, L1 & L2 & L3' // any
+        }
+    ];
 
 
     const filteredRobots: RobotOption[] = [
-        fakeTeam,
+        ...fakeTeams,
         ...robots
             .filter(robot =>
                 robot.team_num.toString().includes(searchQuery.toLowerCase())

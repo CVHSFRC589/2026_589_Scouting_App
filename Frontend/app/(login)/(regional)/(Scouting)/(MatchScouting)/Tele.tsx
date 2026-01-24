@@ -406,19 +406,19 @@ const Tele = () => {
                
                 {/* All buttons on the right */}
                 <View style={styles.climbButtonsContainer}>
-                    {/* Level 1 Row */}
+                    {/* Level 3 Row (now at the top) */}
                     <View style={styles.climbButtonRow}>
                         <Pressable
                             style={[
                                 styles.climbButton,
-                                counts.Level1 === 1 && styles.selectedClimbButton
+                                counts.Level3 === 1 && styles.selectedClimbButton
                             ]}
                             onPress={() => {
                                 setCounts(prev => ({
                                     ...prev,
-                                    Level1: prev.Level1 === 1 ? 0 : 1,
+                                    Level3: prev.Level3 === 1 ? 0 : 1,
+                                    Level1: 0,
                                     Level2: 0,
-                                    Level3: 0,
                                     Fail1: 0,
                                     Fail2: 0,
                                     Fail3: 0,
@@ -428,19 +428,19 @@ const Tele = () => {
                         >
                             <Text style={[
                                 styles.climbButtonText,
-                                counts.Level1 === 1 && styles.selectedClimbButtonText
-                            ]}>Level 1</Text>
+                                counts.Level3 === 1 && styles.selectedClimbButtonText
+                            ]}>Level 3</Text>
                         </Pressable>
                        
                         <Pressable
                             style={[
                                 styles.climbButton,
-                                counts.Fail1 === 1 && styles.selectedClimbButton
+                                counts.Fail3 === 1 && styles.selectedClimbButton
                             ]}
                             onPress={() => {
                                 setCounts(prev => ({
                                     ...prev,
-                                    Fail1: prev.Fail1 === 1 ? 0 : 1,
+                                    Fail3: prev.Fail3 === 1 ? 0 : 1,
                                     Level1: 0,
                                     Level2: 0,
                                     Level3: 0
@@ -450,13 +450,12 @@ const Tele = () => {
                         >
                             <Text style={[
                                 styles.climbButtonText,
-                                counts.Fail1 === 1 && styles.selectedClimbButtonText
+                                counts.Fail3 === 1 && styles.selectedClimbButtonText
                             ]}>Fail</Text>
                         </Pressable>
                     </View>
 
-
-                    {/* Level 2 Row */}
+                    {/* Level 2 Row (unchanged) */}
                     <View style={styles.climbButtonRow}>
                         <Pressable
                             style={[
@@ -505,20 +504,19 @@ const Tele = () => {
                         </Pressable>
                     </View>
 
-
-                    {/* Level 3 Row */}
+                    {/* Level 1 Row (now at the bottom) */}
                     <View style={styles.climbButtonRow}>
                         <Pressable
                             style={[
                                 styles.climbButton,
-                                counts.Level3 === 1 && styles.selectedClimbButton
+                                counts.Level1 === 1 && styles.selectedClimbButton
                             ]}
                             onPress={() => {
                                 setCounts(prev => ({
                                     ...prev,
-                                    Level3: prev.Level3 === 1 ? 0 : 1,
-                                    Level1: 0,
+                                    Level1: prev.Level1 === 1 ? 0 : 1,
                                     Level2: 0,
+                                    Level3: 0,
                                     Fail1: 0,
                                     Fail2: 0,
                                     Fail3: 0,
@@ -528,19 +526,19 @@ const Tele = () => {
                         >
                             <Text style={[
                                 styles.climbButtonText,
-                                counts.Level3 === 1 && styles.selectedClimbButtonText
-                            ]}>Level 3</Text>
+                                counts.Level1 === 1 && styles.selectedClimbButtonText
+                            ]}>Level 1</Text>
                         </Pressable>
                        
                         <Pressable
                             style={[
                                 styles.climbButton,
-                                counts.Fail3 === 1 && styles.selectedClimbButton
+                                counts.Fail1 === 1 && styles.selectedClimbButton
                             ]}
                             onPress={() => {
                                 setCounts(prev => ({
                                     ...prev,
-                                    Fail3: prev.Fail3 === 1 ? 0 : 1,
+                                    Fail1: prev.Fail1 === 1 ? 0 : 1,
                                     Level1: 0,
                                     Level2: 0,
                                     Level3: 0
@@ -550,7 +548,7 @@ const Tele = () => {
                         >
                             <Text style={[
                                 styles.climbButtonText,
-                                counts.Fail3 === 1 && styles.selectedClimbButtonText
+                                counts.Fail1 === 1 && styles.selectedClimbButtonText
                             ]}>Fail</Text>
                         </Pressable>
                     </View>

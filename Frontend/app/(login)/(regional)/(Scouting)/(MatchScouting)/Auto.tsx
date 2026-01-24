@@ -449,45 +449,71 @@ const Auto = () => {
                     // };
 
                     // Insert auto data into Supabase
-                    try {
+                    // try {
                         // Save Auto data to context
-                        setScoutingReport(prev => ({
-                            ...prev,
-                            submitter_username: "test",
-                            report_type: "match", // <-- add this line
-                            auto_fuel_scored: counts.FuelScored,
-                            auto_fuel_passed: counts.FuelPassed,
-                            auto_climb_level1: counts.Level1 > 0,    // Convert count to boolean
-                            auto_climb_fail: counts.Fail > 0,        // Convert count to boolean
-                        }));
+                    //     setScoutingReport(prev => ({
+                    //         ...prev,
+                    //         submitter_username: "test",
+                    //         report_type: "match", // <-- add this line
+                    //         auto_fuel_scored: counts.FuelScored,
+                    //         auto_fuel_passed: counts.FuelPassed,
+                    //         auto_climb_level1: counts.Level1 > 0,    // Convert count to boolean
+                    //         auto_climb_fail: counts.Fail > 0,        // Convert count to boolean
+                    //     }));
 
-                        const { data, error } = await supabase
-                            .from('scouting_reports')
-                            .insert({
-                                submitter_username: "test",
-                                report_type: "match",
-                                auto_fuel_scored: counts.FuelScored,
-                                auto_fuel_passed: counts.FuelPassed,
-                                auto_climb_level1: counts.Level1 > 0,
-                                auto_climb_fail: counts.Fail > 0,
-                                team_number: Number(team),
-                                match_number: Number(match),
-                                regional_code: regional_code,
-                            })
-                            .select()
-                            .single();
-                        if (error) {
-                            console.error('Error submitting auto report:', error);
-                            // Optionally show error to user
-                            return;
-                        }
-                        // Optionally show success to user
-                    } catch (err) {
-                        console.error('Failed to submit auto report:', err);
-                        return;
-                    }
+                    //     const { data, error } = await supabase
+                    //         .from('scouting_reports')
+                    //         .insert({
+                    //             submitter_username: "test",
+                    //             report_type: "match",
+                    //             auto_fuel_scored: counts.FuelScored,
+                    //             auto_fuel_passed: counts.FuelPassed,
+                    //             auto_climb_level1: counts.Level1 > 0,
+                    //             auto_climb_fail: counts.Fail > 0,
+                    //             team_number: Number(team),
+                    //             match_number: Number(match),
+                    //             regional_code: regional_code,
+                    //         })
+                    //         .select()
+                    //         .single();
+                    //     if (error) {
+                    //         console.error('Error submitting auto report:', error);
+                    //         // Optionally show error to user
+                    //         return;
+                    //     }
+                    //     // Optionally show success to user
+                    // } catch (err) {
+                    //     console.error('Failed to submit auto report:', err);
+                    //     return;
+                    // }
 
-                    // Navigate to Tele page with Expo Router
+                    // // Navigate to Tele page with Expo Router
+                    // router.push({
+                    //     pathname: './Tele',
+                    //     params: {
+                    //         submitter_username: "test",
+                    //         report_type: "match",
+                    //         team: team,
+                    //         regional_code: regional_code,
+                    //         match: match,
+                    //         // If you need to pass the auto data, stringify it:
+                    //         // autoData: JSON.stringify(team_match_auto)
+                    //     }
+                    // });
+                    setScoutingReport(prev => ({
+                        ...prev,
+                        submitter_username: "test",
+                        report_type: "match",
+                        auto_fuel_scored: counts.FuelScored,
+                        auto_fuel_passed: counts.FuelPassed,
+                        auto_climb_level1: counts.Level1 > 0,
+                        auto_climb_fail: counts.Fail > 0,
+                        team_number: Number(team),
+                        match_number: Number(match),
+                        regional_code: regional_code,
+                    }));
+
+                    // Navigate to Tele page
                     router.push({
                         pathname: './Tele',
                         params: {
@@ -496,10 +522,9 @@ const Auto = () => {
                             team: team,
                             regional_code: regional_code,
                             match: match,
-                            // If you need to pass the auto data, stringify it:
-                            // autoData: JSON.stringify(team_match_auto)
                         }
                     });
+
                 }}
             >
                 <Text style={styles.climbCountButtonText}>Next</Text>
