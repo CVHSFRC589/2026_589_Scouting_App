@@ -1,0 +1,96 @@
+import { supabase } from '../lib/supabase';
+
+export interface MatchScoutingReport
+{
+    //Required
+    submitter_username: string;
+    report_type: 'match';
+    team_number: number;
+    regional_code: string;
+    match_number: number;
+    alliance: 'red' | 'blue';
+
+    //optional - auto
+    starting_position?: string;
+    auto_fuel_scored?: number;
+    auto_fuel_passed?: number;
+    auto_climb_level1?: boolean;
+    auto_climb_fail?: boolean;
+
+    //optional- tele
+    tele_fuel_scored?: number;
+    tele_fuel_passed?: number;
+    tele_climb_level1?: boolean;
+    tele_climb_level2?: boolean;
+    tele_climb_level3?: boolean;
+    tele_climb_fail1?: boolean;
+    tele_climb_fail2?: boolean;
+    tele_climb_fail3?: boolean;
+
+    //optional - post game
+    driver_rating?: number;
+    was_disabled?: boolean;
+    was_no_show?: boolean;
+    played_Defense?: boolean;
+    had_malfunction?: boolean;
+    match_comments?: string;
+}
+
+//resposne if successful
+export interface SubmissionReceipt
+{
+    id: number;
+    submitted_at: string;
+    team_number: number;
+    match_number: number;
+    regional_code: string;
+}
+
+/**
+ * Submit a match scouting report to Supabase
+ *
+ * @param report - The complete scouting report data
+ * @returns The submission receipt with database ID and timestamp
+ * @throws Error if submission fails
+ */
+export async function submitMatchReport(
+    report: MatchScoutingReport
+): Promise<SubmissionReceipt> {
+
+    if(!report.team_number)
+        throw new Error('Team number is required');
+    if(!report.match_number)
+        throw new Error('Match number is required');
+    if(!report.regional_code)
+        throw new Error('Regional code is required');
+    if(!report.alliance)
+        throw new Error('Alliance (red/blue) is required');
+    if(!report.submitter_username)
+        throw new Error('Submitter username is required');
+
+    //send to supabase
+    const { data, error } = await supabase
+        .from('scouting_reports')
+        .insert({
+                ...report,
+                report_type: 'match',
+            }
+        )
+        .select('id, subitted_at, team_number, match_number, regional_code')
+        .single();
+
+    if(error)
+    {
+        console.error('Supabase insert error:', error);
+        throw new Error('Fialed to subimt report: ${error.message}');
+    }
+
+    return {
+        id: data.id,
+        submitted_at: data.subitted_at,
+        team_number: data.team_number,
+        match_number: data.match_number,
+        regional_code: data.regional_code,
+    };
+}
+

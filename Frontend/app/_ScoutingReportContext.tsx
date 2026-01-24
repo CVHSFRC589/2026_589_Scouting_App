@@ -1,3 +1,4 @@
+import { constants } from 'node:http2';
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 export interface ScoutingReport {
@@ -86,21 +87,93 @@ const defaultScoutingReport: ScoutingReport = {
   // Add more fields as needed
 };
 
-const ScoutingReportContext = createContext<{
-  scoutingReport: ScoutingReport;
-  setScoutingReport: React.Dispatch<React.SetStateAction<ScoutingReport>>;
-}>({
-  scoutingReport: defaultScoutingReport,
-  setScoutingReport: () => {},
-});
+const defaultReport: ScoutingReport = {
+  submitter_username: '',
+  submitted_at: '',
+  report_type: '',
+  team_number: 0,
+  regional_code: '',
+  match_number: 0,
+  alliance: 'Blue',
+  starting_position: '',
+  auto_fuel_scored: 0,
+  auto_fuel_passed: 0,
+  auto_climb_level1: false,
+  auto_climb_fail: false,
+  tele_fuel_scored: 0,
+  tele_fuel_passed: 0,
+  tele_climb_level1: false,
+  tele_climb_level2: false,
+  tele_climb_level3: false,
+  tele_climb_fail1: false,
+  tele_climb_fail2: false,
+  tele_climb_fail3: false,
+  driver_rating: 0,
+  was_disabled: false,
+  was_no_show: false,
+  played_defense: false,
+  had_malfunction: false,
+  match_comments: '',
+  vision_system: '',
+  drivetrain_type: '',
+  fuel_capacity: '',
+  ground_intake: false,
+  outpost_intake: false,
+  pit_climb_l1: false,
+  pit_climb_l2: false,
+  pit_climb_l3: false,
+  pit_no_climb: false,
+  can_bump: false,
+  can_trench: false,
+  pit_comments: '',
+  robot_photo_url: '',
+};
 
-export const useScoutingReport = () => useContext(ScoutingReportContext);
+interface ScoutingreportContextType {
+  scoutingreport: ScoutingReport;
+  setScoutingReport: React.Dispatch<React.SetStateAction<ScoutingReport>>;
+  resetScoutingReport: () => void;
+}
 
 export const ScoutingReportProvider = ({ children }: { children: ReactNode }) => {
-  const [scoutingReport, setScoutingReport] = useState<ScoutingReport>(defaultScoutingReport);
+  const [scoutingReport, setScoutingReport] = useState<ScoutingReport>
+  (defaultReport);
+
+  const resetScoutingReport = () => {
+    setScoutingReport(defaultReport);
+  };
+
   return (
-    <ScoutingReportContext.Provider value={{ scoutingReport, setScoutingReport }}>
+    <ScoutingReportContext.Provider value={{
+      scoutingReport,
+      setScoutingReport,
+      resetScoutingReport,
+    }}>
       {children}
     </ScoutingReportContext.Provider>
   );
 };
+
+const ScoutingReportContext = createContext<{
+  scoutingReport: ScoutingReport;
+  setScoutingReport: React.Dispatch<React.SetStateAction<ScoutingReport>>;
+  resetScoutingReport: () => void;
+}>({
+  scoutingReport: defaultScoutingReport,
+  setScoutingReport: () => {},
+  resetScoutingReport: () => {},
+});
+
+export const useScoutingReport = () => useContext(ScoutingReportContext);
+
+
+//なぜか同じやつがある　一応残しておく
+// export const ScoutingReportProvider = ({ children }: { children: ReactNode }) => {
+//   const [scoutingReport, setScoutingReport] = useState<ScoutingReport>(defaultScoutingReport);
+//   return (
+//     <ScoutingReportContext.Provider value={{ scoutingReport, setScoutingReport }}>
+//       {children}
+//     </ScoutingReportContext.Provider>
+//   );
+// };
+

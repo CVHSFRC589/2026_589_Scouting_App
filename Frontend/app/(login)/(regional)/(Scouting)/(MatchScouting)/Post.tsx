@@ -2,12 +2,11 @@ import { Link, router, useLocalSearchParams, useRouter } from "expo-router";
 import BackButton from "../../../../backButton";
 import { useFonts } from "expo-font";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert } from "react-native";
+import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert, TouchableOpacity, Modal, ActivityIndicator } from "react-native";
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
-
-
-
+import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
+import { useScoutingReport } from '../../../../_ScoutingReportContext';
 
 const Post = () => {
   const params = useLocalSearchParams<{
@@ -29,7 +28,10 @@ const Post = () => {
   const [tagNames, setTagNames] = useState(["Disabled", "No show", "Defense", "Malfunction"]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-
+  //for submission to supabase
+  const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
+  const [showReceipt, setShowReceipt] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
 
   const [driverRating, setDriverRating] = useState<number>(3);
@@ -95,43 +97,61 @@ const Post = () => {
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
+
     setIsSubmitting(true);
+    setSubmitError(null);
 
-
+    const { scoutingReport, setScoutingReport, resetScoutingReport } = useScoutingReport();
     try {
-      // Log the data instead of submitting to API (for testing)
-      const postGameData = {
-        team_num: params.team_num ? parseInt(params.team_num) : 0,
-        match_num: params.match_num ? parseInt(params.match_num) : 0,
-        regional: params.regional || 'test',
-        driverRating: driverRating,
-        disabled: disabled,
-        defence: defense,
-        malfunction: malfunction,
-        noShow: noshow,
-        comments: text,
+      const finalReport = {
+        ...scoutingReport,
+        driver_rating: driverRating,
+        was_disabled: disabled,
+        was_no_show: noshow,
+        played_defense: defense,
+        had_malfunction: malfunction,
+        match_comments: text,
+        report_type: 'match' as const,
+        alliance: scoutingReport.alliance || 'red', //defualt to red if not set
+        submitter_username: 'scout' // todo: get from login context
       };
 
+      //submit to supabase
+      const result = await submitMatchReport(finalReport);
 
-      console.log('Post-Game Data:', postGameData);
+      setReceipt(result);
+      setShowReceipt(true);
+      resetScoutingReport();
+      console.log('Submission successful! Receipt: ', result);
 
+    } catch(error: any) {
+      console.error('Submission failed: ', error);
 
-      // Simulate successful submission
-      Alert.alert('Success', 'Post-game data logged successfully (API not connected)');
-     
-      // Navigate back to home
-      router.push("/(login)/home");
-    } catch (error) {
+      let userMessage = 'An unexpected error occurred. Please try again.';
+
+      if(error.message?.includes('network'))
+        userMessage = 'No internet connection. Please check your connection and try again.';
+      else if(error.message?.includes('duplicate'))
+          userMessage = 'This report may have already been submitted. Check with a mentor.';
+      else if(error.message?.includes('required'))
+        userMessage = error.messsage;
+      else if(error.code == '401' || error.message?.includes('unauthorized'))
+        userMessage = 'Authentication error. Please restart the app or contact a mentor.';
+
+      setSubmitError(error.message || 'Unkown error occurred');
+
       Alert.alert(
-        'Error',
-        'Something went wrong. Please try again.',
-        [{ text: 'OK' }]
+        'Submission Failed',
+        userMessage,
+        [
+          { text: 'Try Again', onPress: () => setSubmitError(null )},
+          { text: 'Go Home', onPress: () => router.push("/(login)/home")}
+        ]
       );
     } finally {
       setIsSubmitting(false);
     }
   };
-
 
   return (
     <ScrollView>
@@ -236,21 +256,67 @@ const Post = () => {
         onChangeText={setText}
       />
 
+      <TouchableOpacity
+        style={[
+          styles.buttonSubmit,
+          isSubmitting && styles.submitButtonDisabled
+        ]}
+        onPress={handleSubmit}
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+         // <Text style={styles.submitButtonText}>Submit Report</Text>
+          <Text style={styles.submitButtonDisabled}>Submit Report</Text>
+        )}
+      </TouchableOpacity>
+      <Modal
+        visible={showReceipt}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => {
+          setShowReceipt(false);
+          router.push("/(login)/home");
+        }}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            {/* Header */}
+            <View style={styles.modalHeader}>
+              <text style={styles.modalTitle}> Report Submitted!</text>
+            </View>
+            {/* Receipt Details */}
+            <View style={styles.receiptDetails}>
+              <Text style={styles.receiptLabel}>confirmation ID:</Text>
+              <Text style={styles.receiptValue}>#{receipt?.id}</Text>
 
-      <View style={{ alignItems: 'center' }}>
-        <Pressable
-          style={[
-            styles.buttonSubmit,
-            isSubmitting && { opacity: 0.7 }
-          ]}
-          onPress={handleSubmit}
-          disabled={isSubmitting}
-        >
-          <Text style={styles.buttonText}>
-            {isSubmitting ? 'Submitting...' : 'Submit'}
-          </Text>
-        </Pressable>
-      </View>
+              <Text style={styles.receiptLabel}>Team:</Text>
+              <Text style={styles.receiptValue}>{receipt?.match_number}</Text>
+
+              <Text style={styles.receiptLabel}>Event:</Text>
+              <Text style={styles.receiptValue}>{receipt?.regional_code}</Text>
+
+              <Text style={styles.receiptLabel}>Submitted:</Text>
+              <Text style={styles.receiptValue}>
+                {receipt?.submitted_at
+                  ? new Date(receipt.submitted_at).toLocaleTimeString()
+                : ''}
+              </Text>
+            </View>
+            {/* Dismiss Button */}
+            <TouchableOpacity
+              style={styles.dismissButton}
+              onPress={() => {
+                setShowReceipt(false);
+                router.push("/(login)/home");
+              }}
+            >
+              <Text style={styles.dismissButtonText}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   </ScrollView>
   );
@@ -419,6 +485,60 @@ const styles = StyleSheet.create({
     fontFamily: 'InterBold',
     fontSize: 15,
     color: '#fff',
+  },
+  submitButtonDisabled: {
+    opacity: 0.6,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+    width: '85%',
+    maxWidth: 400,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  modalHeader: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#22c55e',
+  },
+  receiptDetails: {
+    marginBottom: 20,
+  },
+    receiptLabel: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 12,
+  },
+  receiptValue: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+  },
+  dismissButton: {
+    backgroundColor: '#3b82f6',
+    padding: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  dismissButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '600'
   },
 });
 
