@@ -11,7 +11,7 @@ import { useScoutingReport } from '../../../../_ScoutingReportContext';
 const Post = () => {
   const params = useLocalSearchParams<{
     team_num: string;
-    match_num: string;
+    match_number: string;
     regional: string;
   }>();
 
@@ -93,6 +93,7 @@ const Post = () => {
   const [noshow, set_noshow] = useState<boolean>(false);
   const [defense, set_defense] = useState<boolean>(false);
   const [malfunction, set_malfunction] = useState<boolean>(false);
+  const { scoutingReport, setScoutingReport } = useScoutingReport();
 
 
   const handleSubmit = async () => {

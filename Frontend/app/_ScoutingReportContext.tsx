@@ -8,7 +8,6 @@ export interface ScoutingReport {
   team_number: number;
   regional_code: string;
   match_number: number;
-  alliance: string;
   starting_position: string;
   auto_fuel_scored: number;
   auto_fuel_passed: number;
@@ -45,13 +44,12 @@ export interface ScoutingReport {
 }
 
 const defaultScoutingReport: ScoutingReport = {
-  submitter_username: '',
+  submitter_username: 'test',
   submitted_at: new Date().toISOString(),
   report_type: '',
   team_number: 0,
   regional_code: '',
   match_number: 0,
-  alliance: 'Blue',
   starting_position: '',
   auto_fuel_scored: 0,
   auto_fuel_passed: 0,
