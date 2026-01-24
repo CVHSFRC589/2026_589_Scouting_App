@@ -2,8 +2,32 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import StatsAccordion from './StatsAccordion'; // Import the previously created accordion
 
+interface Team {
+  team_number: number;
+  regional_code: string;
+  has_pit_data: boolean;
+  vision_system: string | null;
+  drivetrain_type: string | null;
+  fuel_capacity: string | null;
+  ground_intake: boolean | null;
+  outpost_intake: boolean | null;
+  can_climb_l1: boolean | null;
+  can_climb_l2: boolean | null;
+  can_climb_l3: boolean | null;
+  can_bump: boolean | null;
+  can_trench: boolean | null;
+  robot_photo_url: string | null;
+  pit_comments: string | null;
+  matches_scouted: number;
+  avg_auto_fuel: number;
+  avg_tele_fuel: number;
+  avg_driver_rating: number;
+  climb_success_rate: number;
+  last_updated: string;
+}
+
 interface LeaderboardProps {
-  sortedStats: RobotStats[];
+  sortedStats: Team[];
   showLeaderboard: boolean;
   isLoading?: boolean;
   error?: string;
@@ -43,25 +67,20 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
   if (!sortedStats || sortedStats.length === 0) {
     return (
       <View style={styles.centerContainer}>
-        <Text style={styles.emptyText}>No robot statistics available</Text>
+        <Text style={styles.emptyText}>No team statistics available</Text>
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      {/* <Text style={styles.title}>Robot Performance Leaderboard</Text> */}
       <ScrollView style={styles.scrollView}>
-        {sortedStats.map((robotStat, index) => (
-          <View key={index} style={styles.rankContainer}>
-            
+        {sortedStats.map((team, index) => (
+          <View key={`${team.team_number}-${team.regional_code}`} style={styles.rankContainer}>
             <View style={styles.accordionContainer}>
-            {/* <View style={styles.rankBadge}> */}
-              {/* <Text style={styles.rankText}>#{index + 1}</Text> */}
-            {/* </View> */}
               <StatsAccordion
-                stats={robotStat}
-                title={` ${robotStat.team_num}`}
+                stats={team}
+                title={`Team ${team.team_number}`}
               />
             </View>
           </View>
@@ -74,8 +93,6 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // backgroundColor: 'pink',
-    // padding: 16,
     width: '120%',
     alignSelf: 'center',
   },
@@ -86,7 +103,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     textAlign: 'center',
   },
-  teamNum:{
+  teamNum: {
     fontSize: 24,
     fontWeight: 'bold',
     color: '#1e293b',
@@ -99,22 +116,7 @@ const styles = StyleSheet.create({
   rankContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    // marginBottom: 12,
   },
-  // rankBadge: {
-  //   width: 40,
-  //   height: 40,
-  //   borderRadius: 20,
-  //   backgroundColor: 'red',
-  //   justifyContent: 'center',
-  //   alignItems: 'center',
-  //   marginRight: 12,
-  // },
-  // rankText: {
-  //   color: '#000',
-  //   fontSize: 16,
-  //   fontWeight: 'bold',
-  // },
   accordionContainer: {
     flex: 1,
   },
