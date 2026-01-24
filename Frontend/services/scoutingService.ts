@@ -8,7 +8,6 @@ export interface MatchScoutingReport
     team_number: number;
     regional_code: string;
     match_number: number;
-    alliance: 'red' | 'blue';
 
     //optional - auto
     starting_position?: string;
@@ -63,8 +62,6 @@ export async function submitMatchReport(
         throw new Error('Match number is required');
     if(!report.regional_code)
         throw new Error('Regional code is required');
-    if(!report.alliance)
-        throw new Error('Alliance (red/blue) is required');
     if(!report.submitter_username)
         throw new Error('Submitter username is required');
 
@@ -74,20 +71,21 @@ export async function submitMatchReport(
         .insert({
                 ...report,
                 report_type: 'match',
+                submitted_at: new Date().toISOString()
             }
         )
-        .select('id, subitted_at, team_number, match_number, regional_code')
+        .select('id, submitted_at, team_number, match_number, regional_code')
         .single();
 
     if(error)
     {
         console.error('Supabase insert error:', error);
-        throw new Error('Fialed to subimt report: ${error.message}');
+        throw new Error(`Failed to submit report: ${error.message}`);
     }
 
     return {
         id: data.id,
-        submitted_at: data.subitted_at,
+        submitted_at: data.submitted_at,
         team_number: data.team_number,
         match_number: data.match_number,
         regional_code: data.regional_code,

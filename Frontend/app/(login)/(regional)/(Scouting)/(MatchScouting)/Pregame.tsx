@@ -95,19 +95,23 @@ const Pregame = () => {
         },
         {
             value: '1',
-            label: 'Scoring, L1' // fuel scoring, l1
+            label: 'Scoring, L1' // fuel scoring, l1, bump, ground
         },
         {
             value: '2',
-            label: 'Passing, L2' // fuel passing, l2
+            label: 'Passing, L2' // fuel passing, l2, trench, outpost
         },
         {
             value: '3',
-            label: 'Scoring & Passing, L3' // scoring and passing, l3
+            label: 'Scoring & Passing, L3' // scoring and passing, l3, trench & bump, ground
         },
         {
             value: '4',
             label: 'Scoring & Passing, L1 & L2 & L3' // any
+        },
+        {
+            value: '5',
+            label: 'None' // none
         }
     ];
 

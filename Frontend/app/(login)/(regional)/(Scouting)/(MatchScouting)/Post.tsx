@@ -102,7 +102,6 @@ const Post = () => {
     setIsSubmitting(true);
     setSubmitError(null);
 
-    const { scoutingReport, setScoutingReport, resetScoutingReport } = useScoutingReport();
     try {
       const finalReport = {
         ...scoutingReport,
@@ -113,7 +112,6 @@ const Post = () => {
         had_malfunction: malfunction,
         match_comments: text,
         report_type: 'match' as const,
-        alliance: scoutingReport.alliance || 'red', //defualt to red if not set
         submitter_username: 'scout' // todo: get from login context
       };
 
@@ -122,7 +120,6 @@ const Post = () => {
 
       setReceipt(result);
       setShowReceipt(true);
-      resetScoutingReport();
       console.log('Submission successful! Receipt: ', result);
 
     } catch(error: any) {
@@ -285,11 +282,11 @@ const Post = () => {
           <View style={styles.modalContent}>
             {/* Header */}
             <View style={styles.modalHeader}>
-              <text style={styles.modalTitle}> Report Submitted!</text>
+              <Text style={styles.modalTitle}>Report Submitted!</Text>
             </View>
             {/* Receipt Details */}
             <View style={styles.receiptDetails}>
-              <Text style={styles.receiptLabel}>confirmation ID:</Text>
+              <Text style={styles.receiptLabel}>Confirmation ID:</Text>
               <Text style={styles.receiptValue}>#{receipt?.id}</Text>
 
               <Text style={styles.receiptLabel}>Team:</Text>
