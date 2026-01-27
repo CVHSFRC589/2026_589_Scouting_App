@@ -3,7 +3,7 @@ import BackButton from '../../../backButton';
 import React, { useState, useEffect } from "react";
 import { View, Text, ScrollView, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator } from "react-native";
 import { supabase } from '@/lib/supabase';
-import LeaderboardView from '../../../../components/RobotLeaderboard';
+import LeaderboardView from '../../../../components/RobotLeaderboard'; 
 import AppCache from "@/data/cache";
 
 interface Team {
@@ -30,7 +30,7 @@ interface Team {
   last_updated: string;
 }
 
-const Leaderboard = () => {
+const Leaderboard = () => { 
   const { width, height } = Dimensions.get('window');
   const [showLeaderboard, setShowLeaderboard] = useState<boolean>(true);
   const [showFields, setShowFields] = useState<boolean>(true);
@@ -41,17 +41,18 @@ const Leaderboard = () => {
   const [regionalCode, setRegionalCode] = useState<string>("");
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedValue, setSelectedValue] = useState<string>("Rank");
-  const [sortField, setSortField] = useState<string>("team_number");
+  const [selectedValue, setSelectedValue] = useState<string>("Team Number");
+  const [sortField, setSortField] = useState<keyof Team>("team_number");
   
-  const [items] = useState([
-    { label: "Rank", value: "team_number" },
-    { label: "Avg Auto Fuel", value: "avg_auto_fuel" },
-    { label: "Avg Tele Fuel", value: "avg_tele_fuel" },
-    { label: "Avg Driver Rating", value: "avg_driver_rating" },
-    { label: "Climb Success Rate", value: "climb_success_rate" },
-    { label: "Matches Played", value: "matches_scouted" },
-  ]);
+  const [items] = useState<Array<{ label: string; value: keyof Team }>>([
+  { label: "Team Number", value: "team_number" },
+  { label: "Total Fuel Scored", value: "avg_total_fuel_scored" },
+  { label: "Total Fuel Passed", value: "avg_total_fuel_passed" },
+  { label: "Auto L1 Accuracy", value: "auto_l1_accuracy" },
+  { label: "Tele L1 Accuracy", value: "tele_l1_accuracy" },
+  { label: "Tele L2 Accuracy", value: "tele_l2_accuracy" },
+  { label: "Tele L3 Accuracy", value: "tele_l3_accuracy" },
+]);
 
   // Load regional code from cache
   useEffect(() => {
@@ -65,13 +66,11 @@ const Leaderboard = () => {
       if (cache?.regional) {
         setRegionalCode(cache.regional);
       } else {
-        // If no regional in cache, try to load all teams
         console.log('No regional code, loading all teams');
         loadTeams('');
       }
     } catch (error) {
       console.error('Error loading regional code:', error);
-      // Try loading all teams anyway
       loadTeams('');
     }
   };
@@ -82,7 +81,7 @@ const Leaderboard = () => {
       console.log('Regional code set:', regionalCode);
       loadTeams(regionalCode);
     }
-  }, [regionalCode, sortField]);
+  }, [regionalCode]);
 
   const loadTeams = async (regional: string) => {
     setLoading(true);
@@ -90,16 +89,13 @@ const Leaderboard = () => {
     
     try {
       let query = supabase
-        .from('match_reports')
+        .from('teams')
         .select('*');
       
       // Only filter by regional if we have one
       if (regional) {
         query = query.eq('regional_code', regional);
       }
-      
-      // Add sorting
-      query = query.order(sortField, { ascending: false });
 
       const { data, error } = await query;
 
@@ -113,7 +109,9 @@ const Leaderboard = () => {
       if (data) {
         console.log('Teams loaded:', data.length);
         setTeams(data);
-        setFiltered(data);
+        // Apply initial sort
+        const sorted = sortTeams(data, sortField);
+        setFiltered(sorted);
       } else {
         console.log('No data returned');
       }
@@ -124,28 +122,55 @@ const Leaderboard = () => {
     }
   };
 
+  // Function to sort teams by a given field (highest to lowest)
+  const sortTeams = (teamsToSort: Team[], field: keyof Team): Team[] => {
+    return [...teamsToSort].sort((a, b) => {
+      const aValue = a[field];
+      const bValue = b[field];
+      
+      // Handle null/undefined values
+      if (aValue === null || aValue === undefined) return 1;
+      if (bValue === null || bValue === undefined) return -1;
+      
+      // Sort numbers in descending order (highest to lowest)
+      if (typeof aValue === 'number' && typeof bValue === 'number') {
+        return bValue - aValue;
+      }
+      
+      // Sort strings alphabetically
+      if (typeof aValue === 'string' && typeof bValue === 'string') {
+        return aValue.localeCompare(bValue);
+      }
+      
+      return 0;
+    });
+  };
+
   const handleSearch = (query: string): void => {
     setSearchQuery(query);
   };
 
-  // Filter teams based on search query
+  // Filter and sort teams based on search query
   useEffect(() => {
-    if (!searchQuery) {
-      setFiltered(teams);
-      return;
+    let result = teams;
+    
+    // Apply search filter
+    if (searchQuery) {
+      result = teams.filter((team) => {
+        return team.team_number.toString().includes(searchQuery);
+      });
     }
-
-    const filteredTeams = teams.filter((team) => {
-      return team.team_number.toString().includes(searchQuery);
-    });
-
-    console.log('Filtered teams:', filteredTeams.length);
-    setFiltered(filteredTeams);
-  }, [searchQuery, teams]);
+    
+    // Apply sort
+    result = sortTeams(result, sortField);
+    
+    console.log('Filtered teams:', result.length);
+    setFiltered(result);
+  }, [searchQuery, teams, sortField]);
 
   // Update sorting field
-  const updateSorting = (label: string, value: string) => {
-    console.log('Updating sort:', label, value);
+  const updateSorting = (label: string, value: keyof Team) => {
+    console.log('Updating sort to:', label, value);
     setSelectedValue(label);
     setSortField(value);
     setModalVisible(false);
@@ -155,12 +180,13 @@ const Leaderboard = () => {
     <ScrollView contentContainerStyle={styles.container}>
       <BackButton buttonName="Home Page" />
 
-      {/* Debug info */}
+      {/* Debug info - remove this in production */}
       <View style={{ padding: 10, backgroundColor: '#f0f0f0', marginVertical: 10 }}>
         <Text>Loading: {loading ? 'Yes' : 'No'}</Text>
         <Text>Regional: {regionalCode || 'None'}</Text>
         <Text>Teams: {teams.length}</Text>
         <Text>Filtered: {filtered.length}</Text>
+        <Text>Sort by: {selectedValue}</Text>
       </View>
 
       {showFields && (
@@ -206,7 +232,12 @@ const Leaderboard = () => {
                     key={value}
                     onPress={() => updateSorting(label, value)}
                   >
-                    <Text style={styles.modalItemText}>{label}</Text>
+                    <Text style={[
+                      styles.modalItemText,
+                      selectedValue === label && styles.modalItemTextActive
+                    ]}>
+                      {label}
+                    </Text>
                   </TouchableOpacity>
                 ))}
                 <TouchableOpacity
@@ -230,6 +261,7 @@ const Leaderboard = () => {
         <LeaderboardView 
           sortedStats={filtered} 
           showLeaderboard={showLeaderboard}
+          isLoading={loading}
         />
       )}
     </ScrollView>
@@ -280,6 +312,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontFamily: 'Inter',
     paddingVertical: 5,
+  },
+  modalItemTextActive: {
+    color: '#0071bc',
+    fontWeight: 'bold',
   },
   modalCloseButton: {
     marginTop: 20,
@@ -339,4 +375,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Leaderboard;
+export default Leaderboard;  // ✅ Export the page component
