@@ -14,7 +14,6 @@ interface MatchReport {
   team_number: number;
   regional_code: string;
   match_number: number;
-  alliance: 'red' | 'blue';
   starting_position: string;
   auto_fuel_scored: number;
   auto_fuel_passed: number;
@@ -117,134 +116,179 @@ const TeamData = () => {
   ];
 
   // Custom Bar Chart Component
-  const CustomBarChart = () => {
-    const barWidth = 60; // Wider bars
-    const barSpacing = 20;
-    const chartHeight = 350;
-    const chartPadding = { top: 20, right: 20, bottom: 40, left: 50 };
-    const totalWidth = matchReports.length * (barWidth + barSpacing) + chartPadding.left + chartPadding.right;
+  // Custom Bar Chart Component
+const CustomBarChart = () => {
+  const barWidth = 60;
+  const barSpacing = 20;
+  const chartHeight = 350;
+  const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
+  const barsWidth = matchReports.length * (barWidth + barSpacing);
 
-    // Calculate max value for scaling
-    const maxValue = Math.max(
-      ...matchReports.map(match => {
-        let total = 0;
-        if (activeLegend[0]) total += (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
-        if (activeLegend[1]) total += (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
-        return total;
-      })
-    );
+  // Calculate max value for scaling
+  const maxValue = Math.max(
+    ...matchReports.map(match => {
+      let total = 0;
+      if (activeLegend[0]) total += (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
+      if (activeLegend[1]) total += (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
+      return total;
+    })
+  );
 
-    // Round up to nearest 10 for cleaner Y-axis
-    const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
-    const yAxisStep = yAxisMax / 5;
+  // Round up to nearest 10 for cleaner Y-axis
+  const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
+  const yAxisStep = yAxisMax / 5;
 
-    return (
-      <View style={styles.chartContainer}>
-        <Svg width={totalWidth} height={chartHeight}>
-          {/* Y-axis grid lines and labels */}
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      {/* Fixed Y-axis */}
+      <View style={{ width: chartPadding.left, height: chartHeight }}>
+        <Svg width={chartPadding.left} height={chartHeight}>
           {[0, 1, 2, 3, 4, 5].map(i => {
             const value = yAxisMax - (i * yAxisStep);
             const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
             
             return (
-              <React.Fragment key={i}>
-                {/* Grid line */}
-                <Line
-                  x1={chartPadding.left}
-                  y1={y}
-                  x2={totalWidth - chartPadding.right}
-                  y2={y}
-                  stroke="#e0e0e0"
-                  strokeWidth="1"
-                />
-                {/* Y-axis label */}
-                <SvgText
-                  x={chartPadding.left - 10}
-                  y={y + 5}
-                  fontSize="12"
-                  fill="#000"
-                  textAnchor="end"
-                >
-                  {Math.round(value)}
-                </SvgText>
-              </React.Fragment>
-            );
-          })}
-
-          {/* Bars */}
-          {matchReports.map((match, index) => {
-            const x = chartPadding.left + index * (barWidth + barSpacing);
-            const totalScored = (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
-            const totalPassed = (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
-
-            let currentY = chartHeight - chartPadding.bottom;
-            const bars = [];
-
-            // Draw fuel scored (bottom bar, darker yellow)
-            if (activeLegend[0] && totalScored > 0) {
-              const height = (totalScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-              currentY -= height;
-
-              bars.push(
-                <Rect
-                  key={`scored-${index}`}
-                  x={x}
-                  y={currentY}
-                  width={barWidth}
-                  height={height}
-                  fill={legend[0].color}
-                  rx={activeLegend[1] && totalPassed > 0 ? 0 : 8} // Only round if it's the top segment
-                  ry={activeLegend[1] && totalPassed > 0 ? 0 : 8}
-                />
-              );
-            }
-
-            // Draw fuel passed (top bar, lighter yellow)
-            if (activeLegend[1] && totalPassed > 0) {
-              const height = (totalPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-              currentY -= height;
-
-              bars.push(
-                <Rect
-                  key={`passed-${index}`}
-                  x={x}
-                  y={currentY}
-                  width={barWidth}
-                  height={height}
-                  fill={legend[1].color}
-                  rx={8} // Rounded top
-                  ry={8}
-                />
-              );
-            }
-
-            return (
-              <React.Fragment key={index}>
-                {bars}
-                {/* X-axis label */}
-                <SvgText
-                  x={x + barWidth / 2}
-                  y={chartHeight - chartPadding.bottom + 20}
-                  fontSize="12"
-                  fill="#000"
-                  textAnchor="middle"
-                >
-                  Q{match.match_number}
-                </SvgText>
-              </React.Fragment>
+              <SvgText
+                key={i}
+                x={chartPadding.left - 20}
+                y={y + 5}
+                fontSize="12"
+                fill="#000"
+                textAnchor="end"
+              >
+                {Math.round(value)}
+              </SvgText>
             );
           })}
         </Svg>
       </View>
-    );
-  };
+
+      {/* Scrollable bars area */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View style={styles.chartContainer}>
+          <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
+            {/* Grid lines */}
+            {[0, 1, 2, 3, 4, 5].map(i => {
+              const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5) -10;
+              
+              return (
+                <Line
+                  key={i}
+                  x1={0}
+                  y1={y}
+                  x2={barsWidth + chartPadding.right}
+                  y2={y}
+                  stroke="#e0e0e0"
+                  strokeWidth="1"
+                />
+              );
+            })}
+
+            {/* Bars */}
+            {matchReports.map((match, index) => {
+              const x = index * (barWidth + barSpacing);
+              const totalScored = (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
+              const totalPassed = (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
+
+              let currentY = chartHeight - chartPadding.bottom;
+              const bars = [];
+
+              // Draw fuel scored (bottom bar, darker yellow)
+              if (activeLegend[0] && totalScored > 0) {
+                const height = (totalScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+                currentY -= height;
+                const isTopSegment = !activeLegend[1] || totalPassed === 0;
+
+                if (isTopSegment) {
+                  bars.push(
+                    <React.Fragment key={`scored-${index}`}>
+                      <Rect
+                        x={x}
+                        y={currentY + 8}
+                        width={barWidth}
+                        height={height - 8}
+                        fill={legend[0].color}
+                      />
+                      <Rect
+                        x={x}
+                        y={currentY}
+                        width={barWidth}
+                        height={16}
+                        fill={legend[0].color}
+                        rx={8}
+                        ry={8}
+                      />
+                    </React.Fragment>
+                  );
+                } else {
+                  bars.push(
+                    <Rect
+                      key={`scored-${index}`}
+                      x={x}
+                      y={currentY}
+                      width={barWidth}
+                      height={height}
+                      fill={legend[0].color}
+                    />
+                  );
+                }
+              }
+
+              // Draw fuel passed (top bar, lighter yellow)
+              if (activeLegend[1] && totalPassed > 0) {
+                const height = (totalPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+                
+                bars.push(
+                  <React.Fragment key={`passed-${index}`}>
+                    <Rect
+                      x={x}
+                      y={currentY - height + 8}
+                      width={barWidth}
+                      height={height - 8}
+                      fill={legend[1].color}
+                    />
+                    <Rect
+                      x={x}
+                      y={currentY - height}
+                      width={barWidth}
+                      height={16}
+                      fill={legend[1].color}
+                      rx={8}
+                      ry={8}
+                    />
+                  </React.Fragment>
+                );
+                
+                currentY -= height;
+              }
+
+              return (
+                <React.Fragment key={index}>
+                  {bars}
+                  <SvgText
+                    x={x + barWidth / 2}
+                    y={chartHeight - chartPadding.bottom + 20}
+                    fontSize="12"
+                    fill="#000"
+                    textAnchor="middle"
+                  >
+                    Q{match.match_number}
+                  </SvgText>
+                </React.Fragment>
+              );
+            })}
+          </Svg>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
 
   return (
     <ScrollView>
       <View style={styles.container}>
         <BackButton buttonName="Home Page" />
-        <Text style={styles.title}>TEAM {team} DATA</Text>
-        
+        <Text style={styles.title}>{team} TEAM DATA</Text>
         <Text style={styles.matchesPlayed}>
           Matches Played: {matchReports.length}
         </Text>
@@ -293,10 +337,7 @@ const TeamData = () => {
               ))}
             </View>
 
-            {/* Custom Bar Chart */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={true}>
               <CustomBarChart />
-            </ScrollView>
 
             
           </>
@@ -326,22 +367,19 @@ const styles = StyleSheet.create({
     fontFamily: "Koulen",
     fontSize: 40,
     textAlign: "left",
-    marginTop: 0,
   },
   matchesPlayed: {
     fontFamily: 'InterBold',
     fontSize: 20,
     color: '#000',
     textAlign: 'left',
-    marginTop: -10,
-    marginBottom: 15,
+    marginTop: "-3%",
   },
   subtitle: {
     fontFamily: 'Koulen',
     fontSize: 36,
     color: '#0071BC',
     textAlign: "left",
-    marginTop: 10,
     marginBottom: 10,
   },
   text: {

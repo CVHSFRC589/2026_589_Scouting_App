@@ -102,9 +102,8 @@ const robotData = () => {
       <ScrollView style={styles.contentContainer}>
         <BackButton buttonName="Home Page" />
         <View style={styles.titleContainer}>
-          <Text style={styles.title}>ROBOT DATA</Text>
+          <Text style={styles.title}>{team} ROBOT DATA</Text>
         </View>
-        <Text style={styles.subtitle}>{team}</Text>
         <Text style={[styles.text, { color: 'red', marginTop: 20 }]}>
           {error || 'No pit scouting data available'}
         </Text>
@@ -143,9 +142,8 @@ const robotData = () => {
       <BackButton buttonName="Home Page" />
 
       <View style={styles.titleContainer}>
-        <Text style={styles.title}>ROBOT DATA</Text>
+        <Text style={styles.title}>{team} ROBOT DATA</Text>
       </View>
-      <Text style={styles.subtitle}>{team}</Text>
 
       {/* Fuel Capacity */}
       <View style={styles.textWithBoxContainer}>
@@ -276,7 +274,7 @@ const styles = StyleSheet.create({
     fontSize: 36,
     color: '#0071BC',
     textAlign: "left",
-    marginTop: -10,
+    marginTop: -20,
     marginBottom: 10,
   },
   text: {
