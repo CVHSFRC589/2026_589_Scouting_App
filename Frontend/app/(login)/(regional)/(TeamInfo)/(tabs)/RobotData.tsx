@@ -27,7 +27,7 @@ interface PitReport {
   robot_photo_url: string;
 }
 
-const RobotDisplay = () => {
+const robotData = () => {
   const router = useRouter();
   const { team } = useGlobalSearchParams<{ team: string }>();
   
@@ -102,7 +102,7 @@ const RobotDisplay = () => {
       <ScrollView style={styles.contentContainer}>
         <BackButton buttonName="Home Page" />
         <View style={styles.titleContainer}>
-          <Text style={styles.title}>ROBOT DISPLAY</Text>
+          <Text style={styles.title}>ROBOT DATA</Text>
         </View>
         <Text style={styles.subtitle}>{team}</Text>
         <Text style={[styles.text, { color: 'red', marginTop: 20 }]}>
@@ -143,7 +143,7 @@ const RobotDisplay = () => {
       <BackButton buttonName="Home Page" />
 
       <View style={styles.titleContainer}>
-        <Text style={styles.title}>ROBOT DISPLAY</Text>
+        <Text style={styles.title}>ROBOT DATA</Text>
       </View>
       <Text style={styles.subtitle}>{team}</Text>
 
@@ -349,4 +349,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default RobotDisplay;
+export default robotData;

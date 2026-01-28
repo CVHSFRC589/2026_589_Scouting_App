@@ -94,7 +94,7 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
       <View style={styles.header}>
         {rank && <Text style={styles.ranktext}>{rank}.</Text>}
         <Pressable 
-          onPress={() => router.push(`../(TeamInfo)/(tabs)/RobotDisplay?team=${stats.team_number}`)} 
+          onPress={() => router.push(`../(TeamInfo)/(tabs)/RobotData?team=${stats.team_number}`)} 
           style={{ flex: 1 }}
         >
           <Text style={styles.headerText}>{title}</Text>

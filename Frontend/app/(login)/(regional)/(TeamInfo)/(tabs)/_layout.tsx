@@ -6,7 +6,7 @@ export default function TabLayout() {
   return (
     <Tabs screenOptions={{ tabBarActiveTintColor: '#0071BC' }}>
       <Tabs.Screen
-        name="RobotDisplay"
+        name="RobotData"
         options={{
           title: 'Robot',
           tabBarIcon: ({ color, focused }) => (
@@ -23,9 +23,9 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="MatchData"
+        name="TeamData"
         options={{
-          title: 'Match',
+          title: 'Team',
           tabBarIcon: ({ color, focused }) => (
             <Image
               source={require("../../../../../assets/images/coralMatch.png")} // replace with your own image path
