@@ -1,435 +1,342 @@
 # Fixing Database Issues Guide
 
-This guide walks you through fixing structural issues in the `match_reports`, `pit_reports`, and `teams` tables. You'll learn about primary keys, foreign keys, constraints, and how to secure your derived tables so they can only be modified by trigger functions.
+This guide walks you through fixing constraint issues in the `scouting_reports` table—the source of truth for all your scouting data. Since `match_reports`, `pit_reports`, and `teams` are **views** (not tables), constraints must be applied to the underlying `scouting_reports` table.
 
 ---
 
 ## Table of Contents
 
-1. [Overview: What's Wrong and Why It Matters](#1-overview-whats-wrong-and-why-it-matters)
-2. [Understanding Primary Keys](#2-understanding-primary-keys)
-3. [Understanding Foreign Keys](#3-understanding-foreign-keys)
-4. [Adding NOT NULL Constraints](#4-adding-not-null-constraints)
-5. [Adding CHECK Constraints](#5-adding-check-constraints)
-6. [Adding Default Values](#6-adding-default-values)
-7. [Removing Redundant Columns](#7-removing-redundant-columns)
-8. [Complete Fix Script](#8-complete-fix-script)
-9. [Securing Derived Tables](#9-securing-derived-tables)
-10. [Testing Your Changes](#10-testing-your-changes)
-11. [Summary Checklist](#11-summary-checklist)
+1. [Understanding Your Architecture](#1-understanding-your-architecture)
+2. [Why Constraints Matter](#2-why-constraints-matter)
+3. [Auditing scouting_reports](#3-auditing-scouting_reports)
+4. [Adding a Primary Key](#4-adding-a-primary-key)
+5. [Adding NOT NULL Constraints](#5-adding-not-null-constraints)
+6. [Adding CHECK Constraints](#6-adding-check-constraints)
+7. [Adding Default Values](#7-adding-default-values)
+8. [Adding Unique Constraints](#8-adding-unique-constraints)
+9. [Complete Fix Script](#9-complete-fix-script)
+10. [Performance Optimization: Materialized Views](#10-performance-optimization-materialized-views)
+11. [Testing Your Changes](#11-testing-your-changes)
 
 ---
 
-## 1. Overview: What's Wrong and Why It Matters
+## 1. Understanding Your Architecture
 
-### Current Problems
-
-After auditing your tables, we found these issues:
-
-| Issue | Why It's a Problem |
-|-------|-------------------|
-| **No PRIMARY KEYs** | Can't uniquely identify rows; can't create relationships |
-| **All columns nullable** | Can insert garbage data with missing required fields |
-| **No NOT NULL constraints** | Team number could be NULL - that's meaningless data |
-| **No CHECK constraints** | Driver rating could be 999 instead of 1-5 |
-| **No default values** | Booleans could be NULL instead of FALSE |
-| **No foreign keys** | No link between derived tables and source data |
-| **Redundant columns** | `report_type` in `match_reports` is always 'match' - wasteful |
-
-### Why This Matters
-
-Imagine you're at a competition and someone accidentally submits:
-- A match report with no team number
-- A driver rating of 47
-- A pit report that doesn't link back to anything
-
-Without constraints, the database accepts all of this. Your analytics become unreliable, your leaderboards show wrong data, and debugging becomes a nightmare.
-
-**Constraints are your safety net.** They make the database reject bad data before it causes problems.
-
----
-
-## 2. Understanding Primary Keys
-
-### What Is a Primary Key?
-
-A **primary key** is a column (or combination of columns) that uniquely identifies each row in a table. Think of it like a student ID number - no two students have the same one.
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                    match_reports                         │
-├────────┬─────────────┬───────────────┬─────────────────┤
-│   id   │ team_number │ match_number  │ tele_fuel_scored│
-│  (PK)  │             │               │                 │
-├────────┼─────────────┼───────────────┼─────────────────┤
-│   1    │     589     │      1        │       12        │
-│   2    │     589     │      2        │       15        │
-│   3    │     254     │      1        │       20        │
-│   4    │     254     │      2        │       18        │
-└────────┴─────────────┴───────────────┴─────────────────┘
-         ▲
-         │
-    Primary Key: Each row has a unique 'id'
-```
-
-### Why Primary Keys Matter
-
-| Without Primary Key | With Primary Key |
-|--------------------|------------------|
-| Can have duplicate rows | Each row is unique |
-| Can't reliably update a specific row | UPDATE WHERE id = 3 always works |
-| Can't create foreign key relationships | Other tables can reference this one |
-| Slower queries (no index) | Automatic index for fast lookups |
-
-### Types of Primary Keys
-
-**Single-column primary key:**
-```sql
-CREATE TABLE match_reports (
-    id SERIAL PRIMARY KEY,  -- Auto-incrementing integer
-    ...
-);
-```
-
-**Composite primary key** (multiple columns together):
-```sql
-CREATE TABLE teams (
-    team_number INTEGER,
-    regional_code TEXT,
-    ...
-    PRIMARY KEY (team_number, regional_code)  -- Combination must be unique
-);
-```
-
-### Fix: Add Primary Keys to Your Tables
-
-```sql
--- For match_reports: Add auto-incrementing primary key
-ALTER TABLE match_reports
-ADD COLUMN IF NOT EXISTS id SERIAL PRIMARY KEY;
-
--- For pit_reports: Add auto-incrementing primary key
-ALTER TABLE pit_reports
-ADD COLUMN IF NOT EXISTS id SERIAL PRIMARY KEY;
-
--- For teams: Add composite primary key
--- First, we need to ensure the columns exist and have no duplicates
-ALTER TABLE teams
-ADD PRIMARY KEY (team_number, regional_code);
-```
-
-**Note:** If you already have an `id` column but it's not a primary key:
-
-```sql
--- Make existing id column the primary key
-ALTER TABLE match_reports
-ADD CONSTRAINT match_reports_pkey PRIMARY KEY (id);
-
--- Make it auto-increment if it isn't already
-CREATE SEQUENCE IF NOT EXISTS match_reports_id_seq;
-ALTER TABLE match_reports
-ALTER COLUMN id SET DEFAULT nextval('match_reports_id_seq');
-```
-
----
-
-## 3. Understanding Foreign Keys
-
-### What Is a Foreign Key?
-
-A **foreign key** is a column that references the primary key of another table. It creates a link between tables, ensuring data integrity.
-
-Think of it like this: If you have a match report, it should reference a real scouting report that actually exists. A foreign key enforces this.
-
-```
-┌─────────────────────────┐         ┌─────────────────────────┐
-│    scouting_reports     │         │     match_reports       │
-├─────────────────────────┤         ├─────────────────────────┤
-│ id (PK)                 │◄────────│ scouting_report_id (FK) │
-│ team_number             │         │ id (PK)                 │
-│ report_type             │         │ team_number             │
-│ ...                     │         │ ...                     │
-└─────────────────────────┘         └─────────────────────────┘
-
-The arrow shows: match_reports.scouting_report_id
-                 REFERENCES scouting_reports.id
-```
-
-### Why Foreign Keys Matter
-
-#### Problem: Orphaned Records
-
-Without a foreign key, you could have:
-
-```sql
--- This match_report claims to come from scouting_report #999
--- But scouting_report #999 doesn't exist!
-INSERT INTO match_reports (scouting_report_id, team_number, ...)
-VALUES (999, 589, ...);  -- BAD: Creates an orphaned record
-```
-
-This is called an **orphaned record** - it references something that doesn't exist. Your data becomes inconsistent.
-
-#### Solution: Foreign Key Constraint
-
-With a foreign key, the database rejects invalid references:
-
-```sql
--- With foreign key constraint:
-INSERT INTO match_reports (scouting_report_id, team_number, ...)
-VALUES (999, 589, ...);
-
--- ERROR: insert or update on table "match_reports" violates
--- foreign key constraint "match_reports_scouting_report_id_fkey"
--- Key (scouting_report_id)=(999) is not present in table "scouting_reports"
-```
-
-### Foreign Key Benefits
-
-| Benefit | Explanation |
-|---------|-------------|
-| **Data integrity** | Can't reference non-existent records |
-| **Automatic cleanup** | Can delete related records automatically (CASCADE) |
-| **Documentation** | Schema shows table relationships clearly |
-| **Query optimization** | Database can optimize JOINs |
-| **Prevents bugs** | Catches errors at database level, not in app code |
-
-### Fix: Add Foreign Keys to Derived Tables
-
-First, add a column to store the reference:
-
-```sql
--- Add the foreign key column if it doesn't exist
-ALTER TABLE match_reports
-ADD COLUMN IF NOT EXISTS scouting_report_id INTEGER;
-
-ALTER TABLE pit_reports
-ADD COLUMN IF NOT EXISTS scouting_report_id INTEGER;
-```
-
-Then add the foreign key constraint:
-
-```sql
--- Link match_reports to scouting_reports
-ALTER TABLE match_reports
-ADD CONSTRAINT fk_match_reports_scouting_report
-FOREIGN KEY (scouting_report_id)
-REFERENCES scouting_reports(id)
-ON DELETE CASCADE;  -- If source is deleted, delete the derived record too
-
--- Link pit_reports to scouting_reports
-ALTER TABLE pit_reports
-ADD CONSTRAINT fk_pit_reports_scouting_report
-FOREIGN KEY (scouting_report_id)
-REFERENCES scouting_reports(id)
-ON DELETE CASCADE;
-```
-
-### Understanding ON DELETE Options
-
-When the referenced row is deleted, what should happen?
-
-| Option | Behavior | Use Case |
-|--------|----------|----------|
-| `ON DELETE CASCADE` | Delete the referencing row too | Derived tables (our case) |
-| `ON DELETE SET NULL` | Set the foreign key to NULL | Optional relationships |
-| `ON DELETE RESTRICT` | Prevent deletion if references exist | Protect important data |
-| `ON DELETE NO ACTION` | Same as RESTRICT (default) | Default behavior |
-
-For derived tables, `CASCADE` makes sense: if the original scouting report is deleted, the derived match_report should be deleted too.
-
-### Visualizing the Relationships
-
-After adding foreign keys, your schema looks like this:
+Your database uses a **single source table with views** pattern:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                      scouting_reports                            │
-│                         (source)                                 │
-│  ┌─────────────────────────────────────────────────────────┐    │
-│  │ id (PK) │ report_type │ team_number │ regional_code │...│    │
-│  └─────────────────────────────────────────────────────────┘    │
+│                    scouting_reports                              │
+│                     (BASE TABLE)                                 │
+│                                                                  │
+│   This is where ALL data lives. Constraints go HERE.            │
+│                                                                  │
 └───────────────────────────┬─────────────────────────────────────┘
                             │
-              ┌─────────────┴─────────────┐
-              │                           │
-              ▼                           ▼
-┌─────────────────────────┐   ┌─────────────────────────┐
-│     match_reports       │   │      pit_reports        │
-│      (derived)          │   │       (derived)         │
-├─────────────────────────┤   ├─────────────────────────┤
-│ id (PK)                 │   │ id (PK)                 │
-│ scouting_report_id (FK) │   │ scouting_report_id (FK) │
-│ team_number             │   │ team_number             │
-│ ...                     │   │ ...                     │
-└─────────────────────────┘   └─────────────────────────┘
-              │                           │
-              └─────────────┬─────────────┘
-                            │
-                            ▼
-              ┌─────────────────────────┐
-              │         teams           │
-              │    (aggregated data)    │
-              ├─────────────────────────┤
-              │ team_number (PK)        │
-              │ regional_code (PK)      │
-              │ matches_scouted         │
-              │ avg_driver_rating       │
-              │ ...                     │
-              └─────────────────────────┘
+              ┌─────────────┼─────────────┐
+              │             │             │
+              ▼             ▼             ▼
+         ┌────────┐   ┌────────┐   ┌────────┐
+         │ VIEW   │   │ VIEW   │   │ VIEW   │
+         │match_  │   │pit_    │   │teams   │
+         │reports │   │reports │   │        │
+         └────────┘   └────────┘   └────────┘
+              │             │             │
+              │    These are VIEWS -      │
+              │    they don't store data  │
+              │    and can't have         │
+              │    constraints            │
+              └─────────────┴─────────────┘
+```
+
+### Key Points
+
+| Component | Type | Can Have Constraints? |
+|-----------|------|----------------------|
+| `scouting_reports` | BASE TABLE | **Yes** - add them here |
+| `match_reports` | VIEW | No - just a filtered query |
+| `pit_reports` | VIEW | No - just a filtered query |
+| `teams` | VIEW | No - aggregated query |
+
+**All constraints must be added to `scouting_reports`** because that's where the data actually lives.
+
+---
+
+## 2. Why Constraints Matter
+
+### Without Constraints
+
+The database accepts anything:
+
+```sql
+-- These all succeed (but shouldn't!)
+INSERT INTO scouting_reports (team_number) VALUES (NULL);     -- No team!
+INSERT INTO scouting_reports (driver_rating) VALUES (999);    -- Invalid rating!
+INSERT INTO scouting_reports (report_type) VALUES ('banana'); -- Not a real type!
+```
+
+### With Constraints
+
+The database rejects bad data:
+
+```sql
+INSERT INTO scouting_reports (team_number) VALUES (NULL);
+-- ERROR: null value in column "team_number" violates not-null constraint
+
+INSERT INTO scouting_reports (driver_rating) VALUES (999);
+-- ERROR: new row violates check constraint "chk_driver_rating"
+
+INSERT INTO scouting_reports (report_type) VALUES ('banana');
+-- ERROR: new row violates check constraint "chk_report_type"
+```
+
+### Real-World Impact
+
+| Scenario | Without Constraints | With Constraints |
+|----------|--------------------|--------------------|
+| Scout forgets team number | NULL saved, analytics break | Error shown, scout fixes it |
+| Driver rating typo (47 instead of 4) | Bad data in averages | Rejected, scout re-enters |
+| Duplicate match report | Two conflicting records | Second insert blocked |
+
+**Constraints catch errors at the database level** - the last line of defense before bad data corrupts your analytics.
+
+---
+
+## 3. Auditing scouting_reports
+
+First, let's see what constraints already exist:
+
+```sql
+-- Check current constraints on scouting_reports
+SELECT
+    tc.constraint_name,
+    tc.constraint_type,
+    kcu.column_name
+FROM information_schema.table_constraints tc
+LEFT JOIN information_schema.key_column_usage kcu
+    ON tc.constraint_name = kcu.constraint_name
+WHERE tc.table_schema = 'public'
+  AND tc.table_name = 'scouting_reports'
+ORDER BY tc.constraint_type, tc.constraint_name;
+```
+
+Check column definitions:
+
+```sql
+-- Check columns and their current constraints
+SELECT
+    column_name,
+    data_type,
+    is_nullable,
+    column_default
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND table_name = 'scouting_reports'
+ORDER BY ordinal_position;
 ```
 
 ---
 
-## 4. Adding NOT NULL Constraints
+## 4. Adding a Primary Key
 
-### What Is NOT NULL?
+Every table needs a primary key. If `scouting_reports` doesn't have one:
 
-A `NOT NULL` constraint prevents a column from having NULL (empty) values. Some columns should always have data.
-
-### Which Columns Should Be NOT NULL?
-
-| Table | Column | Why NOT NULL? |
-|-------|--------|---------------|
-| match_reports | team_number | Every report must be about a team |
-| match_reports | regional_code | Must know which event |
-| match_reports | match_number | Must know which match |
-| match_reports | submitter_username | Must know who submitted |
-| pit_reports | team_number | Every report must be about a team |
-| pit_reports | regional_code | Must know which event |
-| pit_reports | submitter_username | Must know who submitted |
-| teams | team_number | Primary identifier |
-| teams | regional_code | Primary identifier |
-
-### Fix: Add NOT NULL Constraints
+### Check If Primary Key Exists
 
 ```sql
--- match_reports: Make critical columns NOT NULL
-ALTER TABLE match_reports
-ALTER COLUMN team_number SET NOT NULL,
-ALTER COLUMN regional_code SET NOT NULL,
-ALTER COLUMN match_number SET NOT NULL,
+SELECT constraint_name
+FROM information_schema.table_constraints
+WHERE table_name = 'scouting_reports'
+  AND constraint_type = 'PRIMARY KEY';
+```
+
+### Add Primary Key (if missing)
+
+```sql
+-- If 'id' column exists but isn't a primary key:
+ALTER TABLE scouting_reports
+ADD CONSTRAINT scouting_reports_pkey PRIMARY KEY (id);
+
+-- If 'id' column doesn't exist:
+ALTER TABLE scouting_reports
+ADD COLUMN id SERIAL PRIMARY KEY;
+```
+
+### Why It Matters
+
+- Uniquely identifies each row
+- Creates an automatic index for fast lookups
+- Required for foreign key relationships
+- Enables reliable UPDATE and DELETE operations
+
+---
+
+## 5. Adding NOT NULL Constraints
+
+Some columns should never be empty. These are the essential fields:
+
+### Required Fields
+
+| Column | Why Required |
+|--------|--------------|
+| `submitter_username` | Must know who submitted the report |
+| `report_type` | Must know if it's 'match' or 'pit' |
+| `team_number` | Every report is about a specific team |
+| `regional_code` | Must know which competition |
+| `submitted_at` | Need timestamp for ordering/filtering |
+
+### Check for Existing NULLs First
+
+Before adding NOT NULL constraints, fix any existing NULL values:
+
+```sql
+-- Find rows with NULL in required fields
+SELECT id, submitter_username, report_type, team_number, regional_code
+FROM scouting_reports
+WHERE submitter_username IS NULL
+   OR report_type IS NULL
+   OR team_number IS NULL
+   OR regional_code IS NULL;
+```
+
+### Fix Existing NULLs
+
+```sql
+-- Option 1: Delete bad rows
+DELETE FROM scouting_reports
+WHERE team_number IS NULL OR regional_code IS NULL;
+
+-- Option 2: Update with placeholder values
+UPDATE scouting_reports
+SET submitter_username = 'unknown'
+WHERE submitter_username IS NULL;
+
+UPDATE scouting_reports
+SET regional_code = 'UNKNOWN'
+WHERE regional_code IS NULL;
+```
+
+### Add NOT NULL Constraints
+
+```sql
+-- Add NOT NULL to required columns
+ALTER TABLE scouting_reports
 ALTER COLUMN submitter_username SET NOT NULL;
 
--- pit_reports: Make critical columns NOT NULL
-ALTER TABLE pit_reports
-ALTER COLUMN team_number SET NOT NULL,
-ALTER COLUMN regional_code SET NOT NULL,
-ALTER COLUMN submitter_username SET NOT NULL;
+ALTER TABLE scouting_reports
+ALTER COLUMN report_type SET NOT NULL;
 
--- teams: Make primary key columns NOT NULL
-ALTER TABLE teams
-ALTER COLUMN team_number SET NOT NULL,
+ALTER TABLE scouting_reports
+ALTER COLUMN team_number SET NOT NULL;
+
+ALTER TABLE scouting_reports
 ALTER COLUMN regional_code SET NOT NULL;
 ```
 
-**Important:** If you have existing NULL values, you must fix them first:
-
-```sql
--- Check for NULLs before adding constraint
-SELECT * FROM match_reports WHERE team_number IS NULL;
-
--- Fix any NULLs (delete bad data or update it)
-DELETE FROM match_reports WHERE team_number IS NULL;
-
--- Now add the constraint
-ALTER TABLE match_reports ALTER COLUMN team_number SET NOT NULL;
-```
-
 ---
 
-## 5. Adding CHECK Constraints
+## 6. Adding CHECK Constraints
 
-### What Is a CHECK Constraint?
+CHECK constraints validate that values meet certain conditions.
 
-A `CHECK` constraint validates that data meets certain conditions before allowing it into the database.
-
-### Examples of Useful CHECK Constraints
+### report_type Must Be Valid
 
 ```sql
--- driver_rating must be between 1 and 5
-ALTER TABLE match_reports
+ALTER TABLE scouting_reports
+DROP CONSTRAINT IF EXISTS chk_report_type;
+
+ALTER TABLE scouting_reports
+ADD CONSTRAINT chk_report_type
+CHECK (report_type IN ('match', 'pit'));
+```
+
+### driver_rating Must Be 1-5
+
+```sql
+ALTER TABLE scouting_reports
+DROP CONSTRAINT IF EXISTS chk_driver_rating;
+
+ALTER TABLE scouting_reports
 ADD CONSTRAINT chk_driver_rating
 CHECK (driver_rating IS NULL OR (driver_rating >= 1 AND driver_rating <= 5));
+```
 
--- team_number must be positive
-ALTER TABLE match_reports
+### team_number Must Be Positive
+
+```sql
+ALTER TABLE scouting_reports
+DROP CONSTRAINT IF EXISTS chk_team_number_positive;
+
+ALTER TABLE scouting_reports
 ADD CONSTRAINT chk_team_number_positive
-CHECK (team_number > 0);
+CHECK (team_number > 0 AND team_number < 100000);
+```
 
-ALTER TABLE pit_reports
-ADD CONSTRAINT chk_pit_team_number_positive
-CHECK (team_number > 0);
+### match_number Must Be Positive (When Present)
 
-ALTER TABLE teams
-ADD CONSTRAINT chk_teams_team_number_positive
-CHECK (team_number > 0);
+```sql
+ALTER TABLE scouting_reports
+DROP CONSTRAINT IF EXISTS chk_match_number_positive;
 
--- match_number must be positive
-ALTER TABLE match_reports
+ALTER TABLE scouting_reports
 ADD CONSTRAINT chk_match_number_positive
-CHECK (match_number > 0);
+CHECK (match_number IS NULL OR match_number > 0);
+```
 
--- Accuracy percentages should be 0-100 (or NULL)
-ALTER TABLE teams
-ADD CONSTRAINT chk_accuracy_range
+### Match Reports Must Have match_number
+
+```sql
+ALTER TABLE scouting_reports
+DROP CONSTRAINT IF EXISTS chk_match_has_match_number;
+
+ALTER TABLE scouting_reports
+ADD CONSTRAINT chk_match_has_match_number
 CHECK (
-    (auto_l1_accuracy IS NULL OR (auto_l1_accuracy >= 0 AND auto_l1_accuracy <= 100)) AND
-    (tele_l1_accuracy IS NULL OR (tele_l1_accuracy >= 0 AND tele_l1_accuracy <= 100)) AND
-    (tele_l2_accuracy IS NULL OR (tele_l2_accuracy >= 0 AND tele_l2_accuracy <= 100)) AND
-    (tele_l3_accuracy IS NULL OR (tele_l3_accuracy >= 0 AND tele_l3_accuracy <= 100))
+    report_type != 'match' OR match_number IS NOT NULL
 );
 ```
 
+This ensures that if `report_type = 'match'`, then `match_number` cannot be NULL.
+
 ---
 
-## 6. Adding Default Values
-
-### Why Use Defaults?
+## 7. Adding Default Values
 
 Default values simplify inserts and ensure consistent data:
 
-```sql
--- Without defaults:
-INSERT INTO match_reports (team_number, was_disabled, was_no_show, ...)
-VALUES (589, FALSE, FALSE, ...);  -- Must specify every boolean
+### Timestamp Default
 
--- With defaults:
-INSERT INTO match_reports (team_number, ...)
-VALUES (589, ...);  -- Booleans default to FALSE automatically
+```sql
+ALTER TABLE scouting_reports
+ALTER COLUMN submitted_at SET DEFAULT NOW();
 ```
 
-### Fix: Add Default Values
+### Boolean Defaults
 
 ```sql
--- match_reports: Boolean defaults
-ALTER TABLE match_reports
+-- Auto period booleans
+ALTER TABLE scouting_reports
 ALTER COLUMN auto_climb_level1 SET DEFAULT FALSE,
-ALTER COLUMN auto_climb_fail SET DEFAULT FALSE,
+ALTER COLUMN auto_climb_fail SET DEFAULT FALSE;
+
+-- Teleop period booleans
+ALTER TABLE scouting_reports
 ALTER COLUMN tele_climb_level1 SET DEFAULT FALSE,
 ALTER COLUMN tele_climb_level2 SET DEFAULT FALSE,
 ALTER COLUMN tele_climb_level3 SET DEFAULT FALSE,
 ALTER COLUMN tele_climb_fail1 SET DEFAULT FALSE,
 ALTER COLUMN tele_climb_fail2 SET DEFAULT FALSE,
-ALTER COLUMN tele_climb_fail3 SET DEFAULT FALSE,
+ALTER COLUMN tele_climb_fail3 SET DEFAULT FALSE;
+
+-- Post-game booleans
+ALTER TABLE scouting_reports
 ALTER COLUMN was_disabled SET DEFAULT FALSE,
 ALTER COLUMN was_no_show SET DEFAULT FALSE,
 ALTER COLUMN played_defense SET DEFAULT FALSE,
 ALTER COLUMN had_malfunction SET DEFAULT FALSE;
 
--- match_reports: Integer defaults
-ALTER TABLE match_reports
-ALTER COLUMN auto_fuel_scored SET DEFAULT 0,
-ALTER COLUMN auto_fuel_passed SET DEFAULT 0,
-ALTER COLUMN tele_fuel_scored SET DEFAULT 0,
-ALTER COLUMN tele_fuel_passed SET DEFAULT 0;
-
--- match_reports: Timestamp default
-ALTER TABLE match_reports
-ALTER COLUMN submitted_at SET DEFAULT NOW();
-
--- pit_reports: Boolean defaults
-ALTER TABLE pit_reports
+-- Pit scouting booleans
+ALTER TABLE scouting_reports
 ALTER COLUMN ground_intake SET DEFAULT FALSE,
 ALTER COLUMN outpost_intake SET DEFAULT FALSE,
 ALTER COLUMN pit_climb_l1 SET DEFAULT FALSE,
@@ -438,647 +345,339 @@ ALTER COLUMN pit_climb_l3 SET DEFAULT FALSE,
 ALTER COLUMN pit_no_climb SET DEFAULT FALSE,
 ALTER COLUMN can_bump SET DEFAULT FALSE,
 ALTER COLUMN can_trench SET DEFAULT FALSE;
-
-ALTER TABLE pit_reports
-ALTER COLUMN submitted_at SET DEFAULT NOW();
-
--- teams: Defaults for aggregated fields
-ALTER TABLE teams
-ALTER COLUMN has_pit_data SET DEFAULT FALSE,
-ALTER COLUMN matches_scouted SET DEFAULT 0,
-ALTER COLUMN avg_total_fuel_scored SET DEFAULT 0,
-ALTER COLUMN avg_total_fuel_passed SET DEFAULT 0,
-ALTER COLUMN avg_driver_rating SET DEFAULT 0,
-ALTER COLUMN last_updated SET DEFAULT NOW();
 ```
 
----
-
-## 7. Removing Redundant Columns
-
-### The Problem
-
-Your `match_reports` and `pit_reports` tables have a `report_type` column. But:
-- `match_reports` will always have `report_type = 'match'`
-- `pit_reports` will always have `report_type = 'pit'`
-
-This is redundant - the table name already tells us the type!
-
-### Fix: Remove Redundant Columns
+### Integer Defaults
 
 ```sql
--- Remove redundant report_type columns
-ALTER TABLE match_reports DROP COLUMN IF EXISTS report_type;
-ALTER TABLE pit_reports DROP COLUMN IF EXISTS report_type;
-```
-
-**Note:** Only do this if you're not using `report_type` anywhere in your code. Check your trigger functions first!
-
----
-
-## 8. Complete Fix Script
-
-Here's everything in one script. **Run this in the Supabase SQL Editor:**
-
-```sql
--- ============================================================
--- COMPLETE DATABASE FIX SCRIPT
--- Run this to fix all structural issues
--- ============================================================
-
--- ============================================================
--- PART 1: FIX match_reports TABLE
--- ============================================================
-
--- Ensure id column exists and is primary key
-DO $$
-BEGIN
-    -- Add id column if it doesn't exist
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_name = 'match_reports' AND column_name = 'id'
-    ) THEN
-        ALTER TABLE match_reports ADD COLUMN id SERIAL;
-    END IF;
-
-    -- Add primary key if it doesn't exist
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.table_constraints
-        WHERE table_name = 'match_reports' AND constraint_type = 'PRIMARY KEY'
-    ) THEN
-        ALTER TABLE match_reports ADD PRIMARY KEY (id);
-    END IF;
-END $$;
-
--- Add foreign key column
-ALTER TABLE match_reports
-ADD COLUMN IF NOT EXISTS scouting_report_id INTEGER;
-
--- Add foreign key constraint (drop first if exists)
-ALTER TABLE match_reports
-DROP CONSTRAINT IF EXISTS fk_match_reports_scouting_report;
-
-ALTER TABLE match_reports
-ADD CONSTRAINT fk_match_reports_scouting_report
-FOREIGN KEY (scouting_report_id)
-REFERENCES scouting_reports(id)
-ON DELETE CASCADE;
-
--- Fix NULL values before adding NOT NULL constraints
-UPDATE match_reports SET team_number = 0 WHERE team_number IS NULL;
-UPDATE match_reports SET regional_code = 'UNKNOWN' WHERE regional_code IS NULL;
-UPDATE match_reports SET match_number = 0 WHERE match_number IS NULL;
-UPDATE match_reports SET submitter_username = 'unknown' WHERE submitter_username IS NULL;
-
--- Add NOT NULL constraints
-ALTER TABLE match_reports
-ALTER COLUMN team_number SET NOT NULL,
-ALTER COLUMN regional_code SET NOT NULL,
-ALTER COLUMN match_number SET NOT NULL,
-ALTER COLUMN submitter_username SET NOT NULL;
-
--- Add CHECK constraints
-ALTER TABLE match_reports
-DROP CONSTRAINT IF EXISTS chk_driver_rating;
-ALTER TABLE match_reports
-ADD CONSTRAINT chk_driver_rating
-CHECK (driver_rating IS NULL OR (driver_rating >= 1 AND driver_rating <= 5));
-
-ALTER TABLE match_reports
-DROP CONSTRAINT IF EXISTS chk_team_number_positive;
-ALTER TABLE match_reports
-ADD CONSTRAINT chk_team_number_positive CHECK (team_number > 0);
-
-ALTER TABLE match_reports
-DROP CONSTRAINT IF EXISTS chk_match_number_positive;
-ALTER TABLE match_reports
-ADD CONSTRAINT chk_match_number_positive CHECK (match_number > 0);
-
--- Add default values
-ALTER TABLE match_reports
+ALTER TABLE scouting_reports
 ALTER COLUMN auto_fuel_scored SET DEFAULT 0,
 ALTER COLUMN auto_fuel_passed SET DEFAULT 0,
 ALTER COLUMN tele_fuel_scored SET DEFAULT 0,
-ALTER COLUMN tele_fuel_passed SET DEFAULT 0,
-ALTER COLUMN auto_climb_level1 SET DEFAULT FALSE,
-ALTER COLUMN auto_climb_fail SET DEFAULT FALSE,
-ALTER COLUMN tele_climb_level1 SET DEFAULT FALSE,
-ALTER COLUMN tele_climb_level2 SET DEFAULT FALSE,
-ALTER COLUMN tele_climb_level3 SET DEFAULT FALSE,
-ALTER COLUMN tele_climb_fail1 SET DEFAULT FALSE,
-ALTER COLUMN tele_climb_fail2 SET DEFAULT FALSE,
-ALTER COLUMN tele_climb_fail3 SET DEFAULT FALSE,
-ALTER COLUMN was_disabled SET DEFAULT FALSE,
-ALTER COLUMN was_no_show SET DEFAULT FALSE,
-ALTER COLUMN played_defense SET DEFAULT FALSE,
-ALTER COLUMN had_malfunction SET DEFAULT FALSE,
-ALTER COLUMN submitted_at SET DEFAULT NOW();
-
--- Add unique constraint for team/regional/match combination
-ALTER TABLE match_reports
-DROP CONSTRAINT IF EXISTS match_reports_unique_team_match;
-ALTER TABLE match_reports
-ADD CONSTRAINT match_reports_unique_team_match
-UNIQUE (team_number, regional_code, match_number);
-
--- ============================================================
--- PART 2: FIX pit_reports TABLE
--- ============================================================
-
--- Ensure id column exists and is primary key
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.columns
-        WHERE table_name = 'pit_reports' AND column_name = 'id'
-    ) THEN
-        ALTER TABLE pit_reports ADD COLUMN id SERIAL;
-    END IF;
-
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.table_constraints
-        WHERE table_name = 'pit_reports' AND constraint_type = 'PRIMARY KEY'
-    ) THEN
-        ALTER TABLE pit_reports ADD PRIMARY KEY (id);
-    END IF;
-END $$;
-
--- Add foreign key column
-ALTER TABLE pit_reports
-ADD COLUMN IF NOT EXISTS scouting_report_id INTEGER;
-
--- Add foreign key constraint
-ALTER TABLE pit_reports
-DROP CONSTRAINT IF EXISTS fk_pit_reports_scouting_report;
-
-ALTER TABLE pit_reports
-ADD CONSTRAINT fk_pit_reports_scouting_report
-FOREIGN KEY (scouting_report_id)
-REFERENCES scouting_reports(id)
-ON DELETE CASCADE;
-
--- Fix NULL values
-UPDATE pit_reports SET team_number = 0 WHERE team_number IS NULL;
-UPDATE pit_reports SET regional_code = 'UNKNOWN' WHERE regional_code IS NULL;
-UPDATE pit_reports SET submitter_username = 'unknown' WHERE submitter_username IS NULL;
-
--- Add NOT NULL constraints
-ALTER TABLE pit_reports
-ALTER COLUMN team_number SET NOT NULL,
-ALTER COLUMN regional_code SET NOT NULL,
-ALTER COLUMN submitter_username SET NOT NULL;
-
--- Add CHECK constraint
-ALTER TABLE pit_reports
-DROP CONSTRAINT IF EXISTS chk_pit_team_number_positive;
-ALTER TABLE pit_reports
-ADD CONSTRAINT chk_pit_team_number_positive CHECK (team_number > 0);
-
--- Add default values
-ALTER TABLE pit_reports
-ALTER COLUMN ground_intake SET DEFAULT FALSE,
-ALTER COLUMN outpost_intake SET DEFAULT FALSE,
-ALTER COLUMN pit_climb_l1 SET DEFAULT FALSE,
-ALTER COLUMN pit_climb_l2 SET DEFAULT FALSE,
-ALTER COLUMN pit_climb_l3 SET DEFAULT FALSE,
-ALTER COLUMN pit_no_climb SET DEFAULT FALSE,
-ALTER COLUMN can_bump SET DEFAULT FALSE,
-ALTER COLUMN can_trench SET DEFAULT FALSE,
-ALTER COLUMN submitted_at SET DEFAULT NOW();
-
--- Add unique constraint for one pit report per team per regional
-ALTER TABLE pit_reports
-DROP CONSTRAINT IF EXISTS pit_reports_unique_team;
-ALTER TABLE pit_reports
-ADD CONSTRAINT pit_reports_unique_team
-UNIQUE (team_number, regional_code);
-
--- ============================================================
--- PART 3: FIX teams TABLE
--- ============================================================
-
--- Fix NULL values in primary key columns
-UPDATE teams SET team_number = 0 WHERE team_number IS NULL;
-UPDATE teams SET regional_code = 'UNKNOWN' WHERE regional_code IS NULL;
-
--- Add NOT NULL constraints
-ALTER TABLE teams
-ALTER COLUMN team_number SET NOT NULL,
-ALTER COLUMN regional_code SET NOT NULL;
-
--- Add primary key if it doesn't exist
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM information_schema.table_constraints
-        WHERE table_name = 'teams' AND constraint_type = 'PRIMARY KEY'
-    ) THEN
-        ALTER TABLE teams ADD PRIMARY KEY (team_number, regional_code);
-    END IF;
-END $$;
-
--- Add CHECK constraints
-ALTER TABLE teams
-DROP CONSTRAINT IF EXISTS chk_teams_team_number_positive;
-ALTER TABLE teams
-ADD CONSTRAINT chk_teams_team_number_positive CHECK (team_number > 0);
-
--- Add default values
-ALTER TABLE teams
-ALTER COLUMN has_pit_data SET DEFAULT FALSE,
-ALTER COLUMN matches_scouted SET DEFAULT 0,
-ALTER COLUMN avg_total_fuel_scored SET DEFAULT 0,
-ALTER COLUMN avg_total_fuel_passed SET DEFAULT 0,
-ALTER COLUMN avg_driver_rating SET DEFAULT 0,
-ALTER COLUMN last_updated SET DEFAULT NOW();
-
--- Add has_match_data column if missing
-ALTER TABLE teams
-ADD COLUMN IF NOT EXISTS has_match_data BOOLEAN DEFAULT FALSE;
-
--- ============================================================
--- PART 4: CREATE INDEXES FOR PERFORMANCE
--- ============================================================
-
--- Index on foreign keys (for JOIN performance)
-CREATE INDEX IF NOT EXISTS idx_match_reports_scouting_report_id
-ON match_reports(scouting_report_id);
-
-CREATE INDEX IF NOT EXISTS idx_pit_reports_scouting_report_id
-ON pit_reports(scouting_report_id);
-
--- Index on commonly queried columns
-CREATE INDEX IF NOT EXISTS idx_match_reports_team_regional
-ON match_reports(team_number, regional_code);
-
-CREATE INDEX IF NOT EXISTS idx_pit_reports_team_regional
-ON pit_reports(team_number, regional_code);
-
--- ============================================================
--- DONE! Run the verification queries below to confirm.
--- ============================================================
+ALTER COLUMN tele_fuel_passed SET DEFAULT 0;
 ```
 
 ---
 
-## 9. Securing Derived Tables
+## 8. Adding Unique Constraints
 
-### The Problem
+Prevent duplicate reports:
 
-Your derived tables (`match_reports`, `pit_reports`, `teams`) should **only** be modified by trigger functions. You don't want:
-- Users directly inserting into derived tables
-- Users updating or deleting derived data
-- Bypassing the trigger system
-
-### Solution: Row Level Security (RLS)
-
-Supabase uses PostgreSQL's **Row Level Security** to control who can do what with table data.
-
-### How RLS Works
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                      Without RLS                                 │
-│                                                                  │
-│   User ─────► INSERT INTO match_reports ─────► Data inserted    │
-│               (Anyone can do this!)                              │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│                       With RLS                                   │
-│                                                                  │
-│   User ─────► INSERT INTO match_reports                         │
-│                        │                                         │
-│                        ▼                                         │
-│               ┌─────────────────┐                               │
-│               │  RLS Policy     │                               │
-│               │  Check: Is this │──── NO ────► DENIED           │
-│               │  allowed?       │                               │
-│               └────────┬────────┘                               │
-│                        │ YES                                     │
-│                        ▼                                         │
-│                  Data inserted                                   │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### Step 1: Enable RLS on Derived Tables
+### One Pit Report Per Team Per Regional
 
 ```sql
--- Enable Row Level Security
-ALTER TABLE match_reports ENABLE ROW LEVEL SECURITY;
-ALTER TABLE pit_reports ENABLE ROW LEVEL SECURITY;
-ALTER TABLE teams ENABLE ROW LEVEL SECURITY;
+-- Create a partial unique index for pit reports
+CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_pit_report
+ON scouting_reports (team_number, regional_code)
+WHERE report_type = 'pit';
 ```
 
-### Step 2: Create Read-Only Policies for Users
+This allows multiple pit reports overall, but only one per team per regional.
 
-We want users to **read** data but not modify it directly:
+### One Match Report Per Team Per Match Per Regional
 
 ```sql
--- match_reports: Anyone can read, no one can write directly
-CREATE POLICY "Allow read access to match_reports"
-ON match_reports
-FOR SELECT
-TO authenticated, anon
-USING (true);  -- Everyone can read
-
--- No INSERT/UPDATE/DELETE policies = no direct modifications allowed
-
--- pit_reports: Anyone can read, no one can write directly
-CREATE POLICY "Allow read access to pit_reports"
-ON pit_reports
-FOR SELECT
-TO authenticated, anon
-USING (true);
-
--- teams: Anyone can read, no one can write directly
-CREATE POLICY "Allow read access to teams"
-ON teams
-FOR SELECT
-TO authenticated, anon
-USING (true);
+-- Create a partial unique index for match reports
+CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_match_report
+ON scouting_reports (team_number, regional_code, match_number)
+WHERE report_type = 'match';
 ```
 
-### Step 3: Allow Trigger Functions to Bypass RLS
+### Why Partial Unique Indexes?
 
-Trigger functions run with the permissions of the table owner (usually the `postgres` superuser), so they automatically bypass RLS. However, to be explicit and safe, we can use `SECURITY DEFINER`:
+A regular UNIQUE constraint applies to all rows. A **partial unique index** only applies to rows matching the WHERE clause:
 
 ```sql
--- Update your trigger functions to use SECURITY DEFINER
--- This makes them run with elevated privileges
+-- This would fail (can't have different NULL handling for different types):
+-- UNIQUE (team_number, regional_code, match_number)
 
-CREATE OR REPLACE FUNCTION populate_match_report()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER  -- Run with owner's privileges, bypassing RLS
-SET search_path = public  -- Security best practice
-AS $$
-BEGIN
-    -- ... existing function code ...
-    RETURN NEW;
-END;
-$$;
-
-CREATE OR REPLACE FUNCTION populate_pit_report()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-BEGIN
-    -- ... existing function code ...
-    RETURN NEW;
-END;
-$$;
-
-CREATE OR REPLACE FUNCTION update_teams_table()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-BEGIN
-    -- ... existing function code ...
-    RETURN NEW;
-END;
-$$;
+-- Partial index lets us have different uniqueness rules:
+-- Pit reports: unique on (team, regional)
+-- Match reports: unique on (team, regional, match)
 ```
-
-### Understanding SECURITY DEFINER
-
-| Mode | Behavior |
-|------|----------|
-| `SECURITY INVOKER` (default) | Function runs with caller's permissions |
-| `SECURITY DEFINER` | Function runs with creator's permissions |
-
-Since the database owner created the trigger functions, they have full access to all tables, even with RLS enabled.
-
-### Step 4: Complete RLS Setup Script
-
-```sql
--- ============================================================
--- SECURE DERIVED TABLES WITH RLS
--- ============================================================
-
--- Enable RLS on all derived tables
-ALTER TABLE match_reports ENABLE ROW LEVEL SECURITY;
-ALTER TABLE pit_reports ENABLE ROW LEVEL SECURITY;
-ALTER TABLE teams ENABLE ROW LEVEL SECURITY;
-
--- Force RLS for table owners too (extra security)
-ALTER TABLE match_reports FORCE ROW LEVEL SECURITY;
-ALTER TABLE pit_reports FORCE ROW LEVEL SECURITY;
-ALTER TABLE teams FORCE ROW LEVEL SECURITY;
-
--- Drop existing policies if any
-DROP POLICY IF EXISTS "Allow read access to match_reports" ON match_reports;
-DROP POLICY IF EXISTS "Allow read access to pit_reports" ON pit_reports;
-DROP POLICY IF EXISTS "Allow read access to teams" ON teams;
-
--- Create read-only policies
-CREATE POLICY "Allow read access to match_reports"
-ON match_reports FOR SELECT
-TO authenticated, anon
-USING (true);
-
-CREATE POLICY "Allow read access to pit_reports"
-ON pit_reports FOR SELECT
-TO authenticated, anon
-USING (true);
-
-CREATE POLICY "Allow read access to teams"
-ON teams FOR SELECT
-TO authenticated, anon
-USING (true);
-
--- Verify RLS is enabled
-SELECT
-    tablename,
-    rowsecurity
-FROM pg_tables
-WHERE schemaname = 'public'
-  AND tablename IN ('match_reports', 'pit_reports', 'teams');
-```
-
-### Testing RLS Protection
-
-After enabling RLS, test that direct modifications are blocked:
-
-```sql
--- This should FAIL (no INSERT policy)
-INSERT INTO match_reports (team_number, regional_code, match_number, submitter_username)
-VALUES (589, 'TEST', 99, 'hacker');
--- Expected error: "new row violates row-level security policy"
-
--- This should SUCCEED (goes through trigger)
-INSERT INTO scouting_reports (
-    submitter_username, report_type, team_number, regional_code,
-    match_number, alliance
-) VALUES (
-    'scout', 'match', 589, 'TEST', 99, 'blue'
-);
-
--- Verify it was inserted via trigger
-SELECT * FROM match_reports WHERE team_number = 589 AND match_number = 99;
-```
-
-### RLS Summary
-
-| Table | SELECT | INSERT | UPDATE | DELETE |
-|-------|--------|--------|--------|--------|
-| scouting_reports | Yes | Yes | Yes | Yes |
-| match_reports | Yes | **Trigger only** | **Trigger only** | **Trigger only** |
-| pit_reports | Yes | **Trigger only** | **Trigger only** | **Trigger only** |
-| teams | Yes | **Trigger only** | **Trigger only** | **Trigger only** |
 
 ---
 
-## 10. Testing Your Changes
+## 9. Complete Fix Script
 
-### Verify Constraints
+Run this in the Supabase SQL Editor to apply all fixes:
 
 ```sql
--- Check all constraints
-SELECT
-    tc.table_name,
-    tc.constraint_name,
-    tc.constraint_type,
-    kcu.column_name
-FROM information_schema.table_constraints tc
-LEFT JOIN information_schema.key_column_usage kcu
-    ON tc.constraint_name = kcu.constraint_name
-WHERE tc.table_schema = 'public'
-  AND tc.table_name IN ('match_reports', 'pit_reports', 'teams')
-ORDER BY tc.table_name, tc.constraint_type;
+-- ============================================================
+-- FIX SCOUTING_REPORTS CONSTRAINTS
+-- ============================================================
+
+-- Step 1: Ensure primary key exists
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE table_name = 'scouting_reports'
+          AND constraint_type = 'PRIMARY KEY'
+    ) THEN
+        -- Add id column if it doesn't exist
+        IF NOT EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_name = 'scouting_reports' AND column_name = 'id'
+        ) THEN
+            ALTER TABLE scouting_reports ADD COLUMN id SERIAL;
+        END IF;
+
+        ALTER TABLE scouting_reports ADD PRIMARY KEY (id);
+    END IF;
+END $$;
+
+-- Step 2: Fix NULL values in required fields
+UPDATE scouting_reports SET submitter_username = 'unknown' WHERE submitter_username IS NULL;
+UPDATE scouting_reports SET report_type = 'match' WHERE report_type IS NULL;
+UPDATE scouting_reports SET regional_code = 'UNKNOWN' WHERE regional_code IS NULL;
+DELETE FROM scouting_reports WHERE team_number IS NULL;
+
+-- Step 3: Add NOT NULL constraints
+ALTER TABLE scouting_reports ALTER COLUMN submitter_username SET NOT NULL;
+ALTER TABLE scouting_reports ALTER COLUMN report_type SET NOT NULL;
+ALTER TABLE scouting_reports ALTER COLUMN team_number SET NOT NULL;
+ALTER TABLE scouting_reports ALTER COLUMN regional_code SET NOT NULL;
+
+-- Step 4: Add CHECK constraints
+ALTER TABLE scouting_reports DROP CONSTRAINT IF EXISTS chk_report_type;
+ALTER TABLE scouting_reports ADD CONSTRAINT chk_report_type
+    CHECK (report_type IN ('match', 'pit'));
+
+ALTER TABLE scouting_reports DROP CONSTRAINT IF EXISTS chk_driver_rating;
+ALTER TABLE scouting_reports ADD CONSTRAINT chk_driver_rating
+    CHECK (driver_rating IS NULL OR (driver_rating >= 1 AND driver_rating <= 5));
+
+ALTER TABLE scouting_reports DROP CONSTRAINT IF EXISTS chk_team_number_positive;
+ALTER TABLE scouting_reports ADD CONSTRAINT chk_team_number_positive
+    CHECK (team_number > 0 AND team_number < 100000);
+
+ALTER TABLE scouting_reports DROP CONSTRAINT IF EXISTS chk_match_number_positive;
+ALTER TABLE scouting_reports ADD CONSTRAINT chk_match_number_positive
+    CHECK (match_number IS NULL OR match_number > 0);
+
+ALTER TABLE scouting_reports DROP CONSTRAINT IF EXISTS chk_match_has_match_number;
+ALTER TABLE scouting_reports ADD CONSTRAINT chk_match_has_match_number
+    CHECK (report_type != 'match' OR match_number IS NOT NULL);
+
+-- Step 5: Add default values
+ALTER TABLE scouting_reports ALTER COLUMN submitted_at SET DEFAULT NOW();
+ALTER TABLE scouting_reports ALTER COLUMN auto_fuel_scored SET DEFAULT 0;
+ALTER TABLE scouting_reports ALTER COLUMN auto_fuel_passed SET DEFAULT 0;
+ALTER TABLE scouting_reports ALTER COLUMN tele_fuel_scored SET DEFAULT 0;
+ALTER TABLE scouting_reports ALTER COLUMN tele_fuel_passed SET DEFAULT 0;
+ALTER TABLE scouting_reports ALTER COLUMN auto_climb_level1 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN auto_climb_fail SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN tele_climb_level1 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN tele_climb_level2 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN tele_climb_level3 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN tele_climb_fail1 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN tele_climb_fail2 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN tele_climb_fail3 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN was_disabled SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN was_no_show SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN played_defense SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN had_malfunction SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN ground_intake SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN outpost_intake SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN pit_climb_l1 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN pit_climb_l2 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN pit_climb_l3 SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN pit_no_climb SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN can_bump SET DEFAULT FALSE;
+ALTER TABLE scouting_reports ALTER COLUMN can_trench SET DEFAULT FALSE;
+
+-- Step 6: Add unique indexes to prevent duplicates
+DROP INDEX IF EXISTS idx_unique_pit_report;
+CREATE UNIQUE INDEX idx_unique_pit_report
+ON scouting_reports (team_number, regional_code)
+WHERE report_type = 'pit';
+
+DROP INDEX IF EXISTS idx_unique_match_report;
+CREATE UNIQUE INDEX idx_unique_match_report
+ON scouting_reports (team_number, regional_code, match_number)
+WHERE report_type = 'match';
+
+-- Step 7: Add indexes for common queries
+CREATE INDEX IF NOT EXISTS idx_scouting_team_regional
+ON scouting_reports (team_number, regional_code);
+
+CREATE INDEX IF NOT EXISTS idx_scouting_report_type
+ON scouting_reports (report_type);
 ```
 
-### Test Primary Keys
+---
 
-```sql
--- Try to insert duplicate (should fail)
-INSERT INTO teams (team_number, regional_code) VALUES (589, 'TEST');
-INSERT INTO teams (team_number, regional_code) VALUES (589, 'TEST');
--- Expected: "duplicate key value violates unique constraint"
+## 10. Performance Optimization: Materialized Views
+
+Your current views work well, but if the `teams` view becomes slow with large datasets, you can consider **materialized views**.
+
+### What Is a Materialized View?
+
+A regular view runs its query every time you access it. A **materialized view** stores the query results and only updates when you explicitly refresh it.
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                      REGULAR VIEW                                │
+│                                                                  │
+│   SELECT * FROM teams  →  Runs full aggregation query           │
+│   SELECT * FROM teams  →  Runs full aggregation query again     │
+│   SELECT * FROM teams  →  Runs full aggregation query again     │
+│                                                                  │
+│   Every query = full computation                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│                   MATERIALIZED VIEW                              │
+│                                                                  │
+│   REFRESH MATERIALIZED VIEW teams  →  Computes & stores results │
+│   SELECT * FROM teams  →  Returns stored results (fast!)        │
+│   SELECT * FROM teams  →  Returns stored results (fast!)        │
+│   SELECT * FROM teams  →  Returns stored results (fast!)        │
+│                                                                  │
+│   Computation only on REFRESH                                    │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-### Test Foreign Keys
+### When to Consider Materialized Views
+
+| Scenario | Regular View | Materialized View |
+|----------|--------------|-------------------|
+| Simple filter (match_reports, pit_reports) | ✅ Perfect | Overkill |
+| Complex aggregation (teams) | Fine for small data | Better for large data |
+| Need always-fresh data | ✅ Always current | May be stale |
+| Need indexed lookups | ❌ Can't index | ✅ Can add indexes |
+| ~60 teams, ~500 matches | ✅ Fast enough | Not needed |
+| ~500 teams, ~5000 matches | May be slow | ✅ Much faster |
+
+### How to Convert (If Needed Later)
+
+**Don't do this unless you're experiencing performance issues.** Here's how it would work:
 
 ```sql
--- Try to insert with non-existent scouting_report_id (should fail)
-INSERT INTO match_reports (
-    scouting_report_id, team_number, regional_code, match_number, submitter_username
-) VALUES (
-    999999, 589, 'TEST', 1, 'test'
-);
--- Expected: "violates foreign key constraint"
+-- Step 1: Drop the regular view
+DROP VIEW IF EXISTS teams;
+
+-- Step 2: Create materialized view with same query
+CREATE MATERIALIZED VIEW teams AS
+-- (paste the existing teams view query here)
+WITH pit_data AS (
+    -- ... existing query ...
+)
+SELECT ...;
+
+-- Step 3: Add index for fast lookups
+CREATE INDEX idx_teams_team_number ON teams (team_number);
+
+-- Step 4: Refresh after data changes
+REFRESH MATERIALIZED VIEW teams;
+```
+
+### Refreshing Materialized Views
+
+You'd need to refresh after data changes:
+
+```sql
+-- Manual refresh (blocks reads during refresh)
+REFRESH MATERIALIZED VIEW teams;
+
+-- Concurrent refresh (allows reads during refresh, requires unique index)
+REFRESH MATERIALIZED VIEW CONCURRENTLY teams;
+```
+
+You could automate this with a trigger on `scouting_reports`, but that adds complexity. Only pursue this if performance becomes an actual problem.
+
+### Current Recommendation
+
+**Keep your regular views for now.** They're simpler and your data volume is small. Monitor query times and only convert to materialized views if:
+- The `teams` view takes more than 1-2 seconds to query
+- You notice slowness during competition
+- You need to add indexes for specific lookups
+
+---
+
+## 11. Testing Your Changes
+
+### Test NOT NULL Constraints
+
+```sql
+-- This should FAIL
+INSERT INTO scouting_reports (submitter_username, report_type, regional_code)
+VALUES ('test', 'match', 'TEST');
+-- Expected: violates not-null constraint on team_number
 ```
 
 ### Test CHECK Constraints
 
 ```sql
--- Try to insert invalid driver_rating (should fail)
+-- This should FAIL
 INSERT INTO scouting_reports (
-    submitter_username, report_type, team_number, regional_code,
-    match_number, alliance, driver_rating
-) VALUES (
-    'test', 'match', 589, 'TEST', 1, 'blue', 99
-);
--- Expected: "violates check constraint"
+    submitter_username, report_type, team_number, regional_code, driver_rating
+) VALUES ('test', 'match', 589, 'TEST', 99);
+-- Expected: violates check constraint "chk_driver_rating"
+
+-- This should FAIL
+INSERT INTO scouting_reports (
+    submitter_username, report_type, team_number, regional_code
+) VALUES ('test', 'banana', 589, 'TEST');
+-- Expected: violates check constraint "chk_report_type"
 ```
 
-### Test RLS
+### Test Unique Constraints
 
 ```sql
--- Try direct insert to protected table (should fail if RLS is on)
-INSERT INTO match_reports (team_number, regional_code, match_number, submitter_username)
-VALUES (999, 'TEST', 1, 'direct_insert');
--- Expected: "violates row-level security policy"
+-- Insert first pit report (should succeed)
+INSERT INTO scouting_reports (
+    submitter_username, report_type, team_number, regional_code
+) VALUES ('scout1', 'pit', 9999, 'TEST');
+
+-- Insert duplicate pit report (should FAIL)
+INSERT INTO scouting_reports (
+    submitter_username, report_type, team_number, regional_code
+) VALUES ('scout2', 'pit', 9999, 'TEST');
+-- Expected: duplicate key value violates unique constraint
+
+-- Clean up test data
+DELETE FROM scouting_reports WHERE team_number = 9999;
 ```
 
----
-
-## 11. Summary Checklist
-
-Use this checklist to verify all fixes are in place:
-
-### match_reports
-- [ ] Has `id` column as PRIMARY KEY
-- [ ] Has `scouting_report_id` FOREIGN KEY to scouting_reports
-- [ ] `team_number` is NOT NULL
-- [ ] `regional_code` is NOT NULL
-- [ ] `match_number` is NOT NULL
-- [ ] `submitter_username` is NOT NULL
-- [ ] `driver_rating` has CHECK (1-5)
-- [ ] Boolean fields have DEFAULT FALSE
-- [ ] Integer fields have DEFAULT 0
-- [ ] UNIQUE constraint on (team_number, regional_code, match_number)
-- [ ] RLS enabled with read-only policy
-
-### pit_reports
-- [ ] Has `id` column as PRIMARY KEY
-- [ ] Has `scouting_report_id` FOREIGN KEY to scouting_reports
-- [ ] `team_number` is NOT NULL
-- [ ] `regional_code` is NOT NULL
-- [ ] `submitter_username` is NOT NULL
-- [ ] Boolean fields have DEFAULT FALSE
-- [ ] UNIQUE constraint on (team_number, regional_code)
-- [ ] RLS enabled with read-only policy
-
-### teams
-- [ ] Has composite PRIMARY KEY (team_number, regional_code)
-- [ ] `team_number` is NOT NULL
-- [ ] `regional_code` is NOT NULL
-- [ ] `has_pit_data` has DEFAULT FALSE
-- [ ] `has_match_data` column exists with DEFAULT FALSE
-- [ ] `matches_scouted` has DEFAULT 0
-- [ ] Numeric fields have DEFAULT 0
-- [ ] RLS enabled with read-only policy
-
-### Trigger Functions
-- [ ] All trigger functions use SECURITY DEFINER
-- [ ] All trigger functions set search_path = public
-- [ ] Triggers are properly attached to scouting_reports
-
----
-
-## Quick Reference: Key SQL Commands
+### Verify All Constraints
 
 ```sql
--- Add primary key
-ALTER TABLE table_name ADD PRIMARY KEY (column_name);
-
--- Add foreign key
-ALTER TABLE child_table
-ADD CONSTRAINT fk_name
-FOREIGN KEY (column_name) REFERENCES parent_table(column_name)
-ON DELETE CASCADE;
-
--- Add NOT NULL
-ALTER TABLE table_name ALTER COLUMN column_name SET NOT NULL;
-
--- Add CHECK constraint
-ALTER TABLE table_name ADD CONSTRAINT chk_name CHECK (condition);
-
--- Add default value
-ALTER TABLE table_name ALTER COLUMN column_name SET DEFAULT value;
-
--- Enable RLS
-ALTER TABLE table_name ENABLE ROW LEVEL SECURITY;
-
--- Create read-only policy
-CREATE POLICY "name" ON table_name FOR SELECT USING (true);
-
--- Make function bypass RLS
-CREATE OR REPLACE FUNCTION func_name()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$ ... $$;
+-- List all constraints on scouting_reports
+SELECT
+    tc.constraint_name,
+    tc.constraint_type,
+    cc.check_clause
+FROM information_schema.table_constraints tc
+LEFT JOIN information_schema.check_constraints cc
+    ON tc.constraint_name = cc.constraint_name
+WHERE tc.table_schema = 'public'
+  AND tc.table_name = 'scouting_reports'
+ORDER BY tc.constraint_type;
 ```
 
 ---
 
-*Questions? Ask a mentor or check the [Supabase documentation](https://supabase.com/docs).*
+## Summary
 
-*See also: [SUPABASE_TRIGGER_FUNCTION_GUIDE.md](./SUPABASE_TRIGGER_FUNCTION_GUIDE.md) for trigger implementation details.*
+### What We Fixed
+
+| Issue | Solution |
+|-------|----------|
+| Missing primary key | Added `id SERIAL PRIMARY KEY` |
+| Nullable required fields | Added `NOT NULL` on critical columns |
+| Invalid data possible | Added `CHECK` constraints |
+| No defaults | Added sensible defaults for booleans/integers |
+| Duplicate reports possible | Added partial unique indexes |
+
+### Key Takeaways
+
+1. **Constraints go on `scouting_reports`** - not on views
+2. **Views inherit data quality** - fix the source, views automatically improve
+3. **Start simple** - regular views are fine until proven otherwise
+4. **Materialized views are optional** - only use if performance requires it
+
+---
+
+*See also: [UNDERSTANDING_DATABASE_VIEWS.md](./UNDERSTANDING_DATABASE_VIEWS.md) for more on how your views work.*
