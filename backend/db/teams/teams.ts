@@ -110,7 +110,7 @@ async function getTeamStats(teamNumber: number) {
         can_trench: teamDataSB.can_trench,
         ground_intake: teamDataSB.ground_intake,
         outpost_intake: teamDataSB.outpost_intake,
-        personality: {}, // Set in /controllers/teams/teams.ts
+        personality: {}, // Set later on in /controllers/teams/teams.ts
         endgameStatuses: {
             disabled: false, // INOP
             noShow: false, // INOP
@@ -129,7 +129,7 @@ async function getTeamStats(teamNumber: number) {
             teamDataSB.pit_comments,
         ],
     };
-    return response;
+    return response as individualTeamData;
 }
 
 export {

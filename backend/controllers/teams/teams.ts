@@ -23,7 +23,7 @@ function calcRobotPersonality(data: individualTeamData) {
 };
 
 async function getTeam(teamNumber: number) {
-    let teamStats: individualTeamData = await getTeamStats(teamNumber)
+    let teamStats: individualTeamData = await getTeamStats(teamNumber) as individualTeamData;
     calcRobotPersonality(teamStats);
     return teamStats;
 }
