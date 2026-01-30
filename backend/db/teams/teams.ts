@@ -59,6 +59,10 @@ interface teamDataSB {
     avg_total_fuel_scored: number,
     avg_total_fuel_passed: number,
     pit_comments: string,
+    amtdisabled: number,
+    amtnoshow: number,
+    amtmalfunction: number,
+    amtdefense: number,
 }
 
 interface universalStats {
@@ -133,10 +137,10 @@ async function getTeamStats(teamNumber: number, regionalCode: string) {
         outpost_intake: teamDataSB.outpost_intake,
         personality: {}, // Set later on in /controllers/teams/teams.ts
         endgameStatuses: {
-            disabled: 0, // INOP
-            noShow: 0, // INOP
-            malfunction: 0, // INOP
-            defense: 0 // INOP
+            disabled: teamDataSB.amtdisabled,
+            noShow: teamDataSB.amtnoshow,
+            malfunction: teamDataSB.amtmalfunction,
+            defense: teamDataSB.amtdefense,
         },
         climbs: {
             autoL1Accuracy: teamDataSB.auto_l1_accuracy,
