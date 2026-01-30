@@ -1,7 +1,7 @@
 import { Link, router, useRouter } from "expo-router";
 import BackButton from '../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Linking, Platform, TouchableOpacity, Modal} from "react-native";
+import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Linking, Platform, TouchableOpacity, Modal, SafeAreaView} from "react-native";
 import { useFonts } from "expo-font";
 import { robotApiService } from "@/data/processing";
 import AppCache from "@/data/cache";
@@ -11,6 +11,8 @@ import { useScoutingReport } from '../../../_ScoutingReportContext';
 
 
 const PitScouting = () => {
+    const scrollViewRef = useRef<ScrollView>(null);
+
     const { scoutingReport, setScoutingReport } = useScoutingReport();
 
     const [facing, setFacing] = useState<CameraType>('back');
@@ -118,6 +120,12 @@ const PitScouting = () => {
         }
     };
     
+    const scrollToPosition = (yCoordinate: number) =>{
+        setTimeout(() => {
+            scrollViewRef.current?.scrollTo({y: yCoordinate, animated: true});
+            console.log("scrolled to " + yCoordinate);
+        }, 100);
+    }
 
     
     
@@ -127,7 +135,7 @@ if(!fontLoaded){
   
     return (
         //Backend robot pit scouting schema + table needs alteration to match this better. 
-        <ScrollView>
+        <ScrollView ref={scrollViewRef}>
         <View style={styles.container}>
         <BackButton buttonName="Home Page" />
             <Text style={styles.title}>Pit Scouting</Text>
@@ -139,6 +147,7 @@ if(!fontLoaded){
                 value={team}
                 keyboardType="number-pad"
                 onChangeText={setTeam}
+                onPressIn={() => scrollToPosition(50)}
             />
 
             <Text style={styles.Smallsubtitle}>Vision System</Text> 
@@ -147,6 +156,7 @@ if(!fontLoaded){
                 placeholder="Enter Vision System"
                 value={vision}
                 onChangeText={setVision}
+                onFocus={() => scrollToPosition(100)}
             />
 
             <Text style={styles.Smallsubtitle}>Drive Train</Text> 
@@ -155,6 +165,7 @@ if(!fontLoaded){
                 placeholder="Enter Drive Train"
                 value={driveTrain}
                 onChangeText={setDriveTrain}
+                onFocus={() => scrollToPosition(200)}
             />
             <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text> 
             <TextInput
@@ -162,6 +173,7 @@ if(!fontLoaded){
                 placeholder="Enter Fuel Capacity"
                 value={fuelCapacity}
                 onChangeText={setFuelCapacity}
+                onFocus={() => scrollToPosition(300)}
             />
             
             <Text style={styles.Smallsubtitle}>Intake</Text>
@@ -259,6 +271,7 @@ if(!fontLoaded){
                 placeholder="Enter Comments"
                 value={comments}
                 onChangeText={(text) => setComments(text.slice(0, 70))}
+                onFocus={() => scrollToPosition(1000)}
             />
     
             <Text style={styles.Smallsubtitle}>Photo</Text>
