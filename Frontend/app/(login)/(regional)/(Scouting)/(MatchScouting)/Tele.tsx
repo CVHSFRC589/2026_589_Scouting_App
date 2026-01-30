@@ -1,7 +1,7 @@
 import { Link, router, useGlobalSearchParams, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
 import React, { useState, useRef } from "react";
-import { View, Text, Pressable, StyleSheet, Image, ScrollView, Animated } from "react-native";
+import { View, Text, Pressable, StyleSheet, Image,ScrollView, Animated } from "react-native";
 import { underDampedSpringCalculations } from "react-native-reanimated/lib/typescript/animation/springUtils";
 import { time } from "console";
 import { start } from "repl";
