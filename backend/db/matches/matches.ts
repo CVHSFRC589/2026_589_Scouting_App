@@ -313,4 +313,3 @@ export async function getMatchData(regionalCode: string, matchNumber: number): P
     return createMatch(matchNumber, regionalCode, redReports, blueReports);
 }
 
-expo
