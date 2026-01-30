@@ -1,5 +1,9 @@
 import { supabase } from "../connect";
 
+interface BAGetTeams {
+    Error?: string;
+}
+
 interface team {
     key: string;
     nickname?: string;
@@ -9,6 +13,7 @@ interface team {
 type getAllTeamsResponse = team[];
 
 interface individualTeamData {
+    success: boolean,
     team: number, // SB
     name: string,
     driverRatings: number, // SB
@@ -23,10 +28,10 @@ interface individualTeamData {
         defenseScore?: number, // Calculated
     },
     endgameStatuses: {
-        disabled: boolean, // Missing from SB
-        noShow: boolean, // Missing from SB
-        malfunction: boolean, // Missing from SB
-        defense: boolean // Missing from SB
+        disabled: number, // Missing from SB
+        noShow: number, // Missing from SB
+        malfunction: number, // Missing from SB
+        defense: number // Missing from SB
     },
     climbs: {
         autoL1Accuracy: number, // SB
@@ -56,14 +61,29 @@ interface teamDataSB {
     pit_comments: string,
 }
 
-async function getAllTeamsDB() {
-    const res = await fetch(`https://www.thebluealliance.com/api/v3/event/${process.env.CURRENT_EVENT}/teams`, {
+interface universalStats {
+    greatestFuel: {
+        avg_total_fuel_scored: number,
+    },
+    greatestPassed: {
+        avg_total_fuel_passed: number,
+    },
+}
+
+async function getAllTeamsDB(regionalCode: string) {
+    const res = await fetch(`https://www.thebluealliance.com/api/v3/event/${regionalCode}/teams`, {
         headers: {
             'X-TBA-Auth-Key': process.env.BLUE_ALLIANCE_KEY || ''
         }
     });
 
-    const json = await res.json();
+    const json = await res.json() as BAGetTeams;
+    if (json.Error) {
+        return {
+            success: false,
+            message: json.Error,
+        }
+    }
     const data: getAllTeamsResponse = (json as any[]).map((t: any) => ({
         key: t.key,
         team_number: t.team_number,
@@ -85,11 +105,12 @@ async function getBATeamData(teamNum: number) {
     return json;
 }
 
-async function getTeamStats(teamNumber: number) {
+async function getTeamStats(teamNumber: number, regionalCode: string) {
     const { data, error } = await supabase
         .from('teams')
         .select()
-        .eq('team_number', teamNumber);
+        .eq('team_number', teamNumber)
+        .eq('regional_code', regionalCode);
     
     if (!data || data.length === 0) {
         return {
@@ -112,10 +133,10 @@ async function getTeamStats(teamNumber: number) {
         outpost_intake: teamDataSB.outpost_intake,
         personality: {}, // Set later on in /controllers/teams/teams.ts
         endgameStatuses: {
-            disabled: false, // INOP
-            noShow: false, // INOP
-            malfunction: false, // INOP
-            defense: false // INOP
+            disabled: 0, // INOP
+            noShow: 0, // INOP
+            malfunction: 0, // INOP
+            defense: 0 // INOP
         },
         climbs: {
             autoL1Accuracy: teamDataSB.auto_l1_accuracy,
@@ -132,10 +153,40 @@ async function getTeamStats(teamNumber: number) {
     return response as individualTeamData;
 }
 
+async function getUniversalStatsDB(regionalCode: string) {
+    const { data: dataFuel, error: errorFuel } = await supabase
+        .from('teams')
+        .select('avg_total_fuel_scored')
+        .eq('regional_code', regionalCode)
+        .order('avg_total_fuel_scored', { ascending: false })
+        .limit(1);
+
+    const { data: dataPassed, error: errorPassed } = await supabase
+        .from('teams')
+        .select('avg_total_fuel_passed')
+        .eq('regional_code', regionalCode)
+        .order('avg_total_fuel_passed', { ascending: false })
+        .limit(1);
+
+    if (!dataFuel || dataFuel.length === 0 || !dataPassed || dataPassed.length === 0) {
+        return {
+            success: false,
+            message: "Nothing found",
+        };
+    }
+
+    return {
+        greatestFuel: dataFuel[0],
+        greatestPassed: dataPassed[0],
+    };
+}
+
 export {
     getAllTeamsDB,
     getTeamStats,
+    getUniversalStatsDB,
     team,
     getAllTeamsResponse,
     individualTeamData,
+    universalStats,
 }
