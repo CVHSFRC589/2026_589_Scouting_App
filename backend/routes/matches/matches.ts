@@ -1,11 +1,8 @@
 import express from "express";
+import { FetchMatch } from "../../controllers/matches/matches";
 
 const router = express.Router();
 
-router.get("/", (req: express.Request, res: express.Response) => {
-    res.status(200).json({
-        message: "/matches endpoint",
-    });
-});
+router.post("/getMatch/:regionalCode/:matchNumber", FetchMatch);
 
 export default router;
