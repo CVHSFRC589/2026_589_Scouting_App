@@ -504,7 +504,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#22c55e',
+    color: "#0071BC",
   },
   receiptDetails: {
     marginBottom: 20,
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   dismissButton: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: "#00BCF0",
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',
