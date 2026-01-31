@@ -46,7 +46,27 @@ app.post('/', (req: express.Request, res: express.Response) => { // Route that h
 
 app.use(routes);
 
+interface currentEventResponse {
+    name: String,
+}
+
 app.listen(PORT, () => {
+    if (!process.env.CURRENT_EVENT) {
+        console.warn("SET CURRENT_EVENT in .env TO THE CURRENT EVENT CODE (ex: 2026caven)");
+        if (process.env.node_env != "development") {
+            process.exit(1);
+        }
+    }
+    else {
+        fetch(`https://www.thebluealliance.com/api/v3/event/${process.env.CURRENT_EVENT}`, {
+            headers: {
+                'X-TBA-Auth-Key': process.env.BLUE_ALLIANCE_KEY || ''
+            }
+        }).then(async (res: Response) => {
+            let data: currentEventResponse = await res.json() as unknown as currentEventResponse;
+            console.log("Current event set to " + data.name + ". CHANGE THIS IF WRONG");
+        })
+    }
     console.log(`Server is running on http://localhost:${PORT}`);
     if (process.env.node_env === 'development') {
         console.log('Running in development mode. CHANGE THIS TO PRODUCTION BEFORE DEPLOYING!');

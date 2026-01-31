@@ -193,11 +193,12 @@ if(!fontLoaded){
                     value={driveTrain}
                     onChangeText={setDriveTrain}
                 />
-                <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text> 
+                <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Enter Fuel Capacity"
                     value={fuelCapacity}
+                    keyboardType="number-pad"
                     onChangeText={setFuelCapacity}
                 />
                 
