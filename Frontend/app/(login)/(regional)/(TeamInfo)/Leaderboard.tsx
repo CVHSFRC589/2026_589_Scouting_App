@@ -181,16 +181,16 @@ const Leaderboard = () => {
       <BackButton buttonName="Home Page" />
 
       {/* Debug info - remove this in production */}
-      <View style={{ padding: 10, backgroundColor: '#f0f0f0', marginVertical: 10 }}>
+      {/* <View style={{ padding: 10, backgroundColor: '#f0f0f0', marginVertical: 10 }}>
         <Text>Loading: {loading ? 'Yes' : 'No'}</Text>
         <Text>Regional: {regionalCode || 'None'}</Text>
         <Text>Teams: {teams.length}</Text>
         <Text>Filtered: {filtered.length}</Text>
         <Text>Sort by: {selectedValue}</Text>
-      </View>
-
+      </View> */}
       {showFields && (
         <>
+        <Text style={styles.title}>Leaderboard</Text>
           <View style={styles.navigationBar}>
             <View style={styles.inputContainer}>
               <View style={styles.imagebox}>
@@ -302,6 +302,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 15,
   },
+  title: {
+        fontFamily: 'Koulen',
+        fontSize: 45,
+        alignSelf: 'flex-start',
+        marginTop: "-5%",
+        marginBottom: "-7%",
+    },
   modalItem: {
     paddingVertical: 12,
     borderBottomWidth: 1,

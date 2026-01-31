@@ -1,14 +1,14 @@
 import { Link, router, useRouter } from "expo-router";
 import BackButton from '../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Linking, Platform, TouchableOpacity, Modal, SafeAreaView} from "react-native";
+import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Linking, Platform, TouchableOpacity, Modal, SafeAreaView, KeyboardAvoidingView } from "react-native";
 import { useFonts } from "expo-font";
 import { robotApiService } from "@/data/processing";
 import AppCache from "@/data/cache";
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 // Update the path below to the correct location of _ScoutingReportContext
 import { useScoutingReport } from '../../../_ScoutingReportContext';
-
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const PitScouting = () => {
     const scrollViewRef = useRef<ScrollView>(null);
@@ -135,253 +135,256 @@ if(!fontLoaded){
   
     return (
         //Backend robot pit scouting schema + table needs alteration to match this better. 
-        <ScrollView ref={scrollViewRef}>
-        <View style={styles.container}>
-        <BackButton buttonName="Home Page" />
-            <Text style={styles.title}>Pit Scouting</Text>
+        <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
+        <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            // keyboardVerticalOffset={100}
+            style={{ flex: 1 , backgroundColor: 'transparent'}}
+        >
+            <ScrollView ref={scrollViewRef}>
+            <View style={styles.container}>
+            <BackButton buttonName="Home Page" />
+                <Text style={styles.title}>Pit Scouting</Text>
 
-            <Text style={styles.Smallsubtitle}>Team</Text> 
-            <TextInput
-                style={styles.input}
-                placeholder="Enter Team Number"
-                value={team}
-                keyboardType="number-pad"
-                onChangeText={setTeam}
-                onPressIn={() => scrollToPosition(50)}
-            />
+                <Text style={styles.Smallsubtitle}>Team</Text> 
+                <TextInput
+                    style={styles.input}
+                    placeholder="Enter Team Number"
+                    value={team}
+                    keyboardType="number-pad"
+                    onChangeText={setTeam}
+                />
 
-            <Text style={styles.Smallsubtitle}>Vision System</Text> 
-            <TextInput
-                style={styles.input}
-                placeholder="Enter Vision System"
-                value={vision}
-                onChangeText={setVision}
-                onFocus={() => scrollToPosition(100)}
-            />
+                <Text style={styles.Smallsubtitle}>Vision System</Text> 
+                <TextInput
+                    style={styles.input}
+                    placeholder="Enter Vision System"
+                    value={vision}
+                    onChangeText={setVision}
+                />
 
-            <Text style={styles.Smallsubtitle}>Drive Train</Text> 
-            <TextInput
-                style={styles.input}
-                placeholder="Enter Drive Train"
-                value={driveTrain}
-                onChangeText={setDriveTrain}
-                onFocus={() => scrollToPosition(200)}
-            />
-            <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text> 
-            <TextInput
-                style={styles.input}
-                placeholder="Enter Fuel Capacity"
-                value={fuelCapacity}
-                onChangeText={setFuelCapacity}
-                onFocus={() => scrollToPosition(300)}
-            />
-            
-            <Text style={styles.Smallsubtitle}>Intake</Text>
-            <View style={styles.group}>
-                <Pressable 
-                    onPress={() => {
-                        set_ground_intake(!ground_intake)
-                    }}
-                    style={[styles.button, ground_intake ? styles.pressed : styles.button]}
-                    >
-                    <Text style={styles.buttonText}>Ground</Text>
-                </Pressable>
-  
-                <Pressable
-                    onPress={() => {
-                        set_outpost_intake(!outpost_intake)
-                    }}
-                    style={[styles.button, outpost_intake ? styles.pressed : styles.button]}
-                    >
-                    <Text style={styles.buttonText}>Outpost</Text>
-                </Pressable>
-            </View>
-            
-            
-            <Text style={styles.Smallsubtitle}>Climb</Text>
-            <View style={styles.group}>
-                <Pressable 
-                    onPress={() => {
-                        if(!no_climb)
-                        set_L1(!L1)
-                    }}
-                    style={[styles.button, L1 ? styles.pressed : styles.button]}
-                >
-                    <Text style={styles.buttonText}>L1</Text>
-                </Pressable>
-                <Pressable 
-                    onPress={() => {
-                        if(!no_climb)
-                        set_L2(!L2)
-                    }}
-                    style={[styles.button, L2 ? styles.pressed : styles.button]}
-                >
-                    <Text style={styles.buttonText}>L2</Text>
-                </Pressable>
-                <Pressable 
-                    onPress={() => {
-                        if(!no_climb)
-                        set_L3(!L3)
-                    }}
-                    style={[styles.button, L3 ? styles.pressed : styles.button]}
-                >
-                    <Text style={styles.buttonText}>L3</Text>
-                </Pressable>
-                <Pressable 
-                    onPress={() => {
-                        const newNoClimb = !no_climb;
-                        set_no_climb(newNoClimb);
-                        if (newNoClimb) {
-                            set_L1(false);
-                            set_L2(false);
-                            set_L3(false);
-                        }
-                    }}
-                    style={[styles.button, no_climb ? styles.pressed : styles.button ]}
-                >
-                    <Text style={styles.buttonText}>None</Text>
-                </Pressable>
+                <Text style={styles.Smallsubtitle}>Drive Train</Text> 
+                <TextInput
+                    style={styles.input}
+                    placeholder="Enter Drive Train"
+                    value={driveTrain}
+                    onChangeText={setDriveTrain}
+                />
+                <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text> 
+                <TextInput
+                    style={styles.input}
+                    placeholder="Enter Fuel Capacity"
+                    value={fuelCapacity}
+                    onChangeText={setFuelCapacity}
+                />
                 
-            </View>
-            
-            <Text style={styles.Smallsubtitle}>Terrain</Text>
-            <View style={styles.group}>
-                <Pressable 
-                    onPress={() => {
-                        set_bump(!bump)
-                    }}
-                    style={[styles.button, bump ? styles.pressed : styles.button]}
-                    >
-                    <Text style={styles.buttonText}>Bump</Text>
-                </Pressable>
-  
-                <Pressable
-                    onPress={() => {
-                        set_trench(!trench)
-                    }}
-                    style={[styles.button, trench ? styles.pressed : styles.button]}
-                    >
-                    <Text style={styles.buttonText}>Trench</Text>
-                </Pressable>
-            </View>
-            
-            <Text style={styles.Smallsubtitle}>Comments</Text> 
-            <TextInput
-                style={styles.input}
-                placeholder="Enter Comments"
-                value={comments}
-                onChangeText={(text) => setComments(text.slice(0, 70))}
-                onFocus={() => scrollToPosition(1000)}
-            />
+                <Text style={styles.Smallsubtitle}>Intake</Text>
+                <View style={styles.group}>
+                    <Pressable 
+                        onPress={() => {
+                            set_ground_intake(!ground_intake)
+                        }}
+                        style={[styles.button, ground_intake ? styles.pressed : styles.button]}
+                        >
+                        <Text style={styles.buttonText}>Ground</Text>
+                    </Pressable>
     
-            <Text style={styles.Smallsubtitle}>Photo</Text>
-               <TouchableOpacity style={styles.button5} onPress={() => setIsCameraVisible(true)}>
-                   <Image source={require('../../../../assets/images/Camera.png')} style={styles.CameraIcon} />
-                   <Text style={styles.buttonText}>Open Camera</Text>
-               </TouchableOpacity>
+                    <Pressable
+                        onPress={() => {
+                            set_outpost_intake(!outpost_intake)
+                        }}
+                        style={[styles.button, outpost_intake ? styles.pressed : styles.button]}
+                        >
+                        <Text style={styles.buttonText}>Outpost</Text>
+                    </Pressable>
+                </View>
+                
+                
+                <Text style={styles.Smallsubtitle}>Climb</Text>
+                <View style={styles.group}>
+                    <Pressable 
+                        onPress={() => {
+                            if(!no_climb)
+                            set_L1(!L1)
+                        }}
+                        style={[styles.button, L1 ? styles.pressed : styles.button]}
+                    >
+                        <Text style={styles.buttonText}>L1</Text>
+                    </Pressable>
+                    <Pressable 
+                        onPress={() => {
+                            if(!no_climb)
+                            set_L2(!L2)
+                        }}
+                        style={[styles.button, L2 ? styles.pressed : styles.button]}
+                    >
+                        <Text style={styles.buttonText}>L2</Text>
+                    </Pressable>
+                    <Pressable 
+                        onPress={() => {
+                            if(!no_climb)
+                            set_L3(!L3)
+                        }}
+                        style={[styles.button, L3 ? styles.pressed : styles.button]}
+                    >
+                        <Text style={styles.buttonText}>L3</Text>
+                    </Pressable>
+                    <Pressable 
+                        onPress={() => {
+                            const newNoClimb = !no_climb;
+                            set_no_climb(newNoClimb);
+                            if (newNoClimb) {
+                                set_L1(false);
+                                set_L2(false);
+                                set_L3(false);
+                            }
+                        }}
+                        style={[styles.button, no_climb ? styles.pressed : styles.button ]}
+                    >
+                        <Text style={styles.buttonText}>None</Text>
+                    </Pressable>
+                    
+                </View>
+                
+                <Text style={styles.Smallsubtitle}>Terrain</Text>
+                <View style={styles.group}>
+                    <Pressable 
+                        onPress={() => {
+                            set_bump(!bump)
+                        }}
+                        style={[styles.button, bump ? styles.pressed : styles.button]}
+                        >
+                        <Text style={styles.buttonText}>Bump</Text>
+                    </Pressable>
+    
+                    <Pressable
+                        onPress={() => {
+                            set_trench(!trench)
+                        }}
+                        style={[styles.button, trench ? styles.pressed : styles.button]}
+                        >
+                        <Text style={styles.buttonText}>Trench</Text>
+                    </Pressable>
+                </View>
+                
+                <Text style={styles.Smallsubtitle}>Comments</Text> 
+
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Enter Comments"
+                        value={comments}
+                        onChangeText={(text) => setComments(text.slice(0, 70))}
+                    />
+                <Text style={styles.Smallsubtitle}>Photo</Text>
+                <TouchableOpacity style={styles.button5} onPress={() => setIsCameraVisible(true)}>
+                    <Image source={require('../../../../assets/images/Camera.png')} style={styles.CameraIcon} />
+                    <Text style={styles.buttonText}>Open Camera</Text>
+                </TouchableOpacity>
 
 
-               <Modal
-                   animationType="slide"
-                   transparent={false}
-                   visible={isCameraVisible}
-                   onRequestClose={() => setIsCameraVisible(false)}
-               >
-                   <View style={styles.container2}>
-                       {/* Close Button (X) */}
-                       <TouchableOpacity style={styles.closeButton} onPress={() => setIsCameraVisible(false)}>
-                           <Text style={styles.closeButtonText}> X </Text>
-                       </TouchableOpacity>
+                <Modal
+                    animationType="slide"
+                    transparent={false}
+                    visible={isCameraVisible}
+                    onRequestClose={() => setIsCameraVisible(false)}
+                >
+                    <View style={styles.container2}>
+                        {/* Close Button (X) */}
+                        <TouchableOpacity style={styles.closeButton} onPress={() => setIsCameraVisible(false)}>
+                            <Text style={styles.closeButtonText}> X </Text>
+                        </TouchableOpacity>
 
 
-                       <CameraView ref={cameraRef} style={styles.camera} facing={facing} />
+                        <CameraView ref={cameraRef} style={styles.camera} facing={facing} />
 
 
-                       <View style={styles.buttonContainer}>
-                           <TouchableOpacity style={styles.button2} onPress={async () => {
-                               await takePicture();
-                               setIsCameraVisible(false); // Close modal after taking picture
-                           }}>
-                               <Text style={styles.text2}>⬤</Text>
-                           </TouchableOpacity>
-                           <TouchableOpacity style={styles.button4} onPress={toggleCameraFacing}>
-                       <Image source={require('../../../../assets/images/Refresh.png')} style={styles.flipCameraIcon} />
-                       </TouchableOpacity>
-                       </View>
-                   </View>
-               </Modal>
+                        <View style={styles.buttonContainer}>
+                            <TouchableOpacity style={styles.button2} onPress={async () => {
+                                await takePicture();
+                                setIsCameraVisible(false); // Close modal after taking picture
+                            }}>
+                                <Text style={styles.text2}>⬤</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.button4} onPress={toggleCameraFacing}>
+                        <Image source={require('../../../../assets/images/Refresh.png')} style={styles.flipCameraIcon} />
+                        </TouchableOpacity>
+                        </View>
+                    </View>
+                </Modal>
 
 
-               {/* Display taken photo */}
-               {photo && <Image source={{ uri: photo }} style={{ width: '100%', height: 500 }} />}
-                               </View>
+                {/* Display taken photo */}
+                {photo && <Image source={{ uri: photo }} style={{ width: '100%', height: 500 }} />}
+                                </View>
 
-            
-            <Pressable style={styles.buttonSubmit} onPress={async () => {
-                setScoutingReport((prev: any) => ({
-                    ...prev,
-                    team_number: Number(team),
-                    regional_code: regional,
-                    vision_system: vision,
-                    drivetrain_type: driveTrain,
-                    fuel_capacity: fuelCapacity,
-                    ground_intake: ground_intake,
-                    outpost_intake: outpost_intake,
-                    pit_climb_l1: L1,
-                    pit_climb_l2: L2,
-                    pit_climb_l3: L3,
-                    pit_no_climb: no_climb,
-                    can_bump: bump,
-                    can_trench: trench,
-                    pit_comments: comments,
-                    robot_photo_url: photo || '',
-                    report_type: 'pit',
-                    submitted_at: new Date().toISOString(),
-                    driver_rating: 1, // Default value for pit scouting
-                }));
-                try {
-                    const { supabase } = await import("@/lib/supabase");
-                    const { data, error } = await supabase
-                        .from('scouting_reports')
-                        .insert({
-                            ...scoutingReport,
-                            team_number: Number(team),
-                            regional_code: regional,
-                            vision_system: vision,
-                            drivetrain_type: driveTrain,
-                            fuel_capacity: fuelCapacity,
-                            ground_intake: ground_intake,
-                            outpost_intake: outpost_intake,
-                            pit_climb_l1: L1,
-                            pit_climb_l2: L2,
-                            pit_climb_l3: L3,
-                            pit_no_climb: no_climb,
-                            can_bump: bump,
-                            can_trench: trench,
-                            pit_comments: comments,
-                            robot_photo_url: photo || '',
-                            report_type: 'pit',
-                            submitted_at: new Date().toISOString(),
-                            driver_rating: 1, // Default value for pit scouting
-                        })
-                        .select()
-                        .single();
-                    if (error) {
-                        console.error('Error submitting pit report:', error);
-                        alert('Submission Error: ' + error.message);
-                        return;
+                
+                <Pressable style={styles.buttonSubmit} onPress={async () => {
+                    setScoutingReport((prev: any) => ({
+                        ...prev,
+                        team_number: Number(team),
+                        regional_code: regional,
+                        vision_system: vision,
+                        drivetrain_type: driveTrain,
+                        fuel_capacity: fuelCapacity,
+                        ground_intake: ground_intake,
+                        outpost_intake: outpost_intake,
+                        pit_climb_l1: L1,
+                        pit_climb_l2: L2,
+                        pit_climb_l3: L3,
+                        pit_no_climb: no_climb,
+                        can_bump: bump,
+                        can_trench: trench,
+                        pit_comments: comments,
+                        robot_photo_url: photo || '',
+                        report_type: 'pit',
+                        submitted_at: new Date().toISOString(),
+                        driver_rating: 1, // Default value for pit scouting
+                    }));
+                    try {
+                        const { supabase } = await import("@/lib/supabase");
+                        const { data, error } = await supabase
+                            .from('scouting_reports')
+                            .insert({
+                                ...scoutingReport,
+                                team_number: Number(team),
+                                regional_code: regional,
+                                vision_system: vision,
+                                drivetrain_type: driveTrain,
+                                fuel_capacity: fuelCapacity,
+                                ground_intake: ground_intake,
+                                outpost_intake: outpost_intake,
+                                pit_climb_l1: L1,
+                                pit_climb_l2: L2,
+                                pit_climb_l3: L3,
+                                pit_no_climb: no_climb,
+                                can_bump: bump,
+                                can_trench: trench,
+                                pit_comments: comments,
+                                robot_photo_url: photo || '',
+                                report_type: 'pit',
+                                submitted_at: new Date().toISOString(),
+                                driver_rating: 1, // Default value for pit scouting
+                            })
+                            .select()
+                            .single();
+                        if (error) {
+                            console.error('Error submitting pit report:', error);
+                            alert('Submission Error: ' + error.message);
+                            return;
+                        }
+                        alert('Pit report submitted to Supabase!');
+                        router.push("/(login)/home");
+                    } catch (err) {
+                        console.error('Failed to submit pit report:', err);
+                        alert('Submission Error: Failed to submit report.');
                     }
-                    alert('Pit report submitted to Supabase!');
-                    router.push("/(login)/home");
-                } catch (err) {
-                    console.error('Failed to submit pit report:', err);
-                    alert('Submission Error: Failed to submit report.');
-                }
-            }}>
-                <Text style={styles.algaeCountButtonText}>Submit</Text>
-            </Pressable>
-        {/* </View> */}
-        </ScrollView>
+                }}>
+                    <Text style={styles.algaeCountButtonText}>Submit</Text>
+                </Pressable>
+            {/* </View> */}
+            </ScrollView>
+        </KeyboardAvoidingView>
+        </SafeAreaView>
     );
 };
 
