@@ -233,9 +233,6 @@ const Pregame = () => {
                 <Pressable style={styles.button} onPress={() => nextButton(selectedTeam, selectedMatch, auto_starting_position, false, setScoutingReport, router)}>
                     <Text style={styles.buttonText}>Next</Text>
                 </Pressable>
-                <Pressable style={styles.skipButton} onPress={() => nextButton(null, null, null, true, setScoutingReport, router)}>
-                    <Text style={styles.skipButtonText}>Skip</Text>
-                </Pressable>
             </View>
         </View>
         </ScrollView>
