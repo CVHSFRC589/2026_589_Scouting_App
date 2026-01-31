@@ -2,7 +2,6 @@ import React, { useRef, useState } from "react";
 import {
   View,
   ScrollView,
-  Image,
   Text,
   Pressable,
   StyleSheet,
@@ -10,41 +9,47 @@ import {
   TextInput,
   FlatList,
   Animated,
-  PanResponder,
   Dimensions,
+  Image,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
-import {
-  LineChart,
-  BarChart,
-  PieChart,
-  ProgressChart,
-  ContributionGraph,
-  StackedBarChart,
-} from "react-native-chart-kit";
+import { supabase } from "@/lib/supabase";
+import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
+
+type MatchData = {
+  teamNumber: number;
+  matchNumber: number;
+
+  auto_starting_position: 0 | 50 | 100 | null;
+
+  auto_fuel_scored: number;
+  auto_fuel_passed: number;
+  tele_fuel_scored: number;
+  tele_fuel_passed: number;
+
+  auto_climb_level1: boolean;
+  auto_climb_fail: boolean;
+
+  tele_climb_level1: boolean;
+  tele_climb_level2: boolean;
+  tele_climb_level3: boolean;
+
+  tele_climb_fail1: boolean;
+  tele_climb_fail2: boolean;
+  tele_climb_fail3: boolean;
+
+  driverRating: 1 | 2 | 3 | 4 | 5 | null;
+};
 
 const matchData = () => {
   const router = useRouter();
-  // options = team
-  // secondOptions = match
-  // I love our variable names :)
-  // So specific and descriptive
 
-  const valueRef = useRef(50);
-  const min = 0;
-  const max = 100;
-  const screenWidth = Dimensions.get("window").width; // Defined here
-  const trackPadding = 20; // Keep the padding as before
+  const screenWidth = Dimensions.get("window").width;
   const trackWidth = screenWidth * 0.8;
-  const tickCount = 5;
-  const tickSpacing = screenWidth / tickCount; // Use full screen width for tick spacing
 
-  const options = ["Qualification Matches"]; // MUST ONLY BE NUMBERS, OR BAD STUFF HAPPENS
-  const pan = useRef(new Animated.Value(0)).current;
-  const tickPositions = [tickSpacing];
-  const selectedTick = 1; // Change this to 0, 1, or 2 to move the thumb
+  const options = ["Qualification Matches"];
 
   const [fontLoaded] = useFonts({
     Koulen: require("../../../../../assets/fonts/Koulen-Regular.ttf"),
@@ -52,59 +57,271 @@ const matchData = () => {
     InterExtraBold: require("../../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
   });
 
-  const [robot, setRobot] = useState<Robot | null>(null);
   const [isDropdownVisible, setDropdownVisible] = useState(false);
-  const [selectedValue, setSelectedValue] = useState<number | null>(null);
+  const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [filteredOptions, setFilteredOptions] = useState(options);
+
+  const [match, setMatch] = useState<MatchData>({
+    teamNumber: 99999,
+    matchNumber: 80,
+
+    auto_starting_position: 50,
+
+    auto_fuel_scored: 6,
+    auto_fuel_passed: 2,
+    tele_fuel_scored: 18,
+    tele_fuel_passed: 7,
+
+    auto_climb_level1: true,
+    auto_climb_fail: false,
+
+    tele_climb_level1: false,
+    tele_climb_level2: true,
+    tele_climb_level3: false,
+
+    tele_climb_fail1: false,
+    tele_climb_fail2: false,
+    tele_climb_fail3: false,
+
+    driverRating: 4,
+  });
+
+  const auto_starting_position = match.auto_starting_position;
+
+  const driverRating = match.driverRating;
+  const ratings: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
 
   const toggleDropdown = () => {
-    setDropdownVisible(!isDropdownVisible);
+    setDropdownVisible((v) => !v);
     setSearchQuery("");
-    setFilteredOptions(options);
   };
 
-  const toggleLegend = (index: number) => {
-    // Prevent toggling off the last active item
-    const activeCount = activeLegend.filter((active) => active).length;
-    if (activeCount === 1 && activeLegend[index]) {
-      return;
-    }
-
-    const newActiveLegend = [...activeLegend];
-    newActiveLegend[index] = !newActiveLegend[index];
-    setActiveLegend(newActiveLegend);
+  const handleSelect = async (item: string) => {
+    setSelectedValue(item);
+    setDropdownVisible(false);
   };
 
   if (!fontLoaded) {
     return (
-      <View>
-        <Text>Loading...</Text>
+      <View style={styles.container}>
+        <Text>Loading fonts...</Text>
       </View>
     );
   }
 
-  const legend = [
-    { label: "Total Fuel Scored", color: "#FFA500" },
-    { label: "Total Fuel Passed", color: "#FFD700" },
-  ];
+  const totalFuelScored =
+    (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
+  const totalFuelPassed =
+    (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
+  const totalFuelInteractions = totalFuelScored + totalFuelPassed;
 
-  const [activeLegend, setActiveLegend] = useState([
-    true,
-    true,
-    true,
-    true,
-    true,
-    true,
-  ]); // All legend items active by default
+  const getClimbStatus = (level: 1 | 2 | 3) => {
+    if (level === 3) {
+      const attempted = match.tele_climb_level3 || match.tele_climb_fail3;
+      if (!attempted) return "none";
+      return match.tele_climb_level3 ? "success" : "fail";
+    }
+    if (level === 2) {
+      const attempted = match.tele_climb_level2 || match.tele_climb_fail2;
+      if (!attempted) return "none";
+      return match.tele_climb_level2 ? "success" : "fail";
+    }
+    const attempted =
+      match.tele_climb_level1 ||
+      match.tele_climb_fail1 ||
+      match.auto_climb_level1 ||
+      match.auto_climb_fail;
+    if (!attempted) return "none";
+    const success = match.tele_climb_level1 || match.auto_climb_level1;
+    return success ? "success" : "fail";
+  };
+
+  const l3Status = getClimbStatus(3);
+  const l2Status = getClimbStatus(2);
+  const l1Status = getClimbStatus(1);
+
+  const FuelBarChart = () => {
+    const barWidth = 100;
+    const chartHeight = 350;
+    const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
+
+    const scored =
+      (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
+    const passed =
+      (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
+
+    const maxValue = Math.max(scored + passed, 10);
+    const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
+    const yAxisStep = yAxisMax / 5;
+
+    const plotHeight = chartHeight - chartPadding.top - chartPadding.bottom;
+    const x = 0;
+    let currentY = chartHeight - chartPadding.bottom;
+    const bars: JSX.Element[] = [];
+
+    if (scored > 0) {
+      const height = (scored / yAxisMax) * plotHeight;
+      currentY -= height;
+      const isTopSegment = passed === 0;
+
+      if (isTopSegment) {
+        bars.push(
+          <React.Fragment key="scored">
+            <Rect
+              x={x}
+              y={currentY + 8}
+              width={barWidth}
+              height={height - 8}
+              fill="#FFA500"
+            />
+            <Rect
+              x={x}
+              y={currentY}
+              width={barWidth}
+              height={16}
+              fill="#FFA500"
+              rx={8}
+              ry={8}
+            />
+          </React.Fragment>
+        );
+      } else {
+        bars.push(
+          <Rect
+            key="scored"
+            x={x}
+            y={currentY}
+            width={barWidth}
+            height={height}
+            fill="#FFA500"
+          />
+        );
+      }
+    }
+
+    if (passed > 0) {
+      const height = (passed / yAxisMax) * plotHeight;
+
+      bars.push(
+        <React.Fragment key="passed">
+          <Rect
+            x={x}
+            y={currentY - height + 8}
+            width={barWidth}
+            height={height - 8}
+            fill="#FFD700"
+          />
+          <Rect
+            x={x}
+            y={currentY - height}
+            width={barWidth}
+            height={16}
+            fill="#FFD700"
+            rx={8}
+            ry={8}
+          />
+        </React.Fragment>
+      );
+
+      currentY -= height;
+    }
+
+    return (
+      <View style={{ flexDirection: "row" }}>
+        <View style={{ width: chartPadding.left, height: chartHeight }}>
+          <Svg width={chartPadding.left} height={chartHeight}>
+            {[0, 1, 2, 3, 4, 5].map((i) => {
+              const value = yAxisMax - i * yAxisStep;
+              const y =
+                chartPadding.top +
+                (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
+
+              return (
+                <SvgText
+                  key={i}
+                  x={chartPadding.left - 20}
+                  y={y + 5}
+                  fontSize="12"
+                  fill="#000"
+                  textAnchor="end"
+                >
+                  {Math.round(value)}
+                </SvgText>
+              );
+            })}
+          </Svg>
+        </View>
+
+        <View style={styles.chartContainer}>
+          <Svg width={barWidth + chartPadding.right} height={chartHeight}>
+            {[0, 1, 2, 3, 4, 5].map((i) => {
+              const y =
+                chartPadding.top +
+                (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
+
+              return (
+                <Line
+                  key={i}
+                  x1={0}
+                  y1={y}
+                  x2={barWidth + chartPadding.right}
+                  y2={y}
+                  stroke="#e0e0e0"
+                  strokeWidth="1"
+                />
+              );
+            })}
+
+            {bars}
+          </Svg>
+        </View>
+      </View>
+    );
+  };
+
+  const ClimbRow = ({
+    label,
+    status,
+  }: {
+    label: "L3" | "L2" | "L1";
+    status: "success" | "fail" | "none";
+  }) => (
+    <View style={styles.climbRow}>
+      <Text style={styles.climbLevelLabel}>{label}</Text>
+      <Pressable
+        disabled
+        style={[
+          styles.climbChoiceButton,
+          styles.climbSuccessButton,
+          status === "success" && styles.climbChoiceSelected,
+          status === "none" && styles.climbChoiceDim,
+        ]}
+      >
+        <Text style={styles.climbChoiceText}>Success</Text>
+      </Pressable>
+      <Pressable
+        disabled
+        style={[
+          styles.climbChoiceButton,
+          styles.climbFailButton,
+          status === "fail" && styles.climbChoiceSelected,
+          status === "none" && styles.climbChoiceDim,
+        ]}
+      >
+        <Text style={styles.climbChoiceText}>Fail</Text>
+      </Pressable>
+    </View>
+  );
 
   return (
     <ScrollView>
       <View style={styles.container}>
+        <Stack.Screen options={{ headerShown: false }} />
         <BackButton buttonName="Home Page" />
         <Text style={styles.title}>QUALIFICATION DATA</Text>
-        <Text style={styles.teamnumber}>99999</Text>
-        <Text style={styles.miniSubtitle}>Match Number: 80</Text>
+
+        <Text style={styles.teamnumber}>{match.teamNumber}</Text>
+        <Text style={styles.miniSubtitle}>Match Number: {match.matchNumber}</Text>
 
         <View style={{ position: "relative" }}>
           <TouchableOpacity
@@ -133,9 +350,7 @@ const matchData = () => {
                 data={options.filter((option) =>
                   option.toLowerCase().includes(searchQuery.toLowerCase())
                 )}
-                keyExtractor={(item: string, index: number) =>
-                  index.toString()
-                }
+                keyExtractor={(item: string, index: number) => index.toString()}
                 renderItem={({ item }: { item: string }) => (
                   <TouchableOpacity
                     style={styles.option}
@@ -154,31 +369,100 @@ const matchData = () => {
           )}
         </View>
 
-        <Text style={styles.subtitle}>Starting Position</Text>
-        <Text style={styles.subtitle}>Climb: </Text>
-        <Text style={styles.subtitle}>Driver Rating: </Text>
+        <Text style={styles.subtitle}>Fuel</Text>
+        <View style={styles.fuelRow}>
+          <FuelBarChart />
 
-        <Text style={styles.subtitle}>Quick Tags</Text>
-        <View style={styles.quickTagsContainer}>
-          <View style={styles.quickTagContainer}>
-            <View style={styles.quickTagBox}>
-              <Text style={styles.quickTagText}>Disabled - 00</Text>
+          <View style={styles.fuelStats}>
+            <Text style={styles.fuelTotalText}>Total Fuel: {totalFuelInteractions}</Text>
+
+            <View style={styles.fuelStatLine}>
+              <View style={[styles.fuelDot, { backgroundColor: "#FFA500" }]} />
+              <Text style={styles.fuelStatText}>Fuel Scored: {totalFuelScored}</Text>
             </View>
-            <View style={styles.quickTagBox}>
-              <Text style={styles.quickTagText}>No Show - 00</Text>
-            </View>
-          </View>
-          <View style={styles.quickTagContainer}>
-            <View style={styles.quickTagBox}>
-              <Text style={styles.quickTagText}>Defense - 00</Text>
-            </View>
-            <View style={styles.quickTagBox}>
-              <Text style={styles.quickTagText}>Malfunction - 00</Text>
+
+            <View style={styles.fuelStatLine}>
+              <View style={[styles.fuelDot, { backgroundColor: "#FFD700" }]} />
+              <Text style={styles.fuelStatText}>Fuel Passed: {totalFuelPassed}</Text>
             </View>
           </View>
         </View>
 
-        <View style={styles.container} />
+        <Text style={styles.subtitle}>Climb</Text>
+        <View style={styles.climbPanel}>
+          <View style={styles.climbPanelLeft}>
+            <Image
+              source={require("@/assets/images/Climb.png")}
+              style={styles.ladderImageSmall}
+            />
+          </View>
+          <View style={styles.climbPanelRight}>
+            <ClimbRow label="L3" status={l3Status} />
+            <ClimbRow label="L2" status={l2Status} />
+            <ClimbRow label="L1" status={l1Status} />
+          </View>
+        </View>
+
+        <Text style={styles.subtitle}>Starting Position</Text>
+        <View style={styles.buttonRow}>
+          <Pressable
+            disabled
+            style={[
+              styles.positionButton,
+              auto_starting_position === 0 && styles.selectedPositionButton,
+              styles.disabledPositionButton,
+            ]}
+          >
+            <Text style={styles.positionButtonText}>Outpost</Text>
+          </Pressable>
+
+          <Pressable
+            disabled
+            style={[
+              styles.positionButton,
+              auto_starting_position === 50 && styles.selectedPositionButton,
+              styles.disabledPositionButton,
+            ]}
+          >
+            <Text style={styles.positionButtonText}>Tower</Text>
+          </Pressable>
+
+          <Pressable
+            disabled
+            style={[
+              styles.positionButton,
+              auto_starting_position === 100 && styles.selectedPositionButton,
+              styles.disabledPositionButton,
+            ]}
+          >
+            <Text style={styles.positionButtonText}>Depot</Text>
+          </Pressable>
+        </View>
+
+        <Text style={styles.subtitle}>Driver Rating</Text>
+        <View style={styles.ratingRow}>
+          {ratings.map((rating) => (
+            <Pressable
+              key={rating}
+              disabled
+              style={[
+                styles.ratingButton,
+                driverRating === rating && styles.ratingButtonActive,
+                styles.disabledRatingButton,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.ratingButtonText,
+                  driverRating === rating && styles.ratingButtonTextActive,
+                ]}
+              >
+                {rating}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+
         <Text style={styles.subtitle}>Comments</Text>
         <View style={styles.input} />
       </View>
@@ -190,61 +474,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "flex-start",
-    padding: 25,
+    paddingHorizontal: 25,
+    paddingTop: 10,
   },
-  miniContainer: {
-    flex: 1,
-    justifyContent: "flex-start",
-    padding: 15,
-  },
-  circle: {
-    width: 130,
-    height: 130,
-    borderRadius: 100,
-    backgroundColor: "#00BCF0",
-  },
-  track: {
-    width: "100%",
-    height: 7,
-    borderRadius: 5,
-    backgroundColor: "#d3d3d3",
-    position: "relative",
-  },
-  quickTagsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-  },
-  quickTagContainer: {
-    width: "50%",
-    alignItems: "center",
-  },
-  quickTagBox: {
-    width: "95%",
-    height: 35,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#0071BC",
-    borderRadius: 10,
-    marginBottom: 5,
-  },
-  quickTagText: {
-    fontFamily: "InterBold",
-    fontSize: 14,
-    color: "#F5FAFA",
-  },
+
   title: {
     fontFamily: "Koulen",
     fontSize: 40,
     textAlign: "left",
-  },
-  subtitle: {
-    fontFamily: "Koulen",
-    fontSize: 36,
-    color: "#0071BC",
-    textAlign: "left",
-    marginTop: 10,
-    marginBottom: 10,
   },
   teamnumber: {
     fontFamily: "Koulen",
@@ -260,17 +497,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 10,
   },
-  input: {
-    width: "100%",
-    height: 45,
-    borderColor: "gray",
-    borderWidth: 1,
-    marginLeft: 6,
+  subtitle: {
+    fontFamily: "Koulen",
+    fontSize: 36,
+    color: "#0071BC",
     textAlign: "left",
-    marginBottom: 10,
-    marginTop: 3,
-    borderRadius: 8,
+    //marginBottom: 10,
+    marginTop: 10,
   },
+
   dropdownButton: {
     height: 45,
     width: "100%",
@@ -329,9 +564,176 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "#999",
   },
-  drating: {
-    fontSize: 30,
+
+  chartContainer: {
+    marginVertical: 10,
+    borderRadius: 8,
+  },
+
+  fuelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 14,
+    marginBottom: 10,
+  },
+  fuelStats: {
+    flex: 1,
+    justifyContent: "center",
+    paddingLeft: 6,
+  },
+  fuelTotalText: {
     fontFamily: "InterBold",
+    fontSize: 22,
+    textAlign: "left",
+    color: "#000000",
+    marginBottom: 12,
+  },
+  fuelStatLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  fuelDot: {
+    width: 15,
+    height: 15,
+    borderRadius: 10,
+    marginRight: 10,
+  },
+  fuelStatText: {
+    fontFamily: "InterBold",
+    fontSize: 18,
+    textAlign: "left",
+    color: "#000000",
+    padding: 0,
+    flexShrink: 1,
+  },
+
+  climbPanel: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 14,
+    marginBottom: 16,
+  },
+  climbPanelLeft: {
+    width: 90,
+    alignItems: "center",
+    justifyContent: "flex-start",
+  },
+  ladderImageSmall: {
+    width: 80,
+    height: 170,
+    resizeMode: "contain",
+  },
+  climbPanelRight: {
+    flex: 1,
+    justifyContent: "space-between",
+    gap: 14,
+    paddingTop: 8,
+  },
+  climbRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  climbLevelLabel: {
+    width: 28,
+    fontFamily: "InterBold",
+    fontSize: 16,
+    color: "#000",
+  },
+  climbChoiceButton: {
+    flex: 1,
+    height: 40,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  climbSuccessButton: {
+    backgroundColor: "#0071BC",
+  },
+  climbFailButton: {
+    backgroundColor: "#0071BC",
+  },
+  climbChoiceSelected: {
+    backgroundColor: "#041347",
+  },
+  climbChoiceDim: {
+    opacity: 0.55,
+  },
+  climbChoiceText: {
+    fontFamily: "InterBold",
+    fontSize: 16,
+    color: "#F5FAFA",
+  },
+
+  buttonRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 10,
+    marginTop: 8,
+  },
+  positionButton: {
+    flex: 1,
+    backgroundColor: "#0071BC",
+    paddingVertical: 10,
+    borderRadius: 10,
+    alignItems: "center",
+    marginHorizontal: 5,
+  },
+  selectedPositionButton: {
+    backgroundColor: "#041347",
+  },
+  disabledPositionButton: {
+    opacity: 0.9,
+  },
+  positionButtonText: {
+    fontFamily: "InterBold",
+    color: "#F5FAFA",
+    fontSize: 14,
+  },
+
+  ratingRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 8,
+    marginBottom: 10,
+  },
+  ratingButton: {
+    flex: 1,
+    backgroundColor: "#0071BC",
+    paddingVertical: 10,
+    borderRadius: 10,
+    alignItems: "center",
+    marginHorizontal: 5,
+  },
+  ratingButtonActive: {
+    backgroundColor: "#041347",
+  },
+  ratingButtonText: {
+    fontFamily: "InterBold",
+    color: "#F5FAFA",
+    fontSize: 16,
+  },
+  ratingButtonTextActive: {
+    color: "#F5FAFA",
+  },
+  disabledRatingButton: {
+    opacity: 0.9,
+  },
+
+  input: {
+    width: "100%",
+    height: 45,
+    borderColor: "gray",
+    borderWidth: 1,
+    marginLeft: 6,
+    textAlign: "left",
+    marginBottom: 10,
+    marginTop: 3,
+    borderRadius: 8,
   },
 });
 
