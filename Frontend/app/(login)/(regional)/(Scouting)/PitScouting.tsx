@@ -3,6 +3,7 @@ import BackButton from '../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Linking, Platform, TouchableOpacity, Modal, SafeAreaView, KeyboardAvoidingView } from "react-native";
 import { useFonts } from "expo-font";
+import { inputStyles } from "@/styles/common";
 import { robotApiService } from "@/data/processing";
 import AppCache from "@/data/cache";
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
@@ -170,7 +171,7 @@ if(!fontLoaded){
 
                 <Text style={styles.Smallsubtitle}>Team</Text> 
                 <TextInput
-                    style={styles.input}
+                    style={inputStyles.input}
                     placeholder="Enter Team Number"
                     value={team}
                     keyboardType="number-pad"
@@ -179,7 +180,7 @@ if(!fontLoaded){
 
                 <Text style={styles.Smallsubtitle}>Vision System</Text> 
                 <TextInput
-                    style={styles.input}
+                    style={inputStyles.input}
                     placeholder="Enter Vision System"
                     value={vision}
                     onChangeText={setVision}
@@ -187,14 +188,14 @@ if(!fontLoaded){
 
                 <Text style={styles.Smallsubtitle}>Drive Train</Text> 
                 <TextInput
-                    style={styles.input}
+                    style={inputStyles.input}
                     placeholder="Enter Drive Train"
                     value={driveTrain}
                     onChangeText={setDriveTrain}
                 />
                 <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text> 
                 <TextInput
-                    style={styles.input}
+                    style={inputStyles.input}
                     placeholder="Enter Fuel Capacity"
                     value={fuelCapacity}
                     onChangeText={setFuelCapacity}
@@ -292,7 +293,7 @@ if(!fontLoaded){
                 <Text style={styles.Smallsubtitle}>Comments</Text> 
 
                     <TextInput
-                        style={styles.input}
+                        style={inputStyles.input}
                         placeholder="Enter Comments"
                         value={comments}
                         onChangeText={(text) => setComments(text.slice(0, 70))}
