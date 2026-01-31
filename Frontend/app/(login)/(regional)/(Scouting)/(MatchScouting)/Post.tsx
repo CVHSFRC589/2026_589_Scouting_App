@@ -3,6 +3,7 @@ import BackButton from "../../../../backButton";
 import { useFonts } from "expo-font";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert, TouchableOpacity, Modal, ActivityIndicator } from "react-native";
+import { inputStyles } from "@/styles/common";
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
 import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
@@ -248,8 +249,8 @@ const Post = () => {
 
 
       <TextInput
-        style={styles.input}
-        placeholder="   Enter Comments"
+        style={inputStyles.input}
+        placeholder="Enter Comments"
         value={text}
         onChangeText={setText}
       />
@@ -458,16 +459,6 @@ const styles = StyleSheet.create({
     borderColor: "#d3d3d3",
     borderRadius: 5,
     textAlign: "center",
-  },
-  input: {
-    width: '100%',
-    height: 40,
-    borderColor: 'gray',
-    borderWidth: 1,
-    textAlign: 'left',
-    marginBottom: 10,
-    marginTop: -20,
-    borderRadius: 10,
   },
   buttonSubmit: {
     alignItems: 'center',

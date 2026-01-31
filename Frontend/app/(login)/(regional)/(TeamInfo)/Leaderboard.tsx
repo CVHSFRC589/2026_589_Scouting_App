@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import BackButton from '../../../backButton';
 import React, { useState, useEffect } from "react";
 import { View, Text, ScrollView, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator } from "react-native";
+import { inputStyles } from "@/styles/common";
 import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
 import AppCache from "@/data/cache";
@@ -192,7 +193,7 @@ const Leaderboard = () => {
         <>
         <Text style={styles.title}>Leaderboard</Text>
           <View style={styles.navigationBar}>
-            <View style={styles.inputContainer}>
+            <View style={[inputStyles.inputContainer, { width: '49%', height: 35 }]}>
               <View style={styles.imagebox}>
                 <Image
                   source={require('../../../../assets/images/search.png')}
@@ -200,7 +201,7 @@ const Leaderboard = () => {
                 />
               </View>
               <TextInput
-                style={styles.input}
+                style={inputStyles.inputInContainer}
                 placeholder="Search Team"
                 keyboardType="numeric"
                 onChangeText={handleSearch}
@@ -349,13 +350,6 @@ const styles = StyleSheet.create({
     gap: '2%',
     marginTop: 20,
   },
-  input: {
-    fontSize: 12,
-    alignSelf: 'center',
-    height: 35,
-    flex: 1,
-    paddingHorizontal: 8,
-  },
   icon: {
     width: 25,
     height: 25,
@@ -369,16 +363,6 @@ const styles = StyleSheet.create({
     marginLeft: -2,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  inputContainer: {
-    width: '49%',
-    height: 35,
-    borderColor: '#0071bc',
-    borderWidth: 2,
-    textAlign: 'left',
-    borderRadius: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
   },
 });
 
