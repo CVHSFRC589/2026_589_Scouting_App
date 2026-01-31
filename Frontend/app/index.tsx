@@ -7,46 +7,6 @@ import { robotApiService } from "@/data/processing";
 import AppCache from "@/data/cache";
 import { useAuth } from "@/contexts/AuthContext";
 
-// interface Robot {
-//     team_num: number;
-//     rank_value: number;
-//     picture_path: string;
-//     vision_sys: string;
-//     drive_train: string;
-//     ground_intake: boolean;
-//     source_intake: boolean;
-//     L1_scoring: boolean;
-//     L2_scoring: boolean;
-//     L3_scoring: boolean;
-//     L4_scoring: boolean;
-//     remove: boolean;
-//     processor: boolean;
-//     net: boolean;
-//     climb_deep: boolean;
-//     climb_shallow: boolean;
-//     matches: any[];
-//     avg_algae_scored: number;
-//     avg_algae_removed: number;
-//     avg_algae_processed: number;
-//     avg_algae: number;
-//     avg_L1: number;
-//     avg_L2: number;
-//     avg_L3: number;
-//     avg_L4: number;
-//     avg_coral: number;
-// }
-
-/*
-TODO:
-- fix login issues, search bar formatting
-- bug fixes (see phone for bugs)
-- fix back button on pregame
-- more analytics
-- fix robotdisplay. 
-- see why graphs aren't displaying correctly
-- see the data. 
-*/
-
 interface RobotOption {
     value: string;
     label: string;
@@ -102,13 +62,6 @@ const Login: React.FC = () => {
         fetchRobots(regional);
     }, [regional]);
 
-    // useEffect(() => {
-    //     if (regional) {
-    //         fetchRobots(regional);
-    //     }
-    // }, [regional]);
-
-
     const toggleDropdown = (): void => {
         setDropdownVisible(!isDropdownVisible);
         setSearchQuery('');
@@ -126,18 +79,16 @@ const Login: React.FC = () => {
     const toggleSecondDropdown = async (): Promise<void> => {
         setSecondDropdownVisible(!isSecondDropdownVisible);
         setSearchSecondQuery('');
-        // await fetchRobots(regional);
     };
 
     const handleSecondSelect = async (value: string): Promise<void> => {
         setSelectedSecondValue(value);
         if (value == "Aerospace") {
-            setRegional('as')
+            setRegional('2026caae')
         }
         else if (value == "Ventura") {
-            setRegional('ve')
+            setRegional('2026caven')
         }
-        
         setLoading(true);
         setSecondDropdownVisible(false);
         setSelectedValue(null);
@@ -240,8 +191,6 @@ const Login: React.FC = () => {
 
             <View style={styles.container2}></View>
 
-            
-
             <Pressable
                 style={[
                     styles.buttonLogin,
@@ -249,17 +198,29 @@ const Login: React.FC = () => {
                 ]}
                 onPress={async () => {
                     setAuthError(null);
+
+                    // Validate competition is selected
+                    if (!regional) {
+                        setAuthError('Please select a competition first.');
+                        return;
+                    }
+
                     if (isSignUp) {
                         const { error } = await signUp(email, password, Number(teamNumber));
                         if (error) {
                             setAuthError(error.message);
                         } else {
+                            // Save regional to cache after successful sign up
+                            await AppCache.updateRegional(regional);
                             Alert.alert('Success', 'Check your email to confirm your account! Check spam if you don\'t see it.');
                         }
                     } else {
                         const { error } = await signIn(email, password);
                         if (error) {
                             setAuthError(error.message);
+                        } else {
+                            // Save regional to cache after successful login
+                            await AppCache.updateRegional(regional);
                         }
                         // If successful, the session useEffect will redirect
                     }

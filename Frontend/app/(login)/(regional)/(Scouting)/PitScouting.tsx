@@ -2,7 +2,6 @@ import { Link, router, useRouter } from "expo-router";
 import BackButton from '../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Linking, Platform, TouchableOpacity, Modal, SafeAreaView, KeyboardAvoidingView } from "react-native";
-import { inputStyles } from "@/styles/common";
 import { useFonts } from "expo-font";
 import { robotApiService } from "@/data/processing";
 import AppCache from "@/data/cache";
@@ -48,15 +47,14 @@ const PitScouting = () => {
     const [trench, set_trench] = useState<boolean>(false)
     const [bump, set_bump] = useState<boolean>(false)
 
-    
     useEffect(() => {
-        const getRegional = async () => {
-            let cache = await AppCache.getData();
-            setRegional(cache!.regional);
-    
-            
-        }
-        getRegional();
+    const getRegional = async () => {
+        let cache = await AppCache.getData();
+        console.log("Full cache data:", JSON.stringify(cache));
+        console.log("Regional value:", cache?.regional);
+        setRegional(cache?.regional || '');
+    }
+    getRegional();
     }, []);
 
     if (!permission) {
@@ -172,7 +170,7 @@ if(!fontLoaded){
 
                 <Text style={styles.Smallsubtitle}>Team</Text> 
                 <TextInput
-                    style={inputStyles.input}
+                    style={styles.input}
                     placeholder="Enter Team Number"
                     value={team}
                     keyboardType="number-pad"
@@ -181,7 +179,7 @@ if(!fontLoaded){
 
                 <Text style={styles.Smallsubtitle}>Vision System</Text> 
                 <TextInput
-                    style={inputStyles.input}
+                    style={styles.input}
                     placeholder="Enter Vision System"
                     value={vision}
                     onChangeText={setVision}
@@ -189,17 +187,16 @@ if(!fontLoaded){
 
                 <Text style={styles.Smallsubtitle}>Drive Train</Text> 
                 <TextInput
-                    style={inputStyles.input}
+                    style={styles.input}
                     placeholder="Enter Drive Train"
                     value={driveTrain}
                     onChangeText={setDriveTrain}
                 />
-                <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text>
+                <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text> 
                 <TextInput
-                    style={inputStyles.input}
+                    style={styles.input}
                     placeholder="Enter Fuel Capacity"
                     value={fuelCapacity}
-                    keyboardType="number-pad"
                     onChangeText={setFuelCapacity}
                 />
                 
@@ -295,7 +292,7 @@ if(!fontLoaded){
                 <Text style={styles.Smallsubtitle}>Comments</Text> 
 
                     <TextInput
-                        style={inputStyles.input}
+                        style={styles.input}
                         placeholder="Enter Comments"
                         value={comments}
                         onChangeText={(text) => setComments(text.slice(0, 70))}
@@ -346,6 +343,17 @@ if(!fontLoaded){
                 <Pressable 
                     style={styles.buttonSubmit}
                     onPress={async () => {
+                        // Validate required fields
+                        if (!team || team === 0) {
+                            alert('Please enter a team number before submitting.');
+                            return;
+                        }
+                        
+                        if (!regional || regional === '') {
+                            alert('Regional code is not loaded. Please wait a moment and try again.');
+                            return;
+                        }
+
                         let imageUrl = '';
 
                         try {
@@ -482,6 +490,15 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "space-evenly",
     },
+    input: {
+        width: '100%',
+        height: 40,
+        borderColor: 'gray',
+        borderWidth: 1,
+        textAlign: 'left',
+        marginBottom: 10,
+        borderRadius: 10,
+      },
       text: {
         fontSize: 16,
       },

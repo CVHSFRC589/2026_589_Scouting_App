@@ -84,16 +84,16 @@ const Leaderboard = () => {
     }
   }, [regionalCode]);
 
-  const loadTeams = async (regional: string) => {
+ const loadTeams = async (regional: string) => {
     setLoading(true);
     console.log('Loading teams for regional:', regional);
     
     try {
       let query = supabase
-        .from('teams')
-        .select('*');
+        .from('scouting_reports')
+        .select('*')
+        .eq('report_type', 'pit');
       
-      // Only filter by regional if we have one
       if (regional) {
         query = query.eq('regional_code', regional);
       }
@@ -110,7 +110,6 @@ const Leaderboard = () => {
       if (data) {
         console.log('Teams loaded:', data.length);
         setTeams(data);
-        // Apply initial sort
         const sorted = sortTeams(data, sortField);
         setFiltered(sorted);
       } else {
