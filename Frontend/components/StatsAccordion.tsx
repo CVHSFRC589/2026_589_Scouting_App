@@ -3,7 +3,6 @@ import { View, Text, Pressable, StyleSheet, LayoutAnimation, Platform, UIManager
 import { useFonts } from "expo-font";
 import { router } from 'expo-router';
 
-
 // Enable LayoutAnimation for Android
 if (Platform.OS === 'android') {
   if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -11,12 +10,45 @@ if (Platform.OS === 'android') {
   }
 }
 
-interface StatsAccordionProps {
-  stats: RobotStats;
-  title?: string;
+interface Team {
+  team_number: number;
+  regional_code: string;
+  has_pit_data: boolean;
+  vision_system: string | null;
+  drivetrain_type: string | null;
+  fuel_capacity: string | null;
+  ground_intake: boolean | null;
+  outpost_intake: boolean | null;
+  can_climb_l1: boolean | null;
+  can_climb_l2: boolean | null;
+  can_climb_l3: boolean | null;
+  pit_no_climb: boolean | null;
+  can_bump: boolean | null;
+  can_trench: boolean | null;
+  robot_photo_url: string | null;
+  pit_comments: string | null;
+  matches_scouted: number;
+  avg_total_fuel_scored: number;      // NEW
+  avg_total_fuel_passed: number;      // NEW
+  auto_l1_accuracy: number | null;    // NEW
+  tele_l1_accuracy: number | null;    // NEW
+  tele_l2_accuracy: number | null;    // NEW
+  tele_l3_accuracy: number | null;    // NEW
+  avg_driver_rating: number;
+  last_updated: string;
 }
 
-const StatsAccordion: React.FC<StatsAccordionProps> = ({ stats, title = "Robot Statistics" }) => {
+interface StatsAccordionProps {
+  stats: Team;
+  title?: string;
+  rank?: number; // Add rank prop
+}
+
+const StatsAccordion: React.FC<StatsAccordionProps> = ({ 
+  stats, 
+  title = "Robot Statistics",
+  rank 
+}) => {
   const [expanded, setExpanded] = useState(false);
   const [starred, setStarred] = useState(false);
 
@@ -29,58 +61,59 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({ stats, title = "Robot S
     return num.toFixed(2);
   };
 
+  const formatAccuracy = (accuracy: number | null) => {
+    if (accuracy === null) return 'N/A';
+    return `${accuracy.toFixed(2)}%`;
+  };
+
   const [fontLoaded] = useFonts({
-      Koulen: require("../assets/fonts/Koulen-Regular.ttf"),
-      InterBold: require("../assets/fonts/Inter_18pt-Bold.ttf"),
-      InterExtraBold: require("../assets/fonts/Inter_18pt-ExtraBold.ttf"),
-    });
-  
-    if (!fontLoaded) {
-      return (
-        <View style={styles.container}>
-          <Text>Loading...</Text>
-        </View>
-      );
-    }
+    Koulen: require("../assets/fonts/Koulen-Regular.ttf"),
+    InterBold: require("../assets/fonts/Inter_18pt-Bold.ttf"),
+    InterExtraBold: require("../assets/fonts/Inter_18pt-ExtraBold.ttf"),
+  });
+
+  if (!fontLoaded) {
+    return (
+      <View style={styles.container}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
+
   const statsList = [
-    // { label: 'Rank', value: stats.rank_value },
-    // { label: 'Algae Scored', value: stats.avg_algae_scored },
-    { label: 'Algae Removed', value: stats.avg_algae_removed },
-    { label: 'Algae Processed', value: stats.avg_algae_processed },
-    // { label: 'Average Algae', value: stats.avg_algae },
-    { label: 'Coral L1', value: stats.avg_L1 },
-    { label: 'Coral L2', value: stats.avg_L2 },
-    { label: 'Coral L3', value: stats.avg_L3 },
-    { label: 'Coral L4', value: stats.avg_L4 },
-    // { label: 'Average Coral', value: stats.avg_coral },
-  ];
+    { label: 'Total Fuel Scored', value: stats.avg_total_fuel_scored, type: 'number' },
+    { label: 'Total Fuel Passed', value: stats.avg_total_fuel_passed, type: 'number' },
+    { label: 'Auto L1 Accuracy', value: stats.auto_l1_accuracy, type: 'accuracy' },
+    { label: 'Tele L1 Accuracy', value: stats.tele_l1_accuracy, type: 'accuracy' },
+    { label: 'Tele L2 Accuracy', value: stats.tele_l2_accuracy, type: 'accuracy' },
+    { label: 'Tele L3 Accuracy', value: stats.tele_l3_accuracy, type: 'accuracy' },
+];
 
   return (
     <View style={styles.container}>
-
       <View style={styles.header}>
-          <Text style={styles.ranktext}>{stats.rank_value}.</Text>
-            <Pressable 
-              onPress={() => router.push(`../(TeamInfo)/(tabs)/RobotDisplay?team=${encodeURIComponent(title)}`)} 
-              style={{ flex: 1 }}
-            >
-              <Text style={styles.headerText}>{title}</Text>
-            </Pressable>
+        {rank && <Text style={styles.ranktext}>{rank}.</Text>}
+        <Pressable 
+          onPress={() => router.push(`../(TeamInfo)/(tabs)/RobotData?team=${stats.team_number}`)} 
+          style={{ flex: 1 }}
+        >
+          <Text style={styles.headerText}>{title}</Text>
+        </Pressable>
 
-          <Pressable onPress={() => setStarred(!starred)}> 
-            <Image
-              source={starred ? require('../assets/images/fullStar.png') : require('../assets/images/outlineStar.png')}
-              style={styles.star}
-            />
-          </Pressable>
+        <Pressable onPress={() => setStarred(!starred)}> 
+          <Image
+            source={starred ? require('../assets/images/fullStar.png') : require('../assets/images/outlineStar.png')}
+            style={styles.star}
+          />
+        </Pressable>
 
-          <Pressable onPress={toggleExpand}> 
-            <Image 
-              source={require('../assets/images/arrow.png')} 
-              style={[styles.arrow, { transform: [{ rotate: expanded ? '180deg' : '0deg' }] }]} 
-            />
-          </Pressable>
-        </View>
+        <Pressable onPress={toggleExpand}> 
+          <Image 
+            source={require('../assets/images/arrow.png')} 
+            style={[styles.arrow, { transform: [{ rotate: expanded ? '180deg' : '0deg' }] }]} 
+          />
+        </Pressable>
+      </View>
       <View style={styles.borderline}></View>
 
       {expanded && (
@@ -89,7 +122,13 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({ stats, title = "Robot S
             {statsList.map((stat, index) => (
               <View key={index} style={styles.statItem}>
                 <Text style={styles.statLabel}>{stat.label}</Text>
-                <Text style={styles.statValue}>{formatNumber(stat.value)}</Text>
+                <Text style={styles.statValue}>
+                  {stat.type === 'accuracy' 
+                    ? formatAccuracy(stat.value as number | null)
+                    : stat.type === 'number' 
+                    ? formatNumber(stat.value as number)
+                    : stat.value}
+                </Text>
               </View>
             ))}
           </View>
@@ -101,16 +140,13 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({ stats, title = "Robot S
 
 const styles = StyleSheet.create({
   container: {
-    // backgroundColor: '#fff',
     overflow: 'hidden',
-    // marginVertical: 8,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 16,
-    // backgroundColor: 'white',
     width: '100%',
   },
   headerPressed: {
@@ -121,7 +157,7 @@ const styles = StyleSheet.create({
     height: 35, 
     marginHorizontal: "3%",
   },
-  arrow:{
+  arrow: {
     width: 35,  
     height: 35,
     marginHorizontal: "3%",
@@ -165,17 +201,17 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#0071bc',
   },
-  borderline:{
+  borderline: {
     width: '90%',
     height: 3,
     borderRadius: 100,
-    backgroundColor:'#0071BC',
+    backgroundColor: '#0071BC',
     opacity: 0.5,
     alignSelf: 'center',
   },
-  ranktext:{
+  ranktext: {
     fontSize: 30,
-    color:'#0071bc',
+    color: '#0071bc',
     fontFamily: 'InterBold',
     paddingRight: "5%",
   }

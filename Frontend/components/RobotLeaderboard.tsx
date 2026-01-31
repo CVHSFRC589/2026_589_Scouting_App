@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
-import StatsAccordion from './StatsAccordion'; // Import the previously created accordion
+import StatsAccordion from './StatsAccordion';
 
 interface Team {
   team_number: number;
@@ -80,7 +80,8 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
             <View style={styles.accordionContainer}>
               <StatsAccordion
                 stats={team}
-                title={`Team ${team.team_number}`}
+                title={`${team.team_number}`}
+                rank={index + 1}  // ✅ Add rank prop
               />
             </View>
           </View>
@@ -116,6 +117,7 @@ const styles = StyleSheet.create({
   rankContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginBottom: 8,  // ✅ Add spacing between items
   },
   accordionContainer: {
     flex: 1,

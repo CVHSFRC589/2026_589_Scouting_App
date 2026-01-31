@@ -1,0 +1,350 @@
+import React, { useEffect, useState } from "react";
+import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, Dimensions } from "react-native";
+import { useGlobalSearchParams, useRouter } from "expo-router";
+import { useFonts } from "expo-font";
+import { supabase } from "@/lib/supabase";
+import BackButton from "@/app/backButton";
+
+interface PitReport {
+  id: number;
+  submitter_username: string;
+  submitted_at: string;
+  report_type: 'pit';
+  team_number: number;
+  regional_code: string;
+  vision_system: string;
+  drivetrain_type: string;
+  fuel_capacity: string;
+  ground_intake: boolean;
+  outpost_intake: boolean;
+  pit_climb_l1: boolean;
+  pit_climb_l2: boolean;
+  pit_climb_l3: boolean;
+  pit_no_climb: boolean;
+  can_bump: boolean;
+  can_trench: boolean;
+  pit_comments: string;
+  robot_photo_url: string;
+}
+
+const robotData = () => {
+  const router = useRouter();
+  const { team } = useGlobalSearchParams<{ team: string }>();
+  
+  const [fontLoaded] = useFonts({
+    Koulen: require("../../../../../assets/fonts/Koulen-Regular.ttf"),
+    InterBold: require("../../../../../assets/fonts/Inter_18pt-Bold.ttf"),
+    InterExtraBold: require("../../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
+  });
+
+  const [pitReport, setPitReport] = useState<PitReport | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (team) {
+      loadPitReport();
+    }
+  }, [team]);
+
+  const loadPitReport = async () => {
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const { data, error } = await supabase
+        .from('pit_reports')
+        .select('*')
+        .eq('team_number', Number(team))
+        .single();
+
+      if (error) {
+        console.error('Error loading pit report:', error);
+        setError('Failed to load robot data');
+        return;
+      }
+
+      if (data) {
+        setPitReport(data);
+      } else {
+        setError('No pit scouting data found for this team');
+      }
+    } catch (err) {
+      console.error('Error:', err);
+      setError('An unexpected error occurred');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (!fontLoaded) {
+    return (
+      <View style={styles.container}>
+        <Text>Loading fonts...</Text>
+      </View>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <View style={styles.container}>
+        <BackButton buttonName="Home Page" />
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color="#0071BC" />
+          <Text style={[styles.text, { marginTop: 10 }]}>Loading robot data...</Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (error || !pitReport) {
+    return (
+      <ScrollView style={styles.contentContainer}>
+        <BackButton buttonName="Home Page" />
+        <View style={styles.titleContainer}>
+          <Text style={styles.title}>{team} ROBOT DATA</Text>
+        </View>
+        <Text style={[styles.text, { color: 'red', marginTop: 20 }]}>
+          {error || 'No pit scouting data available'}
+        </Text>
+      </ScrollView>
+    );
+  }
+
+  // Helper function to format climb capabilities
+  const getClimbCapabilities = () => {
+    const capabilities = [];
+    if (pitReport.pit_climb_l1) capabilities.push('L1');
+    if (pitReport.pit_climb_l2) capabilities.push('L2');
+    if (pitReport.pit_climb_l3) capabilities.push('L3');
+    if (pitReport.pit_no_climb) capabilities.push('No Climb');
+    return capabilities.length > 0 ? capabilities.join(', ') : 'N/A';
+  };
+
+  // Helper function to format intake capabilities
+  const getIntakeCapabilities = () => {
+    const capabilities = [];
+    if (pitReport.ground_intake) capabilities.push('Ground');
+    if (pitReport.outpost_intake) capabilities.push('Outpost');
+    return capabilities.length > 0 ? capabilities.join(', ') : 'N/A';
+  };
+
+  // Helper function to format terrain capabilities
+  const getTerrainCapabilities = () => {
+    const capabilities = [];
+    if (pitReport.can_bump) capabilities.push('Bump');
+    if (pitReport.can_trench) capabilities.push('Trench');
+    return capabilities.length > 0 ? capabilities.join(', ') : 'N/A';
+  };
+
+  return (
+    <ScrollView style={styles.contentContainer}>
+      <BackButton buttonName="Home Page" />
+
+      <View style={styles.titleContainer}>
+        <Text style={styles.title}>{team} ROBOT DATA</Text>
+      </View>
+
+      {/* Fuel Capacity */}
+      <View style={styles.textWithBoxContainer}>
+        <View style={styles.roundedBox}>
+          <Image
+            source={require("../../../../../assets/images/fuel-capacity.png")}
+            style={styles.StairsContainer}
+          />
+        </View>
+        <Text style={styles.text}>Fuel Capacity: </Text>
+        <Text style={styles.textsmall}>{pitReport.fuel_capacity || 'N/A'}</Text>
+      </View>
+
+      {/* Intake */}
+      <View style={styles.textWithBoxContainer}>
+        <View style={styles.roundedBox}>
+          <Image
+            source={require("../../../../../assets/images/enter-2.png")}
+            style={styles.VisionaryContainer}
+          />
+        </View>
+        <Text style={styles.text}>Intake:</Text>
+        <Text style={styles.textsmall}>{getIntakeCapabilities()}</Text>
+      </View>
+
+      {/* Climb */}
+      <View style={styles.textWithBoxContainer}>
+        <View style={styles.roundedBox}>
+          <Image
+            source={require("../../../../../assets/images/stairs.png")}
+            style={styles.VisionaryContainer}
+          />
+        </View>
+        <Text style={styles.text}>Climb:</Text>
+        <Text style={styles.textsmall}>{getClimbCapabilities()}</Text>
+      </View>
+
+      {/* Drive Train */}
+      <View style={styles.textWithBoxContainer}>
+        <View style={styles.roundedBox}>
+          <Image
+            source={require("../../../../../assets/images/wheel.png")}
+            style={styles.DriveTrainContainer}
+          />
+        </View>
+        <Text style={styles.text}>Drive Train:</Text>
+        <Text style={styles.textsmall}>{pitReport.drivetrain_type || 'N/A'}</Text>
+      </View>
+
+      {/* Terrain */}
+      <View style={styles.textWithBoxContainer}>
+        <View style={styles.roundedBox}>
+          <Image
+            source={require("../../../../../assets/images/terrain.png")}
+            style={styles.DriveTrainContainer}
+          />
+        </View>
+        <Text style={styles.text}>Terrain:</Text>
+        <Text style={styles.textsmall}>{getTerrainCapabilities()}</Text>
+      </View>
+
+      {/* Vision */}
+      <View style={styles.textWithBoxContainer}>
+        <View style={styles.roundedBox}>
+          <Image
+            source={require("../../../../../assets/images/vision.png")}
+            style={styles.VisionaryContainer}
+          />
+        </View>
+        <Text style={styles.text}>Vision:</Text>
+        <Text style={styles.textsmall}>{pitReport.vision_system || 'N/A'}</Text>
+      </View>
+
+      {/* Comments */}
+      <View style={{ marginTop: 20 }}>
+        <Text style={styles.Commenttext}>Comments</Text>
+        <View style={styles.commentBox}>
+          <Text style={styles.textComment}>
+            {pitReport.pit_comments || 'No Comments Available'}
+          </Text>
+        </View>
+      </View>
+
+      {/* Robot Photo (optional - if you want to display it) */}
+      {pitReport.robot_photo_url && (
+        <View style={{ marginTop: 20, marginBottom: 20 }}>
+          <Text style={styles.Commenttext}>Robot Photo</Text>
+          <Image
+            source={{ uri: pitReport.robot_photo_url }}
+            style={styles.robotPhoto}
+            resizeMode="contain"
+          />
+        </View>
+      )}
+    </ScrollView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "flex-start",
+    padding: 25,
+  },
+  contentContainer: {
+    padding: 25,
+    flexGrow: 1,
+    flex: 1,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 50,
+  },
+  titleContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  title: {
+    fontFamily: "Koulen",
+    fontSize: 40,
+    textAlign: "left",
+    marginTop: 20,
+  },
+  subtitle: {
+    fontFamily: 'Koulen',
+    fontSize: 36,
+    color: '#0071BC',
+    textAlign: "left",
+    marginTop: -20,
+    marginBottom: 10,
+  },
+  text: {
+    fontFamily: 'InterBold',
+    fontSize: 20,
+    color: '#0071BC',
+    marginLeft: "5%",
+  },
+  textWithBoxContainer: {
+    flexDirection: "row", 
+    alignItems: "center",
+    width: '100%',
+    marginBottom: 15,
+  },
+  roundedBox: {
+    backgroundColor: "#0071BC", 
+    borderRadius: 8, 
+    width: 70, 
+    height: 70,
+    alignItems: "center", 
+    justifyContent: "center", 
+  },
+  StairsContainer: {
+    width: 55,
+    height: 55,
+  },
+  VisionaryContainer: {
+    width: 55,
+    height: 55,
+  },
+  DriveTrainContainer: {
+    width: 55,
+    height: 55,
+  },
+  textsmall: {
+    fontFamily: 'Inter',
+    fontSize: 20,
+    color: '#000000',
+    marginLeft: "3%",
+    flex: 1,
+    flexWrap: 'wrap',
+  },
+  textComment: {
+    fontFamily: "Inter",
+    fontSize: 18,
+    textAlign: "left",
+    color: "#000000",
+    padding: 10,
+  },
+  Commenttext: {
+    fontFamily: "InterBold",
+    fontSize: 20,
+    color: "#0071BC",
+    marginBottom: 8,
+    textAlign: 'left',
+  },
+  commentBox: {
+    width: '100%',
+    minHeight: 60,
+    backgroundColor: '#FFF',
+    borderRadius: 8,
+    padding: 10,
+  },
+  robotPhoto: {
+    width: '100%',
+    height: 300,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 8,
+    marginTop: 8,
+  },
+});
+
+export default robotData;
