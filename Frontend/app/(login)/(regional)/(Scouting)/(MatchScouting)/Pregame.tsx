@@ -2,6 +2,7 @@ import { Link, router, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
 import React, { useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TouchableOpacity, TextInput, FlatList, Dimensions, ScrollView } from "react-native";
+import { inputStyles } from "@/styles/common";
 import { useFonts } from 'expo-font';
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
@@ -158,7 +159,7 @@ const Pregame = () => {
             {isDropdownVisible &&(
                 <View style={styles.dropdownContainer}>
                     <TextInput
-                        style={styles.searchInput}
+                        style={inputStyles.searchInput}
                         placeholder="Search..."
                         value={searchQuery}
                         onChangeText={handleTeamSearch}
@@ -187,7 +188,7 @@ const Pregame = () => {
            
             <Text style={styles.Smallsubtitle}>Match</Text>
             <TextInput
-                style={styles.dropdownButton}
+                style={inputStyles.input}
                 placeholder="Match Number"
                 value={selectedMatch?.toString()}
                 onChangeText={(text: string) => handleMatchSelect(Number(text))}
@@ -232,9 +233,6 @@ const Pregame = () => {
             <View style={styles.buttonContainer}>
                 <Pressable style={styles.button} onPress={() => nextButton(selectedTeam, selectedMatch, auto_starting_position, false, setScoutingReport, router)}>
                     <Text style={styles.buttonText}>Next</Text>
-                </Pressable>
-                <Pressable style={styles.skipButton} onPress={() => nextButton(null, null, null, true, setScoutingReport, router)}>
-                    <Text style={styles.skipButtonText}>Skip</Text>
                 </Pressable>
             </View>
         </View>
@@ -366,14 +364,6 @@ const styles = StyleSheet.create({
         marginTop: -16,
         maxHeight: 200,
         overflow: 'hidden',
-    },
-    searchInput: {
-        height: 40,
-        borderBottomWidth: 1,
-        borderBottomColor: '#ccc',
-        paddingHorizontal: 10,
-        fontSize: 16,
-        backgroundColor: '#f8f8f8',
     },
     option: {
         padding: 10,

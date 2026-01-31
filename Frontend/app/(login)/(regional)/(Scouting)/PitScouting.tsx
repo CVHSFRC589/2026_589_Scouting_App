@@ -30,19 +30,6 @@ const PitScouting = () => {
   });
 
 
-//   const [activeButtons, setActiveButtons] = useState([false, false]);
-
-//     const toggleButton = (index) => {
-//     setActiveButtons((prev) => {
-//         const newState = [...prev];
-//         newState[index] = !newState[index];
-//         return newState;
-//     });
-//     };
-    //const [ground_intake, set_ground_intake] = useState<boolean>(false)
-
-
-
     //form data
     const [team, setTeam] = useState(0)
     const [regional, setRegional] = useState<string>("")
@@ -60,15 +47,14 @@ const PitScouting = () => {
     const [trench, set_trench] = useState<boolean>(false)
     const [bump, set_bump] = useState<boolean>(false)
 
-    
     useEffect(() => {
-        const getRegional = async () => {
-            let cache = await AppCache.getData();
-            setRegional(cache!.regional);
-    
-            
-        }
-        getRegional();
+    const getRegional = async () => {
+        let cache = await AppCache.getData();
+        console.log("Full cache data:", JSON.stringify(cache));
+        console.log("Regional value:", cache?.regional);
+        setRegional(cache?.regional || '');
+    }
+    getRegional();
     }, []);
 
     if (!permission) {
@@ -94,17 +80,6 @@ const PitScouting = () => {
           </View>
         );
       }
-     
-    //   useEffect(() => {
-    //     (async () => {
-    //       if (!permission || !permission.granted) {
-    //         const newPermission = await requestPermission();
-    //         if (!newPermission.granted && Platform.OS === 'ios') {
-    //           alert("Go to Settings to enable camera permissions.");
-    //         }
-    //       }
-    //     })();
-    //   }, []);
 
 
       function toggleCameraFacing() {
@@ -117,6 +92,53 @@ const PitScouting = () => {
             const photo = await cameraRef.current.takePictureAsync();
             setPhoto(photo.uri);
             console.log("Picture taken:", photo.uri);
+        }
+    };
+
+    // New function to upload image to Supabase Storage
+    const uploadImageToSupabase = async (imageUri: string, teamNumber: number) => {
+        try {
+            const { supabase } = await import("@/lib/supabase");
+            
+            // Create a unique filename using team number and timestamp
+            const timestamp = new Date().getTime();
+            const fileName = `team_${teamNumber}_${timestamp}.jpg`;
+            
+            // Fetch the image as a blob
+            const response = await fetch(imageUri);
+            const blob = await response.blob();
+            
+            // Convert blob to ArrayBuffer for upload
+            const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result as ArrayBuffer);
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(blob);
+            });
+
+            // Upload to Supabase Storage
+            const { data, error } = await supabase.storage
+                .from('Pit Scouting Robot Images')
+                .upload(fileName, arrayBuffer, {
+                    contentType: 'image/jpeg',
+                    upsert: false
+                });
+
+            if (error) {
+                console.error('Error uploading image:', error);
+                throw error;
+            }
+
+            // Get the public URL
+            const { data: urlData } = supabase.storage
+                .from('Pit Scouting Robot Images')
+                .getPublicUrl(fileName);
+
+            console.log('Image uploaded successfully:', urlData.publicUrl);
+            return urlData.publicUrl;
+        } catch (error) {
+            console.error('Failed to upload image:', error);
+            throw error;
         }
     };
     
@@ -318,34 +340,30 @@ if(!fontLoaded){
                                 </View>
 
                 
-                <Pressable style={styles.buttonSubmit} onPress={async () => {
-                    setScoutingReport((prev: any) => ({
-                        ...prev,
-                        team_number: Number(team),
-                        regional_code: regional,
-                        vision_system: vision,
-                        drivetrain_type: driveTrain,
-                        fuel_capacity: fuelCapacity,
-                        ground_intake: ground_intake,
-                        outpost_intake: outpost_intake,
-                        pit_climb_l1: L1,
-                        pit_climb_l2: L2,
-                        pit_climb_l3: L3,
-                        pit_no_climb: no_climb,
-                        can_bump: bump,
-                        can_trench: trench,
-                        pit_comments: comments,
-                        robot_photo_url: photo || '',
-                        report_type: 'pit',
-                        submitted_at: new Date().toISOString(),
-                        driver_rating: 1, // Default value for pit scouting
-                    }));
-                    try {
-                        const { supabase } = await import("@/lib/supabase");
-                        const { data, error } = await supabase
-                            .from('scouting_reports')
-                            .insert({
-                                ...scoutingReport,
+                <Pressable 
+                    style={styles.buttonSubmit}
+                    onPress={async () => {
+                        // Validate required fields
+                        if (!team || team === 0) {
+                            alert('Please enter a team number before submitting.');
+                            return;
+                        }
+                        
+                        if (!regional || regional === '') {
+                            alert('Regional code is not loaded. Please wait a moment and try again.');
+                            return;
+                        }
+
+                        let imageUrl = '';
+
+                        try {
+                            // Upload image to Supabase Storage if photo exists
+                            if (photo) {
+                                imageUrl = await uploadImageToSupabase(photo, Number(team));
+                            }
+
+                            // Prepare the report data
+                            const reportData = {
                                 team_number: Number(team),
                                 regional_code: regional,
                                 vision_system: vision,
@@ -360,25 +378,43 @@ if(!fontLoaded){
                                 can_bump: bump,
                                 can_trench: trench,
                                 pit_comments: comments,
-                                robot_photo_url: photo || '',
+                                robot_photo_url: imageUrl, // Use the Supabase URL
                                 report_type: 'pit',
                                 submitted_at: new Date().toISOString(),
                                 driver_rating: 1, // Default value for pit scouting
-                            })
-                            .select()
-                            .single();
-                        if (error) {
-                            console.error('Error submitting pit report:', error);
-                            alert('Submission Error: ' + error.message);
-                            return;
+                            };
+
+                            // Update context
+                            setScoutingReport((prev: any) => ({
+                                ...prev,
+                                ...reportData,
+                            }));
+
+                            // Insert into database
+                            const { supabase } = await import("@/lib/supabase");
+                            const { data, error } = await supabase
+                                .from('scouting_reports')
+                                .insert({
+                                    ...scoutingReport,
+                                    ...reportData,
+                                })
+                                .select()
+                                .single();
+
+                            if (error) {
+                                console.error('Error submitting pit report:', error);
+                                alert('Submission Error: ' + error.message);
+                                return;
+                            }
+
+                            alert('Pit report submitted successfully!');
+                            router.push("/(login)/home");
+                        } catch (err) {
+                            console.error('Failed to submit pit report:', err);
+                            alert('Submission Error: ' + err.message || 'Failed to submit report.');
                         }
-                        alert('Pit report submitted to Supabase!');
-                        router.push("/(login)/home");
-                    } catch (err) {
-                        console.error('Failed to submit pit report:', err);
-                        alert('Submission Error: Failed to submit report.');
-                    }
-                }}>
+                    }}
+                >
                     <Text style={styles.algaeCountButtonText}>Submit</Text>
                 </Pressable>
             {/* </View> */}

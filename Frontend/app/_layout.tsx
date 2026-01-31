@@ -1,11 +1,13 @@
 import { Stack } from "expo-router";
 import { ScoutingReportProvider } from './_ScoutingReportContext';
 import React from "react";
+import { AuthProvider } from "../contexts/AuthContext";
 
 const RootLayout = () => {
     return (
         <ScoutingReportProvider>
-            <Stack screenOptions = {{headerShown: false, contentStyle:{
+            <AuthProvider>
+                <Stack screenOptions = {{headerShown: false, contentStyle:{
             },
             }}>
                 <Stack.Screen
@@ -16,6 +18,8 @@ const RootLayout = () => {
                     }}
                 />
             </Stack>
+            </AuthProvider>
+            
         </ScoutingReportProvider>
     )
 }

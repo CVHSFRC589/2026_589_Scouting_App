@@ -3,6 +3,7 @@ import BackButton from "../../../../backButton";
 import { useFonts } from "expo-font";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert, TouchableOpacity, Modal, ActivityIndicator } from "react-native";
+import { inputStyles } from "@/styles/common";
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
 import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
@@ -156,13 +157,13 @@ const Post = () => {
     <View style={styles.container}>
       <BackButton buttonName="Home Page" />
       <ProgressBar currentStep="Post" />
-      <Text style={styles.title}>Post-Game</Text>
+      <Text style={styles.title}>Post Game</Text>
       <Text style={styles.subtitle}>Driver Rating</Text>
       <View style={styles.line}></View>
 
 
-      <View style={styles.sliderContainer}>
-        <View style={[styles.track, { width: trackWidth }]}>
+      {/* <View style={styles.sliderContainer}> */}
+        {/* <View style={[styles.track, { width: trackWidth }]}>
             {renderTicks()}
             <Animated.View
                 {...panResponder.panHandlers}
@@ -173,11 +174,11 @@ const Post = () => {
                     },
                 ]}
             />
-        </View>
+        </View> */}
 
-        <View style={styles.ratingDisplay}>
+        {/* <View style={styles.ratingDisplay}>
           <Text style={styles.ratingValue}>{driverRating}</Text>
-        </View>
+        </View> */}
 
         <View style={styles.numberContainer}>
           {ratings.map((rating) => (
@@ -199,7 +200,7 @@ const Post = () => {
             </Pressable>
           ))}
         </View>
-      </View>
+      {/* </View> */}
      
 
 
@@ -248,8 +249,8 @@ const Post = () => {
 
 
       <TextInput
-        style={styles.input}
-        placeholder="   Enter Comments"
+        style={inputStyles.input}
+        placeholder="Enter Comments"
         value={text}
         onChangeText={setText}
       />
@@ -381,8 +382,8 @@ const styles = StyleSheet.create({
   numberContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    width: '95%',
-    marginTop: 15,
+    width: '100%',
+    marginTop: "-5%",
     gap: 8,
   },
   ratingButton: {
@@ -459,16 +460,6 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     textAlign: "center",
   },
-  input: {
-    width: '100%',
-    height: 40,
-    borderColor: 'gray',
-    borderWidth: 1,
-    textAlign: 'left',
-    marginBottom: 10,
-    marginTop: -20,
-    borderRadius: 10,
-  },
   buttonSubmit: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -485,7 +476,8 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   submitButtonDisabled: {
-    opacity: 0.6,
+    color: "#FFF",
+    fontWeight: 'bold',
   },
   modalOverlay: {
     flex: 1,
@@ -512,7 +504,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#22c55e',
+    color: "#0071BC",
   },
   receiptDetails: {
     marginBottom: 20,
@@ -528,7 +520,7 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   dismissButton: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: "#00BCF0",
     padding: 16,
     borderRadius: 8,
     alignItems: 'center',

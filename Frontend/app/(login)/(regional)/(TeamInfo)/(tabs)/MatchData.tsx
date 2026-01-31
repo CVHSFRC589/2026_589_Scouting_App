@@ -12,7 +12,12 @@ import {
   Dimensions,
   Image,
 } from "react-native";
+<<<<<<< HEAD
 import { Stack, useRouter } from "expo-router";
+=======
+import { inputStyles } from "@/styles/common";
+import { useRouter } from "expo-router";
+>>>>>>> 76082522017e8af4672c02df2411cb53077f59c2
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
 import { supabase } from "@/lib/supabase";
@@ -341,7 +346,7 @@ const matchData = () => {
           {isDropdownVisible && (
             <View style={styles.dropdownContainer}>
               <TextInput
-                style={styles.searchInput}
+                style={inputStyles.searchInput}
                 placeholder="Search..."
                 value={searchQuery}
                 onChangeText={(text: string) => setSearchQuery(text)}
@@ -464,7 +469,7 @@ const matchData = () => {
         </View>
 
         <Text style={styles.subtitle}>Comments</Text>
-        <View style={styles.input} />
+        <View style={inputStyles.input} />
       </View>
     </ScrollView>
   );
@@ -497,6 +502,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 10,
   },
+<<<<<<< HEAD
   subtitle: {
     fontFamily: "Koulen",
     fontSize: 36,
@@ -506,6 +512,8 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
 
+=======
+>>>>>>> 76082522017e8af4672c02df2411cb53077f59c2
   dropdownButton: {
     height: 45,
     width: "100%",
@@ -540,14 +548,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     maxHeight: 200,
     top: "100%",
-  },
-  searchInput: {
-    height: 40,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-    paddingHorizontal: 10,
-    fontSize: 16,
-    backgroundColor: "#f8f8f8",
   },
   option: {
     padding: 10,
