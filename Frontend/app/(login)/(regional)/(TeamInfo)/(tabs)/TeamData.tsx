@@ -61,6 +61,7 @@ interface Team {
   tele_l3_accuracy: number | null;    // NEW
   avg_driver_rating: number;
   last_updated: string;
+  starting_position: string | null;
 }
 
 
@@ -172,6 +173,14 @@ const TeamData = () => {
     return { totalMatches, successes, attempts, accuracy };
   };
 
+  const computeStartingPositionStats = (reports: MatchReport[]) => {
+    const totalMatches = reports.length
+    const outpostCount = reports.filter(r => r.starting_position === 'outpost').length;
+    const towerCount = reports.filter(r => r.starting_position === 'tower').length;
+    const depotCount = reports.filter(r => r.starting_position === 'depot').length;
+
+    return {outpostCount, towerCount, depotCount} 
+  }
   const toggleLegend = (index: number) => {
     // Prevent toggling off the last active item
     const activeCount = activeLegend.filter(active => active).length;
@@ -426,7 +435,6 @@ const CustomBarChart = () => {
                     <Text style={styles.textComment}>Average Fuel Passed: {teamStats?.avg_total_fuel_passed}</Text>
                     <Text style={styles.textComment}>Average Fuel Interactions: {(teamStats?.avg_total_fuel_passed ?? 0) + (teamStats?.avg_total_fuel_scored ?? 0)}</Text>
               </View>
-              <View style={styles.container}></View>
               
               <Text style={styles.subtitle}>Climb</Text>
               {/* Fresh climb section with ladder and aligned stats */}
@@ -495,11 +503,22 @@ const CustomBarChart = () => {
                       </View>
                     </View>
                   </View>
+                  
                 );
               })()}
-          </>
-
-          
+              
+              <Text style={styles.subtitle}>Starting Position</Text>
+              {(() => {
+                const startingPosition = computeStartingPositionStats(matchReports);
+                return (
+                  <>
+                    <Text style={styles.textComment}>Outpost: {startingPosition.outpostCount}</Text>
+                    <Text style={styles.textComment}>Tower: {startingPosition.towerCount}</Text>
+                    <Text style={styles.textComment}>Depot: {startingPosition.depotCount}</Text>
+                  </>
+                );
+              })()}
+            </>
         )}
   
       </View>
