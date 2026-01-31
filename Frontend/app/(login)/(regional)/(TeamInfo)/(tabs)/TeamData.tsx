@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, ScrollView, Text, StyleSheet, TouchableOpacity, Dimensions, ActivityIndicator, Image } from "react-native";
+import { View, ScrollView, Text, StyleSheet, TouchableOpacity, Dimensions, ActivityIndicator, Image, Pressable } from "react-native";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
@@ -181,6 +181,17 @@ const TeamData = () => {
 
     return {outpostCount, towerCount, depotCount} 
   }
+  const computeQuickTagStats = (reports: MatchReport[]) => {
+    const disabledCount = reports.filter(r => r.was_disabled).length;
+    const noShowCount = reports.filter(r => r.was_no_show).length;
+    const defenseCount = reports.filter(r => r.played_defense).length;
+    const malfunctionCount = reports.filter(r => r.had_malfunction).length;
+
+  return {disabledCount, noShowCount, defenseCount, malfunctionCount};
+}
+const avgDriverRating = matchReports.length > 0 ?
+matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / matchReports.length : 0;
+
   const toggleLegend = (index: number) => {
     // Prevent toggling off the last active item
     const activeCount = activeLegend.filter(active => active).length;
@@ -432,19 +443,22 @@ const CustomBarChart = () => {
               <Text style={styles.subtitle}>Fuel</Text>
               <View style={styles.line}></View>
               <View style={styles.fuelContainer}>
-                    <Text style={styles.textComment}>Average Fuel Scored: 
+                    <Text style={styles.textComment}>Average Scored:
+                      {' '}
                       <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
-                        {teamStats?.avg_total_fuel_scored}
+                        {teamStats?.avg_total_fuel_scored.toFixed(2)}
                       </Text>
                     </Text>
-                    <Text style={styles.textComment}>Average Fuel Passed: 
+                    <Text style={styles.textComment}>Average Passed:
+                      {' '}
                       <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
-                        {teamStats?.avg_total_fuel_passed}
+                        {teamStats?.avg_total_fuel_passed.toFixed(2)}
                       </Text>
                     </Text>
-                    <Text style={styles.textComment}>Average Fuel Interactions: 
+                    <Text style={styles.textComment}>Average Total:
+                      {' '}
                       <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
-                        {(teamStats?.avg_total_fuel_passed ?? 0) + (teamStats?.avg_total_fuel_scored ?? 0)}
+                        {((teamStats?.avg_total_fuel_passed ?? 0) + (teamStats?.avg_total_fuel_scored ?? 0)).toFixed(2)}
                       </Text>
                       </Text>
               </View>
@@ -527,12 +541,181 @@ const CustomBarChart = () => {
                 const startingPosition = computeStartingPositionStats(matchReports);
                 return (
                   <>
-                    <Text style={styles.textComment}>Outpost: {startingPosition.outpostCount}</Text>
-                    <Text style={styles.textComment}>Tower: {startingPosition.towerCount}</Text>
-                    <Text style={styles.textComment}>Depot: {startingPosition.depotCount}</Text>
+                    <View style={styles.buttonRow}>
+                    {(() => {
+                      const positions = [
+                        { name: 'Outpost', count: startingPosition.outpostCount },
+                        { name: 'Tower', count: startingPosition.towerCount },
+                        { name: 'Depot', count: startingPosition.depotCount }
+                      ];
+
+                      const sorted = [...positions].sort((a, b) => b.count - a.count);
+
+                      const uniqueCounts = [...new Set(sorted.map(p => p.count))];
+                      const isThreeWayTie = uniqueCounts.length === 1;
+                      const isTopTwoTie = uniqueCounts.length === 2 && 
+                      sorted.filter(p => p.count === sorted[0].count).length === 2;
+                      const isBottomTwoTie = uniqueCounts.length === 2 && 
+                      sorted.filter(p => p.count === sorted[2].count).length === 2;
+
+
+                      const getButtonStyle = (name: string) => {
+                        if (isThreeWayTie) {
+                          if(sorted[0].count === 0){
+                          return styles.positionButtonGray; // All zero - default
+                        }
+                          return styles.positionButtonDarkBlue; 
+                        }
+
+                        if (isTopTwoTie) {
+                        // Two highest values both get dark blue
+                        if(sorted[1].count === 0){
+                          if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                          if (name === sorted[1].name) return styles.positionButtonDarkBlue; // Second - dark blue
+                          return styles.positionButtonGray; // All zero - default
+                        }
+                        if (name === sorted[0].name || name === sorted[1].name) {
+                          return styles.positionButtonDarkBlue;
+                        }
+                        return styles.positionButton; // Lowest stays default
+                      }
+
+                      if (isBottomTwoTie) {
+                        // Two lowest values both stay default
+                        if(sorted[1].count === 0){
+                          if (name === sorted[0].name) return styles.positionButtonDarkBlue; 
+                          return styles.positionButtonGray; // All zero - default
+                        }
+                        if (name === sorted[0].name) {
+                          return styles.positionButtonDarkBlue; // Highest gets navy
+                        }
+                        return styles.positionButton; // Bottom two stay default
+                      }
+
+                        // No tie - assign colors by rank
+                        if(sorted[2].count === 0){
+                          if (name === sorted[0].name) return styles.positionButtonNavyBlue; // Highest - navy
+                          if (name === sorted[1].name) return styles.positionButtonDarkBlue; // Second - dark blue
+                          return styles.positionButtonGray; // All zero - default
+                        }
+                        if (name === sorted[0].name) return styles.positionButtonNavyBlue; // Highest - navy
+                        if (name === sorted[1].name) return styles.positionButtonDarkBlue; // Second - dark blue
+                        return styles.positionButton; // Lowest - default
+                      };
+
+                      return (
+                        <>
+                          <View style={getButtonStyle('Outpost')}>
+                            <Text style={styles.positionButtonText}>Outpost: {startingPosition.outpostCount}</Text>
+                          </View>
+                          <View style={getButtonStyle('Tower')}>
+                            <Text style={styles.positionButtonText}>Tower: {startingPosition.towerCount}</Text>
+                          </View>
+                          <View style={getButtonStyle('Depot')}>
+                            <Text style={styles.positionButtonText}>Depot: {startingPosition.depotCount}</Text>
+                          </View>
+                        </>
+                      );
+                    })()}
+                  </View>
                   </>
                 );
               })()}
+              <Text style={styles.subtitle}>Quick Tags</Text>
+              <View style={styles.line}></View>
+              {(() => {
+                const quickTags = computeQuickTagStats(matchReports);
+                const tags = [
+                  { name: 'Disabled', count: quickTags.disabledCount },
+                  { name: 'No Show', count: quickTags.noShowCount },
+                  { name: 'Defense', count: quickTags.defenseCount },
+                  { name: 'Malfunction', count: quickTags.malfunctionCount }
+                ];
+
+                const sorted = [...tags].sort((a, b) => b.count - a.count);
+                const uniqueCounts = [...new Set(sorted.map(t => t.count))];
+                const allZero = tags.every(t => t.count === 0);
+                const isAllTie = uniqueCounts.length === 1;
+                const isTopTwoTie = uniqueCounts.length === 2 && 
+                  sorted.filter(t => t.count === sorted[0].count).length === 2;
+                const isTopThreeTie = uniqueCounts.length === 2 && 
+                  sorted.filter(t => t.count === sorted[0].count).length === 3;
+                const isBottomThreeTie = uniqueCounts.length === 2 && 
+                  sorted.filter(t => t.count === sorted[3].count).length === 3;
+
+                const getTagStyle = (name: string) => {
+                  if (allZero) {
+                    return styles.quickTagBoxGray; // All zero - gray
+                  }
+                  if (isAllTie) {
+                    return styles.quickTagBox; // All same - default
+                  }
+
+                  if (isTopThreeTie) {
+                    // Top 3 tied - all dark blue
+                    if (sorted.slice(0, 3).some(t => t.name === name)) {
+                      return styles.quickTagBoxDarkBlue;
+                    }
+                    return styles.quickTagBox; // Lowest default
+                  }
+
+                  if (isBottomThreeTie) {
+                    // Bottom 3 tied - top gets navy, rest default
+                    if (name === sorted[0].name) {
+                      if (sorted[0].count === 0){ 
+                        return styles.quickTagBoxGray;
+                      }
+                      else{
+                        return styles.quickTagBoxDarkBlue;
+                      }
+                    }
+                    return styles.quickTagBox;
+                  }
+
+                  if (isTopTwoTie) {
+                    // Top 2 tied - both dark blue
+                    if (name === sorted[0].name || name === sorted[1].name) {
+                      return styles.quickTagBoxDarkBlue;
+                    }
+                    return styles.quickTagBox; // Bottom two default
+                  }
+
+                  // No tie - highest navy, second dark blue, rest default
+                  if (name === sorted[0].name) return styles.quickTagBoxNavyBlue;
+                  if (name === sorted[1].name) return styles.quickTagBoxDarkBlue;
+                  if (name === sorted[3].name) return styles.quickTagBoxGray;
+                  return styles.quickTagBox;
+                };
+
+                return (
+                  <View style={styles.quickTagsContainer}>
+                    <View style={styles.column}>
+                      <View style={getTagStyle('Disabled')}>
+                        <Text style={styles.quickTagText}>Disabled: {quickTags.disabledCount}</Text>
+                      </View>
+                      <View style={getTagStyle('Defense')}>
+                        <Text style={styles.quickTagText}>Defense: {quickTags.defenseCount}</Text>
+                      </View>
+                    </View>
+                    <View style={styles.column}>
+                      <View style={getTagStyle('No Show')}>
+                        <Text style={styles.quickTagText}>No Show: {quickTags.noShowCount}</Text>
+                      </View>
+                      <View style={getTagStyle('Malfunction')}>
+                        <Text style={styles.quickTagText}>Malfunction: {quickTags.malfunctionCount}</Text>
+                      </View>
+                    </View>
+                  </View>
+                );
+              })()}
+              <Text style={styles.subtitle}>Driver Rating</Text>
+              <View style={styles.line}></View>
+              <Text style={styles.textComment}>Average Rating:
+                {' '}
+                <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
+                  {avgDriverRating.toFixed(2)}
+                </Text>
+              </Text>
             </>
         )}
   
@@ -551,17 +734,18 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   line: {
-        width: '100%',
-        height: 2,
-        backgroundColor: '#000',
-        marginTop: "-5%",
-        marginBottom: "5%",
-        borderRadius: 5,
-    },
+    width: '100%',
+    height: 2,
+    backgroundColor: '#000',
+    marginTop: "-5%",
+    marginBottom: "5%",
+    borderRadius: 5,
+  },
   fuelContainer: {
     flex: 1,
     justifyContent: "flex-start",
-    marginTop: "-4%",
+    marginTop: "-2%",
+    marginBottom: "2%",
   },
   climbContainer: {
     flexDirection: 'row',
@@ -570,6 +754,111 @@ const styles = StyleSheet.create({
     marginTop: "3%",
     marginBottom: 16,
   },
+  positionButtonText: {
+    fontFamily: 'InterBold',
+    fontSize: 16,
+    color: '#fff',
+  },
+  positionButton: {
+    backgroundColor: '#4FB2F4',
+    flex: 1,
+    height: 45,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 5,
+  },
+  column: {
+    width: "49%",
+    marginBottom: 5,
+    alignItems: "center",
+  },
+  quickTagsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: '1%',
+  },
+  quickTagBox: {
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#4FB2F4",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+  quickTagText: {
+    fontFamily: "InterBold",
+    fontSize: 14,
+    color: "#F5FAFA",
+  },
+  Smallsubtitle: {
+    fontFamily: 'InterBold',
+    fontSize: 16,
+    textAlign: 'left',
+    color: '#0071BC',
+  },
+  buttonRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      width: '100%',
+      marginBottom: 15,
+  },
+  positionButtonNavyBlue: {
+    backgroundColor: '#041347',
+    flex: 1,
+    height: 45,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 5,
+  },
+  positionButtonDarkBlue: {
+    backgroundColor: '#0071BC',
+    flex: 1,
+    height: 45,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 5,
+  },
+  positionButtonGray: {
+    backgroundColor: '#BDBDBD',
+    flex: 1,
+    height: 45,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 5,
+  },
+  quickTagBoxNavyBlue: {
+  width: '100%',
+  height: 35,
+  justifyContent: "center",
+  alignItems: "center",
+  backgroundColor: "#041347",
+  borderRadius: 10,
+  marginBottom: 5,
+},
+quickTagBoxDarkBlue: {
+  width: '100%',
+  height: 35,
+  justifyContent: "center",
+  alignItems: "center",
+  backgroundColor: "#0071BC",
+  borderRadius: 10,
+  marginBottom: 5,
+},
+quickTagBoxGray: {
+  width: '100%',
+  height: 35,
+  justifyContent: "center",
+  alignItems: "center",
+  backgroundColor: "#BDBDBD",
+  borderRadius: 10,
+  marginBottom: 5,
+},
   ladderImage: {
     width: 100,
     height: 200,
@@ -592,7 +881,7 @@ const styles = StyleSheet.create({
   climbHeader: {
     flex: 1,
     textAlign: 'center',
-    fontFamily: 'InterBold',
+    fontFamily: 'Inter',
     fontSize: 16,
     color: '#000',
   },
@@ -604,7 +893,7 @@ const styles = StyleSheet.create({
   climbDividerShort: {
     width: 1,
     backgroundColor: '#0071BC',
-    height: '100%',
+    height: '80%',
   },
   climbStatRow: {
     flexDirection: 'row',
@@ -628,7 +917,7 @@ const styles = StyleSheet.create({
   },
   climbStatValue: {
     fontFamily: 'InterBold',
-    fontSize: 18,
+    fontSize: 22,
     color: '#000',
   },
   climbStatLabel: {
@@ -648,7 +937,7 @@ const styles = StyleSheet.create({
   },
   textComment: {
     fontFamily: "Inter",
-    fontSize: 23,
+    fontSize: 25,
     textAlign: "left",
     color: "#000000",
   },
