@@ -164,7 +164,7 @@ const Login: React.FC = () => {
     return (
         <View style={styles.container}>
             <Image source={require('../assets/images/589_logo.png')} style={styles.logo} />
-            <Text style={styles.title}>Login</Text>
+            <Text style={styles.title}>{isSignUp ? 'Sign Up' : 'Login'}</Text>
             <Text style={styles.subtitle}>Welcome to the 589 Scouting App!</Text>
             <Text style={styles.Smallsubtitle}>Email</Text>
             <TextInput

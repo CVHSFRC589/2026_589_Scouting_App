@@ -156,13 +156,13 @@ const Post = () => {
     <View style={styles.container}>
       <BackButton buttonName="Home Page" />
       <ProgressBar currentStep="Post" />
-      <Text style={styles.title}>Post-Game</Text>
+      <Text style={styles.title}>Post Game</Text>
       <Text style={styles.subtitle}>Driver Rating</Text>
       <View style={styles.line}></View>
 
 
-      <View style={styles.sliderContainer}>
-        <View style={[styles.track, { width: trackWidth }]}>
+      {/* <View style={styles.sliderContainer}> */}
+        {/* <View style={[styles.track, { width: trackWidth }]}>
             {renderTicks()}
             <Animated.View
                 {...panResponder.panHandlers}
@@ -173,11 +173,11 @@ const Post = () => {
                     },
                 ]}
             />
-        </View>
+        </View> */}
 
-        <View style={styles.ratingDisplay}>
+        {/* <View style={styles.ratingDisplay}>
           <Text style={styles.ratingValue}>{driverRating}</Text>
-        </View>
+        </View> */}
 
         <View style={styles.numberContainer}>
           {ratings.map((rating) => (
@@ -199,7 +199,7 @@ const Post = () => {
             </Pressable>
           ))}
         </View>
-      </View>
+      {/* </View> */}
      
 
 
@@ -381,8 +381,8 @@ const styles = StyleSheet.create({
   numberContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    width: '95%',
-    marginTop: 15,
+    width: '100%',
+    marginTop: "-5%",
     gap: 8,
   },
   ratingButton: {
@@ -485,7 +485,8 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   submitButtonDisabled: {
-    opacity: 0.6,
+    color: "#FFF",
+    fontWeight: 'bold',
   },
   modalOverlay: {
     flex: 1,
