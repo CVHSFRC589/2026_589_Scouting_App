@@ -207,7 +207,6 @@ const TeamData = () => {
   ];
 
   // Custom Bar Chart Component
-  // Custom Bar Chart Component
 const CustomBarChart = () => {
   const barWidth = 60;
   const barSpacing = 20;
@@ -242,7 +241,7 @@ const CustomBarChart = () => {
               <SvgText
                 key={i}
                 x={chartPadding.left - 20}
-                y={y + 5}
+                y={y+15}
                 fontSize="12"
                 fill="#000"
                 textAnchor="end"
@@ -260,7 +259,7 @@ const CustomBarChart = () => {
           <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
             {/* Grid lines */}
             {[0, 1, 2, 3, 4, 5].map(i => {
-              const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5) -10;
+              const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
               
               return (
                 <Line
@@ -396,6 +395,7 @@ const CustomBarChart = () => {
         {!loading && !error && matchReports.length > 0 && (
           <>
             <Text style={styles.subtitle}>Overall</Text>
+            <View style={styles.line}></View>
 
             {/* Legend with toggle */}
             <View style={styles.legendContainer}>
@@ -430,13 +430,27 @@ const CustomBarChart = () => {
 
               <CustomBarChart />
               <Text style={styles.subtitle}>Fuel</Text>
+              <View style={styles.line}></View>
               <View style={styles.fuelContainer}>
-                    <Text style={styles.textComment}>Average Fuel Scored: {teamStats?.avg_total_fuel_scored}</Text>
-                    <Text style={styles.textComment}>Average Fuel Passed: {teamStats?.avg_total_fuel_passed}</Text>
-                    <Text style={styles.textComment}>Average Fuel Interactions: {(teamStats?.avg_total_fuel_passed ?? 0) + (teamStats?.avg_total_fuel_scored ?? 0)}</Text>
+                    <Text style={styles.textComment}>Average Fuel Scored: 
+                      <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
+                        {teamStats?.avg_total_fuel_scored}
+                      </Text>
+                    </Text>
+                    <Text style={styles.textComment}>Average Fuel Passed: 
+                      <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
+                        {teamStats?.avg_total_fuel_passed}
+                      </Text>
+                    </Text>
+                    <Text style={styles.textComment}>Average Fuel Interactions: 
+                      <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
+                        {(teamStats?.avg_total_fuel_passed ?? 0) + (teamStats?.avg_total_fuel_scored ?? 0)}
+                      </Text>
+                      </Text>
               </View>
               
               <Text style={styles.subtitle}>Climb</Text>
+              <View style={styles.line}></View>
               {/* Fresh climb section with ladder and aligned stats */}
               {(() => {
                 const stats = computeClimbStats(matchReports);
@@ -508,6 +522,7 @@ const CustomBarChart = () => {
               })()}
               
               <Text style={styles.subtitle}>Starting Position</Text>
+              <View style={styles.line}></View>
               {(() => {
                 const startingPosition = computeStartingPositionStats(matchReports);
                 return (
@@ -535,6 +550,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 25,
     paddingTop: 10,
   },
+  line: {
+        width: '100%',
+        height: 2,
+        backgroundColor: '#000',
+        marginTop: "-5%",
+        marginBottom: "5%",
+        borderRadius: 5,
+    },
   fuelContainer: {
     flex: 1,
     justifyContent: "flex-start",
@@ -544,6 +567,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 16,
+    marginTop: "3%",
     marginBottom: 16,
   },
   ladderImage: {
@@ -560,9 +584,9 @@ const styles = StyleSheet.create({
   climbHeaderRow: {
     flexDirection: 'row',
     gap: 12,
-    marginBottom: 8,
+    marginTop: "5%",
     paddingBottom: 8,
-    borderBottomWidth: 2,
+    borderBottomWidth: 1,
     borderBottomColor: '#0071BC',
   },
   climbHeader: {
@@ -573,12 +597,12 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   climbDivider: {
-    width: 2,
+    width: 1,
     backgroundColor: '#0071BC',
     height: '140%',
   },
   climbDividerShort: {
-    width: 2,
+    width: 1,
     backgroundColor: '#0071BC',
     height: '100%',
   },
@@ -597,7 +621,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#ffffff00',
     borderRadius: 8,
-    paddingVertical: 20,
+    paddingVertical: 18,
     paddingHorizontal: 12,
     minWidth: 10,
     alignItems: 'center',
@@ -627,7 +651,6 @@ const styles = StyleSheet.create({
     fontSize: 23,
     textAlign: "left",
     color: "#000000",
-    padding: 0,
   },
   title: {
     fontFamily: "Koulen",
