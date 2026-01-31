@@ -1,5 +1,6 @@
 import { Link, router } from "expo-router";
 import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, FlatList, Alert } from "react-native";
+import { inputStyles } from "@/styles/common";
 import { useFonts } from 'expo-font';
 import React, { useState, useEffect } from 'react';
 import { robotApiService } from "@/data/processing";
@@ -168,7 +169,7 @@ const Login: React.FC = () => {
             <Text style={styles.subtitle}>Welcome to the 589 Scouting App!</Text>
             <Text style={styles.Smallsubtitle}>Email</Text>
             <TextInput
-                style={styles.input}
+                style={inputStyles.input}
                 placeholder="Enter Email"
                 value={email}
                 onChangeText={setEmail}
@@ -177,7 +178,7 @@ const Login: React.FC = () => {
             />
             <Text style={styles.Smallsubtitle}>Password</Text>
             <TextInput
-                style={styles.input}
+                style={inputStyles.input}
                 placeholder="Enter Password"
                 value={password}
                 onChangeText={setPassword}
@@ -187,7 +188,7 @@ const Login: React.FC = () => {
                 <>
                     <Text style={styles.Smallsubtitle}>Team Number</Text>
                     <TextInput
-                        style={styles.input}
+                        style={inputStyles.input}
                         placeholder="Enter Team Number"
                         value={teamNumber}
                         onChangeText={setTeamNumber}
@@ -212,7 +213,7 @@ const Login: React.FC = () => {
                 {isSecondDropdownVisible && (
                     <View style={styles.dropdownContainer}>
                         <TextInput
-                            style={styles.searchInput}
+                            style={inputStyles.searchInput}
                             placeholder="Search..."
                             value={searchSecondQuery}
                             onChangeText={(text: string) => setSearchSecondQuery(text)}
@@ -330,15 +331,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         backgroundColor: '#fff',
     },
-    input: {
-        width: '100%',
-        height: 40,
-        borderColor: 'gray',
-        borderWidth: 1,
-        textAlign: 'left',
-        marginBottom: 10,
-        borderRadius: 10,
-      },
     dropdownContent: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -363,14 +355,6 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         backgroundColor: '#fff',
         maxHeight: 200,
-    },
-    searchInput: {
-        height: 40,
-        borderBottomWidth: 1,
-        borderBottomColor: '#ccc',
-        paddingHorizontal: 10,
-        fontSize: 16,
-        backgroundColor: '#f8f8f8',
     },
     Smallsubtitle: {
         fontFamily: 'InterBold',
