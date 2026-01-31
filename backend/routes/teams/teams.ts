@@ -1,6 +1,6 @@
 import express from "express";
 
-import { getAllTeams, getTeam } from "../../controllers/teams/teams";
+import { getAllTeams, getTeam, getUniversalStats } from "../../controllers/teams/teams";
 
 const router = express.Router();
 
@@ -10,13 +10,20 @@ router.get("/", async (req: express.Request, res: express.Response) => {
     });
 });
 
-router.get("/get", async (req: express.Request, res: express.Response) => {
-    res.status(200).json(await getAllTeams());
+router.get("/get/:regionalCode", async (req: express.Request, res: express.Response) => {
+    const regionalCode: string = req.params.regionalCode as string;
+    res.status(200).json(await getAllTeams(regionalCode));
 });
 
-router.get("/get/:teamNumber", async (req: express.Request, res: express.Response) => {
+router.get("/get/:regionalCode/:teamNumber", async (req: express.Request, res: express.Response) => {
     const teamNumber: number = parseInt(req.params.teamNumber as string);
-    res.status(200).json(await getTeam(teamNumber));
+    const regionalCode: string = req.params.regionalCode as string;
+    res.status(200).json(await getTeam(teamNumber, regionalCode));
+});
+
+router.get("/universalStats/:regionalCode", async (req: express.Request, res: express.Response) => {
+    const regionalCode: string = req.params.regionalCode as string;
+    res.status(200).json(await getUniversalStats(regionalCode));
 });
 
 export default router;

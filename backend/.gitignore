@@ -24,3 +24,5 @@ env.local
 # Ignore Yarn and npm lock files (optional, depending on your workflow)
 yarn.lock
 package-lock.json
+
+backend/.env
