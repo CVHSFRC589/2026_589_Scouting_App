@@ -13,6 +13,7 @@ import {
   PanResponder,
   Dimensions,
 } from "react-native";
+import { inputStyles } from "@/styles/common";
 import { useRouter } from "expo-router";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
@@ -124,7 +125,7 @@ const matchData = () => {
           {isDropdownVisible && (
             <View style={styles.dropdownContainer}>
               <TextInput
-                style={styles.searchInput}
+                style={inputStyles.searchInput}
                 placeholder="Search..."
                 value={searchQuery}
                 onChangeText={(text: string) => setSearchQuery(text)}
@@ -180,7 +181,7 @@ const matchData = () => {
 
         <View style={styles.container} />
         <Text style={styles.subtitle}>Comments</Text>
-        <View style={styles.input} />
+        <View style={inputStyles.input} />
       </View>
     </ScrollView>
   );
@@ -260,17 +261,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 10,
   },
-  input: {
-    width: "100%",
-    height: 45,
-    borderColor: "gray",
-    borderWidth: 1,
-    marginLeft: 6,
-    textAlign: "left",
-    marginBottom: 10,
-    marginTop: 3,
-    borderRadius: 8,
-  },
   dropdownButton: {
     height: 45,
     width: "100%",
@@ -305,14 +295,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     maxHeight: 200,
     top: "100%",
-  },
-  searchInput: {
-    height: 40,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-    paddingHorizontal: 10,
-    fontSize: 16,
-    backgroundColor: "#f8f8f8",
   },
   option: {
     padding: 10,

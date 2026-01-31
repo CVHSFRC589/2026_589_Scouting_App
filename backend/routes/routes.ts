@@ -7,6 +7,8 @@ import teamRouter from "./teams/teams";
 import alliancesRouter from "./alliances/alliances";
 import leaderboardRouter from "./leaderboard/leaderboard";
 
+import { supabase } from "../db/connect";
+
 const router = express.Router();
 
 router.use("/auth", authRouter);
