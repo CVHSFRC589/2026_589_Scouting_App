@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { useFonts } from "expo-font";
 import {PieChart} from "react-native-chart-kit";
 import AppCache from "@/data/cache";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API_URL = "ec2-18-220-35-32.us-east-2.compute.amazonaws.com";
 //const API_URL = "localhost:8000"
@@ -13,6 +14,7 @@ const teamPhotoYear = 2025;
 
 const Home = () => {
   const router = useRouter();
+  const { signOut } = useAuth();
   const [firstTeamImage, setFirstTeamImage] = useState(null);
   const [firstPlaceTeam, setFirstPlaceTeam] = useState<string | null>(null);
 
@@ -335,9 +337,10 @@ const Home = () => {
         {/* Logout Section */}
         <Pressable
           style={styles.logoutContainer}
-          onPress={() => {
+          onPress={async () => {
+              await signOut();
               AppCache.clearData();
-              router.push("/");
+              router.replace("/");
             }}>
           <Image
             source={require("../../assets/images/Logout Rounded Left.png")}

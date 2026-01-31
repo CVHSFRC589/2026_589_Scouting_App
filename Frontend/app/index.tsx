@@ -1,9 +1,10 @@
 import { Link, router } from "expo-router";
-import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, FlatList } from "react-native";
+import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, FlatList, Alert } from "react-native";
 import { useFonts } from 'expo-font';
 import React, { useState, useEffect } from 'react';
 import { robotApiService } from "@/data/processing";
 import AppCache from "@/data/cache";
+import { useAuth } from "@/contexts/AuthContext";
 
 // interface Robot {
 //     team_num: number;
@@ -51,6 +52,15 @@ interface RobotOption {
 }
 
 const Login: React.FC = () => {
+    const { session, signIn, signUp, loading: authLoading } = useAuth();
+
+    // Auth form state
+    const [email, setEmail] = useState<string>('');
+    const [password, setPassword] = useState<string>('');
+    const [teamNumber, setTeamNumber] = useState<string>('');
+    const [isSignUp, setIsSignUp] = useState<boolean>(false);
+    const [authError, setAuthError] = useState<string | null>(null);
+
     const [text, setText] = useState<string>('');
     const [isDropdownVisible, setDropdownVisible] = useState<boolean>(false);
     const [selectedValue, setSelectedValue] = useState<string | null>(null);
@@ -58,7 +68,7 @@ const Login: React.FC = () => {
     const [robots, setRobots] = useState<Robot[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
-    
+
     const [isSecondDropdownVisible, setSecondDropdownVisible] = useState<boolean>(false);
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
@@ -66,20 +76,12 @@ const Login: React.FC = () => {
     const secondOptions: string[] = ['Ventura', 'Aerospace'];
     const [regional, setRegional] = useState<string>('')
 
+    // Redirect if already logged in
     useEffect(() => {
-        const checkCache = async () => {
-            try {
-                const cachedData = await AppCache.getData();
-                if (cachedData?.teamNumber && cachedData?.regional) {
-                    router.push("/(login)/home");
-                }
-            } finally {
-                setLoading(false);
-            }
-        };
-        
-        checkCache();
-    }, []);
+        if (session) {
+            router.replace("/(login)/home");
+        }
+    }, [session]);
     
     const fetchRobots = async (regional: string): Promise<void> => {
         setLoading(true);
@@ -164,16 +166,36 @@ const Login: React.FC = () => {
             <Image source={require('../assets/images/589_logo.png')} style={styles.logo} />
             <Text style={styles.title}>Login</Text>
             <Text style={styles.subtitle}>Welcome to the 589 Scouting App!</Text>
-            <Text style={styles.Smallsubtitle}>Team Number</Text> 
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Enter Team Number"
-                        />
-            <Text style={styles.Smallsubtitle}>Username</Text> 
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Enter Username"
-                        />
+            <Text style={styles.Smallsubtitle}>Email</Text>
+            <TextInput
+                style={styles.input}
+                placeholder="Enter Email"
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+            />
+            <Text style={styles.Smallsubtitle}>Password</Text>
+            <TextInput
+                style={styles.input}
+                placeholder="Enter Password"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+            />
+            {isSignUp && (
+                <>
+                    <Text style={styles.Smallsubtitle}>Team Number</Text>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Enter Team Number"
+                        value={teamNumber}
+                        onChangeText={setTeamNumber}
+                        keyboardType="numeric"
+                    />
+                </>
+            )}
+            {authError && <Text style={styles.errorText}>{authError}</Text>}
             {/* Competition Dropdown */}
             <Text style={styles.Smallsubtitle}>Competition</Text> 
             <View style={{ position: 'relative' }}>
@@ -219,28 +241,37 @@ const Login: React.FC = () => {
 
             
 
-            <Pressable 
+            <Pressable
                 style={[
                     styles.buttonLogin,
-                    (!selectedValue || !selectedSecondValue) && styles.buttonLoginDisabled
-                ]} 
+                    (!email || !password || (isSignUp && !teamNumber)) && styles.buttonLoginDisabled
+                ]}
                 onPress={async () => {
-                    await AppCache.saveData(Number(selectedValue), regional)
-                    router.push("/(login)/home")
+                    setAuthError(null);
+                    if (isSignUp) {
+                        const { error } = await signUp(email, password, Number(teamNumber));
+                        if (error) {
+                            setAuthError(error.message);
+                        } else {
+                            Alert.alert('Success', 'Check your email to confirm your account! Check spam if you don\'t see it.');
+                        }
+                    } else {
+                        const { error } = await signIn(email, password);
+                        if (error) {
+                            setAuthError(error.message);
+                        }
+                        // If successful, the session useEffect will redirect
+                    }
                 }}
-                disabled={!selectedValue || !selectedSecondValue}
+                disabled={!email || !password || (isSignUp && !teamNumber) || authLoading}
             >
-                <Text style={styles.buttonText}>Log in</Text>
+                <Text style={styles.buttonText}>{authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}</Text>
             </Pressable>
-            <Pressable 
-                style={[
-                    styles.buttonLogin,
-                ]} 
-                onPress={async () => {
-                    router.push("/(login)/home")
-                }}
+            <Pressable
+                style={styles.buttonLogin}
+                onPress={() => setIsSignUp(!isSignUp)}
             >
-                <Text style={styles.buttonText}>Skip to Home</Text>
+                <Text style={styles.buttonText}>{isSignUp ? 'Back to Login' : 'Create Account'}</Text>
             </Pressable>
         </View>
     );
