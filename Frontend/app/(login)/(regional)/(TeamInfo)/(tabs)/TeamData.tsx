@@ -221,7 +221,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
 const CustomBarChart = () => {
   const barWidth = 60;
   const barSpacing = 20;
-  const chartHeight = 350;
+  const chartHeight = 300;
   const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
   const barsWidth = matchReports.length * (barWidth + barSpacing);
 
@@ -716,6 +716,119 @@ const CustomBarChart = () => {
                   {avgDriverRating.toFixed(2)}
                 </Text>
               </Text>
+
+            {/* Driver Rating Bar Chart */}
+            {(() => {
+              const DriverRatingChart = () => {
+                const barWidth = 60;
+                const barSpacing = 20;
+                const chartHeight = 250;
+                const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
+                const barsWidth = matchReports.length * (barWidth + barSpacing);
+
+                // Y-axis max is always 5 for driver rating
+                const yAxisMax = 5;
+                const yAxisStep = 1;
+
+                return (
+                  <View style={{ flexDirection: 'row' }}>
+                    {/* Fixed Y-axis */}
+                    <View style={{ width: chartPadding.left, height: chartHeight }}>
+                      <Svg width={chartPadding.left} height={chartHeight}>
+                        {[0, 1, 2, 3, 4, 5].map(i => {
+                          const value = yAxisMax - i;
+                          const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
+                          
+                          return (
+                            <SvgText
+                              key={i}
+                              x={chartPadding.left - 20}
+                              y={y + 15}
+                              fontSize="12"
+                              fill="#000"
+                              textAnchor="end"
+                            >
+                              {value}
+                            </SvgText>
+                          );
+                        })}
+                      </Svg>
+                    </View>
+
+                    {/* Scrollable bars area */}
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                      <View style={styles.chartContainer}>
+                        <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
+                          {/* Grid lines */}
+                          {[0, 1, 2, 3, 4, 5].map(i => {
+                            const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
+                            
+                            return (
+                              <Line
+                                key={i}
+                                x1={0}
+                                y1={y}
+                                x2={barsWidth + chartPadding.right}
+                                y2={y}
+                                stroke="#e0e0e0"
+                                strokeWidth="1"
+                              />
+                            );
+                          })}
+
+                          {/* Bars */}
+                          {matchReports.map((match, index) => {
+                            const x = index * (barWidth + barSpacing);
+                            const rating = match.driver_rating || 0;
+                            const height = (rating / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+                            const currentY = chartHeight - chartPadding.bottom - height;
+
+                            return (
+                              <React.Fragment key={index}>
+                                {rating > 0 && (
+                                  <>
+                                    {/* Bottom part (no rounding) */}
+                                    <Rect
+                                      x={x}
+                                      y={currentY + 8}
+                                      width={barWidth}
+                                      height={height - 8}
+                                      fill="#0071BC"
+                                    />
+                                    {/* Top part (rounded) */}
+                                    <Rect
+                                      x={x}
+                                      y={currentY}
+                                      width={barWidth}
+                                      height={16}
+                                      fill="#0071BC"
+                                      rx={8}
+                                      ry={8}
+                                    />
+                                  </>
+                                )}
+                                {/* X-axis label */}
+                                <SvgText
+                                  x={x + barWidth / 2}
+                                  y={chartHeight - chartPadding.bottom + 20}
+                                  fontSize="12"
+                                  fill="#000"
+                                  textAnchor="middle"
+                                >
+                                  Q{match.match_number}
+                                </SvgText>
+                              </React.Fragment>
+                            );
+                          })}
+                        </Svg>
+                      </View>
+                    </ScrollView>
+                  </View>
+                );
+              };
+
+              return <DriverRatingChart />;
+            })()}
             </>
         )}
   
