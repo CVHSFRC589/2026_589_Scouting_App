@@ -148,59 +148,63 @@ const Login: React.FC = () => {
                 </>
             )}
             {authError && <Text style={styles.errorText}>{authError}</Text>}
-            {/* Competition Dropdown */}
-            <Text style={styles.Smallsubtitle}>Competition</Text> 
-            <View style={{ position: 'relative' }}>
-                <TouchableOpacity style={styles.dropdownButton} onPress={toggleSecondDropdown}>
-                    <View style={styles.dropdownContent}>
-                        <Text style={styles.dropdownButtonText}>
-                            {selectedSecondValue || 'Select Competition'}
-                        </Text>
-                        <Text style={styles.dropdownArrow}>
-                            {isSecondDropdownVisible ? '∧' : '∨'}
-                        </Text>
+            {/* Competition Dropdown - only show during login */}
+            {!isSignUp && (
+                <>
+                    <Text style={styles.Smallsubtitle}>Competition</Text>
+                    <View style={{ position: 'relative' }}>
+                        <TouchableOpacity style={styles.dropdownButton} onPress={toggleSecondDropdown}>
+                            <View style={styles.dropdownContent}>
+                                <Text style={styles.dropdownButtonText}>
+                                    {selectedSecondValue || 'Select Competition'}
+                                </Text>
+                                <Text style={styles.dropdownArrow}>
+                                    {isSecondDropdownVisible ? '∧' : '∨'}
+                                </Text>
+                            </View>
+                        </TouchableOpacity>
+                        {isSecondDropdownVisible && (
+                            <View style={styles.dropdownContainer}>
+                                <TextInput
+                                    style={inputStyles.searchInput}
+                                    placeholder="Search..."
+                                    value={searchSecondQuery}
+                                    onChangeText={(text: string) => setSearchSecondQuery(text)}
+                                />
+                                <FlatList
+                                    data={secondOptions.filter(option =>
+                                        option.toLowerCase().includes(searchSecondQuery.toLowerCase())
+                                    )}
+                                    keyExtractor={(item: string, index: number) => index.toString()}
+                                    renderItem={({ item }: { item: string }) => (
+                                        <TouchableOpacity style={styles.option} onPress={async () => {
+                                            await handleSecondSelect(item)
+                                        }}>
+                                            <Text style={styles.optionText}>{item}</Text>
+                                        </TouchableOpacity>
+                                    )}
+                                    ListEmptyComponent={() => (
+                                        <Text style={styles.noResultsText}>No results found</Text>
+                                    )}
+                                />
+                            </View>
+                        )}
                     </View>
-                </TouchableOpacity>
-                {isSecondDropdownVisible && (
-                    <View style={styles.dropdownContainer}>
-                        <TextInput
-                            style={inputStyles.searchInput}
-                            placeholder="Search..."
-                            value={searchSecondQuery}
-                            onChangeText={(text: string) => setSearchSecondQuery(text)}
-                        />
-                        <FlatList
-                            data={secondOptions.filter(option => 
-                                option.toLowerCase().includes(searchSecondQuery.toLowerCase())
-                            )}
-                            keyExtractor={(item: string, index: number) => index.toString()}
-                            renderItem={({ item }: { item: string }) => (
-                                <TouchableOpacity style={styles.option} onPress={async () => {
-                                    await handleSecondSelect(item)
-                                }}>
-                                    <Text style={styles.optionText}>{item}</Text>
-                                </TouchableOpacity>
-                            )}
-                            ListEmptyComponent={() => (
-                                <Text style={styles.noResultsText}>No results found</Text>
-                            )}
-                        />
-                    </View>
-                )}
-            </View>
+                </>
+            )}
 
             <View style={styles.container2}></View>
 
             <Pressable
                 style={[
                     styles.buttonLogin,
-                    (!email || !password || (isSignUp && !teamNumber)) && styles.buttonLoginDisabled
+                    (!email || !password || (isSignUp && !teamNumber) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
                 ]}
                 onPress={async () => {
                     setAuthError(null);
 
-                    // Validate competition is selected
-                    if (!regional) {
+                    // Validate competition is selected (only for login)
+                    if (!isSignUp && !regional) {
                         setAuthError('Please select a competition first.');
                         return;
                     }
@@ -210,8 +214,6 @@ const Login: React.FC = () => {
                         if (error) {
                             setAuthError(error.message);
                         } else {
-                            // Save regional to cache after successful sign up
-                            await AppCache.updateRegional(regional);
                             Alert.alert('Success', 'Check your email to confirm your account! Check spam if you don\'t see it.');
                         }
                     } else {
@@ -219,13 +221,13 @@ const Login: React.FC = () => {
                         if (error) {
                             setAuthError(error.message);
                         } else {
-                            // Save regional to cache after successful login
+                            // Save regional to local storage after successful login
                             await AppCache.updateRegional(regional);
                         }
                         // If successful, the session useEffect will redirect
                     }
                 }}
-                disabled={!email || !password || (isSignUp && !teamNumber) || authLoading}
+                disabled={!email || !password || (isSignUp && !teamNumber) || (!isSignUp && !regional) || authLoading}
             >
                 <Text style={styles.buttonText}>{authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}</Text>
             </Pressable>
