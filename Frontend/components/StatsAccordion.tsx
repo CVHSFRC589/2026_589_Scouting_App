@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, LayoutAnimation, Platform, UIManager, Image } from 'react-native';
 import { useFonts } from "expo-font";
 import { router } from 'expo-router';
+import FavoritesStorage from '@/data/favorites';
 
 // Enable LayoutAnimation for Android
 if (Platform.OS === 'android') {
@@ -52,6 +53,32 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
   const [expanded, setExpanded] = useState(false);
   const [starred, setStarred] = useState(false);
 
+  // Load favorite status from storage on mount
+  useEffect(() => {
+    const loadFavoriteStatus = async () => {
+      try {
+        const isFav = await FavoritesStorage.isFavorited(stats.team_number, stats.regional_code);
+        setStarred(isFav);
+      } catch (error) {
+        console.error('Error loading favorite status:', error);
+      }
+    };
+    loadFavoriteStatus();
+  }, [stats.team_number, stats.regional_code]);
+
+  // Handle star press with persistence
+  const handleStarPress = async () => {
+    try {
+      const newStarredState = await FavoritesStorage.toggleFavorite(
+        stats.team_number,
+        stats.regional_code
+      );
+      setStarred(newStarredState);
+    } catch (error) {
+      console.error('Error toggling favorite:', error);
+    }
+  };
+
   const toggleExpand = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpanded(!expanded);
@@ -100,7 +127,7 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
           <Text style={styles.headerText}>{title}</Text>
         </Pressable>
 
-        <Pressable onPress={() => setStarred(!starred)}> 
+        <Pressable onPress={handleStarPress}> 
           <Image
             source={starred ? require('../assets/images/fullStar.png') : require('../assets/images/outlineStar.png')}
             style={styles.star}
