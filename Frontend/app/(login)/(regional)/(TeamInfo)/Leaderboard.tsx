@@ -352,6 +352,7 @@ const styles = StyleSheet.create({
   icon: {
     width: 25,
     height: 25,
+    // marginLeft: 0, 
   },
   imagebox: {
     borderRadius: 10,
@@ -359,7 +360,7 @@ const styles = StyleSheet.create({
     borderColor: '#0071bc',
     height: 35,
     width: 35,
-    marginLeft: -2,
+    marginLeft: -12,
     alignItems: 'center',
     justifyContent: 'center',
   },

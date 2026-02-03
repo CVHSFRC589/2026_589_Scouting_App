@@ -20,30 +20,26 @@ import BackButton from "@/app/backButton";
 import { supabase } from "@/lib/supabase";
 import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
 
-type MatchData = {
-  teamNumber: number;
-  matchNumber: number;
-
-  auto_starting_position: 0 | 50 | 100 | null;
-
+interface MatchReport {
+  id: number;
+  team_number: number;
+  match_number: number;
+  starting_position: string;
   auto_fuel_scored: number;
   auto_fuel_passed: number;
   tele_fuel_scored: number;
   tele_fuel_passed: number;
-
   auto_climb_level1: boolean;
   auto_climb_fail: boolean;
-
   tele_climb_level1: boolean;
   tele_climb_level2: boolean;
   tele_climb_level3: boolean;
-
   tele_climb_fail1: boolean;
   tele_climb_fail2: boolean;
   tele_climb_fail3: boolean;
-
-  driverRating: 1 | 2 | 3 | 4 | 5 | null;
-};
+  driver_rating: number;
+  match_comments: string;
+}
 
 const matchData = () => {
   const router = useRouter();
@@ -64,13 +60,25 @@ const matchData = () => {
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [teamNumber, setTeamNumber] = useState<number>(0);
+const [allMatches, setAllMatches] = useState<MatchReport[]>([]);
+const [currentMatch, setCurrentMatch] = useState<MatchReport | null>(null);
+const [selectedMatchNumber, setSelectedMatchNumber] = useState<number | null>(null);
 
+<<<<<<< HEAD
   const [match, setMatch] = useState<MatchData>({
     teamNumber: 4,
     matchNumber: 1,
 
     auto_starting_position: 50,
 
+=======
+  const [match, setMatch] = useState<MatchReport>({
+    id: 0,
+    team_number: 99999,
+    match_number: 80,
+    starting_position: "Tower",
+>>>>>>> dc55e98cd9e24d4ecdd6c05ae03ff4b2645cb29d
     auto_fuel_scored: 6,
     auto_fuel_passed: 2,
     tele_fuel_scored: 18,
@@ -87,78 +95,71 @@ const matchData = () => {
     tele_climb_fail2: false,
     tele_climb_fail3: false,
 
-    driverRating: 4,
+    match_comments: "placeholder!",
+    driver_rating: 4,
   });
 
-  const auto_starting_position = match.auto_starting_position;
+  const auto_starting_position = match.starting_position;
 
-  const driverRating = match.driverRating;
+  const driverRating = match.driver_rating;
   const ratings: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
 
   // Fetch match data from Supabase
-  const fetchMatchData = async (teamNumber: number, matchNumber: number) => {
-    try {
-      setLoading(true);
-      
-      const { data, error } = await supabase
-        .from('scouting_reports')
-        .select('*')
-        .eq('team_number', teamNumber)
-        .eq('match_number', matchNumber)
-        .eq('report_type', 'match');
+  // Add this function before useEffect
+const fetchAllMatches = async (teamNum: number) => {
+  try {
+    setLoading(true);
+    
+    const { data, error } = await supabase
+      .from('match_reports')
+      .select('*')
+      .eq('team_number', teamNum)
+      .order('match_number', { ascending: true });
 
-      if (error) {
-        console.error('Error fetching match data:', error);
-        alert('Error loading match data: ' + error.message);
-        return;
-      }
-
-      if (!data || data.length === 0) {
-        alert('No match data found for Team ' + teamNumber + ', Match ' + matchNumber);
-        return;
-      }
-
-      const matchData = data[0];
-
-      if (matchData) {
-        console.log('Fetched match data:', matchData);
-        console.log('Auto starting position:', matchData.auto_starting_position);
-        console.log('Type of starting position:', typeof matchData.auto_starting_position);
-        
-        setMatch({
-          // Then in setMatch:
-          auto_starting_position: mapStartingPosition(matchData.auto_starting_position),
-          teamNumber: matchData.team_number,
-          matchNumber: matchData.match_number,
-           auto_fuel_scored: matchData.auto_fuel_scored || 0,
-          // ... rest
-          auto_fuel_passed: matchData.auto_fuel_passed || 0,
-          tele_fuel_scored: matchData.tele_fuel_scored || 0,
-          tele_fuel_passed: matchData.tele_fuel_passed || 0,
-          auto_climb_level1: matchData.auto_climb_level1 || false,
-          auto_climb_fail: matchData.auto_climb_fail || false,
-          tele_climb_level1: matchData.tele_climb_level1 || false,
-          tele_climb_level2: matchData.tele_climb_level2 || false,
-          tele_climb_level3: matchData.tele_climb_level3 || false,
-          tele_climb_fail1: matchData.tele_climb_fail1 || false,
-          tele_climb_fail2: matchData.tele_climb_fail2 || false,
-          tele_climb_fail3: matchData.tele_climb_fail3 || false,
-          driverRating: matchData.driver_rating,
-        });
-      }
-    } catch (err) {
-      console.error('Failed to fetch match data:', err);
-      alert('Failed to load match data');
-    } finally {
-      setLoading(false);
+    if (error) {
+      console.error('Error fetching matches:', error);
+      alert('Error loading matches: ' + error.message);
+      return;
     }
-  };
+
+    if (!data || data.length === 0) {
+      alert('No match data found for Team ' + teamNum);
+      setAllMatches([]);
+      setCurrentMatch(null);
+      return;
+    }
+
+    setAllMatches(data);
+    
+    const initialMatchNumber = params.matchNumber ? Number(params.matchNumber) : data[0].match_number;
+    const initialMatch = data.find(m => m.match_number === initialMatchNumber) || data[0];
+    
+    setCurrentMatch(initialMatch);
+    setSelectedMatchNumber(initialMatch.match_number);
+    
+  } catch (err) {
+    console.error('Failed to fetch matches:', err);
+    alert('Failed to load match data');
+  } finally {
+    setLoading(false);
+  }
+};
+
+// Replace the existing useEffect with this:
+useEffect(() => {
+  const teamNum = params.team ? Number(params.team) : 0;
+  setTeamNumber(teamNum);
+  
+  if (teamNum > 0) {
+    fetchAllMatches(teamNum);
+  }
+}, [params.team, params.matchNumber]);
 
   useEffect(() => {
     const teamNumber = params.teamNumber ? Number(params.teamNumber) : 4;
     const matchNumber = params.matchNumber ? Number(params.matchNumber) : 4;
     
-    fetchMatchData(teamNumber, matchNumber);
+    fetchAllMatches(teamNumber);
   }, [params.teamNumber, params.matchNumber]);
   const mapStartingPosition = (position: string | number | null): 0 | 50 | 100 | null => {
   if (position === 'Outpost' || position === 0 || position === '0') return 0;
@@ -166,6 +167,9 @@ const matchData = () => {
   if (position === 'Depot' || position === 100 || position === '100') return 100;
   return null;
 };
+const startingPosition = mapStartingPosition(currentMatch?.starting_position || null);
+const totalFuelScored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
+const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
 
   const toggleDropdown = () => {
     setDropdownVisible((v) => !v);
@@ -185,37 +189,32 @@ const matchData = () => {
       </View>
     );
   }
-
-  const totalFuelScored =
-    (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
-  const totalFuelPassed =
-    (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
   const totalFuelInteractions = totalFuelScored + totalFuelPassed;
 
   const getClimbStatus = (level: 1 | 2 | 3) => {
     if (level === 3) {
-      const attempted = match.tele_climb_level3 || match.tele_climb_fail3;
+      const attempted = currentMatch?.tele_climb_level3 || currentMatch?.tele_climb_fail3;
       if (!attempted) return "none";
-      return match.tele_climb_level3 ? "success" : "fail";
+      return currentMatch?.tele_climb_level3 ? "success" : "fail";
     }
     if (level === 2) {
-      const attempted = match.tele_climb_level2 || match.tele_climb_fail2;
+      const attempted = currentMatch?.tele_climb_level2 || currentMatch?.tele_climb_fail2;
       if (!attempted) return "none";
-      return match.tele_climb_level2 ? "success" : "fail";
+      return currentMatch?.tele_climb_level2 ? "success" : "fail";
     }
     const attempted =
-      match.tele_climb_level1 ||
-      match.tele_climb_fail1;
+      currentMatch?.tele_climb_level1 ||
+      currentMatch?.tele_climb_fail1;
     if (!attempted) return "none";
-    const success = match.tele_climb_level1;
+    const success = currentMatch?.tele_climb_level1;
     return success ? "success" : "fail";
   };
 
   // Get L1 Auto status
   const getL1AutoStatus = () => {
-    const attempted = match.auto_climb_level1 || match.auto_climb_fail;
+    const attempted = currentMatch?.auto_climb_level1 || currentMatch?.auto_climb_fail;
     if (!attempted) return "none";
-    return match.auto_climb_level1 ? "success" : "fail";
+    return currentMatch?.auto_climb_level1 ? "success" : "fail";
   };
 
   const l3Status = getClimbStatus(3);
@@ -229,9 +228,9 @@ const matchData = () => {
     const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
 
     const scored =
-      (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
+      (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
     const passed =
-      (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
+      (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
 
     const maxValue = Math.max(scored + passed, 10);
     const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
@@ -402,55 +401,52 @@ const matchData = () => {
         <Stack.Screen options={{ headerShown: false }} />
         <BackButton buttonName="Home Page" />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Text style={styles.teamnumber}>{match.teamNumber}</Text>
+          <Text style={styles.teamnumber}>{currentMatch?.team_number}</Text>
           <Text style={styles.title}>MATCH DATA</Text>
         </View>
-        <Text style={styles.miniSubtitle}>Match Number: {match.matchNumber}</Text>
+        <Text style={styles.miniSubtitle}>Match Number: {currentMatch?.match_number}</Text>
 
         <View style={{ position: "relative" }}>
-          <TouchableOpacity
-            style={styles.dropdownButton}
-            onPress={toggleDropdown}
-          >
-            <View style={styles.dropdownContent}>
-              <Text style={styles.dropdownButtonText}>
-                {selectedValue || "Select Competition"}
-              </Text>
-              <Text style={styles.dropdownArrow}>
-                {isDropdownVisible ? "∧" : "∨"}
-              </Text>
-            </View>
-          </TouchableOpacity>
+          <TouchableOpacity style={styles.dropdownButton} onPress={toggleDropdown}>
+          <View style={styles.dropdownContent}>
+            <Text style={styles.dropdownButtonText}>
+              {selectedMatchNumber ? `Match ${selectedMatchNumber}` : "Select Match"}
+            </Text>
+            <Text style={styles.dropdownArrow}>{isDropdownVisible ? "∧" : "∨"}</Text>
+          </View>
+        </TouchableOpacity>
+        
 
-          {isDropdownVisible && (
-            <View style={styles.dropdownContainer}>
-              <TextInput
-                style={inputStyles.searchInput}
-                placeholder="Search..."
-                value={searchQuery}
-                onChangeText={(text: string) => setSearchQuery(text)}
-              />
-              <FlatList
-                data={options.filter((option) =>
-                  option.toLowerCase().includes(searchQuery.toLowerCase())
-                )}
-                keyExtractor={(item: string, index: number) => index.toString()}
-                renderItem={({ item }: { item: string }) => (
-                  <TouchableOpacity
-                    style={styles.option}
-                    onPress={async () => {
-                      await handleSelect(item);
-                    }}
-                  >
-                    <Text style={styles.optionText}>{item}</Text>
-                  </TouchableOpacity>
-                )}
-                ListEmptyComponent={() => (
-                  <Text style={styles.noResultsText}>No results found</Text>
-                )}
-              />
-            </View>
-          )}
+        {isDropdownVisible && (
+          <View style={styles.dropdownContainer}>
+            <TextInput
+              style={inputStyles.searchInput}
+              placeholder="Search match number..."
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              keyboardType="numeric"
+            />
+            <FlatList
+              data={allMatches.filter(m => m.match_number.toString().includes(searchQuery))}
+              keyExtractor={(item) => item.id.toString()}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.option}
+                  onPress={() => {
+                    setCurrentMatch(item);
+                    setSelectedMatchNumber(item.match_number);
+                    setDropdownVisible(false);
+                  }}
+                >
+                  <Text style={styles.optionText}>Match {item.match_number}</Text>
+                </TouchableOpacity>
+              )}
+              ListEmptyComponent={() => (
+                <Text style={styles.noResultsText}>No matches found</Text>
+              )}
+            />
+          </View>
+        )}
         </View>
 
         <Text style={styles.subtitle}>Fuel</Text>
@@ -524,7 +520,7 @@ const matchData = () => {
             disabled
             style={[
               styles.positionButton,
-              match.auto_starting_position === 0 && styles.selectedPositionButton,
+              currentMatch?.starting_position === "outpost" && styles.selectedPositionButton,
               styles.disabledPositionButton,
             ]}
           >
@@ -535,7 +531,7 @@ const matchData = () => {
             disabled
             style={[
               styles.positionButton,
-              match.auto_starting_position === 50 && styles.selectedPositionButton,
+              currentMatch?.starting_position === "tower" && styles.selectedPositionButton,
               styles.disabledPositionButton,
             ]}
           >
@@ -546,7 +542,7 @@ const matchData = () => {
             disabled
             style={[
               styles.positionButton,
-              match.auto_starting_position === 100 && styles.selectedPositionButton,
+              currentMatch?.starting_position === "depot" && styles.selectedPositionButton,
               styles.disabledPositionButton,
             ]}
           >

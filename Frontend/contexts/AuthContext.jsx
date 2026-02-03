@@ -9,26 +9,25 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Check for existing session on mount
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setUser(session?.user ?? null)
+    // Always sign out on app start to force re-login
+    supabase.auth.signOut().then(() => {
+      // After signing out, ensure session and user are cleared
+      setSession(null)
+      setUser(null)
       setLoading(false)
-    })
 
-    // Listen for auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session)
-        setUser(session?.user ?? null)
-        setLoading(false)
+      // Now listen for auth state changes (for when user logs in)
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(
+        (_event, session) => {
+          setSession(session)
+          setUser(session?.user ?? null)
+        }
+      )
+
+      return () => {
+        subscription.unsubscribe()
       }
-    )
-
-    // Cleanup subscription on unmount
-    return () => {
-      subscription.unsubscribe()
-    }
+    })
   }, [])
 
   const signIn = async (email, password) => {
