@@ -14,7 +14,7 @@ const teamPhotoYear = 2025;
 
 const Home = () => {
   const router = useRouter();
-  const { signOut } = useAuth();
+  const { signOut, session } = useAuth();
   const [firstTeamImage, setFirstTeamImage] = useState(null);
   const [firstPlaceTeam, setFirstPlaceTeam] = useState<string | null>(null);
 
@@ -104,7 +104,7 @@ const Home = () => {
     return () => {
       console.log("Cleanup function called");
     };
-  }, []);
+  }, [session]);
   // The Doughnut Chart component that takes in an array of percentages
   // const Ring = ({ data }) => {
   //   const total = data.reduce((acc, value) => acc + value, 0);
