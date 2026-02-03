@@ -58,12 +58,12 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
   };
 
   const formatNumber = (num: number) => {
-    return num.toFixed(2);
+  return (num ?? 0).toFixed(2); 
   };
 
   const formatAccuracy = (accuracy: number | null) => {
-    if (accuracy === null) return 'N/A';
-    return `${accuracy.toFixed(2)}%`;
+  if (accuracy === null || accuracy === undefined) return 'N/A';
+  return `${accuracy.toFixed(2)}%`;
   };
 
   const [fontLoaded] = useFonts({

@@ -59,8 +59,11 @@ const Login: React.FC = () => {
     };
 
     useEffect(() => {
+    // Only fetch if regional is not empty
+    if (regional) {
         fetchRobots(regional);
-    }, [regional]);
+    }
+}, [regional]);
 
     const toggleDropdown = (): void => {
         setDropdownVisible(!isDropdownVisible);
@@ -82,16 +85,17 @@ const Login: React.FC = () => {
     };
 
     const handleSecondSelect = async (value: string): Promise<void> => {
-        setSelectedSecondValue(value);
-        if (value == "Aerospace") {
-            setRegional('2026caae')
-        }
-        else if (value == "Ventura") {
-            setRegional('2026caven')
-        }
-        setLoading(true);
-        setSecondDropdownVisible(false);
-        setSelectedValue(null);
+    setSelectedSecondValue(value);
+    if (value === "Aerospace") {
+        setRegional('2026caae')
+    }
+    else if (value === "Ventura") {
+        setRegional('2026caven')
+    }
+    // Remove this line - fetchRobots handles loading
+    // setLoading(true);
+    setSecondDropdownVisible(false);
+    setSelectedValue(null);
     };
 
     const [fontLoaded] = useFonts({
@@ -281,6 +285,7 @@ const styles = StyleSheet.create({
         color: 'white',
         fontFamily: 'BPoppins',
         fontWeight: 'bold',
+        marginRight: 5,
     },
     dropdownButton: {
         height: 45,

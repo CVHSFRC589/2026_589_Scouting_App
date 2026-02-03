@@ -53,18 +53,16 @@ interface Team {
   robot_photo_url: string | null;
   pit_comments: string | null;
   matches_scouted: number;
-  avg_total_fuel_scored: number;      // NEW
-  avg_total_fuel_passed: number;      // NEW
-  auto_l1_accuracy: number | null;    // NEW
-  tele_l1_accuracy: number | null;    // NEW
-  tele_l2_accuracy: number | null;    // NEW
-  tele_l3_accuracy: number | null;    // NEW
+  avg_total_fuel_scored: number;
+  avg_total_fuel_passed: number;
+  auto_l1_accuracy: number | null;
+  tele_l1_accuracy: number | null;
+  tele_l2_accuracy: number | null;
+  tele_l3_accuracy: number | null;
   avg_driver_rating: number;
   last_updated: string;
   starting_position: string | null;
 }
-
-
 
 const TeamData = () => {
   
@@ -75,6 +73,7 @@ const TeamData = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [teamStats, setTeamStats] = useState<Team | null>(null);
+  const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
 
   // Legend state: [fuel scored active, fuel passed active]
   const [activeLegend, setActiveLegend] = useState<boolean[]>([true, true]);
@@ -113,14 +112,27 @@ const TeamData = () => {
       if (data && data.length > 0) {
         setMatchReports(data);
         calculateTeamStats(data);
+        
+        // Filter and set comments
+        const withComments = data.filter(match => 
+          match.match_comments && match.match_comments.trim() !== ''
+        );
+        setTeamComments(withComments);
+        
+        // Debug: Check what comments we got
+        console.log('Total matches:', data.length);
+        console.log('Matches with comments:', withComments.length);
+        console.log('Comment data:', withComments);
       } else {
         setError('No match data found for this team');
-        setTeamStats(null); // Ensure teamStats is reset if no data is found
+        setTeamStats(null);
+        setTeamComments([]);
       }
     } catch (err) {
       console.error('Error:', err);
       setError('An unexpected error occurred');
-      setTeamStats(null); // Ensure teamStats is reset on error
+      setTeamStats(null);
+      setTeamComments([]);
     } finally {
       setLoading(false);
     }
@@ -138,7 +150,7 @@ const TeamData = () => {
         avg_total_fuel_passed: avgFuelPassed,
       } as Team);
     } else {
-      setTeamStats(null); // Reset if no match reports
+      setTeamStats(null);
     }
   };
 
@@ -181,16 +193,18 @@ const TeamData = () => {
 
     return {outpostCount, towerCount, depotCount} 
   }
+  
   const computeQuickTagStats = (reports: MatchReport[]) => {
     const disabledCount = reports.filter(r => r.was_disabled).length;
     const noShowCount = reports.filter(r => r.was_no_show).length;
     const defenseCount = reports.filter(r => r.played_defense).length;
     const malfunctionCount = reports.filter(r => r.had_malfunction).length;
 
-  return {disabledCount, noShowCount, defenseCount, malfunctionCount};
-}
-const avgDriverRating = matchReports.length > 0 ?
-matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / matchReports.length : 0;
+    return {disabledCount, noShowCount, defenseCount, malfunctionCount};
+  }
+  
+  const avgDriverRating = matchReports.length > 0 ?
+    matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / matchReports.length : 0;
 
   const toggleLegend = (index: number) => {
     // Prevent toggling off the last active item
@@ -218,172 +232,172 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   ];
 
   // Custom Bar Chart Component
-const CustomBarChart = () => {
-  const barWidth = 60;
-  const barSpacing = 20;
-  const chartHeight = 300;
-  const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
-  const barsWidth = matchReports.length * (barWidth + barSpacing);
+  const CustomBarChart = () => {
+    const barWidth = 60;
+    const barSpacing = 20;
+    const chartHeight = 300;
+    const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
+    const barsWidth = matchReports.length * (barWidth + barSpacing);
 
-  // Calculate max value for scaling
-  const maxValue = Math.max(
-    ...matchReports.map(match => {
-      let total = 0;
-      if (activeLegend[0]) total += (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
-      if (activeLegend[1]) total += (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
-      return total;
-    })
-  );
+    // Calculate max value for scaling
+    const maxValue = Math.max(
+      ...matchReports.map(match => {
+        let total = 0;
+        if (activeLegend[0]) total += (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
+        if (activeLegend[1]) total += (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
+        return total;
+      })
+    );
 
-  // Round up to nearest 10 for cleaner Y-axis
-  const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
-  const yAxisStep = yAxisMax / 5;
+    // Round up to nearest 10 for cleaner Y-axis
+    const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
+    const yAxisStep = yAxisMax / 5;
 
-  return (
-    <View style={{ flexDirection: 'row' }}>
-      {/* Fixed Y-axis */}
-      <View style={{ width: chartPadding.left, height: chartHeight }}>
-        <Svg width={chartPadding.left} height={chartHeight}>
-          {[0, 1, 2, 3, 4, 5].map(i => {
-            const value = yAxisMax - (i * yAxisStep);
-            const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
-            
-            return (
-              <SvgText
-                key={i}
-                x={chartPadding.left - 20}
-                y={y+15}
-                fontSize="12"
-                fill="#000"
-                textAnchor="end"
-              >
-                {Math.round(value)}
-              </SvgText>
-            );
-          })}
-        </Svg>
-      </View>
-
-      {/* Scrollable bars area */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View style={styles.chartContainer}>
-          <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
-            {/* Grid lines */}
+    return (
+      <View style={{ flexDirection: 'row' }}>
+        {/* Fixed Y-axis */}
+        <View style={{ width: chartPadding.left, height: chartHeight }}>
+          <Svg width={chartPadding.left} height={chartHeight}>
             {[0, 1, 2, 3, 4, 5].map(i => {
+              const value = yAxisMax - (i * yAxisStep);
               const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
               
               return (
-                <Line
+                <SvgText
                   key={i}
-                  x1={0}
-                  y1={y}
-                  x2={barsWidth + chartPadding.right}
-                  y2={y}
-                  stroke="#e0e0e0"
-                  strokeWidth="1"
-                />
+                  x={chartPadding.left - 20}
+                  y={y+15}
+                  fontSize="12"
+                  fill="#000"
+                  textAnchor="end"
+                >
+                  {Math.round(value)}
+                </SvgText>
               );
             })}
+          </Svg>
+        </View>
 
-            {/* Bars */}
-            {matchReports.map((match, index) => {
-              const x = index * (barWidth + barSpacing);
-              const totalScored = (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
-              const totalPassed = (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
+        {/* Scrollable bars area */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View style={styles.chartContainer}>
+            <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
+              {/* Grid lines */}
+              {[0, 1, 2, 3, 4, 5].map(i => {
+                const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
+                
+                return (
+                  <Line
+                    key={i}
+                    x1={0}
+                    y1={y}
+                    x2={barsWidth + chartPadding.right}
+                    y2={y}
+                    stroke="#e0e0e0"
+                    strokeWidth="1"
+                  />
+                );
+              })}
 
-              let currentY = chartHeight - chartPadding.bottom;
-              const bars = [];
+              {/* Bars */}
+              {matchReports.map((match, index) => {
+                const x = index * (barWidth + barSpacing);
+                const totalScored = (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
+                const totalPassed = (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
 
-              // Draw fuel scored (bottom bar, darker yellow)
-              if (activeLegend[0] && totalScored > 0) {
-                const height = (totalScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-                currentY -= height;
-                const isTopSegment = !activeLegend[1] || totalPassed === 0;
+                let currentY = chartHeight - chartPadding.bottom;
+                const bars = [];
 
-                if (isTopSegment) {
-                  bars.push(
-                    <React.Fragment key={`scored-${index}`}>
+                // Draw fuel scored (bottom bar, darker yellow)
+                if (activeLegend[0] && totalScored > 0) {
+                  const height = (totalScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+                  currentY -= height;
+                  const isTopSegment = !activeLegend[1] || totalPassed === 0;
+
+                  if (isTopSegment) {
+                    bars.push(
+                      <React.Fragment key={`scored-${index}`}>
+                        <Rect
+                          x={x}
+                          y={currentY + 8}
+                          width={barWidth}
+                          height={height - 8}
+                          fill={legend[0].color}
+                        />
+                        <Rect
+                          x={x}
+                          y={currentY}
+                          width={barWidth}
+                          height={16}
+                          fill={legend[0].color}
+                          rx={8}
+                          ry={8}
+                        />
+                      </React.Fragment>
+                    );
+                  } else {
+                    bars.push(
                       <Rect
-                        x={x}
-                        y={currentY + 8}
-                        width={barWidth}
-                        height={height - 8}
-                        fill={legend[0].color}
-                      />
-                      <Rect
+                        key={`scored-${index}`}
                         x={x}
                         y={currentY}
                         width={barWidth}
-                        height={16}
+                        height={height}
                         fill={legend[0].color}
+                      />
+                    );
+                  }
+                }
+
+                // Draw fuel passed (top bar, lighter yellow)
+                if (activeLegend[1] && totalPassed > 0) {
+                  const height = (totalPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+                  
+                  bars.push(
+                    <React.Fragment key={`passed-${index}`}>
+                      <Rect
+                        x={x}
+                        y={currentY - height + 8}
+                        width={barWidth}
+                        height={height - 8}
+                        fill={legend[1].color}
+                      />
+                      <Rect
+                        x={x}
+                        y={currentY - height}
+                        width={barWidth}
+                        height={16}
+                        fill={legend[1].color}
                         rx={8}
                         ry={8}
                       />
                     </React.Fragment>
                   );
-                } else {
-                  bars.push(
-                    <Rect
-                      key={`scored-${index}`}
-                      x={x}
-                      y={currentY}
-                      width={barWidth}
-                      height={height}
-                      fill={legend[0].color}
-                    />
-                  );
+                  
+                  currentY -= height;
                 }
-              }
 
-              // Draw fuel passed (top bar, lighter yellow)
-              if (activeLegend[1] && totalPassed > 0) {
-                const height = (totalPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-                
-                bars.push(
-                  <React.Fragment key={`passed-${index}`}>
-                    <Rect
-                      x={x}
-                      y={currentY - height + 8}
-                      width={barWidth}
-                      height={height - 8}
-                      fill={legend[1].color}
-                    />
-                    <Rect
-                      x={x}
-                      y={currentY - height}
-                      width={barWidth}
-                      height={16}
-                      fill={legend[1].color}
-                      rx={8}
-                      ry={8}
-                    />
+                return (
+                  <React.Fragment key={index}>
+                    {bars}
+                    <SvgText
+                      x={x + barWidth / 2}
+                      y={chartHeight - chartPadding.bottom + 20}
+                      fontSize="12"
+                      fill="#000"
+                      textAnchor="middle"
+                    >
+                      Q{match.match_number}
+                    </SvgText>
                   </React.Fragment>
                 );
-                
-                currentY -= height;
-              }
-
-              return (
-                <React.Fragment key={index}>
-                  {bars}
-                  <SvgText
-                    x={x + barWidth / 2}
-                    y={chartHeight - chartPadding.bottom + 20}
-                    fontSize="12"
-                    fill="#000"
-                    textAnchor="middle"
-                  >
-                    Q{match.match_number}
-                  </SvgText>
-                </React.Fragment>
-              );
-            })}
-          </Svg>
-        </View>
-      </ScrollView>
-    </View>
-  );
-};
+              })}
+            </Svg>
+          </View>
+        </ScrollView>
+      </View>
+    );
+  };
 
   return (
     <ScrollView>
@@ -439,188 +453,185 @@ const CustomBarChart = () => {
               ))}
             </View>
 
-              <CustomBarChart />
-              <Text style={styles.subtitle}>Fuel</Text>
-              <View style={styles.line}></View>
-              <View style={styles.fuelContainer}>
-                    <Text style={styles.textComment}>Average Scored:
-                      {' '}
-                      <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
-                        {teamStats?.avg_total_fuel_scored.toFixed(2)}
-                      </Text>
-                    </Text>
-                    <Text style={styles.textComment}>Average Passed:
-                      {' '}
-                      <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
-                        {teamStats?.avg_total_fuel_passed.toFixed(2)}
-                      </Text>
-                    </Text>
-                    <Text style={styles.textComment}>Average Total:
-                      {' '}
-                      <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
-                        {((teamStats?.avg_total_fuel_passed ?? 0) + (teamStats?.avg_total_fuel_scored ?? 0)).toFixed(2)}
-                      </Text>
-                      </Text>
-              </View>
-              
-              <Text style={styles.subtitle}>Climb</Text>
-              <View style={styles.line}></View>
-              {/* Fresh climb section with ladder and aligned stats */}
-              {(() => {
-                const stats = computeClimbStats(matchReports);
-                return (
-                  <View style={styles.climbContainer}>
-                    {/* Ladder image on left */}
-                    <Image 
-                      source={require("@/assets/images/Climb.png")} 
-                      style={styles.ladderImage}
-                    />
+            <CustomBarChart />
+            
+            <Text style={styles.subtitle}>Fuel</Text>
+            <View style={styles.line}></View>
+            <View style={styles.fuelContainer}>
+              <Text style={styles.textComment}>Average Scored:
+                {' '}
+                <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
+                  {(teamStats?.avg_total_fuel_scored ?? 0).toFixed(2)}
+                </Text>
+              </Text>
+              <Text style={styles.textComment}>Average Passed:
+                {' '}
+                <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
+                  {(teamStats?.avg_total_fuel_passed ?? 0).toFixed(2)}
+                </Text>
+              </Text>
+              <Text style={styles.textComment}>Average Total:
+                {' '}
+                <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
+                  {((teamStats?.avg_total_fuel_passed ?? 0) + (teamStats?.avg_total_fuel_scored ?? 0)).toFixed(2)}
+                </Text>
+              </Text>
+            </View>
+            
+            <Text style={styles.subtitle}>Climb</Text>
+            <View style={styles.line}></View>
+            {/* Fresh climb section with ladder and aligned stats */}
+            {(() => {
+              const stats = computeClimbStats(matchReports);
+              return (
+                <View style={styles.climbContainer}>
+                  {/* Ladder image on left */}
+                  <Image 
+                    source={require("@/assets/images/Climb.png")} 
+                    style={styles.ladderImage}
+                  />
+                  
+                  {/* Stats aligned to rungs on right */}
+                  <View style={styles.climbStatsContainer}>
+                    {/* Header row */}
+                    <View style={styles.climbHeaderRow}>
+                      <Text style={styles.climbHeader}>Accuracy</Text>
+                      <View style={styles.climbDivider} />
+                      <Text style={styles.climbHeader}>Proportion</Text>
+                    </View>
                     
-                    {/* Stats aligned to rungs on right */}
-                    <View style={styles.climbStatsContainer}>
-                      {/* Header row */}
-                      <View style={styles.climbHeaderRow}>
-                        <Text style={styles.climbHeader}>Accuracy</Text>
-                        <View style={styles.climbDivider} />
-                        <Text style={styles.climbHeader}>Proportion</Text>
+                    {/* L3 */}
+                    <View style={styles.climbStatRow}>
+                      <View style={styles.climbStatBox}>
+                        <Text style={styles.climbStatValue}>
+                          {stats.accuracy.l3 !== null ? `${stats.accuracy.l3}%` : "N/A"}
+                        </Text>
                       </View>
-                      
-                      {/* L3 */}
-                      <View style={styles.climbStatRow}>
-                        <View style={styles.climbStatBox}>
-                          <Text style={styles.climbStatValue}>
-                            {stats.accuracy.l3 !== null ? `${stats.accuracy.l3}%` : "N/A"}
-                          </Text>
-                        </View>
-                        <View style={styles.climbDivider} />
-                        <View style={styles.climbStatBox}>
-                          <Text style={styles.climbStatValue}>
-                            {stats.successes.l3}/{stats.totalMatches}
-                          </Text>
-                        </View>
+                      <View style={styles.climbDivider} />
+                      <View style={styles.climbStatBox}>
+                        <Text style={styles.climbStatValue}>
+                          {stats.successes.l3}/{stats.totalMatches}
+                        </Text>
                       </View>
+                    </View>
 
-                      {/* L2 */}
-                      <View style={styles.climbStatRow}>
-                        <View style={styles.climbStatBox}>
-                          <Text style={styles.climbStatValue}>
-                            {stats.accuracy.l2 !== null ? `${stats.accuracy.l2}%` : "N/A"}
-                          </Text>
-                        </View>
-                        <View style={styles.climbDivider} />
-                        <View style={styles.climbStatBox}>
-                          <Text style={styles.climbStatValue}>
-                            {stats.successes.l2}/{stats.totalMatches}
-                          </Text>
-                        </View>
+                    {/* L2 */}
+                    <View style={styles.climbStatRow}>
+                      <View style={styles.climbStatBox}>
+                        <Text style={styles.climbStatValue}>
+                          {stats.accuracy.l2 !== null ? `${stats.accuracy.l2}%` : "N/A"}
+                        </Text>
                       </View>
+                      <View style={styles.climbDivider} />
+                      <View style={styles.climbStatBox}>
+                        <Text style={styles.climbStatValue}>
+                          {stats.successes.l2}/{stats.totalMatches}
+                        </Text>
+                      </View>
+                    </View>
 
-                      {/* L1 */}
-                      <View style={styles.climbStatRow}>
-                        <View style={styles.climbStatBox}>
-                          <Text style={styles.climbStatValue}>
-                            {stats.accuracy.l1 !== null ? `${stats.accuracy.l1}%` : "N/A"}
-                          </Text>
-                        </View>
-                        <View style={styles.climbDividerShort} />
-                        <View style={styles.climbStatBox}>
-                          <Text style={styles.climbStatValue}>
-                            {stats.successes.l1}/{stats.totalMatches}
-                          </Text>
-                        </View>
+                    {/* L1 */}
+                    <View style={styles.climbStatRow}>
+                      <View style={styles.climbStatBox}>
+                        <Text style={styles.climbStatValue}>
+                          {stats.accuracy.l1 !== null ? `${stats.accuracy.l1}%` : "N/A"}
+                        </Text>
+                      </View>
+                      <View style={styles.climbDividerShort} />
+                      <View style={styles.climbStatBox}>
+                        <Text style={styles.climbStatValue}>
+                          {stats.successes.l1}/{stats.totalMatches}
+                        </Text>
                       </View>
                     </View>
                   </View>
-                  
-                );
-              })()}
-              
-              <Text style={styles.subtitle}>Starting Position</Text>
-              <View style={styles.line}></View>
-              {(() => {
-                const startingPosition = computeStartingPositionStats(matchReports);
-                return (
-                  <>
-                    <View style={styles.buttonRow}>
-                    {(() => {
-                      const positions = [
-                        { name: 'Outpost', count: startingPosition.outpostCount },
-                        { name: 'Tower', count: startingPosition.towerCount },
-                        { name: 'Depot', count: startingPosition.depotCount }
-                      ];
+                </View>
+              );
+            })()}
+            
+            <Text style={styles.subtitle}>Starting Position</Text>
+            <View style={styles.line}></View>
+            {(() => {
+              const startingPosition = computeStartingPositionStats(matchReports);
+              return (
+                <>
+                  <View style={styles.buttonRow}>
+                  {(() => {
+                    const positions = [
+                      { name: 'Outpost', count: startingPosition.outpostCount },
+                      { name: 'Tower', count: startingPosition.towerCount },
+                      { name: 'Depot', count: startingPosition.depotCount }
+                    ];
 
-                      const sorted = [...positions].sort((a, b) => b.count - a.count);
+                    const sorted = [...positions].sort((a, b) => b.count - a.count);
 
-                      const uniqueCounts = [...new Set(sorted.map(p => p.count))];
-                      const isThreeWayTie = uniqueCounts.length === 1;
-                      const isTopTwoTie = uniqueCounts.length === 2 && 
-                      sorted.filter(p => p.count === sorted[0].count).length === 2;
-                      const isBottomTwoTie = uniqueCounts.length === 2 && 
-                      sorted.filter(p => p.count === sorted[2].count).length === 2;
+                    const uniqueCounts = [...new Set(sorted.map(p => p.count))];
+                    const isThreeWayTie = uniqueCounts.length === 1;
+                    const isTopTwoTie = uniqueCounts.length === 2 && 
+                    sorted.filter(p => p.count === sorted[0].count).length === 2;
+                    const isBottomTwoTie = uniqueCounts.length === 2 && 
+                    sorted.filter(p => p.count === sorted[2].count).length === 2;
 
-
-                      const getButtonStyle = (name: string) => {
-                        if (isThreeWayTie) {
-                          if(sorted[0].count === 0){
-                          return styles.positionButtonGray; // All zero - default
-                        }
-                          return styles.positionButtonDarkBlue; 
-                        }
-
-                        if (isTopTwoTie) {
-                        // Two highest values both get dark blue
-                        if(sorted[1].count === 0){
-                          if (name === sorted[0].name) return styles.positionButtonDarkBlue;
-                          if (name === sorted[1].name) return styles.positionButtonDarkBlue; // Second - dark blue
-                          return styles.positionButtonGray; // All zero - default
-                        }
-                        if (name === sorted[0].name || name === sorted[1].name) {
-                          return styles.positionButtonDarkBlue;
-                        }
-                        return styles.positionButton; // Lowest stays default
+                    const getButtonStyle = (name: string) => {
+                      if (isThreeWayTie) {
+                        if(sorted[0].count === 0){
+                        return styles.positionButtonGray;
+                      }
+                        return styles.positionButtonDarkBlue; 
                       }
 
-                      if (isBottomTwoTie) {
-                        // Two lowest values both stay default
-                        if(sorted[1].count === 0){
-                          if (name === sorted[0].name) return styles.positionButtonDarkBlue; 
-                          return styles.positionButtonGray; // All zero - default
-                        }
-                        if (name === sorted[0].name) {
-                          return styles.positionButtonDarkBlue; // Highest gets navy
-                        }
-                        return styles.positionButton; // Bottom two stay default
+                      if (isTopTwoTie) {
+                      if(sorted[1].count === 0){
+                        if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                        if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                        return styles.positionButtonGray;
                       }
+                      if (name === sorted[0].name || name === sorted[1].name) {
+                        return styles.positionButtonDarkBlue;
+                      }
+                      return styles.positionButton;
+                    }
 
-                        // No tie - assign colors by rank
-                        if(sorted[2].count === 0){
-                          if (name === sorted[0].name) return styles.positionButtonNavyBlue; // Highest - navy
-                          if (name === sorted[1].name) return styles.positionButtonDarkBlue; // Second - dark blue
-                          return styles.positionButtonGray; // All zero - default
-                        }
-                        if (name === sorted[0].name) return styles.positionButtonNavyBlue; // Highest - navy
-                        if (name === sorted[1].name) return styles.positionButtonDarkBlue; // Second - dark blue
-                        return styles.positionButton; // Lowest - default
-                      };
+                    if (isBottomTwoTie) {
+                      if(sorted[1].count === 0){
+                        if (name === sorted[0].name) return styles.positionButtonDarkBlue; 
+                        return styles.positionButtonGray;
+                      }
+                      if (name === sorted[0].name) {
+                        return styles.positionButtonDarkBlue;
+                      }
+                      return styles.positionButton;
+                    }
 
-                      return (
-                        <>
-                          <View style={getButtonStyle('Outpost')}>
-                            <Text style={styles.positionButtonText}>Outpost: {startingPosition.outpostCount}</Text>
-                          </View>
-                          <View style={getButtonStyle('Tower')}>
-                            <Text style={styles.positionButtonText}>Tower: {startingPosition.towerCount}</Text>
-                          </View>
-                          <View style={getButtonStyle('Depot')}>
-                            <Text style={styles.positionButtonText}>Depot: {startingPosition.depotCount}</Text>
-                          </View>
-                        </>
-                      );
-                    })()}
-                  </View>
-                  </>
-                );
-              })()}
+                      if(sorted[2].count === 0){
+                        if (name === sorted[0].name) return styles.positionButtonNavyBlue;
+                        if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                        return styles.positionButtonGray;
+                      }
+                      if (name === sorted[0].name) return styles.positionButtonNavyBlue;
+                      if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      return styles.positionButton;
+                    };
+
+                    return (
+                      <>
+                        <View style={getButtonStyle('Outpost')}>
+                          <Text style={styles.positionButtonText}>Outpost: {startingPosition.outpostCount}</Text>
+                        </View>
+                        <View style={getButtonStyle('Tower')}>
+                          <Text style={styles.positionButtonText}>Tower: {startingPosition.towerCount}</Text>
+                        </View>
+                        <View style={getButtonStyle('Depot')}>
+                          <Text style={styles.positionButtonText}>Depot: {startingPosition.depotCount}</Text>
+                        </View>
+                      </>
+                    );
+                  })()}
+                </View>
+                </>
+              );
+            })()}
+            
               <Text style={styles.subtitle}>Quick Tags</Text>
               <View style={styles.line}></View>
               {(() => {
@@ -635,7 +646,7 @@ const CustomBarChart = () => {
                 const sorted = [...tags].sort((a, b) => b.count - a.count);
                 const uniqueCounts = [...new Set(sorted.map(t => t.count))];
                 const allZero = tags.every(t => t.count === 0);
-                const isAllTie = uniqueCounts.length === 1;
+                const isAllTie = uniqueCounts.length === 1 && !allZero;
                 const isTopTwoTie = uniqueCounts.length === 2 && 
                   sorted.filter(t => t.count === sorted[0].count).length === 2;
                 const isTopThreeTie = uniqueCounts.length === 2 && 
@@ -644,46 +655,50 @@ const CustomBarChart = () => {
                   sorted.filter(t => t.count === sorted[3].count).length === 3;
 
                 const getTagStyle = (name: string) => {
-                  if (allZero) {
-                    return styles.quickTagBoxGray; // All zero - gray
+                  const tag = tags.find(t => t.name === name);
+                  
+                  // Individual tag has zero count - make it gray
+                  if (tag && tag.count === 0) {
+                    return styles.quickTagBoxGray;
                   }
+                  
+                  // All tags are zero
+                  if (allZero) {
+                    return styles.quickTagBoxGray;
+                  }
+                  
+                  // All non-zero tags tied
                   if (isAllTie) {
-                    return styles.quickTagBox; // All same - default
+                    return styles.quickTagBox;
                   }
 
                   if (isTopThreeTie) {
-                    // Top 3 tied - all dark blue
                     if (sorted.slice(0, 3).some(t => t.name === name)) {
                       return styles.quickTagBoxDarkBlue;
                     }
-                    return styles.quickTagBox; // Lowest default
+                    return styles.quickTagBox;
                   }
 
                   if (isBottomThreeTie) {
-                    // Bottom 3 tied - top gets navy, rest default
                     if (name === sorted[0].name) {
-                      if (sorted[0].count === 0){ 
-                        return styles.quickTagBoxGray;
-                      }
-                      else{
-                        return styles.quickTagBoxDarkBlue;
-                      }
+                      return styles.quickTagBoxDarkBlue;
                     }
                     return styles.quickTagBox;
                   }
 
                   if (isTopTwoTie) {
-                    // Top 2 tied - both dark blue
                     if (name === sorted[0].name || name === sorted[1].name) {
                       return styles.quickTagBoxDarkBlue;
                     }
-                    return styles.quickTagBox; // Bottom two default
+                    return styles.quickTagBox;
                   }
 
-                  // No tie - highest navy, second dark blue, rest default
+                  // No ties - assign colors by rank
                   if (name === sorted[0].name) return styles.quickTagBoxNavyBlue;
                   if (name === sorted[1].name) return styles.quickTagBoxDarkBlue;
-                  if (name === sorted[3].name) return styles.quickTagBoxGray;
+                  if (name === sorted[2].name) return styles.quickTagBox;
+                  if (name === sorted[3].name) return styles.quickTagBox;
+                  
                   return styles.quickTagBox;
                 };
 
@@ -708,14 +723,15 @@ const CustomBarChart = () => {
                   </View>
                 );
               })()}
-              <Text style={styles.subtitle}>Driver Rating</Text>
-              <View style={styles.line}></View>
-              <Text style={styles.textComment}>Average Rating:
-                {' '}
-                <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
-                  {avgDriverRating.toFixed(2)}
-                </Text>
+            
+            <Text style={styles.subtitle}>Driver Rating</Text>
+            <View style={styles.line}></View>
+            <Text style={styles.textComment}>Average Rating:
+              {' '}
+              <Text style={[styles.textComment, { fontFamily: 'InterBold'}]}>
+                {avgDriverRating.toFixed(2)}
               </Text>
+            </Text>
 
             {/* Driver Rating Bar Chart */}
             {(() => {
@@ -829,13 +845,36 @@ const CustomBarChart = () => {
 
               return <DriverRatingChart />;
             })()}
-            </>
+
+            {/* Match Comments Section */}
+            <View style={{ marginTop: 30, marginBottom: 10 }}>
+              <Text style={styles.subtitle}>Comments</Text>
+              <View style={styles.line}></View>
+
+              {teamComments.length > 0 ? (
+                teamComments.map((match) => (
+                  <View key={match.id} style={styles.commentCard}>
+                    <Text style={styles.commentHeader}>
+                      Match {match.match_number}
+                    </Text>
+                    <Text style={styles.commentText}>
+                      {match.match_comments}
+                    </Text>
+                    <Text style={styles.commentSubmitter}>
+                      - {match.submitter_username} • {new Date(match.submitted_at).toLocaleDateString()}
+                    </Text>
+                  </View>
+                ))
+              ) : (
+                <Text style={[styles.textComment, { color: '#666', fontSize: 16 }]}>
+                  No comments available for this team
+                </Text>
+              )}
+            </View>
+          </>
         )}
-  
       </View>
-     
     </ScrollView>
-    
   );
 };
 
@@ -913,10 +952,10 @@ const styles = StyleSheet.create({
     color: '#0071BC',
   },
   buttonRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      width: '100%',
-      marginBottom: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginBottom: 15,
   },
   positionButtonNavyBlue: {
     backgroundColor: '#041347',
@@ -946,32 +985,32 @@ const styles = StyleSheet.create({
     marginHorizontal: 5,
   },
   quickTagBoxNavyBlue: {
-  width: '100%',
-  height: 35,
-  justifyContent: "center",
-  alignItems: "center",
-  backgroundColor: "#041347",
-  borderRadius: 10,
-  marginBottom: 5,
-},
-quickTagBoxDarkBlue: {
-  width: '100%',
-  height: 35,
-  justifyContent: "center",
-  alignItems: "center",
-  backgroundColor: "#0071BC",
-  borderRadius: 10,
-  marginBottom: 5,
-},
-quickTagBoxGray: {
-  width: '100%',
-  height: 35,
-  justifyContent: "center",
-  alignItems: "center",
-  backgroundColor: "#BDBDBD",
-  borderRadius: 10,
-  marginBottom: 5,
-},
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#041347",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+  quickTagBoxDarkBlue: {
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#0071BC",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+  quickTagBoxGray: {
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#BDBDBD",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
   ladderImage: {
     width: 100,
     height: 200,
@@ -1151,6 +1190,33 @@ quickTagBoxGray: {
     fontSize: 13,
     color: '#666',
     marginTop: 8,
+    fontStyle: 'italic',
+  },
+  commentCard: {
+    backgroundColor: '#f8f8f8',
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 10,
+    borderLeftWidth: 4,
+    borderLeftColor: '#0071BC',
+  },
+  commentHeader: {
+    fontFamily: 'InterBold',
+    fontSize: 16,
+    color: '#0071BC',
+    marginBottom: 5,
+  },
+  commentText: {
+    fontFamily: 'Inter',
+    fontSize: 14,
+    color: '#000',
+    lineHeight: 20,
+    marginBottom: 5,
+  },
+  commentSubmitter: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: '#666',
     fontStyle: 'italic',
   },
 });
