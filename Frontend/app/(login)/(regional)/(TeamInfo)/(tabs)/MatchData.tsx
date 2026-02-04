@@ -56,7 +56,7 @@ const matchData = () => {
     InterExtraBold: require("../../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
   });
 
-  const [isDropdownVisible, setDropdownVisible] = useState(false);
+  // const [isDropdownVisible, setDropdownVisible] = useState(false);
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -90,7 +90,6 @@ const matchData = () => {
     driver_rating: 3,
   });
 
-  const auto_starting_position = match.starting_position;
 
   const driverRating = match.driver_rating;
   const ratings: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
@@ -158,19 +157,20 @@ useEffect(() => {
   if (position === 'Depot' || position === 100 || position === '100') return 100;
   return null;
 };
+const matchComments = currentMatch?.match_comments || "No comments available";
 const startingPosition = mapStartingPosition(currentMatch?.starting_position || null);
 const totalFuelScored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
 const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
 
-  const toggleDropdown = () => {
-    setDropdownVisible((v) => !v);
-    setSearchQuery("");
-  };
+  // const toggleDropdown = () => {
+  //   setDropdownVisible((v) => !v);
+  //   setSearchQuery("");
+  // };
 
-  const handleSelect = async (item: string) => {
-    setSelectedValue(item);
-    setDropdownVisible(false);
-  };
+  // const handleSelect = async (item: string) => {
+  //   setSelectedValue(item);
+  //   setDropdownVisible(false);
+  // };
 
   if (!fontLoaded || loading) {
     return (
@@ -353,14 +353,11 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
   };
 
   const ClimbRow = ({
-    label,
     status,
   }: {
-    label: "L3" | "L2" | "L1";
     status: "success" | "fail" | "none";
   }) => (
     <View style={styles.climbRow}>
-      <Text style={styles.climbLevelLabel}>{label}</Text>
       <Pressable
         disabled
         style={[
@@ -391,13 +388,13 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
       <View style={styles.container}>
         <Stack.Screen options={{ headerShown: false }} />
         <BackButton buttonName="Home Page" />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center'}}>
           <Text style={styles.teamnumber}>{currentMatch?.team_number}</Text>
           <Text style={styles.title}>MATCH DATA</Text>
         </View>
         <Text style={styles.miniSubtitle}>Match Number: {currentMatch?.match_number}</Text>
 
-        <View style={{ position: "relative" }}>
+        {/* <View style={{ position: "relative" }}>
           <TouchableOpacity style={styles.dropdownButton} onPress={toggleDropdown}>
           <View style={styles.dropdownContent}>
             <Text style={styles.dropdownButtonText}>
@@ -405,9 +402,9 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
             </Text>
             <Text style={styles.dropdownArrow}>{isDropdownVisible ? "∧" : "∨"}</Text>
           </View>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         
-
+{/* 
         {isDropdownVisible && (
           <View style={styles.dropdownContainer}>
             <TextInput
@@ -437,8 +434,8 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
               )}
             />
           </View>
-        )}
-        </View>
+        )} */}
+        {/* </View> */}
 
         <Text style={styles.subtitle}>Fuel</Text>
         <View style={styles.line}></View>
@@ -470,15 +467,15 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
             />
           </View>
           <View style={styles.climbPanelRight}>
-            <ClimbRow label="L3" status={l3Status} />
-            <ClimbRow label="L2" status={l2Status} />
-            <ClimbRow label="L1" status={l1Status} />
+            <ClimbRow status={l3Status} />
+            <ClimbRow status={l2Status} />
+            <ClimbRow status={l1Status} />
           </View>
         </View>
 
         {/* L1 Auto Section */}
         <View style={styles.l1AutoContainer}>
-          <Text style={styles.l1AutoLabel}>Auto</Text>
+          <Text style={styles.subtitle}>Auto</Text>
           <View style={styles.l1AutoButtonRow}>
             <Pressable
               disabled
@@ -486,7 +483,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
                 styles.l1AutoButton,
                 styles.climbSuccessButton,
                 l1AutoStatus === "success" && styles.climbChoiceSelected,
-                l1AutoStatus === "none" && { opacity: 0.5 },
+                l1AutoStatus === "none" && styles.climbNone
               ]}
             >
               <Text style={styles.climbChoiceText}>Success</Text>
@@ -497,7 +494,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
                 styles.l1AutoButton,
                 styles.climbFailButton,
                 l1AutoStatus === "fail" && styles.climbChoiceSelected,
-                l1AutoStatus === "none" && styles.climbFailButton,
+                l1AutoStatus === "none" && styles.climbNone,
               ]}
             >
               <Text style={styles.climbChoiceText}>Fail</Text>
@@ -566,8 +563,10 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         </View>
 
         <Text style={styles.subtitle}>Comments</Text>
-        <View style={inputStyles.input} />
-      </View>
+          <View style={styles.commentCard}>
+            <Text style={styles.commentText}>{matchComments}</Text>
+          </View>
+        </View>
     </ScrollView>
   );
 };
@@ -593,11 +592,11 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   miniSubtitle: {
-    fontFamily: "InterBold",
+    fontFamily: "Inter",
     fontSize: 20,
     color: "#000",
+    marginTop: -10,
     justifyContent: "center",
-    marginTop: 10,
   },
   dropdownButton: {
     height: 45,
@@ -742,6 +741,11 @@ const styles = StyleSheet.create({
   climbChoiceSelected: {
     backgroundColor: "#041347",
   },
+  climbNone: {
+    fontFamily: "InterBold",
+    fontSize: 16,
+    backgroundColor: "#BDBDBD",
+  },
   climbChoiceText: {
     fontFamily: "InterBold",
     fontSize: 16,
@@ -762,6 +766,7 @@ const styles = StyleSheet.create({
   l1AutoButtonRow: {
     flexDirection: "row",
     gap: 10,
+    marginTop: 8,
   },
   l1AutoButton: {
     flex: 1,
@@ -852,6 +857,20 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: 3,
     borderRadius: 8,
+  },
+  commentCard: {
+    backgroundColor: '#FFF',
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 10,
+    borderWidth: 2,
+    borderColor: '#BDBDBD',
+  },
+  commentText: {
+    fontFamily: 'Inter',
+    fontSize: 18,
+    color: '#000',
+    lineHeight: 20,
   },
 });
 

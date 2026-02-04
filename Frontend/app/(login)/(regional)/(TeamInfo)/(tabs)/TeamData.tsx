@@ -1066,9 +1066,11 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                   </View>
                 ))
               ) : (
-                <Text style={[styles.textComment, { color: '#666', fontSize: 20 }]}>
+                <View style = {styles.commentCard}>
+                  <Text style={styles.commentText}>
                   No comments available
-                </Text>
+                  </Text>
+                </View>
               )}
             </View>
           </>
@@ -1412,10 +1414,9 @@ legendText: {
   },
   commentText: {
     fontFamily: 'Inter',
-    fontSize: 14,
+    fontSize: 18,
     color: '#000',
     lineHeight: 20,
-    marginBottom: 5,
   },
   commentSubmitter: {
     fontFamily: 'Inter',
