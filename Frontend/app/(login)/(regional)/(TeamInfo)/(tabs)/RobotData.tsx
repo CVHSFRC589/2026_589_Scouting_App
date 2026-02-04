@@ -222,7 +222,7 @@ const robotData = () => {
         <Text style={styles.Commenttext}>Comments</Text>
         <View style={styles.commentBox}>
           <Text style={styles.textComment}>
-            {pitReport.pit_comments || 'No Comments Available'}
+            {pitReport.pit_comments || 'No comments available'}
           </Text>
         </View>
       </View>

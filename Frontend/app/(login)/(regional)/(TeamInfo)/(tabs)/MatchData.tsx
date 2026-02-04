@@ -61,24 +61,15 @@ const matchData = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [teamNumber, setTeamNumber] = useState<number>(0);
-const [allMatches, setAllMatches] = useState<MatchReport[]>([]);
-const [currentMatch, setCurrentMatch] = useState<MatchReport | null>(null);
-const [selectedMatchNumber, setSelectedMatchNumber] = useState<number | null>(null);
+  const [allMatches, setAllMatches] = useState<MatchReport[]>([]);
+  const [currentMatch, setCurrentMatch] = useState<MatchReport | null>(null);
+  const [selectedMatchNumber, setSelectedMatchNumber] = useState<number | null>(null);
 
-<<<<<<< HEAD
-  const [match, setMatch] = useState<MatchData>({
-    teamNumber: 4,
-    matchNumber: 1,
-
-    auto_starting_position: 50,
-
-=======
   const [match, setMatch] = useState<MatchReport>({
     id: 0,
     team_number: 99999,
     match_number: 80,
-    starting_position: "Tower",
->>>>>>> dc55e98cd9e24d4ecdd6c05ae03ff4b2645cb29d
+    starting_position: "tower",
     auto_fuel_scored: 6,
     auto_fuel_passed: 2,
     tele_fuel_scored: 18,
@@ -95,8 +86,8 @@ const [selectedMatchNumber, setSelectedMatchNumber] = useState<number | null>(nu
     tele_climb_fail2: false,
     tele_climb_fail3: false,
 
-    match_comments: "placeholder!",
-    driver_rating: 4,
+    match_comments: "No comments available",
+    driver_rating: 3,
   });
 
   const auto_starting_position = match.starting_position;
@@ -224,8 +215,8 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
 
   const FuelBarChart = () => {
     const barWidth = 100;
-    const chartHeight = 350;
-    const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
+    const chartHeight = 225;
+    const chartPadding = { top: 10, right: 10, bottom: 15, left: 40 };
 
     const scored =
       (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
@@ -250,14 +241,14 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         bars.push(
           <React.Fragment key="scored">
             <Rect
-              x={x}
+              x={x+5}
               y={currentY + 8}
               width={barWidth}
               height={height - 8}
               fill="#FFA500"
             />
             <Rect
-              x={x}
+              x={x+5}
               y={currentY}
               width={barWidth}
               height={16}
@@ -271,7 +262,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         bars.push(
           <Rect
             key="scored"
-            x={x}
+            x={x+5}
             y={currentY}
             width={barWidth}
             height={height}
@@ -287,14 +278,14 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
       bars.push(
         <React.Fragment key="passed">
           <Rect
-            x={x}
+            x={x+5}
             y={currentY - height + 8}
             width={barWidth}
             height={height - 8}
             fill="#FFD700"
           />
           <Rect
-            x={x}
+            x={x+5}
             y={currentY - height}
             width={barWidth}
             height={16}
@@ -322,7 +313,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
                 <SvgText
                   key={i}
                   x={chartPadding.left - 20}
-                  y={y + 5}
+                  y={y + 15}
                   fontSize="12"
                   fill="#000"
                   textAnchor="end"
@@ -455,16 +446,16 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           <FuelBarChart />
 
           <View style={styles.fuelStats}>
-            <Text style={styles.fuelTotalText}>Total Fuel: {totalFuelInteractions}</Text>
+            <Text style={styles.fuelTotalText}>Total - {totalFuelInteractions}</Text>
 
             <View style={styles.fuelStatLine}>
               <View style={[styles.fuelDot, { backgroundColor: "#FFA500" }]} />
-              <Text style={styles.fuelStatText}>Fuel Scored: {totalFuelScored}</Text>
+              <Text style={styles.fuelStatText}>Scored: {totalFuelScored}</Text>
             </View>
 
             <View style={styles.fuelStatLine}>
               <View style={[styles.fuelDot, { backgroundColor: "#FFD700" }]} />
-              <Text style={styles.fuelStatText}>Fuel Passed: {totalFuelPassed}</Text>
+              <Text style={styles.fuelStatText}>Passed: {totalFuelPassed}</Text>
             </View>
           </View>
         </View>
@@ -678,7 +669,7 @@ const styles = StyleSheet.create({
   },
   fuelTotalText: {
     fontFamily: "InterBold",
-    fontSize: 22,
+    fontSize: 30,
     textAlign: "left",
     color: "#000000",
     marginBottom: 12,
@@ -686,20 +677,19 @@ const styles = StyleSheet.create({
   fuelStatLine: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 8,
+    marginVertical: 10,
   },
   fuelDot: {
-    width: 15,
-    height: 15,
-    borderRadius: 10,
+    width: 25,
+    height: 25,
+    borderRadius: 15,
     marginRight: 10,
   },
   fuelStatText: {
-    fontFamily: "InterBold",
-    fontSize: 18,
+    fontFamily: "Inter",
+    fontSize: 23,
     textAlign: "left",
     color: "#000000",
-    padding: 0,
     flexShrink: 1,
   },
 

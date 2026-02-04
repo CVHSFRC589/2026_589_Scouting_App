@@ -76,7 +76,7 @@ const TeamData = () => {
   const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
 
   // Legend state: [fuel scored active, fuel passed active]
-  const [activeLegend, setActiveLegend] = useState<boolean[]>([true, true]);
+  const [activeLegend, setActiveLegend] = useState<boolean[]>([true, true, true, true]);
 
   const screenWidth = Dimensions.get('window').width;
 
@@ -161,13 +161,13 @@ const TeamData = () => {
     const successes = {
       l3: reports.filter(r => !!r.tele_climb_level3).length,
       l2: reports.filter(r => !!r.tele_climb_level2).length,
-      l1: reports.filter(r => !!r.tele_climb_level1 || !!r.auto_climb_level1).length,
+      l1: reports.filter(r => !!r.tele_climb_level1).length,
     };
 
     const fails = {
       l3: reports.filter(r => !!r.tele_climb_fail3).length,
       l2: reports.filter(r => !!r.tele_climb_fail2).length,
-      l1: reports.filter(r => !!r.tele_climb_fail1 || !!r.auto_climb_fail).length,
+      l1: reports.filter(r => !!r.tele_climb_fail1).length,
     };
 
     const attempts = {
@@ -200,20 +200,11 @@ const TeamData = () => {
     const defenseCount = reports.filter(r => r.played_defense).length;
     const malfunctionCount = reports.filter(r => r.had_malfunction).length;
 
-<<<<<<< HEAD
-    return {disabledCount, noShowCount, defenseCount, malfunctionCount};
-  }
-  
-  const avgDriverRating = matchReports.length > 0 ?
-    matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / matchReports.length : 0;
-
-=======
   return {disabledCount, noShowCount, defenseCount, malfunctionCount};
 }
 const avgDriverRating = matchReports.length > 0 ?
 matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / matchReports.length : 0;
   
->>>>>>> dc55e98cd9e24d4ecdd6c05ae03ff4b2645cb29d
   const toggleLegend = (index: number) => {
     // Prevent toggling off the last active item
     const activeCount = activeLegend.filter(active => active).length;
@@ -238,15 +229,18 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   }
 
   const legend = [
-    { label: "Total Fuel Scored", color: "#FFA500" },
-    { label: "Total Fuel Passed", color: "#FFD700" },
-  ];
+  { label: "Fuel Scored", color: "#FFA500" },
+  { label: "Fuel Passed", color: "#FFD700" },
+  { label: "Climb Success", color: "#0071BC" }, 
+  { label: "Climb Fail", color: "#4FB2F4" }, 
+];
 
   // Custom Bar Chart Component
   const CustomBarChart = () => {
     const barWidth = 60;
     const barSpacing = 20;
     const chartHeight = 300;
+    const iconHeight = 20;
     const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
     const barsWidth = matchReports.length * (barWidth + barSpacing);
 
@@ -261,171 +255,38 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     );
 
     // Round up to nearest 10 for cleaner Y-axis
-    const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
+    const yAxisMax = Math.ceil((maxValue + iconHeight) / 10) * 10 || 10;
     const yAxisStep = yAxisMax / 5;
 
-<<<<<<< HEAD
-    return (
-      <View style={{ flexDirection: 'row' }}>
-        {/* Fixed Y-axis */}
-        <View style={{ width: chartPadding.left, height: chartHeight }}>
-          <Svg width={chartPadding.left} height={chartHeight}>
-            {[0, 1, 2, 3, 4, 5].map(i => {
-              const value = yAxisMax - (i * yAxisStep);
-              const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
-              
-              return (
-                <SvgText
-                  key={i}
-                  x={chartPadding.left - 20}
-                  y={y+15}
-                  fontSize="12"
-                  fill="#000"
-                  textAnchor="end"
-                >
-                  {Math.round(value)}
-                </SvgText>
-              );
-            })}
-          </Svg>
-        </View>
-
-        {/* Scrollable bars area */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={styles.chartContainer}>
-            <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
-              {/* Grid lines */}
-              {[0, 1, 2, 3, 4, 5].map(i => {
-                const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
-                
-                return (
-                  <Line
-                    key={i}
-                    x1={0}
-                    y1={y}
-                    x2={barsWidth + chartPadding.right}
-                    y2={y}
-                    stroke="#e0e0e0"
-                    strokeWidth="1"
-                  />
-                );
-              })}
-
-              {/* Bars */}
-              {matchReports.map((match, index) => {
-                const x = index * (barWidth + barSpacing);
-                const totalScored = (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
-                const totalPassed = (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
-
-                let currentY = chartHeight - chartPadding.bottom;
-                const bars = [];
-
-                // Draw fuel scored (bottom bar, darker yellow)
-                if (activeLegend[0] && totalScored > 0) {
-                  const height = (totalScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-                  currentY -= height;
-                  const isTopSegment = !activeLegend[1] || totalPassed === 0;
-
-                  if (isTopSegment) {
-                    bars.push(
-                      <React.Fragment key={`scored-${index}`}>
-                        <Rect
-                          x={x}
-                          y={currentY + 8}
-                          width={barWidth}
-                          height={height - 8}
-                          fill={legend[0].color}
-                        />
-                        <Rect
-                          x={x}
-                          y={currentY}
-                          width={barWidth}
-                          height={16}
-                          fill={legend[0].color}
-                          rx={8}
-                          ry={8}
-                        />
-                      </React.Fragment>
-                    );
-                  } else {
-                    bars.push(
-                      <Rect
-                        key={`scored-${index}`}
-                        x={x}
-                        y={currentY}
-                        width={barWidth}
-                        height={height}
-                        fill={legend[0].color}
-                      />
-                    );
-                  }
-                }
-
-                // Draw fuel passed (top bar, lighter yellow)
-                if (activeLegend[1] && totalPassed > 0) {
-                  const height = (totalPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-                  
-                  bars.push(
-                    <React.Fragment key={`passed-${index}`}>
-                      <Rect
-                        x={x}
-                        y={currentY - height + 8}
-                        width={barWidth}
-                        height={height - 8}
-                        fill={legend[1].color}
-                      />
-                      <Rect
-                        x={x}
-                        y={currentY - height}
-                        width={barWidth}
-                        height={16}
-                        fill={legend[1].color}
-                        rx={8}
-                        ry={8}
-                      />
-                    </React.Fragment>
-                  );
-                  
-                  currentY -= height;
-                }
-
-                return (
-                  <React.Fragment key={index}>
-                    {bars}
-                    <SvgText
-                      x={x + barWidth / 2}
-                      y={chartHeight - chartPadding.bottom + 20}
-                      fontSize="12"
-                      fill="#000"
-                      textAnchor="middle"
-                    >
-                      Q{match.match_number}
-                    </SvgText>
-                  </React.Fragment>
-                );
-              })}
-            </Svg>
-          </View>
-        </ScrollView>
-      </View>
-    );
+    const getHighestClimb = (match: MatchReport) => {
+    if (match.tele_climb_level3 || match.tele_climb_fail3) {
+      return { level: 3, success: match.tele_climb_level3 };
+    }
+    if (match.tele_climb_level2 || match.tele_climb_fail2) {
+      return { level: 2, success: match.tele_climb_level2 };
+    }
+    if (match.tele_climb_level1 || match.tele_climb_fail1) {
+      return { level: 1, success: match.tele_climb_level1 };
+    }
+    return null;
   };
-=======
+  
   return (
     <View style={{ flexDirection: 'row' }}>
       {/* Fixed Y-axis */}
-      <View style={{ width: chartPadding.left, height: chartHeight }}>
-        <Svg width={chartPadding.left} height={chartHeight}>
+      <View style={{ width: chartPadding.left, height: chartHeight + iconHeight }}>
+        <Svg width={chartPadding.left} height={chartHeight + iconHeight}>
           {[0, 1, 2, 3, 4, 5].map(i => {
             const value = yAxisMax - (i * yAxisStep);
             const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
             
             return (
+              
               <SvgText
                 key={i}
                 x={chartPadding.left - 20}
-                y={y+15}
-                fontSize="12"
+                y={y+5}
+                fontSize="10"
                 fill="#000"
                 textAnchor="end"
               >
@@ -441,14 +302,15 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   <View
     style={{
       width: barsWidth + chartPadding.right,
-      height: chartHeight,
+      height: chartHeight + iconHeight,
       position: "relative",
     }}
   >
+    
     {/* SVG GRAPH */}
     <Svg
       width={barsWidth + chartPadding.right}
-      height={chartHeight}
+      height={chartHeight + iconHeight}
       style={{ position: "absolute", top: 0, left: 0 }}
     >
       {/* Grid lines */}
@@ -458,6 +320,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
           (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
 
         return (
+          
           <Line
             key={i}
             x1={0}
@@ -472,6 +335,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
 
       {/* Bars */}
       {/* Bars (rounded like before) */}
+      
 {matchReports.map((match, index) => {
   const x = index * (barWidth + barSpacing);
   const totalScored = (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
@@ -553,7 +417,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         />
       </React.Fragment>
     );
-
+    
     currentY -= height;
   }
 
@@ -574,6 +438,61 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   );
 })}
 </Svg>
+{/* Climb icons - rendered BEFORE Pressables so they don't block touch */}
+{matchReports.map((match, index) => {
+  const climb = getHighestClimb(match);
+  if (!climb) return null;
+  
+  const shouldShow = climb.success ? activeLegend[2] : activeLegend[3];
+  if (!shouldShow) return null;
+
+  const x = index * (barWidth + barSpacing);
+  const iconSize = 45;
+  
+  // Calculate the height of this bar to position icon above it
+  const totalScored = (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
+  const totalPassed = (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
+  
+  let barHeight = 0;
+  if (activeLegend[0]) {
+    barHeight += (totalScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+  }
+  if (activeLegend[1]) {
+    barHeight += (totalPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+  }
+  
+  // Position icon 15px above the top of the bar
+  const barTop = iconHeight + chartPadding.top + (chartHeight - chartPadding.top - chartPadding.bottom) - barHeight;
+  const iconTop = barTop - iconSize - 25;
+  
+  const getClimbImage = () => {
+    if (climb.success) {
+      if (climb.level === 1) return require("@/assets/images/successL1.png");
+      if (climb.level === 2) return require("@/assets/images/successL2.png");
+      if (climb.level === 3) return require("@/assets/images/successL3.png");
+    } else {
+      if (climb.level === 1) return require("@/assets/images/failedL1.png");
+      if (climb.level === 2) return require("@/assets/images/failedL2.png");
+      if (climb.level === 3) return require("@/assets/images/failedL3.png");
+    }
+  };
+
+  return (
+    <Image
+      key={`climb-${index}`}
+      source={getClimbImage()}
+      style={{
+        position: 'absolute',
+        left: x + (barWidth - iconSize) / 2,
+        top: iconTop,
+        width: iconSize,
+        height: iconSize,
+      }}
+      resizeMode="contain"
+    />
+  );
+})}
+
 {matchReports.map((match, index) => {
   const x = index * (barWidth + barSpacing);
 
@@ -591,7 +510,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         left: x,
         top: 0,
         width: barWidth,
-        height: chartHeight,
+        height: chartHeight + iconHeight,
       }}
     />
   );
@@ -602,7 +521,6 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     </View>
   );
 };
->>>>>>> dc55e98cd9e24d4ecdd6c05ae03ff4b2645cb29d
 
   return (
     <ScrollView>
@@ -628,37 +546,114 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
             <View style={styles.line}></View>
 
             {/* Legend with toggle */}
-            <View style={styles.legendContainer}>
-              {legend.map((item, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={styles.legendItem}
-                  onPress={() => toggleLegend(index)}
-                  activeOpacity={0.7}
-                >
-                  <View
-                    style={[
-                      styles.legendCircle,
-                      {
-                        backgroundColor: activeLegend[index] ? item.color : 'transparent',
-                        borderColor: item.color,
-                        borderWidth: 2,
-                      }
-                    ]}
-                  />
-                  <Text 
-                    style={[
-                      styles.legendText,
-                      { opacity: activeLegend[index] ? 1 : 0.5 }
-                    ]}
-                  >
-                    {item.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+
 
             <CustomBarChart />
+            <View style={styles.legendContainer}>
+            <View style={styles.legendRow}>
+              <TouchableOpacity
+                style={styles.legendItem}
+                onPress={() => toggleLegend(0)}
+                activeOpacity={0.7}
+              >
+                <View
+                  style={[
+                    styles.legendCircle,
+                    {
+                      backgroundColor: activeLegend[0] ? legend[0].color : 'transparent',
+                      borderColor: legend[0].color,
+                      borderWidth: 2,
+                    }
+                  ]}
+                />
+                <Text 
+                  style={[
+                    styles.legendText,
+                    { opacity: activeLegend[0] ? 1 : 0.5 }
+                  ]}
+                >
+                  {legend[0].label}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.legendItem}
+                onPress={() => toggleLegend(1)}
+                activeOpacity={0.7}
+              >
+                <View
+                  style={[
+                    styles.legendCircle,
+                    {
+                      backgroundColor: activeLegend[1] ? legend[1].color : 'transparent',
+                      borderColor: legend[1].color,
+                      borderWidth: 2,
+                    }
+                  ]}
+                />
+                <Text 
+                  style={[
+                    styles.legendText,
+                    { opacity: activeLegend[1] ? 1 : 0.5 }
+                  ]}
+                >
+                  {legend[1].label}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.legendRow}>
+              <TouchableOpacity
+                style={styles.legendItem}
+                onPress={() => toggleLegend(2)}
+                activeOpacity={0.7}
+              >
+                <View
+                  style={[
+                    styles.legendCircle,
+                    {
+                      backgroundColor: activeLegend[2] ? legend[2].color : 'transparent',
+                      borderColor: legend[2].color,
+                      borderWidth: 2,
+                    }
+                  ]}
+                />
+                <Text 
+                  style={[
+                    styles.legendText,
+                    { opacity: activeLegend[2] ? 1 : 0.5 }
+                  ]}
+                >
+                  {legend[2].label}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.legendItem}
+                onPress={() => toggleLegend(3)}
+                activeOpacity={0.7}
+              >
+                <View
+                  style={[
+                    styles.legendCircle,
+                    {
+                      backgroundColor: activeLegend[3] ? legend[3].color : 'transparent',
+                      borderColor: legend[3].color,
+                      borderWidth: 2,
+                    }
+                  ]}
+                />
+                <Text 
+                  style={[
+                    styles.legendText,
+                    { opacity: activeLegend[3] ? 1 : 0.5 }
+                  ]}
+                >
+                  {legend[3].label}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
             
             <Text style={styles.subtitle}>Fuel</Text>
             <View style={styles.line}></View>
@@ -943,8 +938,8 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
               const DriverRatingChart = () => {
                 const barWidth = 60;
                 const barSpacing = 20;
-                const chartHeight = 250;
-                const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
+                const chartHeight = 200;
+                const chartPadding = { top: 20, right: 20, bottom: 20, left: 40 };
                 const barsWidth = matchReports.length * (barWidth + barSpacing);
 
                 // Y-axis max is always 5 for driver rating
@@ -1052,7 +1047,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
             })()}
 
             {/* Match Comments Section */}
-            <View style={{ marginTop: 30, marginBottom: 10 }}>
+            <View style={{ marginBottom: 10 }}>
               <Text style={styles.subtitle}>Comments</Text>
               <View style={styles.line}></View>
 
@@ -1066,13 +1061,13 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                       {match.match_comments}
                     </Text>
                     <Text style={styles.commentSubmitter}>
-                      - {match.submitter_username} • {new Date(match.submitted_at).toLocaleDateString()}
+                      - {match.submitter_username}, {new Date(match.submitted_at).toLocaleDateString()}
                     </Text>
                   </View>
                 ))
               ) : (
-                <Text style={[styles.textComment, { color: '#666', fontSize: 16 }]}>
-                  No comments available for this team
+                <Text style={[styles.textComment, { color: '#666', fontSize: 20 }]}>
+                  No comments available
                 </Text>
               )}
             </View>
@@ -1097,6 +1092,10 @@ const styles = StyleSheet.create({
     marginTop: "-5%",
     marginBottom: "5%",
     borderRadius: 5,
+  },
+  icon: {
+    width: 25,
+    height: 25,
   },
   fuelContainer: {
     flex: 1,
@@ -1296,6 +1295,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter",
     fontSize: 25,
     textAlign: "left",
+    marginLeft: "1%",
     color: "#000000",
   },
   title: {
@@ -1311,11 +1311,11 @@ const styles = StyleSheet.create({
     marginTop: "-3%",
   },
   subtitle: {
-    fontFamily: 'Koulen',
-    fontSize: 36,
+    fontFamily: 'InterBold',
+    fontSize: 30,
     color: '#0071BC',
     textAlign: "left",
-    marginBottom: 10,
+    marginVertical: 20,
   },
   text: {
     fontFamily: 'InterBold',
@@ -1324,28 +1324,34 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   legendContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-start",
-    alignItems: 'center',
-    marginBottom: 15,
-    gap: 20,
-  },
-  legendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  legendCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    marginRight: 8,
-  },
-  legendText: {
-    fontSize: 14,
-    color: "#000",
-    fontFamily: 'Inter',
-  },
+  flexDirection: "column",
+  marginBottom: 15,
+  marginTop: -10,
+  gap: 10,
+},
+legendRow: {
+  flexDirection: "row",
+  justifyContent: "space-between",
+  gap: 20,
+  marginBottom: 5,
+},
+legendItem: {
+  flexDirection: "row",
+  alignItems: "center",
+  flex: 1,
+},
+legendCircle: {
+  width: 25,
+  height: 25,
+  borderRadius: 15,
+  marginRight: 8,
+},
+legendText: {
+  fontSize: 18,
+  color: "#000",
+  fontFamily: 'Inter',
+  flex: 1,
+},
   matchListContainer: {
     marginTop: 10,
     marginBottom: 20,
@@ -1390,20 +1396,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#000',
   },
-  matchComments: {
-    fontFamily: 'Inter',
-    fontSize: 13,
-    color: '#666',
-    marginTop: 8,
-    fontStyle: 'italic',
-  },
   commentCard: {
-    backgroundColor: '#f8f8f8',
+    backgroundColor: '#FFF',
     borderRadius: 10,
     padding: 15,
     marginBottom: 10,
-    borderLeftWidth: 4,
-    borderLeftColor: '#0071BC',
+    borderWidth: 2,
+    borderColor: '#BDBDBD',
   },
   commentHeader: {
     fontFamily: 'InterBold',
@@ -1422,7 +1421,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter',
     fontSize: 12,
     color: '#666',
-    fontStyle: 'italic',
   },
 });
 
