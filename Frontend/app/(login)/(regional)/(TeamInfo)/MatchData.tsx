@@ -22,6 +22,8 @@ import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
 
 interface MatchReport {
   id: number;
+  submitter_username: string;
+  submitted_at: string;
   team_number: number;
   match_number: number;
   starting_position: string;
@@ -39,6 +41,11 @@ interface MatchReport {
   tele_climb_fail3: boolean;
   driver_rating: number;
   match_comments: string;
+  was_disabled: boolean;
+  was_no_show: boolean;
+  played_defense: boolean;
+  had_malfunction: boolean;
+  
 }
 
 const matchData = () => {
@@ -68,6 +75,8 @@ const matchData = () => {
   const [match, setMatch] = useState<MatchReport>({
     id: 0,
     team_number: 99999,
+    submitter_username: "Unknown",
+    submitted_at: "#/##/####",
     match_number: 80,
     starting_position: "tower",
     auto_fuel_scored: 6,
@@ -88,6 +97,10 @@ const matchData = () => {
 
     match_comments: "No comments available",
     driver_rating: 3,
+    was_disabled: false,
+    was_no_show: false,
+    played_defense: false,
+    had_malfunction: false,
   });
 
 
@@ -231,7 +244,13 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
     const x = 0;
     let currentY = chartHeight - chartPadding.bottom;
     const bars: JSX.Element[] = [];
-
+    const computeQuickTagStats = (reports: MatchReport[]) => {
+      const disabledCount = reports.filter(r => r.was_disabled).length;
+      const noShowCount = reports.filter(r => r.was_no_show).length;
+      const defenseCount = reports.filter(r => r.played_defense).length;
+      const malfunctionCount = reports.filter(r => r.had_malfunction).length;
+      return {disabledCount, noShowCount, defenseCount, malfunctionCount};
+    }
     if (scored > 0) {
       const height = (scored / yAxisMax) * plotHeight;
       currentY -= height;
@@ -364,7 +383,8 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           styles.climbChoiceButton,
           styles.climbSuccessButton,
           status === "success" && styles.climbChoiceSelected,
-          status === "none" && styles.climbFailButton,
+          //status === "none" && styles.climbFailButton,
+          status === "none" && styles.climbNone
         ]}
       >
         <Text style={styles.climbChoiceText}>Success</Text>
@@ -375,7 +395,8 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           styles.climbChoiceButton,
           styles.climbFailButton,
           status === "fail" && styles.climbChoiceSelected,
-          status === "none" && styles.climbFailButton,
+          //status === "none" && styles.climbFailButton,
+          status === "none" && styles.climbNone
         ]}
       >
         <Text style={styles.climbChoiceText}>Fail</Text>
@@ -475,7 +496,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
 
         {/* L1 Auto Section */}
         <View style={styles.l1AutoContainer}>
-          <Text style={styles.subtitle}>Auto</Text>
+          <Text style={styles.fuelStatText}>Auto</Text>
           <View style={styles.l1AutoButtonRow}>
             <Pressable
               disabled
@@ -503,6 +524,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         </View>
 
         <Text style={styles.subtitle}>Starting Position</Text>
+        <View style={styles.line}></View>
         <View style={styles.buttonRow}>
           <Pressable
             disabled
@@ -538,7 +560,47 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           </Pressable>
         </View>
 
+        <Text style={styles.subtitle}>Quick Tags</Text>
+        <View style={styles.line}></View>
+        <View style={styles.quickTagsContainer}>
+                  <View style={styles.column}>
+                    <View style={[
+                      styles.quickTagBox,
+                      currentMatch?.was_disabled && styles.quickTagBoxDarkBlue,
+                      //styles.quickTagBoxDarkBlue,
+                    ]}>           
+                      <Text style={styles.quickTagText}>Disabled</Text>
+                    </View>
+                    <View style={[
+                      styles.quickTagBox,
+                      currentMatch?.played_defense && styles.quickTagBoxDarkBlue,
+                      //styles.quickTagBoxDarkBlue,
+                    ]}>           
+                      <Text style={styles.quickTagText}>Defense</Text>
+                    </View>
+                    </View>
+                    <View style={styles.column}>
+                    <View style={[
+                      styles.quickTagBox,
+                      currentMatch?.was_no_show && styles.quickTagBoxDarkBlue,
+                      //styles.quickTagBoxDarkBlue,
+                    ]}>           
+                      <Text style={styles.quickTagText}>No Show</Text>
+                    </View>
+                    <View style={[
+                      styles.quickTagBox,
+                      currentMatch?.had_malfunction && styles.quickTagBoxDarkBlue,
+                     // styles.quickTagBoxDarkBlue,
+                    ]}>           
+                      <Text style={styles.quickTagText}>Malfunction</Text>
+                    </View>
+                  </View>
+              </View>
+
+
+
         <Text style={styles.subtitle}>Driver Rating</Text>
+        <View style={styles.line}></View>
         <View style={styles.ratingRow}>
           {ratings.map((rating) => (
             <Pressable
@@ -563,11 +625,18 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         </View>
 
         <Text style={styles.subtitle}>Comments</Text>
+        <View style={styles.line}></View>
           <View style={styles.commentCard}>
             <Text style={styles.commentText}>{matchComments}</Text>
+            <Text style={styles.commentSubmitter}>
+              - {currentMatch?.submitter_username}, {new Date(currentMatch?.submitted_at || "").toLocaleDateString()}
+            </Text>
           </View>
         </View>
+
+   
     </ScrollView>
+    
   );
 };
 
@@ -577,6 +646,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     paddingHorizontal: 25,
     paddingTop: 10,
+    paddingBottom: 50,
   },
 
   title: {
@@ -871,6 +941,45 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#000',
     lineHeight: 20,
+  },
+  column: {
+    width: "49%",
+    marginBottom: 5,
+    alignItems: "center",
+  },
+  quickTagsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: '1%',
+  },
+   quickTagBox: {
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#0071BC",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+  quickTagBoxDarkBlue: {
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#041347",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+   quickTagText: {
+    fontFamily: "InterBold",
+    fontSize: 14,
+    color: "#F5FAFA",
+  },
+  commentSubmitter: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: '#666',
   },
 });
 
