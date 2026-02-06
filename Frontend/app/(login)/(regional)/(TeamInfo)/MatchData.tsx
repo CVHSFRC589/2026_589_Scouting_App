@@ -51,9 +51,9 @@ const matchData = () => {
   const options = ["Qualification Matches"];
 
   const [fontLoaded] = useFonts({
-    Koulen: require("../../../../../assets/fonts/Koulen-Regular.ttf"),
-    InterBold: require("../../../../../assets/fonts/Inter_18pt-Bold.ttf"),
-    InterExtraBold: require("../../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
+    Koulen: require("../../../../assets/fonts/Koulen-Regular.ttf"),
+    InterBold: require("../../../../assets/fonts/Inter_18pt-Bold.ttf"),
+    InterExtraBold: require("../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
   });
 
   // const [isDropdownVisible, setDropdownVisible] = useState(false);

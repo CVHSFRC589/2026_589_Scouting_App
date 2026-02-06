@@ -217,14 +217,14 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     setActiveLegend(newActiveLegend);
   };
   const goToMatch = (matchNumber: number) => {
-  router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`);
+  router.push(`../MatchData?team=${team}&matchNumber=${matchNumber}`);
 };
 
   if (!fontLoaded) {
     return (
       <View style={styles.container}>
         <Text>Loading fonts...</Text>
-      </View>
+     </View>
     );
   }
 
@@ -502,7 +502,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
       onPress={() => {
         console.log("BAR PRESSED → team:", team, "match:", match.match_number);
         router.push(
-          `../(tabs)/MatchData?teamNumber=${team}&matchNumber=${match.match_number}`
+          `../MatchData?teamNumber=${team}&matchNumber=${match.match_number}`
         );
       }}
       style={{
