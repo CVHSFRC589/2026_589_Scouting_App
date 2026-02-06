@@ -2,7 +2,7 @@ import { Link, router, useLocalSearchParams, useRouter } from "expo-router";
 import BackButton from "../../../../backButton";
 import { useFonts } from "expo-font";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert, TouchableOpacity, Modal, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import { inputStyles } from "@/styles/common";
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
@@ -153,6 +153,10 @@ const Post = () => {
   };
 
   return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={{ flex: 1 }}
+    >
     <ScrollView>
     <View style={styles.container}>
       <BackButton buttonName="Home Page" />
@@ -318,6 +322,7 @@ const Post = () => {
       </Modal>
     </View>
   </ScrollView>
+  </KeyboardAvoidingView>
   );
 };
 
