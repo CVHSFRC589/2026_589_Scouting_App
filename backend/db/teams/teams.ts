@@ -28,10 +28,10 @@ interface individualTeamData {
         defenseScore?: number, // Calculated
     },
     endgameStatuses: {
-        disabled: number, // Missing from SB
-        noShow: number, // Missing from SB
-        malfunction: number, // Missing from SB
-        defense: number // Missing from SB
+        disabled: number,
+        noShow: number,
+        malfunction: number,
+        defense: number
     },
     climbs: {
         autoL1Accuracy: number, // SB

@@ -1,4 +1,3 @@
-import { get } from "node:http";
 import { getAllTeamsDB, getTeamStats, team, getAllTeamsResponse, getUniversalStatsDB, individualTeamData, universalStats } from "../../db/teams/teams"
 
 async function getAllTeams(regionalCode: string) {
@@ -17,9 +16,9 @@ async function calcRobotPersonality(data: individualTeamData, regionalCode: stri
 
     scoringScore += data.avgFuelScored / maxFuel * 100;
     passingScore += data.avgFuelPassed / maxPassed * 100;
-    defenseScore += (data.driverRatings * 20) - ((scoringScore + (passingScore / 2)) / 3); // Super rough defense score. Subtracts if scoring / passing are more prioritized.
+    defenseScore += (data.driverRatings * 20) - ((data.avgFuelScored + (data.avgFuelPassed / 2)) / 3); // Super rough defense score. Subtracts if scoring / passing are more prioritized.
 
-    if (!data.endgameStatuses.defense) {
+    if (data.endgameStatuses.defense <= 1) {
         defenseScore /= 25; // Reduces defense score if they don't do defense
     }
 

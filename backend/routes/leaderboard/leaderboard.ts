@@ -1,7 +1,7 @@
 import express from "express";
+import { shootingStats, passingStats, defenseStats } from "../../controllers/leaderboard/leaderboard";
 
 const router = express.Router();
-const { shootingStats } = require("../../controllers/leaderboard/leaderboard");
 
 router.get("/", (req: express.Request, res: express.Response) => {
     res.status(200).json({
@@ -10,5 +10,7 @@ router.get("/", (req: express.Request, res: express.Response) => {
 });
 
 router.get("/shooting/:regionalCode", shootingStats);
+router.get("/passing/:regionalCode", passingStats);
+router.get("/defense/:regionalCode", defenseStats);
 
 export default router;
