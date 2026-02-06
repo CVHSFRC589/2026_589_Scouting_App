@@ -238,6 +238,7 @@ const robotData = () => {
           />
         </View>
       )}
+      <View style={{ marginTop: 20, marginBottom: 20 }}></View>
     </ScrollView>
   );
 };
@@ -318,11 +319,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   textComment: {
-    fontFamily: "Inter",
+    fontFamily: 'Inter',
     fontSize: 18,
-    textAlign: "left",
-    color: "#000000",
-    padding: 10,
+    color: '#000',
+    lineHeight: 20,
   },
   Commenttext: {
     fontFamily: "InterBold",
@@ -332,11 +332,12 @@ const styles = StyleSheet.create({
     textAlign: 'left',
   },
   commentBox: {
-    width: '100%',
-    minHeight: 60,
     backgroundColor: '#FFF',
-    borderRadius: 8,
-    padding: 10,
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 10,
+    borderWidth: 2,
+    borderColor: '#BDBDBD',
   },
   robotPhoto: {
     width: '100%',
