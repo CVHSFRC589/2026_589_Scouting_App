@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     buttonLogin: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: '29%',
+        paddingHorizontal: '10%',
         borderRadius: 10,
         backgroundColor: 'rgba(0, 130, 190, 255)',
         borderWidth: 10,
