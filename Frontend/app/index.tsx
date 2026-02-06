@@ -18,6 +18,7 @@ const Login: React.FC = () => {
     // Auth form state
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
+    const [confirmPassword, setConfirmPassword] = useState<string>('');
     const [teamNumber, setTeamNumber] = useState<string>('');
     const [isSignUp, setIsSignUp] = useState<boolean>(false);
     const [authError, setAuthError] = useState<string | null>(null);
@@ -38,6 +39,9 @@ const Login: React.FC = () => {
 
     const secondOptions: string[] = ['Ventura', 'Aerospace'];
     const [regional, setRegional] = useState<string>('')
+
+    // State for password mismatch tracking
+    const [passwordMismatch, setPasswordMismatch] = useState<boolean>(false);
 
     useEffect(() => {
         if (session && !justSignedUp) {
@@ -64,6 +68,15 @@ const Login: React.FC = () => {
             fetchRobots(regional);
         }
     }, [regional]);
+
+    // useEffect for live password mismatch checking
+    useEffect(() => {
+        if (isSignUp && confirmPassword.length > 0) {
+            setPasswordMismatch(password !== confirmPassword);
+        } else {
+            setPasswordMismatch(false);
+        }
+    }, [password, confirmPassword, isSignUp]);
 
     const toggleDropdown = (): void => {
         setDropdownVisible(!isDropdownVisible);
@@ -142,6 +155,18 @@ const Login: React.FC = () => {
 
             {isSignUp && (
                 <>
+                    <Text style={styles.Smallsubtitle}>Confirm Password</Text>
+                    <TextInput
+                        style={inputStyles.input}
+                        placeholder="Re-enter Password"
+                        value={confirmPassword}
+                        onChangeText={setConfirmPassword}
+                        secureTextEntry
+                    />
+                    {/* Live mismatch indicator */}
+                    {passwordMismatch && (
+                        <Text style={styles.mismatchText}>Passwords do not match</Text>
+                    )}
                     <Text style={styles.Smallsubtitle}>Team Number</Text>
                     <TextInput
                         style={inputStyles.input}
@@ -217,6 +242,11 @@ const Login: React.FC = () => {
                     }
 
                     if (isSignUp) {
+                        // Check password match before signing up
+                        if (passwordMismatch) {
+                            setAuthError('Passwords do not match.');
+                            return;
+                        }
                         const { error } = await signUp(email, password, Number(teamNumber));
                         if (error) {
                             setAuthError(error.message);
@@ -225,12 +255,13 @@ const Login: React.FC = () => {
 
                             Alert.alert(
                                 'Success',
-                                'Check your email to confirm your account! Check spam if you don’t see it.'
+                                'Check your email to confirm your account! Check spam if you don\'t see it.'
                             );
 
                             setIsSignUp(false);
 
                             setPassword('');
+                            setConfirmPassword('');
                             setTeamNumber('');
                         }
                     } else {
@@ -383,6 +414,14 @@ const styles = StyleSheet.create({
         padding: 15,
         fontSize: 16,
         color: '#ff0000',
+    },
+    // Style for mismatch text
+    mismatchText: {
+        color: '#ff0000',
+        fontSize: 12,
+        marginTop: -8,
+        marginBottom: 8,
+        fontFamily: 'InterBold',
     },
 });
 
