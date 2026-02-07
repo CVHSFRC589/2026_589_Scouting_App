@@ -22,6 +22,8 @@ interface MatchReport {
   id: number;
   team_number: number;
   match_number: number;
+  submitter_username: string;
+  submitted_at: string;
   starting_position: string;
   auto_fuel_scored: number;
   auto_fuel_passed: number;
@@ -53,13 +55,13 @@ const MatchData = () => {
     InterExtraBold: require("../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
   });
 
-  const [isDropdownVisible, setDropdownVisible] = useState(false);
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [matchReports, setMatchReports] = useState<MatchReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [teamNumber, setTeamNumber] = useState<number>(0);
   const [allMatches, setAllMatches] = useState<MatchReport[]>([]);
   const [currentMatch, setCurrentMatch] = useState<MatchReport | null>(null);
   const [selectedMatchNumber, setSelectedMatchNumber] = useState<number | null>(null);
+  const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
 
   const driverRating = currentMatch?.driver_rating || 0;
   const ratings: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
@@ -68,6 +70,7 @@ const MatchData = () => {
   const fetchAllMatches = async (teamNum: number) => {
     try {
       setLoading(true);
+      console.log('Fetching matches for team:', teamNum);
       
       const { data, error } = await supabase
         .from('match_reports')
@@ -75,9 +78,12 @@ const MatchData = () => {
         .eq('team_number', teamNum)
         .order('match_number', { ascending: true });
 
+      console.log('Supabase response:', { data, error });
+
       if (error) {
         console.error('Error fetching matches:', error);
         alert('Error loading matches: ' + error.message);
+        setLoading(false);
         return;
       }
 
@@ -85,39 +91,55 @@ const MatchData = () => {
         alert('No match data found for Team ' + teamNum);
         setAllMatches([]);
         setCurrentMatch(null);
+        setLoading(false);
         return;
       }
 
       setAllMatches(data);
+      setMatchReports(data);
+      
+      // Filter comments - only matches with non-empty comments
+      const commentsData = data.filter(match => 
+        match.match_comments && match.match_comments.trim() !== ''
+      );
+      setTeamComments(commentsData);
       
       const initialMatchNumber = params.matchNumber ? Number(params.matchNumber) : data[0].match_number;
       const initialMatch = data.find(m => m.match_number === initialMatchNumber) || data[0];
       
       setCurrentMatch(initialMatch);
       setSelectedMatchNumber(initialMatch.match_number);
+      setLoading(false);
       
     } catch (err) {
       console.error('Failed to fetch matches:', err);
-      alert('Failed to load match data');
-    } finally {
+      alert('Failed to load match data: ' + (err instanceof Error ? err.message : 'Unknown error'));
       setLoading(false);
     }
   };
+    const computeQuickTagStats = (reports: MatchReport[]) => {
+    const disabledCount = reports.filter(r => r.was_disabled).length;
+    const noShowCount = reports.filter(r => r.was_no_show).length;
+    const defenseCount = reports.filter(r => r.played_defense).length;
+    const malfunctionCount = reports.filter(r => r.had_malfunction).length;
+
+  return {disabledCount, noShowCount, defenseCount, malfunctionCount};
+}
 
   useEffect(() => {
     const teamNum = params.team ? Number(params.team) : 0;
+    console.log('Team number from params:', teamNum, 'Type:', typeof teamNum);
     setTeamNumber(teamNum);
     
     if (teamNum > 0) {
       fetchAllMatches(teamNum);
+    } else {
+      console.log('Invalid team number, not fetching');
+      setLoading(false);
     }
   }, [params.team, params.matchNumber]);
 
-  const toggleDropdown = () => {
-    setDropdownVisible((v) => !v);
-    setSearchQuery("");
-  };
-
+  // Loading check happens AFTER all functions are defined
   if (!fontLoaded || loading) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
@@ -139,6 +161,8 @@ const MatchData = () => {
   const totalFuelScored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
   const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
   const totalFuelInteractions = totalFuelScored + totalFuelPassed;
+
+  // ... rest of your component code
 
   const getClimbStatus = (level: 1 | 2 | 3) => {
     if (level === 3) {
@@ -168,9 +192,10 @@ const MatchData = () => {
   const l1AutoStatus = getL1AutoStatus();
 
   const FuelBarChart = () => {
-    const barWidth = 100;
+    const barWidth = 90;
     const chartHeight = 225;
-    const chartPadding = { top: 10, right: 10, bottom: 15, left: 40 };
+    const chartPadding = { top: 10, right: 5, bottom: 15, left: 40 };
+    const totalChartWidth = 100;
 
     const scored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
     const passed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
@@ -180,7 +205,7 @@ const MatchData = () => {
     const yAxisStep = yAxisMax / 5;
 
     const plotHeight = chartHeight - chartPadding.top - chartPadding.bottom;
-    const x = 0;
+    const x = 8;
     let currentY = chartHeight - chartPadding.bottom;
     const bars: JSX.Element[] = [];
 
@@ -230,11 +255,11 @@ const MatchData = () => {
         </View>
 
         <View style={styles.chartContainer}>
-          <Svg width={barWidth + chartPadding.right} height={chartHeight}>
+          <Svg width={totalChartWidth + chartPadding.right} height={chartHeight}>
             {[0, 1, 2, 3, 4, 5].map((i) => {
               const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
               return (
-                <Line key={i} x1={0} y1={y} x2={barWidth + chartPadding.right} y2={y} stroke="#e0e0e0" strokeWidth="1" />
+                <Line key={i} x1={0} y1={y} x2={totalChartWidth + chartPadding.right} y2={y} stroke="#e0e0e0" strokeWidth="1" />
               );
             })}
             {bars}
@@ -244,6 +269,9 @@ const MatchData = () => {
     );
   };
 
+
+
+
   const ClimbRow = ({ status }: { status: "success" | "fail" | "none" }) => (
     <View style={styles.climbRow}>
       <Pressable
@@ -252,7 +280,7 @@ const MatchData = () => {
           styles.climbChoiceButton,
           styles.climbSuccessButton,
           status === "success" && styles.climbChoiceSelected,
-          status === "none" && { opacity: 0.5 },
+          status === "none" && styles.climbNone,
         ]}
       >
         <Text style={styles.climbChoiceText}>Success</Text>
@@ -263,7 +291,7 @@ const MatchData = () => {
           styles.climbChoiceButton,
           styles.climbFailButton,
           status === "fail" && styles.climbChoiceSelected,
-          status === "none" && { opacity: 0.5 },
+          status === "none" && styles.climbNone,
         ]}
       >
         <Text style={styles.climbChoiceText}>Fail</Text>
@@ -281,49 +309,6 @@ const MatchData = () => {
           <Text style={styles.title}>MATCH DATA</Text>
         </View>
         <Text style={styles.miniSubtitle}>Match Number: {currentMatch?.match_number}</Text>
-
-        <View style={{ position: "relative" }}>
-          <TouchableOpacity style={styles.dropdownButton} onPress={toggleDropdown}>
-            <View style={styles.dropdownContent}>
-              <Text style={styles.dropdownButtonText}>
-                {selectedMatchNumber ? `Match ${selectedMatchNumber}` : "Select Match"}
-              </Text>
-              <Text style={styles.dropdownArrow}>{isDropdownVisible ? "∧" : "∨"}</Text>
-            </View>
-          </TouchableOpacity>
-
-          {isDropdownVisible && (
-            <View style={styles.dropdownContainer}>
-              <TextInput
-                style={inputStyles.searchInput}
-                placeholder="Search match number..."
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                keyboardType="numeric"
-              />
-              <FlatList
-                data={allMatches.filter(m => m.match_number.toString().includes(searchQuery))}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    style={styles.option}
-                    onPress={() => {
-                      setCurrentMatch(item);
-                      setSelectedMatchNumber(item.match_number);
-                      setDropdownVisible(false);
-                      setSearchQuery('');
-                    }}
-                  >
-                    <Text style={styles.optionText}>Match {item.match_number}</Text>
-                  </TouchableOpacity>
-                )}
-                ListEmptyComponent={() => (
-                  <Text style={styles.noResultsText}>No matches found</Text>
-                )}
-              />
-            </View>
-          )}
-        </View>
 
         <Text style={styles.subtitle}>Fuel</Text>
         <View style={styles.line}></View>
@@ -357,7 +342,8 @@ const MatchData = () => {
         </View>
 
         <View style={styles.l1AutoContainer}>
-          <Text style={styles.fuelStatText}>Auto</Text>
+          <Text style={styles.subtitle}>Auto</Text>
+           <View style={styles.line}></View>
           <View style={styles.l1AutoButtonRow}>
             <Pressable
               disabled
@@ -419,38 +405,97 @@ const MatchData = () => {
           </Pressable>
         </View>
 
-        <Text style={styles.subtitle}>Quick Tags</Text>
-        <View style={styles.line}></View>
-        <View style={styles.quickTagsContainer}>
-          <View style={styles.column}>
-            <View style={[
-              styles.quickTagBox,
-              currentMatch?.was_disabled && styles.quickTagBoxDarkBlue,
-            ]}>           
-              <Text style={styles.quickTagText}>Disabled</Text>
-            </View>
-            <View style={[
-              styles.quickTagBox,
-              currentMatch?.played_defense && styles.quickTagBoxDarkBlue,
-            ]}>           
-              <Text style={styles.quickTagText}>Defense</Text>
-            </View>
-          </View>
-          <View style={styles.column}>
-            <View style={[
-              styles.quickTagBox,
-              currentMatch?.was_no_show && styles.quickTagBoxDarkBlue,
-            ]}>           
-              <Text style={styles.quickTagText}>No Show</Text>
-            </View>
-            <View style={[
-              styles.quickTagBox,
-              currentMatch?.had_malfunction && styles.quickTagBoxDarkBlue,
-            ]}>           
-              <Text style={styles.quickTagText}>Malfunction</Text>
-            </View>
-          </View>
-        </View>
+               <Text style={styles.subtitle}>Quick Tags</Text>
+               <View style={styles.line}></View>
+               {(() => {
+                 const quickTags = computeQuickTagStats(matchReports);
+                 const tags = [
+                   { name: 'Disabled', count: quickTags.disabledCount },
+                   { name: 'No Show', count: quickTags.noShowCount },
+                   { name: 'Defense', count: quickTags.defenseCount },
+                   { name: 'Malfunction', count: quickTags.malfunctionCount }
+                 ];
+ 
+                 const sorted = [...tags].sort((a, b) => b.count - a.count);
+                 const uniqueCounts = [...new Set(sorted.map(t => t.count))];
+                 const allZero = tags.every(t => t.count === 0);
+                 const isAllTie = uniqueCounts.length === 1 && !allZero;
+                 const isTopTwoTie = uniqueCounts.length === 2 && 
+                   sorted.filter(t => t.count === sorted[0].count).length === 2;
+                 const isTopThreeTie = uniqueCounts.length === 2 && 
+                   sorted.filter(t => t.count === sorted[0].count).length === 3;
+                 const isBottomThreeTie = uniqueCounts.length === 2 && 
+                   sorted.filter(t => t.count === sorted[3].count).length === 3;
+ 
+                 const getTagStyle = (name: string) => {
+                   const tag = tags.find(t => t.name === name);
+                   
+                   // Individual tag has zero count - make it gray
+                   if (tag && tag.count === 0) {
+                     return styles.quickTagBoxGray;
+                   }
+                   
+                   // All tags are zero
+                   if (allZero) {
+                     return styles.quickTagBoxGray;
+                   }
+                   
+                   // All non-zero tags tied
+                   if (isAllTie) {
+                     return styles.quickTagBox;
+                   }
+ 
+                   if (isTopThreeTie) {
+                     if (sorted.slice(0, 3).some(t => t.name === name)) {
+                       return styles.quickTagBoxDarkBlue;
+                     }
+                     return styles.quickTagBox;
+                   }
+ 
+                   if (isBottomThreeTie) {
+                     if (name === sorted[0].name) {
+                       return styles.quickTagBoxDarkBlue;
+                     }
+                     return styles.quickTagBox;
+                   }
+ 
+                   if (isTopTwoTie) {
+                     if (name === sorted[0].name || name === sorted[1].name) {
+                       return styles.quickTagBoxDarkBlue;
+                     }
+                     return styles.quickTagBox;
+                   }
+ 
+                   // No ties - assign colors by rank
+                   if (name === sorted[0].name) return styles.quickTagBoxNavyBlue;
+                   if (name === sorted[1].name) return styles.quickTagBoxDarkBlue;
+                   if (name === sorted[2].name) return styles.quickTagBox;
+                   if (name === sorted[3].name) return styles.quickTagBox;
+                   
+                   return styles.quickTagBox;
+                 };
+ 
+                 return (
+                   <View style={styles.quickTagsContainer}>
+                     <View style={styles.column}>
+                       <View style={getTagStyle('Disabled')}>
+                         <Text style={styles.quickTagText}>Disabled: {quickTags.disabledCount}</Text>
+                       </View>
+                       <View style={getTagStyle('Defense')}>
+                         <Text style={styles.quickTagText}>Defense: {quickTags.defenseCount}</Text>
+                       </View>
+                     </View>
+                     <View style={styles.column}>
+                       <View style={getTagStyle('No Show')}>
+                         <Text style={styles.quickTagText}>No Show: {quickTags.noShowCount}</Text>
+                       </View>
+                       <View style={getTagStyle('Malfunction')}>
+                         <Text style={styles.quickTagText}>Malfunction: {quickTags.malfunctionCount}</Text>
+                       </View>
+                     </View>
+                   </View>
+                 );
+               })()}
 
         <Text style={styles.subtitle}>Driver Rating</Text>
         <View style={styles.line}></View>
@@ -477,12 +522,29 @@ const MatchData = () => {
           ))}
         </View>
 
-        <Text style={styles.subtitle}>Comments</Text>
-        <View style={styles.commentBox}>
-          <Text style={styles.commentText}>
-            {currentMatch?.match_comments || 'No comments available'}
-          </Text>
-        </View>
+
+            {/* Match Comments Section */}
+            <View style={{ marginBottom: 10 }}>
+              <Text style={styles.subtitle}>Comments</Text>
+              <View style={styles.line}></View>
+
+              {currentMatch?.match_comments && currentMatch.match_comments.trim() !== '' ? (
+                <View style={styles.commentCard}>
+                  <Text style={styles.commentText}>
+                    {currentMatch.match_comments}
+                  </Text>
+                  <Text style={styles.commentSubmitter}>
+                    - {currentMatch.submitter_username}, {new Date(currentMatch.submitted_at).toLocaleDateString()}
+                  </Text>
+                </View>
+              ) : (
+                <View style = {styles.commentCard}>
+                  <Text style={styles.commentText}>
+                  No comments available
+                  </Text>
+                </View>
+              )}
+            </View>
       </View>
     </ScrollView>
   );
@@ -592,6 +654,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginVertical: 10,
+    marginHorizontal: 10,
   },
   fuelDot: {
     width: 25,
@@ -773,17 +836,61 @@ const styles = StyleSheet.create({
     height: 35,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#0071BC",
+    backgroundColor: "#4FB2F4",
     borderRadius: 10,
     marginBottom: 5,
   },
   quickTagBoxDarkBlue: {
-    backgroundColor: "#041347",
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#0071BC",
+    borderRadius: 10,
+    marginBottom: 5,
   },
   quickTagText: {
     fontFamily: "InterBold",
     fontSize: 14,
     color: "#F5FAFA",
+  },
+    quickTagBoxNavyBlue: {
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#041347",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+  quickTagBoxGray: {
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#BDBDBD",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+    commentCard: {
+    backgroundColor: '#FFF',
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 10,
+    borderWidth: 2,
+    borderColor: '#BDBDBD',
+  },
+  commentHeader: {
+    fontFamily: 'InterBold',
+    fontSize: 16,
+    color: '#0071BC',
+    marginBottom: 5,
+  },
+  commentSubmitter: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: '#666',
+    marginTop: 5,
   },
 });
 

@@ -217,7 +217,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     setActiveLegend(newActiveLegend);
   };
   const goToMatch = (matchNumber: number) => {
-  router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`);
+  router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`); // Changed teamNumber to team
 };
 
   if (!fontLoaded) {
@@ -493,6 +493,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   );
 })}
 
+// In TeamData component, find this Pressable (around line 280):
 {matchReports.map((match, index) => {
   const x = index * (barWidth + barSpacing);
 
@@ -502,7 +503,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
       onPress={() => {
         console.log("BAR PRESSED → team:", team, "match:", match.match_number);
         router.push(
-          `../MatchData?teamNumber=${team}&matchNumber=${match.match_number}`
+          `../MatchData?team=${team}&matchNumber=${match.match_number}` // Changed teamNumber to team
         );
       }}
       style={{

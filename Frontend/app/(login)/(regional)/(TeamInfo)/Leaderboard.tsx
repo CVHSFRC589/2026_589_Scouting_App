@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   },
   modalCloseButton: {
     marginTop: 20,
-    backgroundColor: "#ccc",
+    backgroundColor: "#0071bc",
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: "center",

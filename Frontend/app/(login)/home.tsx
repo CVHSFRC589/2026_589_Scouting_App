@@ -466,6 +466,7 @@ const styles = StyleSheet.create({
     fontSize: 40,
     textAlign: "left",
     marginRight: 10,
+    marginBottom: -10,
   },
   subtitle: {
     fontFamily: "InterBold",
@@ -717,8 +718,8 @@ const styles = StyleSheet.create({
     height: 70,
   },
   buttonImage2: {
-    width: 30,
-    height: 30,
+    width: 45,
+    height: 45,
   },
   buttonImage3: {
     width: 30,
