@@ -1,8 +1,8 @@
 {
   "expo": {
     "sdkVersion": "54.0.0",
-    "name": "Reefscape-Scouting-App",
-    "slug": "Reefscape-Scouting-App",
+    "name": "Rebuilt-Scouting-App",
+    "slug": "Rebuilt-Scouting-App",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/Gears_589.gif",
@@ -16,7 +16,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.wsyrup.ReefscapeScoutingApp",
+      "bundleIdentifier": "com.589scouting.RebuiltScoutingApp",
       "infoPlist": {
         "NSCameraUsageDescription": "We need access to your camera to take pictures."
       }
@@ -26,7 +26,7 @@
         "foregroundImage": "./assets/images/Gears_589.gif",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.wsyrup.ReefscapeScoutingApp"
+      "package": "com.589scouting.RebuiltScoutingApp"
     },
     "web": {
       "bundler": "metro",
@@ -48,6 +48,6 @@
         "projectId": "f1d2a8dc-5f31-4f8a-84ed-763fecb4a30e"
       }
     },
-    "owner": "wsyrup"
+    "owner": "589scouting"
   }
 }
