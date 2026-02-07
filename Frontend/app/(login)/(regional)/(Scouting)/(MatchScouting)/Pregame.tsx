@@ -170,7 +170,7 @@ const Pregame = () => {
             {isDropdownVisible &&(
                 <View style={styles.dropdownContainer}>
                     <TextInput
-                        style={inputStyles.searchInput}
+                        style={styles.dropdownSearch}
                         placeholder="Search..."
                         value={searchQuery}
                         onChangeText={handleTeamSearch}
@@ -199,7 +199,7 @@ const Pregame = () => {
            
             <Text style={styles.Smallsubtitle}>Match</Text>
             <TextInput
-                style={inputStyles.input}
+                style={styles.dropdownButton}
                 placeholder="Match Number"
                 value={selectedMatch?.toString()}
                 onChangeText={(text: string) => handleMatchSelect(Number(text))}
@@ -333,6 +333,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         textAlign: 'left',
         color: '#0071BC',
+        marginTop: 10,
     },
     text: {
         fontFamily: "InterBold",
@@ -344,10 +345,19 @@ const styles = StyleSheet.create({
         height: 45,
         width: '100%',
         justifyContent: 'center',
-        marginBottom: 15,
-        borderWidth: 1,
-        borderColor: '#bbb',
-        borderRadius: 8,
+        borderWidth: 2,
+        borderColor: '#BDBDBD',
+        borderRadius: 10,
+        paddingHorizontal: 10,
+        backgroundColor: '#fff',
+    },
+    dropdownSearch: {
+        height: 45,
+        width: '100%',
+        justifyContent: 'center',
+        borderWidth: 2,
+        borderColor: '#BDBDBD',
+        borderRadius: 5,
         paddingHorizontal: 10,
         backgroundColor: '#fff',
     },
@@ -371,7 +381,6 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         marginBottom: 10,
         backgroundColor: '#fff',
-        marginTop: -16,
         maxHeight: 200,
         overflow: 'hidden',
     },

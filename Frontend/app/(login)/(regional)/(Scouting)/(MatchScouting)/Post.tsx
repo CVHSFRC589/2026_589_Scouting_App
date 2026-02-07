@@ -255,7 +255,7 @@ const Post = () => {
 
 
       <TextInput
-        style={inputStyles.input}
+        style={styles.dropdownButton}
         placeholder="Enter Comments"
         value={text}
         onChangeText={setText}
@@ -467,6 +467,16 @@ const styles = StyleSheet.create({
     borderColor: "#d3d3d3",
     borderRadius: 5,
     textAlign: "center",
+  },
+  dropdownButton: {
+      height: 45,
+      width: '100%',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: '#BDBDBD',
+      borderRadius: 10,
+      paddingHorizontal: 10,
+      backgroundColor: '#fff',
   },
   buttonSubmit: {
     alignItems: 'center',
