@@ -505,7 +505,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 2,
     backgroundColor: "#000",
-    marginTop: -20,
+    marginTop: -10,
     borderRadius: 5,
   },
   line2: {
