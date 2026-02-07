@@ -399,11 +399,12 @@ const Tele = () => {
            
             <View style={styles.climbContainer}>
                 {/* Climb Image on the left */}
-                <Image
-                    source={require("@/assets/images/Climb.png")}
-                    style={styles.ClimbImage}
-                />
-               
+`                <Image
+                source={require("@/assets/images/Climb4x.png")}
+                style={styles.ClimbImage}
+                resizeMode="contain"
+                     
+                />`
                 {/* All buttons on the right */}
                 <View style={styles.climbButtonsContainer}>
                     {/* Level 3 Row (now at the top) */}

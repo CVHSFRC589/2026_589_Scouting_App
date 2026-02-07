@@ -84,43 +84,38 @@ const Leaderboard = () => {
     }
   }, [regionalCode]);
 
- const loadTeams = async (regional: string) => {
-    setLoading(true);
-    console.log('Loading teams for regional:', regional);
+const loadTeams = async (regional: string) => {
+  setLoading(true);
+  console.log('Loading teams for regional:', regional);
+  
+  try {
+    let query = supabase
+      .from('teams')
+      .select('*');
     
-    try {
-      let query = supabase
-        .from('scouting_reports')
-        .select('*')
-        .eq('report_type', 'pit');
-      
-      if (regional) {
-        query = query.eq('regional_code', regional);
-      }
-
-      const { data, error } = await query;
-
-      console.log('Supabase response:', { data, error, count: data?.length });
-
-      if (error) {
-        console.error('Supabase error:', error);
-        return;
-      }
-
-      if (data) {
-        console.log('Teams loaded:', data.length);
-        setTeams(data);
-        const sorted = sortTeams(data, sortField);
-        setFiltered(sorted);
-      } else {
-        console.log('No data returned');
-      }
-    } catch (error) {
-      console.error('Error in loadTeams:', error);
-    } finally {
-      setLoading(false);
+    if (regional) {
+      query = query.eq('regional_code', regional);
     }
-  };
+
+    const { data, error } = await query;
+    
+    if (error) {
+      console.error('Error loading teams:', error);
+      setLoading(false);
+      return;
+    }
+
+    console.log('Teams loaded:', data);
+    
+    // Set your teams state here
+    setTeams(data || []);
+    
+  } catch (err) {
+    console.error('Unexpected error loading teams:', err);
+  } finally {
+    setLoading(false);
+  }
+};
 
   // Function to sort teams by a given field (highest to lowest)
   const sortTeams = (teamsToSort: Team[], field: keyof Team): Team[] => {

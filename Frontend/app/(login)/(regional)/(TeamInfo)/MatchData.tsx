@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   ScrollView,
@@ -8,10 +8,8 @@ import {
   TouchableOpacity,
   TextInput,
   FlatList,
-  Animated,
-  Dimensions,
-  Image,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { Stack, useRouter, useLocalSearchParams } from "expo-router";
 import { inputStyles } from "@/styles/common";
@@ -22,6 +20,8 @@ import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
 
 interface MatchReport {
   id: number;
+  submitter_username: string;
+  submitted_at: string;
   team_number: number;
   match_number: number;
   starting_position: string;
@@ -39,16 +39,15 @@ interface MatchReport {
   tele_climb_fail3: boolean;
   driver_rating: number;
   match_comments: string;
+  was_disabled?: boolean;
+  was_no_show?: boolean;
+  played_defense?: boolean;
+  had_malfunction?: boolean;
 }
 
-const matchData = () => {
+const MatchData = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
-
-  const screenWidth = Dimensions.get("window").width;
-  const trackWidth = screenWidth * 0.8;
-
-  const options = ["Qualification Matches"];
 
   const [fontLoaded] = useFonts({
     Koulen: require("../../../../assets/fonts/Koulen-Regular.ttf"),
@@ -56,8 +55,7 @@ const matchData = () => {
     InterExtraBold: require("../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
   });
 
-  // const [isDropdownVisible, setDropdownVisible] = useState(false);
-  const [selectedValue, setSelectedValue] = useState<string | null>(null);
+  const [isDropdownVisible, setDropdownVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [teamNumber, setTeamNumber] = useState<number>(0);
@@ -65,112 +63,63 @@ const matchData = () => {
   const [currentMatch, setCurrentMatch] = useState<MatchReport | null>(null);
   const [selectedMatchNumber, setSelectedMatchNumber] = useState<number | null>(null);
 
-  const [match, setMatch] = useState<MatchReport>({
-    id: 0,
-    team_number: 99999,
-    match_number: 80,
-    starting_position: "tower",
-    auto_fuel_scored: 6,
-    auto_fuel_passed: 2,
-    tele_fuel_scored: 18,
-    tele_fuel_passed: 7,
-
-    auto_climb_level1: true,
-    auto_climb_fail: false,
-
-    tele_climb_level1: false,
-    tele_climb_level2: true,
-    tele_climb_level3: false,
-
-    tele_climb_fail1: false,
-    tele_climb_fail2: false,
-    tele_climb_fail3: false,
-
-    match_comments: "No comments available",
-    driver_rating: 3,
-  });
-
-
-  const driverRating = match.driver_rating;
+  const driverRating = currentMatch?.driver_rating || 0;
   const ratings: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
+  const matchComments = currentMatch?.match_comments || "No comments available";
 
-  // Fetch match data from Supabase
-  // Add this function before useEffect
-const fetchAllMatches = async (teamNum: number) => {
-  try {
-    setLoading(true);
-    
-    const { data, error } = await supabase
-      .from('match_reports')
-      .select('*')
-      .eq('team_number', teamNum)
-      .order('match_number', { ascending: true });
+  // Fetch all matches for a team
+  const fetchAllMatches = async (teamNum: number) => {
+    try {
+      setLoading(true);
+      
+      const { data, error } = await supabase
+        .from('match_reports')
+        .select('*')
+        .eq('team_number', teamNum)
+        .order('match_number', { ascending: true });
 
-    if (error) {
-      console.error('Error fetching matches:', error);
-      alert('Error loading matches: ' + error.message);
-      return;
+      if (error) {
+        console.error('Error fetching matches:', error);
+        alert('Error loading matches: ' + error.message);
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        alert('No match data found for Team ' + teamNum);
+        setAllMatches([]);
+        setCurrentMatch(null);
+        return;
+      }
+
+      setAllMatches(data);
+      
+      const initialMatchNumber = params.matchNumber ? Number(params.matchNumber) : data[0].match_number;
+      const initialMatch = data.find(m => m.match_number === initialMatchNumber) || data[0];
+      
+      setCurrentMatch(initialMatch);
+      setSelectedMatchNumber(initialMatch.match_number);
+      
+    } catch (err) {
+      console.error('Failed to fetch matches:', err);
+      alert('Failed to load match data');
+    } finally {
+      setLoading(false);
     }
-
-    if (!data || data.length === 0) {
-      alert('No match data found for Team ' + teamNum);
-      setAllMatches([]);
-      setCurrentMatch(null);
-      return;
-    }
-
-    setAllMatches(data);
-    
-    const initialMatchNumber = params.matchNumber ? Number(params.matchNumber) : data[0].match_number;
-    const initialMatch = data.find(m => m.match_number === initialMatchNumber) || data[0];
-    
-    setCurrentMatch(initialMatch);
-    setSelectedMatchNumber(initialMatch.match_number);
-    
-  } catch (err) {
-    console.error('Failed to fetch matches:', err);
-    alert('Failed to load match data');
-  } finally {
-    setLoading(false);
-  }
-};
-
-// Replace the existing useEffect with this:
-useEffect(() => {
-  const teamNum = params.team ? Number(params.team) : 0;
-  setTeamNumber(teamNum);
-  
-  if (teamNum > 0) {
-    fetchAllMatches(teamNum);
-  }
-}, [params.team, params.matchNumber]);
+  };
 
   useEffect(() => {
-    const teamNumber = params.teamNumber ? Number(params.teamNumber) : 4;
-    const matchNumber = params.matchNumber ? Number(params.matchNumber) : 4;
+    const teamNum = params.team ? Number(params.team) : 0;
+    setTeamNumber(teamNum);
     
-    fetchAllMatches(teamNumber);
-  }, [params.teamNumber, params.matchNumber]);
-  const mapStartingPosition = (position: string | number | null): 0 | 50 | 100 | null => {
-  if (position === 'Outpost' || position === 0 || position === '0') return 0;
-  if (position === 'Tower' || position === 50 || position === '50') return 50;
-  if (position === 'Depot' || position === 100 || position === '100') return 100;
-  return null;
-};
-const matchComments = currentMatch?.match_comments || "No comments available";
-const startingPosition = mapStartingPosition(currentMatch?.starting_position || null);
-const totalFuelScored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
-const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
+    if (teamNum > 0) {
+      fetchAllMatches(teamNum);
+    }
+  }, [params.team, params.matchNumber]);
 
-  // const toggleDropdown = () => {
-  //   setDropdownVisible((v) => !v);
-  //   setSearchQuery("");
-  // };
-
-  // const handleSelect = async (item: string) => {
-  //   setSelectedValue(item);
-  //   setDropdownVisible(false);
-  // };
+  const toggleDropdown = () => {
+    setDropdownVisible((v) => !v);
+    setSearchQuery("");
+  };
 
   if (!fontLoaded || loading) {
     return (
@@ -180,6 +129,18 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
       </View>
     );
   }
+
+  if (!currentMatch) {
+    return (
+      <View style={styles.container}>
+        <BackButton buttonName="Home Page" />
+        <Text>No match data available</Text>
+      </View>
+    );
+  }
+
+  const totalFuelScored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
+  const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
   const totalFuelInteractions = totalFuelScored + totalFuelPassed;
 
   const getClimbStatus = (level: 1 | 2 | 3) => {
@@ -193,15 +154,11 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
       if (!attempted) return "none";
       return currentMatch?.tele_climb_level2 ? "success" : "fail";
     }
-    const attempted =
-      currentMatch?.tele_climb_level1 ||
-      currentMatch?.tele_climb_fail1;
+    const attempted = currentMatch?.tele_climb_level1 || currentMatch?.tele_climb_fail1;
     if (!attempted) return "none";
-    const success = currentMatch?.tele_climb_level1;
-    return success ? "success" : "fail";
+    return currentMatch?.tele_climb_level1 ? "success" : "fail";
   };
 
-  // Get L1 Auto status
   const getL1AutoStatus = () => {
     const attempted = currentMatch?.auto_climb_level1 || currentMatch?.auto_climb_fail;
     if (!attempted) return "none";
@@ -218,10 +175,8 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
     const chartHeight = 225;
     const chartPadding = { top: 10, right: 10, bottom: 15, left: 40 };
 
-    const scored =
-      (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
-    const passed =
-      (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
+    const scored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
+    const passed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
 
     const maxValue = Math.max(scored + passed, 10);
     const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
@@ -240,63 +195,25 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
       if (isTopSegment) {
         bars.push(
           <React.Fragment key="scored">
-            <Rect
-              x={x+5}
-              y={currentY + 8}
-              width={barWidth}
-              height={height - 8}
-              fill="#FFA500"
-            />
-            <Rect
-              x={x+5}
-              y={currentY}
-              width={barWidth}
-              height={16}
-              fill="#FFA500"
-              rx={8}
-              ry={8}
-            />
+            <Rect x={x} y={currentY + 8} width={barWidth} height={height - 8} fill="#FFA500" />
+            <Rect x={x} y={currentY} width={barWidth} height={16} fill="#FFA500" rx={8} ry={8} />
           </React.Fragment>
         );
       } else {
         bars.push(
-          <Rect
-            key="scored"
-            x={x+5}
-            y={currentY}
-            width={barWidth}
-            height={height}
-            fill="#FFA500"
-          />
+          <Rect key="scored" x={x} y={currentY} width={barWidth} height={height} fill="#FFA500" />
         );
       }
     }
 
     if (passed > 0) {
       const height = (passed / yAxisMax) * plotHeight;
-
       bars.push(
         <React.Fragment key="passed">
-          <Rect
-            x={x+5}
-            y={currentY - height + 8}
-            width={barWidth}
-            height={height - 8}
-            fill="#FFD700"
-          />
-          <Rect
-            x={x+5}
-            y={currentY - height}
-            width={barWidth}
-            height={16}
-            fill="#FFD700"
-            rx={8}
-            ry={8}
-          />
+          <Rect x={x} y={currentY - height + 8} width={barWidth} height={height - 8} fill="#FFD700" />
+          <Rect x={x} y={currentY - height} width={barWidth} height={16} fill="#FFD700" rx={8} ry={8} />
         </React.Fragment>
       );
-
-      currentY -= height;
     }
 
     return (
@@ -305,19 +222,9 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           <Svg width={chartPadding.left} height={chartHeight}>
             {[0, 1, 2, 3, 4, 5].map((i) => {
               const value = yAxisMax - i * yAxisStep;
-              const y =
-                chartPadding.top +
-                (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
-
+              const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
               return (
-                <SvgText
-                  key={i}
-                  x={chartPadding.left - 20}
-                  y={y + 15}
-                  fontSize="12"
-                  fill="#000"
-                  textAnchor="end"
-                >
+                <SvgText key={i} x={chartPadding.left - 20} y={y + 5} fontSize="12" fill="#000" textAnchor="end">
                   {Math.round(value)}
                 </SvgText>
               );
@@ -328,23 +235,11 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         <View style={styles.chartContainer}>
           <Svg width={barWidth + chartPadding.right} height={chartHeight}>
             {[0, 1, 2, 3, 4, 5].map((i) => {
-              const y =
-                chartPadding.top +
-                (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
-
+              const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
               return (
-                <Line
-                  key={i}
-                  x1={0}
-                  y1={y}
-                  x2={barWidth + chartPadding.right}
-                  y2={y}
-                  stroke="#e0e0e0"
-                  strokeWidth="1"
-                />
+                <Line key={i} x1={0} y1={y} x2={barWidth + chartPadding.right} y2={y} stroke="#e0e0e0" strokeWidth="1" />
               );
             })}
-
             {bars}
           </Svg>
         </View>
@@ -352,11 +247,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
     );
   };
 
-  const ClimbRow = ({
-    status,
-  }: {
-    status: "success" | "fail" | "none";
-  }) => (
+  const ClimbRow = ({ status }: { status: "success" | "fail" | "none" }) => (
     <View style={styles.climbRow}>
       <Pressable
         disabled
@@ -364,7 +255,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           styles.climbChoiceButton,
           styles.climbSuccessButton,
           status === "success" && styles.climbChoiceSelected,
-          status === "none" && styles.climbFailButton,
+          status === "none" && { opacity: 0.5 },
         ]}
       >
         <Text style={styles.climbChoiceText}>Success</Text>
@@ -375,7 +266,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           styles.climbChoiceButton,
           styles.climbFailButton,
           status === "fail" && styles.climbChoiceSelected,
-          status === "none" && styles.climbFailButton,
+          status === "none" && { opacity: 0.5 },
         ]}
       >
         <Text style={styles.climbChoiceText}>Fail</Text>
@@ -388,54 +279,54 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
       <View style={styles.container}>
         <Stack.Screen options={{ headerShown: false }} />
         <BackButton buttonName="Home Page" />
-        <View style={{ flexDirection: 'row', alignItems: 'center'}}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Text style={styles.teamnumber}>{currentMatch?.team_number}</Text>
           <Text style={styles.title}>MATCH DATA</Text>
         </View>
         <Text style={styles.miniSubtitle}>Match Number: {currentMatch?.match_number}</Text>
 
-        {/* <View style={{ position: "relative" }}>
+        <View style={{ position: "relative" }}>
           <TouchableOpacity style={styles.dropdownButton} onPress={toggleDropdown}>
-          <View style={styles.dropdownContent}>
-            <Text style={styles.dropdownButtonText}>
-              {selectedMatchNumber ? `Match ${selectedMatchNumber}` : "Select Match"}
-            </Text>
-            <Text style={styles.dropdownArrow}>{isDropdownVisible ? "∧" : "∨"}</Text>
-          </View>
-        </TouchableOpacity> */}
-        
-{/* 
-        {isDropdownVisible && (
-          <View style={styles.dropdownContainer}>
-            <TextInput
-              style={inputStyles.searchInput}
-              placeholder="Search match number..."
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              keyboardType="numeric"
-            />
-            <FlatList
-              data={allMatches.filter(m => m.match_number.toString().includes(searchQuery))}
-              keyExtractor={(item) => item.id.toString()}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={styles.option}
-                  onPress={() => {
-                    setCurrentMatch(item);
-                    setSelectedMatchNumber(item.match_number);
-                    setDropdownVisible(false);
-                  }}
-                >
-                  <Text style={styles.optionText}>Match {item.match_number}</Text>
-                </TouchableOpacity>
-              )}
-              ListEmptyComponent={() => (
-                <Text style={styles.noResultsText}>No matches found</Text>
-              )}
-            />
-          </View>
-        )} */}
-        {/* </View> */}
+            <View style={styles.dropdownContent}>
+              <Text style={styles.dropdownButtonText}>
+                {selectedMatchNumber ? `Match ${selectedMatchNumber}` : "Select Match"}
+              </Text>
+              <Text style={styles.dropdownArrow}>{isDropdownVisible ? "∧" : "∨"}</Text>
+            </View>
+          </TouchableOpacity>
+
+          {isDropdownVisible && (
+            <View style={styles.dropdownContainer}>
+              <TextInput
+                style={inputStyles.searchInput}
+                placeholder="Search match number..."
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                keyboardType="numeric"
+              />
+              <FlatList
+                data={allMatches.filter(m => m.match_number.toString().includes(searchQuery))}
+                keyExtractor={(item) => item.id.toString()}
+                renderItem={({ item }) => (
+                  <TouchableOpacity
+                    style={styles.option}
+                    onPress={() => {
+                      setCurrentMatch(item);
+                      setSelectedMatchNumber(item.match_number);
+                      setDropdownVisible(false);
+                      setSearchQuery('');
+                    }}
+                  >
+                    <Text style={styles.optionText}>Match {item.match_number}</Text>
+                  </TouchableOpacity>
+                )}
+                ListEmptyComponent={() => (
+                  <Text style={styles.noResultsText}>No matches found</Text>
+                )}
+              />
+            </View>
+          )}
+        </View>
 
         <Text style={styles.subtitle}>Fuel</Text>
         <View style={styles.line}></View>
@@ -443,13 +334,11 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           <FuelBarChart />
 
           <View style={styles.fuelStats}>
-            <Text style={styles.fuelTotalText}>Total - {totalFuelInteractions}</Text>
-
+            <Text style={styles.fuelTotalText}>Total Fuel: {totalFuelInteractions}</Text>
             <View style={styles.fuelStatLine}>
               <View style={[styles.fuelDot, { backgroundColor: "#FFA500" }]} />
               <Text style={styles.fuelStatText}>Scored: {totalFuelScored}</Text>
             </View>
-
             <View style={styles.fuelStatLine}>
               <View style={[styles.fuelDot, { backgroundColor: "#FFD700" }]} />
               <Text style={styles.fuelStatText}>Passed: {totalFuelPassed}</Text>
@@ -461,10 +350,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         <View style={styles.line}></View>
         <View style={styles.climbPanel}>
           <View style={styles.climbPanelLeft}>
-            <Image
-              source={require("@/assets/images/Climb.png")}
-              style={styles.ladderImageSmall}
-            />
+            <Image source={require("@/assets/images/Climb4x.png")} style={styles.ladderImageSmall} />
           </View>
           <View style={styles.climbPanelRight}>
             <ClimbRow status={l3Status} />
@@ -473,9 +359,8 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           </View>
         </View>
 
-        {/* L1 Auto Section */}
         <View style={styles.l1AutoContainer}>
-          <Text style={styles.subtitle}>Auto</Text>
+          <Text style={styles.fuelStatText}>Auto</Text>
           <View style={styles.l1AutoButtonRow}>
             <Pressable
               disabled
@@ -494,7 +379,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
                 styles.l1AutoButton,
                 styles.climbFailButton,
                 l1AutoStatus === "fail" && styles.climbChoiceSelected,
-                l1AutoStatus === "none" && styles.climbNone,
+                l1AutoStatus === "none" && { opacity: 0.5 },
               ]}
             >
               <Text style={styles.climbChoiceText}>Fail</Text>
@@ -503,6 +388,7 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         </View>
 
         <Text style={styles.subtitle}>Starting Position</Text>
+        <View style={styles.line}></View>
         <View style={styles.buttonRow}>
           <Pressable
             disabled
@@ -514,7 +400,6 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           >
             <Text style={styles.positionButtonText}>Outpost</Text>
           </Pressable>
-
           <Pressable
             disabled
             style={[
@@ -525,7 +410,6 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           >
             <Text style={styles.positionButtonText}>Tower</Text>
           </Pressable>
-
           <Pressable
             disabled
             style={[
@@ -538,7 +422,50 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
           </Pressable>
         </View>
 
+        <Text style={styles.subtitle}>Quick Tags</Text>
+        <View style={styles.line}></View>
+        {(() => {
+        const noTags = !currentMatch?.was_disabled && !currentMatch?.played_defense && !currentMatch?.was_no_show && !currentMatch?.had_malfunction;
+        
+        return (
+          <View style={styles.quickTagsContainer}>
+            <View style={styles.column}>
+              <View style={[
+                styles.quickTagBox,
+                noTags && styles.quickTagBoxGray,
+                currentMatch?.was_disabled && styles.quickTagBoxDarkBlue,
+              ]}>           
+                <Text style={styles.quickTagText}>Disabled</Text>
+              </View>
+              <View style={[
+                styles.quickTagBox,
+                noTags && styles.quickTagBoxGray,
+                currentMatch?.played_defense && styles.quickTagBoxDarkBlue,
+              ]}>           
+                <Text style={styles.quickTagText}>Defense</Text>
+              </View>
+            </View>
+            <View style={styles.column}>
+              <View style={[
+                styles.quickTagBox,
+                noTags && styles.quickTagBoxGray,
+                currentMatch?.was_no_show && styles.quickTagBoxDarkBlue,
+              ]}>           
+                <Text style={styles.quickTagText}>No Show</Text>
+              </View>
+              <View style={[
+                styles.quickTagBox,
+                noTags && styles.quickTagBoxGray,
+                currentMatch?.had_malfunction && styles.quickTagBoxDarkBlue,
+              ]}>           
+                <Text style={styles.quickTagText}>Malfunction</Text>
+              </View>
+            </View>
+          </View>
+        );
+      })()}
         <Text style={styles.subtitle}>Driver Rating</Text>
+        <View style={styles.line}></View>
         <View style={styles.ratingRow}>
           {ratings.map((rating) => (
             <Pressable
@@ -563,10 +490,16 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         </View>
 
         <Text style={styles.subtitle}>Comments</Text>
-          <View style={styles.commentCard}>
-            <Text style={styles.commentText}>{matchComments}</Text>
-          </View>
+        <View style={styles.commentBox}>
+          <Text style={styles.commentText}>{matchComments}</Text>
+          {matchComments !== "No comments available" && currentMatch?.submitter_username && (
+            <Text style={styles.commentSubmitter}>
+              - {currentMatch?.submitter_username}, {new Date(currentMatch?.submitted_at || "").toLocaleDateString()}
+              - {currentMatch.submitter_username}, {new Date(currentMatch.submitted_at || "").toLocaleDateString()}
+            </Text>
+          )}
         </View>
+      </View>
     </ScrollView>
   );
 };
@@ -577,8 +510,8 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     paddingHorizontal: 25,
     paddingTop: 10,
+    paddingBottom: 50,
   },
-
   title: {
     fontFamily: "Koulen",
     fontSize: 40,
@@ -633,6 +566,9 @@ const styles = StyleSheet.create({
     maxHeight: 200,
     top: "100%",
   },
+  quickTagBoxGray: {
+    backgroundColor: "#BDBDBD",
+  },
   option: {
     padding: 10,
     borderBottomWidth: 1,
@@ -648,12 +584,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "#999",
   },
-
   chartContainer: {
     marginVertical: 10,
     borderRadius: 8,
   },
-
   fuelRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -673,6 +607,11 @@ const styles = StyleSheet.create({
     color: "#000000",
     marginBottom: 12,
   },
+  commentSubmitter: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: '#666',
+  },
   fuelStatLine: {
     flexDirection: "row",
     alignItems: "center",
@@ -691,7 +630,6 @@ const styles = StyleSheet.create({
     color: "#000000",
     flexShrink: 1,
   },
-
   climbPanel: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -719,12 +657,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  climbLevelLabel: {
-    width: 28,
-    fontFamily: "InterBold",
-    fontSize: 16,
-    color: "#000",
-  },
   climbChoiceButton: {
     flex: 1,
     height: 40,
@@ -742,8 +674,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#041347",
   },
   climbNone: {
-    fontFamily: "InterBold",
-    fontSize: 16,
     backgroundColor: "#BDBDBD",
   },
   climbChoiceText: {
@@ -751,17 +681,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "#F5FAFA",
   },
-
-  // L1 Auto styles
   l1AutoContainer: {
     width: '100%',
     marginBottom: 16,
-  },
-  l1AutoLabel: {
-    fontFamily: "InterBold",
-    fontSize: 18,
-    color: "#000",
-    marginBottom: 8,
   },
   l1AutoButtonRow: {
     flexDirection: "row",
@@ -775,7 +697,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-
   buttonRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -802,7 +723,6 @@ const styles = StyleSheet.create({
     color: "#F5FAFA",
     fontSize: 14,
   },
-
   ratingRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -843,35 +763,52 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: '#000',
     marginTop: 1,
-    marginBottom: "5%",
+    marginBottom: 15,
     borderRadius: 5,
   },
-
-  input: {
-    width: "100%",
-    height: 45,
-    borderColor: "gray",
-    borderWidth: 1,
-    marginLeft: 6,
-    textAlign: "left",
-    marginBottom: 10,
-    marginTop: 3,
+  commentBox: {
+    width: '100%',
+    minHeight: 60,
+    backgroundColor: '#f8f8f8',
     borderRadius: 8,
-  },
-  commentCard: {
-    backgroundColor: '#FFF',
-    borderRadius: 10,
-    padding: 15,
-    marginBottom: 10,
-    borderWidth: 2,
-    borderColor: '#BDBDBD',
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    marginTop: 3,
+    marginBottom: 20,
   },
   commentText: {
-    fontFamily: 'Inter',
-    fontSize: 18,
-    color: '#000',
-    lineHeight: 20,
+    fontFamily: "Inter",
+    fontSize: 14,
+    color: "#000",
+  },
+  column: {
+    width: "49%",
+    marginBottom: 5,
+    alignItems: "center",
+  },
+  quickTagsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+  },
+  quickTagBox: {
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#0071BC",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+  quickTagBoxDarkBlue: {
+    backgroundColor: "#041347",
+  },
+  quickTagText: {
+    fontFamily: "InterBold",
+    fontSize: 14,
+    color: "#F5FAFA",
   },
 });
 
-export default matchData;
+export default MatchData;

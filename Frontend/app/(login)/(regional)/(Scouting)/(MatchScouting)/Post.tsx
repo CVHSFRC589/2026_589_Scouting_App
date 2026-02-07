@@ -2,7 +2,7 @@ import { Link, router, useLocalSearchParams, useRouter } from "expo-router";
 import BackButton from "../../../../backButton";
 import { useFonts } from "expo-font";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert, TouchableOpacity, Modal, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import { inputStyles } from "@/styles/common";
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
@@ -153,6 +153,10 @@ const Post = () => {
   };
 
   return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={{ flex: 1 }}
+    >
     <ScrollView>
     <View style={styles.container}>
       <BackButton buttonName="Home Page" />
@@ -245,7 +249,7 @@ const Post = () => {
 
 
       <Text style={styles.subtitle}>Comments</Text>
-      <View style={styles.line}></View>
+      <View style={styles.commentsLine}></View>
 
 
       <TextInput
@@ -318,6 +322,7 @@ const Post = () => {
       </Modal>
     </View>
   </ScrollView>
+  </KeyboardAvoidingView>
   );
 };
 
@@ -428,6 +433,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: -20,
     rowGap: '1%',
+    marginBottom: -10, // Add this to reduce gap to Comments title
   },
   column: {
     width: "49%",
@@ -530,6 +536,14 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600'
   },
+  commentsLine: {
+    width: "100%",
+    height: 2,
+    backgroundColor: "#000",
+    marginBottom: 10,
+    marginTop: -10,
+    borderRadius: 5,
+  }
 });
 
 
