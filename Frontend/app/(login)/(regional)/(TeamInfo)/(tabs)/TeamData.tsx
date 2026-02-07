@@ -217,6 +217,9 @@ const TeamData = () => {
     newActiveLegend[index] = !newActiveLegend[index];
     setActiveLegend(newActiveLegend);
   };
+  const goToMatch = (matchNumber: number) => {
+  router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`);
+};
 
   if (!fontLoaded) {
     return (
