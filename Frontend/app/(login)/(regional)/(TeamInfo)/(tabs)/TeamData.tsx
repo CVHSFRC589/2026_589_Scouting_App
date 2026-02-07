@@ -687,7 +687,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                 <View style={styles.climbContainer}>
                   {/* Ladder image on left */}
                   <Image 
-                    source={require("@/assets/images/Climb.png")} 
+                    source={require("@/assets/images/Climb4x.png")} 
                     style={styles.ladderImage}
                   />
                   
