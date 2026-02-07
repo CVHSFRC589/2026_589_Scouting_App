@@ -64,21 +64,23 @@ const PitScouting = () => {
    
       if (!permission?.granted) {
         return (
-          <View style={styles.container}>
-            <Text style={styles.message}>We need camera access to continue.</Text>
-            <Pressable
-              onPress={async () => {
-                const newPermission = await requestPermission();
-                
-                if (!newPermission.granted && Platform.OS === 'ios') {
-                  Linking.openURL('app-settings:'); // Open iOS settings if denied
-                }
-              }}
-              style={styles.buttonSubmit}
-            >
-              <Text style={styles.algaeCountButtonText}>Grant Permission</Text>
-            </Pressable>
-          </View>
+        <View style={styles.container}>
+        <><BackButton buttonName="Home Page" /><View style={styles.cameraPermission}>
+                <Text style={styles.message}>Camera access is required for Pit Scouting</Text>
+                <Pressable
+                    onPress={async () => {
+                        const newPermission = await requestPermission();
+
+                        if (!newPermission.granted && Platform.OS === 'ios') {
+                            Linking.openURL('app-settings:'); // Open iOS settings if denied
+                        }
+                    } }
+                    style={styles.buttonSubmit}
+                >
+                    <Text style={styles.algaeCountButtonText}>Grant Permission</Text>
+                </Pressable>
+            </View></>
+            </View>
         );
       }
 
@@ -432,6 +434,11 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-start', // Centers content to the top of the page
         padding: 25, // Optional: Adds padding to the container
     },
+    cameraPermission: {
+        flex: 1, // Makes sure the container takes up the whole screen
+        justifyContent: 'center', // Centers content to the top of the page
+        padding: 25, // Optional: Adds padding to the container
+    },
 
     group: {
         flexDirection: 'row',
@@ -528,7 +535,7 @@ const styles = StyleSheet.create({
     },
     message: {
         textAlign: 'center',
-        paddingBottom: 10,
+        paddingHorizontal: 50,
         fontFamily: 'Inter',
         fontSize: 20,
     },
