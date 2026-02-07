@@ -716,6 +716,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         marginHorizontal: 5,
+        marginVertical: -13,
     },
     selectedClimbButton: {
         backgroundColor: '#041347',

@@ -249,7 +249,7 @@ const Post = () => {
 
 
       <Text style={styles.subtitle}>Comments</Text>
-      <View style={styles.line}></View>
+      <View style={styles.commentsLine}></View>
 
 
       <TextInput
@@ -433,6 +433,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: -20,
     rowGap: '1%',
+    marginBottom: -10, // Add this to reduce gap to Comments title
   },
   column: {
     width: "49%",
@@ -535,6 +536,14 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600'
   },
+  commentsLine: {
+    width: "100%",
+    height: 2,
+    backgroundColor: "#000",
+    marginBottom: 10,
+    marginTop: -10,
+    borderRadius: 5,
+  }
 });
 
 
