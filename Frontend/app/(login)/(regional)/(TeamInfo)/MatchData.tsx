@@ -332,7 +332,7 @@ const MatchData = () => {
         <View style={styles.line}></View>
         <View style={styles.climbPanel}>
           <View style={styles.climbPanelLeft}>
-            <Image source={require("@/assets/images/Climb.png")} style={styles.ladderImageSmall} />
+            <Image source={require("@/assets/images/Climb4x.png")} style={styles.ladderImageSmall} />
           </View>
           <View style={styles.climbPanelRight}>
             <ClimbRow status={l3Status} />
