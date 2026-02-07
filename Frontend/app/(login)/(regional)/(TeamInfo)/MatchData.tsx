@@ -562,40 +562,46 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
 
         <Text style={styles.subtitle}>Quick Tags</Text>
         <View style={styles.line}></View>
-        <View style={styles.quickTagsContainer}>
-                  <View style={styles.column}>
-                    <View style={[
-                      styles.quickTagBox,
-                      currentMatch?.was_disabled && styles.quickTagBoxDarkBlue,
-                      //styles.quickTagBoxDarkBlue,
-                    ]}>           
-                      <Text style={styles.quickTagText}>Disabled</Text>
-                    </View>
-                    <View style={[
-                      styles.quickTagBox,
-                      currentMatch?.played_defense && styles.quickTagBoxDarkBlue,
-                      //styles.quickTagBoxDarkBlue,
-                    ]}>           
-                      <Text style={styles.quickTagText}>Defense</Text>
-                    </View>
-                    </View>
-                    <View style={styles.column}>
-                    <View style={[
-                      styles.quickTagBox,
-                      currentMatch?.was_no_show && styles.quickTagBoxDarkBlue,
-                      //styles.quickTagBoxDarkBlue,
-                    ]}>           
-                      <Text style={styles.quickTagText}>No Show</Text>
-                    </View>
-                    <View style={[
-                      styles.quickTagBox,
-                      currentMatch?.had_malfunction && styles.quickTagBoxDarkBlue,
-                     // styles.quickTagBoxDarkBlue,
-                    ]}>           
-                      <Text style={styles.quickTagText}>Malfunction</Text>
-                    </View>
-                  </View>
+        {(() => {
+        const noTags = !currentMatch?.was_disabled && !currentMatch?.played_defense && !currentMatch?.was_no_show && !currentMatch?.had_malfunction;
+        
+        return (
+          <View style={styles.quickTagsContainer}>
+            <View style={styles.column}>
+              <View style={[
+                styles.quickTagBox,
+                noTags && styles.quickTagBoxGray,
+                currentMatch?.was_disabled && styles.quickTagBoxDarkBlue,
+              ]}>           
+                <Text style={styles.quickTagText}>Disabled</Text>
               </View>
+              <View style={[
+                styles.quickTagBox,
+                noTags && styles.quickTagBoxGray,
+                currentMatch?.played_defense && styles.quickTagBoxDarkBlue,
+              ]}>           
+                <Text style={styles.quickTagText}>Defense</Text>
+              </View>
+            </View>
+            <View style={styles.column}>
+              <View style={[
+                styles.quickTagBox,
+                noTags && styles.quickTagBoxGray,
+                currentMatch?.was_no_show && styles.quickTagBoxDarkBlue,
+              ]}>           
+                <Text style={styles.quickTagText}>No Show</Text>
+              </View>
+              <View style={[
+                styles.quickTagBox,
+                noTags && styles.quickTagBoxGray,
+                currentMatch?.had_malfunction && styles.quickTagBoxDarkBlue,
+              ]}>           
+                <Text style={styles.quickTagText}>Malfunction</Text>
+              </View>
+            </View>
+          </View>
+        );
+      })()}
 
 
 
@@ -627,11 +633,13 @@ const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.t
         <Text style={styles.subtitle}>Comments</Text>
         <View style={styles.line}></View>
           <View style={styles.commentCard}>
-            <Text style={styles.commentText}>{matchComments}</Text>
+          <Text style={styles.commentText}>{matchComments}</Text>
+          {matchComments !== "No comments available" && currentMatch?.submitter_username && (
             <Text style={styles.commentSubmitter}>
-              - {currentMatch?.submitter_username}, {new Date(currentMatch?.submitted_at || "").toLocaleDateString()}
+              - {currentMatch.submitter_username}, {new Date(currentMatch.submitted_at || "").toLocaleDateString()}
             </Text>
-          </View>
+          )}
+        </View>
         </View>
 
    
@@ -927,6 +935,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: 3,
     borderRadius: 8,
+  },
+  quickTagBoxGray: {
+    backgroundColor: "#BDBDBD",
   },
   commentCard: {
     backgroundColor: '#FFF',
