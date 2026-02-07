@@ -8,8 +8,10 @@ import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
 import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Post = () => {
+  const { user } = useAuth();
   const params = useLocalSearchParams<{
     team_num: string;
     match_number: string;
@@ -113,7 +115,7 @@ const Post = () => {
         had_malfunction: malfunction,
         match_comments: text,
         report_type: 'match' as const,
-        submitter_username: 'scout' // todo: get from login context
+        submitter_username: user?.user_metadata?.username ?? ''
       };
 
       //submit to supabase

@@ -19,6 +19,7 @@ const Login: React.FC = () => {
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [confirmPassword, setConfirmPassword] = useState<string>('');
+    const [username, setUsername] = useState<string>('');
     const [teamNumber, setTeamNumber] = useState<string>('');
     const [isSignUp, setIsSignUp] = useState<boolean>(false);
     const [authError, setAuthError] = useState<string | null>(null);
@@ -144,6 +145,19 @@ const Login: React.FC = () => {
                 keyboardType="email-address"
             />
 
+            {isSignUp && (
+                <>
+                    <Text style={styles.Smallsubtitle}>Username</Text>
+                    <TextInput
+                        style={inputStyles.input}
+                        placeholder="Enter Username"
+                        value={username}
+                        onChangeText={setUsername}
+                        autoCapitalize="none"
+                    />
+                </>
+            )}
+
             <Text style={styles.Smallsubtitle}>Password</Text>
             <TextInput
                 style={inputStyles.input}
@@ -230,7 +244,7 @@ const Login: React.FC = () => {
             <Pressable
                 style={[
                     styles.buttonLogin,
-                    (!email || !password || (isSignUp && !teamNumber) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
+                    (!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
                 ]}
                 onPress={async () => {
                     setAuthError(null);
@@ -247,7 +261,7 @@ const Login: React.FC = () => {
                             setAuthError('Passwords do not match.');
                             return;
                         }
-                        const { error } = await signUp(email, password, Number(teamNumber));
+                        const { error } = await signUp(email, password, username, Number(teamNumber));
                         if (error) {
                             setAuthError(error.message);
                         } else {
@@ -262,6 +276,7 @@ const Login: React.FC = () => {
 
                             setPassword('');
                             setConfirmPassword('');
+                            setUsername('');
                             setTeamNumber('');
                         }
                     } else {
@@ -276,7 +291,7 @@ const Login: React.FC = () => {
                         }
                     }
                 }}
-                disabled={!email || !password || (isSignUp && !teamNumber) || (!isSignUp && !regional) || authLoading}
+                disabled={!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional) || authLoading}
             >
                 <Text style={styles.buttonText}>
                     {authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}

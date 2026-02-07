@@ -9,9 +9,11 @@ import AppCache from "@/data/cache";
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 // Update the path below to the correct location of _ScoutingReportContext
 import { useScoutingReport } from '../../../_ScoutingReportContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const PitScouting = () => {
+    const { user } = useAuth();
     const scrollViewRef = useRef<ScrollView>(null);
 
     const { scoutingReport, setScoutingReport } = useScoutingReport();
@@ -363,8 +365,11 @@ if(!fontLoaded){
                                 imageUrl = await uploadImageToSupabase(photo, Number(team));
                             }
 
+                            console.log(user)
+
                             // Prepare the report data
                             const reportData = {
+                                submitter_username: user?.user_metadata?.username ?? '',
                                 team_number: Number(team),
                                 regional_code: regional,
                                 vision_system: vision,

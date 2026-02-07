@@ -8,9 +8,7 @@ import { start } from "repl";
 import { robotApiService } from "@/data/processing";
 import { supabase } from '@/lib/supabase';
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
-// Or, if the file is named differently, adjust accordingly:
-// import { useScoutingReport } from '../../scoutingReportContext';
-// If the file does not exist, create it at the expected path.
+import { useAuth } from '@/contexts/AuthContext';
 import ProgressBar from '../../../../../components/ProgressBar'
 import { stringify } from "querystring";
 
@@ -19,6 +17,7 @@ import { stringify } from "querystring";
 
 const Auto = () => {
     const router = useRouter();
+    const { user } = useAuth();
     const { scoutingReport, setScoutingReport } = useScoutingReport();
     const {team} = useGlobalSearchParams<{ team:string } > ();
     //regional string needs formatting to match backend naming scheme.
@@ -502,7 +501,7 @@ const Auto = () => {
                     // });
                     setScoutingReport(prev => ({
                         ...prev,
-                        submitter_username: "test",
+                        submitter_username: user?.user_metadata?.username ?? '',
                         report_type: "match",
                         auto_fuel_scored: counts.FuelScored,
                         auto_fuel_passed: counts.FuelPassed,
@@ -517,7 +516,7 @@ const Auto = () => {
                     router.push({
                         pathname: './Tele',
                         params: {
-                            submitter_username: "test",
+                            submitter_username: user?.user_metadata?.username ?? '',
                             report_type: "match",
                             team: team,
                             regional_code: regional_code,
