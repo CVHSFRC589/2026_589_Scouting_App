@@ -1,5 +1,5 @@
 import { Link, router } from "expo-router";
-import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, FlatList, Alert } from "react-native";
+import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, FlatList, Alert, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
 import { inputStyles } from "@/styles/common";
 import { useFonts } from 'expo-font';
 import React, { useState, useEffect } from 'react';
@@ -128,180 +128,194 @@ const Login: React.FC = () => {
             value: robot.team_num.toString(),
             label: `Team ${robot.team_num}`
         }));
-
+    const handleOutsidePress = () => {
+        Keyboard.dismiss();
+        setText('');
+    }
     return (
-        <View style={styles.container}>
-            <Image source={require('../assets/images/589_logo.png')} style={styles.logo} />
-            <Text style={styles.title}>{isSignUp ? 'Sign Up' : 'Login'}</Text>
-            <Text style={styles.subtitle}>Welcome to the 589 Scouting App!</Text>
+        <TouchableWithoutFeedback onPress={handleOutsidePress}>
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                // keyboardVerticalOffset={100}
+                style={{ flex: 1 , backgroundColor: 'transparent'}}
+            >
+                <ScrollView
+                    contentContainerStyle={styles.container3}
+                >
+                    <View style={styles.container}>
+                        <Image source={require('../assets/images/589_logo.png')} style={styles.logo} />
+                        <Text style={styles.title}>{isSignUp ? 'Sign Up' : 'Login'}</Text>
+                        <Text style={styles.subtitle}>Welcome to the 589 Scouting App!</Text>
 
-            <Text style={styles.Smallsubtitle}>Email</Text>
-            <TextInput
-                style={styles.dropdownButton}
-                placeholder="Enter Email"
-                value={email}
-                onChangeText={setEmail}
-                autoCapitalize="none"
-                keyboardType="email-address"
-            />
+                        <Text style={styles.Smallsubtitle}>Email</Text>
+                        <TextInput
+                            style={styles.dropdownButton}
+                            placeholder="Enter Email"
+                            value={email}
+                            onChangeText={setEmail}
+                            autoCapitalize="none"
+                            keyboardType="email-address"
+                        />
 
-            {isSignUp && (
-                <>
-                    <Text style={styles.Smallsubtitle}>Username</Text>
-                    <TextInput
-                        style={styles.dropdownButton}
-                        placeholder="Enter Username"
-                        value={username}
-                        onChangeText={setUsername}
-                        autoCapitalize="none"
-                    />
-                </>
-            )}
-
-            <Text style={styles.Smallsubtitle}>Password</Text>
-            <TextInput
-                style={styles.dropdownButton}
-                placeholder="Enter Password"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-            />
-
-            {isSignUp && (
-                <>
-                    <Text style={styles.Smallsubtitle}>Confirm Password</Text>
-                    <TextInput
-                        style={styles.dropdownButton}
-                        placeholder="Re-enter Password"
-                        value={confirmPassword}
-                        onChangeText={setConfirmPassword}
-                        secureTextEntry
-                    />
-                    {/* Live mismatch indicator */}
-                    {passwordMismatch && (
-                        <Text style={styles.mismatchText}>Passwords do not match</Text>
-                    )}
-                    <Text style={styles.Smallsubtitle}>Team Number</Text>
-                    <TextInput
-                        style={styles.dropdownButton}
-                        placeholder="Enter Team Number"
-                        value={teamNumber}
-                        onChangeText={setTeamNumber}
-                        keyboardType="numeric"
-                    />
-                </>
-            )}
-
-            {authError && <Text style={styles.errorText}>{authError}</Text>}
-
-            {/* Competition Dropdown - only show during login */}
-            {!isSignUp && (
-                <>
-                    <Text style={styles.Smallsubtitle}>Competition</Text>
-                    <View style={{ position: 'relative' }}>
-                        <TouchableOpacity style={styles.dropdownButton} onPress={toggleSecondDropdown}>
-                            <View style={styles.dropdownContent}>
-                                <Text style={styles.dropdownButtonText}>
-                                    {selectedSecondValue || 'Select Competition'}
-                                </Text>
-                                <Text style={styles.dropdownArrow}>
-                                    {isSecondDropdownVisible ? '∧' : '∨'}
-                                </Text>
-                            </View>
-                        </TouchableOpacity>
-                        {isSecondDropdownVisible && (
-                            <View style={styles.dropdownContainer}>
-                                <FlatList
-                                    data={secondOptions.filter(option =>
-                                        option.toLowerCase().includes(searchSecondQuery.toLowerCase())
-                                    )}
-                                    keyExtractor={(item: string, index: number) => index.toString()}
-                                    renderItem={({ item }: { item: string }) => (
-                                        <TouchableOpacity style={styles.option} onPress={async () => {
-                                            await handleSecondSelect(item)
-                                        }}>
-                                            <Text style={styles.optionText}>{item}</Text>
-                                        </TouchableOpacity>
-                                    )}
-                                    ListEmptyComponent={() => (
-                                        <Text style={styles.noResultsText}>No results found</Text>
-                                    )}
+                        {isSignUp && (
+                            <>
+                                <Text style={styles.Smallsubtitle}>Username</Text>
+                                <TextInput
+                                    style={styles.dropdownButton}
+                                    placeholder="Enter Username"
+                                    value={username}
+                                    onChangeText={setUsername}
+                                    autoCapitalize="none"
                                 />
-                            </View>
+                            </>
                         )}
+
+                        <Text style={styles.Smallsubtitle}>Password</Text>
+                        <TextInput
+                            style={styles.dropdownButton}
+                            placeholder="Enter Password"
+                            value={password}
+                            onChangeText={setPassword}
+                            secureTextEntry
+                        />
+
+                        {isSignUp && (
+                            <>
+                                <Text style={styles.Smallsubtitle}>Confirm Password</Text>
+                                <TextInput
+                                    style={styles.dropdownButton}
+                                    placeholder="Re-enter Password"
+                                    value={confirmPassword}
+                                    onChangeText={setConfirmPassword}
+                                    secureTextEntry
+                                />
+                                {/* Live mismatch indicator */}
+                                {passwordMismatch && (
+                                    <Text style={styles.mismatchText}>Passwords do not match</Text>
+                                )}
+                                <Text style={styles.Smallsubtitle}>Team Number</Text>
+                                <TextInput
+                                    style={styles.dropdownButton}
+                                    placeholder="Enter Team Number"
+                                    value={teamNumber}
+                                    onChangeText={setTeamNumber}
+                                    keyboardType="numeric"
+                                />
+                            </>
+                        )}
+
+                        {authError && <Text style={styles.errorText}>{authError}</Text>}
+
+                        {/* Competition Dropdown - only show during login */}
+                        {!isSignUp && (
+                            <>
+                                <Text style={styles.Smallsubtitle}>Competition</Text>
+                                <View style={{ position: 'relative' }}>
+                                    <TouchableOpacity style={styles.dropdownButton} onPress={toggleSecondDropdown}>
+                                        <View style={styles.dropdownContent}>
+                                            <Text style={styles.dropdownButtonText}>
+                                                {selectedSecondValue || 'Select Competition'}
+                                            </Text>
+                                            <Text style={styles.dropdownArrow}>
+                                                {isSecondDropdownVisible ? '∧' : '∨'}
+                                            </Text>
+                                        </View>
+                                    </TouchableOpacity>
+                                    {isSecondDropdownVisible && (
+                                        <View style={styles.dropdownContainer}>
+                                            <FlatList
+                                                data={secondOptions.filter(option =>
+                                                    option.toLowerCase().includes(searchSecondQuery.toLowerCase())
+                                                )}
+                                                keyExtractor={(item: string, index: number) => index.toString()}
+                                                renderItem={({ item }: { item: string }) => (
+                                                    <TouchableOpacity style={styles.option} onPress={async () => {
+                                                        await handleSecondSelect(item)
+                                                    }}>
+                                                        <Text style={styles.optionText}>{item}</Text>
+                                                    </TouchableOpacity>
+                                                )}
+                                                ListEmptyComponent={() => (
+                                                    <Text style={styles.noResultsText}>No results found</Text>
+                                                )}
+                                            />
+                                        </View>
+                                    )}
+                                </View>
+                            </>
+                        )}
+                        <View style={styles.container2}></View>
+
+                        <Pressable
+                            style={[
+                                styles.buttonLogin,
+                                (!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
+                            ]}
+                            onPress={async () => {
+                                setAuthError(null);
+
+                                // Validate competition is selected (only for login)
+                                if (!isSignUp && !regional) {
+                                    setAuthError('Please select a competition first.');
+                                    return;
+                                }
+
+                                if (isSignUp) {
+                                    // Check password match before signing up
+                                    if (passwordMismatch) {
+                                        setAuthError('Passwords do not match.');
+                                        return;
+                                    }
+                                    const { error } = await signUp(email, password, username, Number(teamNumber));
+                                    if (error) {
+                                        setAuthError(error.message);
+                                    } else {
+                                        setJustSignedUp(true);
+
+                                        Alert.alert(
+                                            'Success',
+                                            'Check your email to confirm your account! Check spam if you don\'t see it.'
+                                        );
+
+                                        setIsSignUp(false);
+
+                                        setPassword('');
+                                        setConfirmPassword('');
+                                        setUsername('');
+                                        setTeamNumber('');
+                                    }
+                                } else {
+                                    setJustSignedUp(false);
+
+                                    const { error } = await signIn(email, password);
+                                    if (error) {
+                                        setAuthError(error.message);
+                                    } else {
+                                        await AppCache.updateRegional(regional);
+                                        // If successful, the session useEffect will redirect
+                                    }
+                                }
+                            }}
+                            disabled={!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional) || authLoading}
+                        >
+                            <Text style={styles.buttonText}>
+                                {authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}
+                            </Text>
+                        </Pressable>
+
+                        <Pressable
+                            style={styles.buttonLogin}
+                            onPress={() => {
+                                if (isSignUp) setJustSignedUp(false);
+                                setIsSignUp(!isSignUp);
+                            }}
+                        >
+                            <Text style={styles.buttonText}>{isSignUp ? 'Back to Login' : 'Create Account'}</Text>
+                        </Pressable>
                     </View>
-                </>
-            )}
-
-            <View style={styles.container2}></View>
-
-            <Pressable
-                style={[
-                    styles.buttonLogin,
-                    (!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
-                ]}
-                onPress={async () => {
-                    setAuthError(null);
-
-                    // Validate competition is selected (only for login)
-                    if (!isSignUp && !regional) {
-                        setAuthError('Please select a competition first.');
-                        return;
-                    }
-
-                    if (isSignUp) {
-                        // Check password match before signing up
-                        if (passwordMismatch) {
-                            setAuthError('Passwords do not match.');
-                            return;
-                        }
-                        const { error } = await signUp(email, password, username, Number(teamNumber));
-                        if (error) {
-                            setAuthError(error.message);
-                        } else {
-                            setJustSignedUp(true);
-
-                            Alert.alert(
-                                'Success',
-                                'Check your email to confirm your account! Check spam if you don\'t see it.'
-                            );
-
-                            setIsSignUp(false);
-
-                            setPassword('');
-                            setConfirmPassword('');
-                            setUsername('');
-                            setTeamNumber('');
-                        }
-                    } else {
-                        setJustSignedUp(false);
-
-                        const { error } = await signIn(email, password);
-                        if (error) {
-                            setAuthError(error.message);
-                        } else {
-                            await AppCache.updateRegional(regional);
-                            // If successful, the session useEffect will redirect
-                        }
-                    }
-                }}
-                disabled={!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional) || authLoading}
-            >
-                <Text style={styles.buttonText}>
-                    {authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}
-                </Text>
-            </Pressable>
-
-            <Pressable
-                style={styles.buttonLogin}
-                onPress={() => {
-                    if (isSignUp) setJustSignedUp(false);
-                    setIsSignUp(!isSignUp);
-                }}
-            >
-                <Text style={styles.buttonText}>{isSignUp ? 'Back to Login' : 'Create Account'}</Text>
-            </Pressable>
-        </View>
+                </ScrollView>
+            </KeyboardAvoidingView>
+        </TouchableWithoutFeedback>
     );
 };
 
@@ -314,6 +328,11 @@ const styles = StyleSheet.create({
     container2: {
         justifyContent: 'center',
         padding: 5,
+    },
+    container3: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        // alignItems: 'center',
     },
     title: {
         fontFamily: 'Koulen',
