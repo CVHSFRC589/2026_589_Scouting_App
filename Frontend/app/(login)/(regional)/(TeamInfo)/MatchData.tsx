@@ -16,6 +16,7 @@ import { inputStyles } from "@/styles/common";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
 import { supabase } from "@/lib/supabase";
+import ErrorModal from '../../../../components/ErrorModal';
 import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
 
 interface MatchReport {
@@ -62,6 +63,8 @@ const MatchData = () => {
   const [currentMatch, setCurrentMatch] = useState<MatchReport | null>(null);
   const [selectedMatchNumber, setSelectedMatchNumber] = useState<number | null>(null);
   const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
+  const [showError, setShowError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const driverRating = currentMatch?.driver_rating || 0;
   const ratings: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
@@ -82,13 +85,15 @@ const MatchData = () => {
 
       if (error) {
         console.error('Error fetching matches:', error);
-        alert('Error loading matches: ' + error.message);
+        setErrorMessage('Error loading matches: ' + error.message);
+        setShowError(true);
         setLoading(false);
         return;
       }
 
       if (!data || data.length === 0) {
-        alert('No match data found for Team ' + teamNum);
+        setErrorMessage('No match data found for Team ' + teamNum);
+        setShowError(true);
         setAllMatches([]);
         setCurrentMatch(null);
         setLoading(false);
@@ -113,7 +118,8 @@ const MatchData = () => {
       
     } catch (err) {
       console.error('Failed to fetch matches:', err);
-      alert('Failed to load match data: ' + (err instanceof Error ? err.message : 'Unknown error'));
+      setErrorMessage('Failed to load match data: ' + (err instanceof Error ? err.message : 'Unknown error'));
+      setShowError(true);
       setLoading(false);
     }
   };
@@ -545,6 +551,12 @@ const MatchData = () => {
                 </View>
               )}
             </View>
+
+        <ErrorModal
+          visible={showError}
+          message={errorMessage}
+          onDismiss={() => setShowError(false)}
+        />
       </View>
     </ScrollView>
   );

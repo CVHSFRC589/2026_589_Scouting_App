@@ -2,6 +2,7 @@ import { Link, router, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TouchableOpacity, TextInput, FlatList, Dimensions, ScrollView } from "react-native";
+import ErrorModal from '../../../../../components/ErrorModal';
 import { inputStyles } from "@/styles/common";
 import { useFonts } from 'expo-font';
 import ProgressBar from '../../../../../components/ProgressBar'
@@ -41,7 +42,8 @@ const Pregame = () => {
     const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
    
     const [auto_starting_position, setAutoStartingPosition] = useState<number | null>(null);
-    const { scoutingReport, setScoutingReport } = useScoutingReport();    
+    const { scoutingReport, setScoutingReport } = useScoutingReport();
+    const [showError, setShowError] = useState(false);
     interface RobotOption {
         value: string;
         label: string;
@@ -242,10 +244,19 @@ const Pregame = () => {
 
 
             <View style={styles.buttonContainer}>
-                <Pressable style={styles.button} onPress={() => nextButton(selectedTeam, selectedMatch, auto_starting_position, regional, false, setScoutingReport, router)}>
+                <Pressable style={styles.button} onPress={async () => {
+                    const error = await nextButton(selectedTeam, selectedMatch, auto_starting_position, regional, false, setScoutingReport, router);
+                    if (error) setShowError(true);
+                }}>
                     <Text style={styles.buttonText}>Next</Text>
                 </Pressable>
             </View>
+
+            <ErrorModal
+                visible={showError}
+                message="Please fill out all fields"
+                onDismiss={() => setShowError(false)}
+            />
         </View>
         </ScrollView>
     );
@@ -267,8 +278,7 @@ async function nextButton(
     console.log("Starting Position: " + auto_starting_position);
 
     if (!skipValidation && (team_num == null || match_number == null || auto_starting_position == null)) {
-        alert("Please fill out all fields");
-        return;
+        return "Please fill out all fields";
     }
 
     // Use fake data if skipping

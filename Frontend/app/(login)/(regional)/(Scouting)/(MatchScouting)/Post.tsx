@@ -2,7 +2,8 @@ import { Link, router, useLocalSearchParams, useRouter } from "expo-router";
 import BackButton from "../../../../backButton";
 import { useFonts } from "expo-font";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, Alert, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import SuccessModal from '../../../../../components/SuccessModal';
 import { inputStyles } from "@/styles/common";
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
@@ -35,6 +36,8 @@ const Post = () => {
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [showSubmitError, setShowSubmitError] = useState(false);
+  const [submitErrorMessage, setSubmitErrorMessage] = useState('');
 
 
   const [driverRating, setDriverRating] = useState<number>(3);
@@ -139,16 +142,9 @@ const Post = () => {
       else if(error.code == '401' || error.message?.includes('unauthorized'))
         userMessage = 'Authentication error. Please restart the app or contact a mentor.';
 
-      setSubmitError(error.message || 'Unkown error occurred');
-
-      Alert.alert(
-        'Submission Failed',
-        userMessage,
-        [
-          { text: 'Try Again', onPress: () => setSubmitError(null )},
-          { text: 'Go Home', onPress: () => router.push("/(login)/home")}
-        ]
-      );
+      setSubmitError(error.message || 'Unknown error occurred');
+      setSubmitErrorMessage(userMessage);
+      setShowSubmitError(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -276,49 +272,57 @@ const Post = () => {
           <Text style={styles.submitButtonDisabled}>Submit Report</Text>
         )}
       </TouchableOpacity>
-      <Modal
+      <SuccessModal
         visible={showReceipt}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => {
+        title="Report Submitted!"
+        details={[
+          { label: 'Confirmation ID:', value: receipt ? `#${receipt.id}` : '' },
+          { label: 'Team:', value: receipt?.match_number },
+          { label: 'Event:', value: receipt?.regional_code },
+          { label: 'Submitted:', value: receipt?.submitted_at ? new Date(receipt.submitted_at).toLocaleTimeString() : '' },
+        ]}
+        onDismiss={() => {
           setShowReceipt(false);
           router.push("/(login)/home");
         }}
+      />
+
+      {/* Inline two-button error modal for submission failures */}
+      <Modal
+        visible={showSubmitError}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => {
+          setShowSubmitError(false);
+          setSubmitError(null);
+        }}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            {/* Header */}
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Report Submitted!</Text>
+        <View style={styles.errorModalOverlay}>
+          <View style={styles.errorModalContent}>
+            <View style={styles.errorModalHeader}>
+              <Text style={styles.errorModalTitle}>Submission Failed</Text>
             </View>
-            {/* Receipt Details */}
-            <View style={styles.receiptDetails}>
-              <Text style={styles.receiptLabel}>Confirmation ID:</Text>
-              <Text style={styles.receiptValue}>#{receipt?.id}</Text>
-
-              <Text style={styles.receiptLabel}>Team:</Text>
-              <Text style={styles.receiptValue}>{receipt?.match_number}</Text>
-
-              <Text style={styles.receiptLabel}>Event:</Text>
-              <Text style={styles.receiptValue}>{receipt?.regional_code}</Text>
-
-              <Text style={styles.receiptLabel}>Submitted:</Text>
-              <Text style={styles.receiptValue}>
-                {receipt?.submitted_at
-                  ? new Date(receipt.submitted_at).toLocaleTimeString()
-                : ''}
-              </Text>
+            <Text style={styles.errorModalMessage}>{submitErrorMessage}</Text>
+            <View style={styles.errorModalButtons}>
+              <TouchableOpacity
+                style={styles.errorModalButtonRetry}
+                onPress={() => {
+                  setShowSubmitError(false);
+                  setSubmitError(null);
+                }}
+              >
+                <Text style={styles.errorModalButtonText}>Try Again</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.errorModalButtonHome}
+                onPress={() => {
+                  setShowSubmitError(false);
+                  router.push("/(login)/home");
+                }}
+              >
+                <Text style={styles.errorModalButtonText}>Go Home</Text>
+              </TouchableOpacity>
             </View>
-            {/* Dismiss Button */}
-            <TouchableOpacity
-              style={styles.dismissButton}
-              onPress={() => {
-                setShowReceipt(false);
-                router.push("/(login)/home");
-              }}
-            >
-              <Text style={styles.dismissButtonText}>Done</Text>
-            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -497,57 +501,6 @@ const styles = StyleSheet.create({
     color: "#FFF",
     fontWeight: 'bold',
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalContent: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 24,
-    width: '85%',
-    maxWidth: 400,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2},
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  modalHeader: {
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  modalTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: "#0071BC",
-  },
-  receiptDetails: {
-    marginBottom: 20,
-  },
-    receiptLabel: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 12,
-  },
-  receiptValue: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#333',
-  },
-  dismissButton: {
-    backgroundColor: "#00BCF0",
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
-  dismissButtonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600'
-  },
   commentsLine: {
     width: "100%",
     height: 2,
@@ -555,7 +508,64 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     marginTop: -10,
     borderRadius: 5,
-  }
+  },
+  errorModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorModalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+    width: '85%',
+    maxWidth: 400,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  errorModalHeader: {
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  errorModalTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#D32F2F',
+  },
+  errorModalMessage: {
+    fontSize: 16,
+    color: '#333',
+    textAlign: 'center',
+    marginBottom: 20,
+    lineHeight: 22,
+  },
+  errorModalButtons: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  errorModalButtonRetry: {
+    flex: 1,
+    backgroundColor: '#00BCF0',
+    padding: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  errorModalButtonHome: {
+    flex: 1,
+    backgroundColor: '#D32F2F',
+    padding: 14,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  errorModalButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
 });
 
 

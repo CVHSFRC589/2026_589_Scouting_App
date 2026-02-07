@@ -10,8 +10,12 @@ import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 // Update the path below to the correct location of _ScoutingReportContext
 import { useScoutingReport } from '../../../_ScoutingReportContext';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import SuccessModal from '../../../../components/SuccessModal';
+import ErrorModal from '../../../../components/ErrorModal';
+import { useAuth } from '@/contexts/AuthContext';
 
 const PitScouting = () => {
+    const { user } = useAuth();
     const scrollViewRef = useRef<ScrollView>(null);
 
     const { scoutingReport, setScoutingReport } = useScoutingReport();
@@ -47,6 +51,10 @@ const PitScouting = () => {
 
     const [trench, set_trench] = useState<boolean>(false)
     const [bump, set_bump] = useState<boolean>(false)
+
+    const [showSuccess, setShowSuccess] = useState(false);
+    const [showError, setShowError] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
     const getRegional = async () => {
@@ -349,12 +357,14 @@ if(!fontLoaded){
                     onPress={async () => {
                         // Validate required fields
                         if (!team || team === 0) {
-                            alert('Please enter a team number before submitting.');
+                            setErrorMessage('Please enter a team number before submitting.');
+                            setShowError(true);
                             return;
                         }
-                        
+
                         if (!regional || regional === '') {
-                            alert('Regional code is not loaded. Please wait a moment and try again.');
+                            setErrorMessage('Regional code is not loaded. Please wait a moment and try again.');
+                            setShowError(true);
                             return;
                         }
 
@@ -368,6 +378,7 @@ if(!fontLoaded){
 
                             // Prepare the report data
                             const reportData = {
+                                submitter_username: user?.user_metadata?.username ?? '',
                                 team_number: Number(team),
                                 regional_code: regional,
                                 vision_system: vision,
@@ -407,20 +418,40 @@ if(!fontLoaded){
 
                             if (error) {
                                 console.error('Error submitting pit report:', error);
-                                alert('Submission Error: ' + error.message);
+                                setErrorMessage('Submission Error: ' + error.message);
+                                setShowError(true);
                                 return;
                             }
 
-                            alert('Pit report submitted successfully!');
-                            router.push("/(login)/home");
-                        } catch (err) {
+                            setShowSuccess(true);
+                        } catch (err: any) {
                             console.error('Failed to submit pit report:', err);
-                            alert('Submission Error: ' + err.message || 'Failed to submit report.');
+                            setErrorMessage('Submission Error: ' + (err.message || 'Failed to submit report.'));
+                            setShowError(true);
                         }
                     }}
                 >
                     <Text style={styles.algaeCountButtonText}>Submit</Text>
                 </Pressable>
+
+                <SuccessModal
+                    visible={showSuccess}
+                    title="Pit Report Submitted!"
+                    details={[
+                        { label: 'Team:', value: team },
+                        { label: 'Event:', value: regional },
+                    ]}
+                    onDismiss={() => {
+                        setShowSuccess(false);
+                        router.push("/(login)/home");
+                    }}
+                />
+
+                <ErrorModal
+                    visible={showError}
+                    message={errorMessage}
+                    onDismiss={() => setShowError(false)}
+                />
             {/* </View> */}
             </ScrollView>
         </KeyboardAvoidingView>

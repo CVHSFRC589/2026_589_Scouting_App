@@ -1,5 +1,6 @@
 import { Link, router } from "expo-router";
-import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, FlatList, Alert, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
+import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, FlatList, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
+import SuccessModal from '../components/SuccessModal';
 import { inputStyles } from "@/styles/common";
 import { useFonts } from 'expo-font';
 import React, { useState, useEffect } from 'react';
@@ -25,6 +26,7 @@ const Login: React.FC = () => {
     const [authError, setAuthError] = useState<string | null>(null);
 
     const [justSignedUp, setJustSignedUp] = useState<boolean>(false);
+    const [showSignUpSuccess, setShowSignUpSuccess] = useState(false);
 
     const [text, setText] = useState<string>('');
     const [isDropdownVisible, setDropdownVisible] = useState<boolean>(false);
@@ -271,12 +273,7 @@ const Login: React.FC = () => {
                                         setAuthError(error.message);
                                     } else {
                                         setJustSignedUp(true);
-
-                                        Alert.alert(
-                                            'Success',
-                                            'Check your email to confirm your account! Check spam if you don\'t see it.'
-                                        );
-
+                                        setShowSignUpSuccess(true);
                                         setIsSignUp(false);
 
                                         setPassword('');
@@ -312,6 +309,15 @@ const Login: React.FC = () => {
                         >
                             <Text style={styles.buttonText}>{isSignUp ? 'Back to Login' : 'Create Account'}</Text>
                         </Pressable>
+
+                        <SuccessModal
+                            visible={showSignUpSuccess}
+                            title="Account Created!"
+                            details={[
+                                { label: 'Next Step:', value: 'Check your email to confirm your account. Check spam if you don\'t see it.' },
+                            ]}
+                            onDismiss={() => setShowSignUpSuccess(false)}
+                        />
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
