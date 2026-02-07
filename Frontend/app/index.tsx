@@ -183,7 +183,7 @@ const Login: React.FC = () => {
                     )}
                     <Text style={styles.Smallsubtitle}>Team Number</Text>
                     <TextInput
-                        style={inputStyles.input}
+                        style={styles.dropdownButton}
                         placeholder="Enter Team Number"
                         value={teamNumber}
                         onChangeText={setTeamNumber}
