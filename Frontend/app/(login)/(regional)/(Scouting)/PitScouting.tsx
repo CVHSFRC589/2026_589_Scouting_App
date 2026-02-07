@@ -9,9 +9,11 @@ import AppCache from "@/data/cache";
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 // Update the path below to the correct location of _ScoutingReportContext
 import { useScoutingReport } from '../../../_ScoutingReportContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const PitScouting = () => {
+    const { user } = useAuth();
     const scrollViewRef = useRef<ScrollView>(null);
 
     const { scoutingReport, setScoutingReport } = useScoutingReport();
@@ -171,7 +173,7 @@ if(!fontLoaded){
 
                 <Text style={styles.Smallsubtitle}>Team</Text> 
                 <TextInput
-                    style={inputStyles.input}
+                    style={styles.dropdownButton}
                     placeholder="Enter Team Number"
                     value={team}
                     keyboardType="number-pad"
@@ -180,7 +182,7 @@ if(!fontLoaded){
 
                 <Text style={styles.Smallsubtitle}>Vision System</Text> 
                 <TextInput
-                    style={inputStyles.input}
+                    style={styles.dropdownButton}
                     placeholder="Enter Vision System"
                     value={vision}
                     onChangeText={setVision}
@@ -188,14 +190,14 @@ if(!fontLoaded){
 
                 <Text style={styles.Smallsubtitle}>Drive Train</Text> 
                 <TextInput
-                    style={inputStyles.input}
+                    style={styles.dropdownButton}
                     placeholder="Enter Drive Train"
                     value={driveTrain}
                     onChangeText={setDriveTrain}
                 />
                 <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text> 
                 <TextInput
-                    style={inputStyles.input}
+                    style={styles.dropdownButton}
                     placeholder="Enter Fuel Capacity"
                     value={fuelCapacity}
                     onChangeText={setFuelCapacity}
@@ -293,7 +295,7 @@ if(!fontLoaded){
                 <Text style={styles.Smallsubtitle}>Comments</Text> 
 
                     <TextInput
-                        style={inputStyles.input}
+                        style={styles.dropdownButton}
                         placeholder="Enter Comments"
                         value={comments}
                         onChangeText={(text) => setComments(text.slice(0, 70))}
@@ -363,8 +365,11 @@ if(!fontLoaded){
                                 imageUrl = await uploadImageToSupabase(photo, Number(team));
                             }
 
+                            console.log(user)
+
                             // Prepare the report data
                             const reportData = {
+                                submitter_username: user?.user_metadata?.username ?? '',
                                 team_number: Number(team),
                                 regional_code: regional,
                                 vision_system: vision,
@@ -450,6 +455,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         textAlign: 'left',
         color: '#0071BC',
+        marginTop: 10,
     },
     box: {
         width:'100%',
@@ -503,6 +509,16 @@ const styles = StyleSheet.create({
       text: {
         fontSize: 16,
       },
+      dropdownButton: {
+        height: 45,
+        width: '100%',
+        justifyContent: 'center',
+        borderWidth: 2,
+        borderColor: '#BDBDBD',
+        borderRadius: 10,
+        paddingHorizontal: 10,
+        backgroundColor: '#fff',
+    },
       algaeCountButtonText: {
         fontFamily: 'InterBold',
         fontSize: 15,
@@ -604,8 +620,8 @@ const styles = StyleSheet.create({
         resizeMode: 'contain',
     },
     CameraIcon: {
-        width: 30,
-        height: 30,
+        width: 25,
+        height: 25,
         marginRight: 5,
         resizeMode: 'contain',
     },

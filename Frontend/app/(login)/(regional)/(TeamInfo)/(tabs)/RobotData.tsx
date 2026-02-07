@@ -38,6 +38,8 @@ const robotData = () => {
   });
 
   const [pitReport, setPitReport] = useState<PitReport | null>(null);
+  const pitComments = pitReport?.pit_comments || "No comments available";
+
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -221,9 +223,12 @@ const robotData = () => {
       <View style={{ marginTop: 20 }}>
         <Text style={styles.Commenttext}>Comments</Text>
         <View style={styles.commentBox}>
-          <Text style={styles.textComment}>
-            {pitReport.pit_comments || 'No comments available'}
-          </Text>
+          <Text style={styles.textComment}>{pitComments}</Text>
+            {pitComments !== "No comments available" && pitReport?.submitter_username && (
+              <Text style={styles.commentSubmitter}>
+                - {pitReport?.submitter_username}, {new Date(pitReport?.submitted_at || "").toLocaleDateString()}
+              </Text>
+            )}
         </View>
       </View>
 
@@ -345,6 +350,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#f0f0f0',
     borderRadius: 8,
     marginTop: 8,
+  },
+  commentSubmitter: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: '#666',
   },
 });
 

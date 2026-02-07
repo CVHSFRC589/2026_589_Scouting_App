@@ -38,12 +38,13 @@ export function AuthProvider({ children }) {
     return { error }
   }
 
-  const signUp = async (email, password, teamNumber) => {
+  const signUp = async (email, password, username, teamNumber) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
+          username: username,
           team_number: teamNumber,
         },
       },

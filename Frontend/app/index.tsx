@@ -19,6 +19,7 @@ const Login: React.FC = () => {
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [confirmPassword, setConfirmPassword] = useState<string>('');
+    const [username, setUsername] = useState<string>('');
     const [teamNumber, setTeamNumber] = useState<string>('');
     const [isSignUp, setIsSignUp] = useState<boolean>(false);
     const [authError, setAuthError] = useState<string | null>(null);
@@ -136,7 +137,7 @@ const Login: React.FC = () => {
 
             <Text style={styles.Smallsubtitle}>Email</Text>
             <TextInput
-                style={inputStyles.input}
+                style={styles.dropdownButton}
                 placeholder="Enter Email"
                 value={email}
                 onChangeText={setEmail}
@@ -144,9 +145,22 @@ const Login: React.FC = () => {
                 keyboardType="email-address"
             />
 
+            {isSignUp && (
+                <>
+                    <Text style={styles.Smallsubtitle}>Username</Text>
+                    <TextInput
+                        style={styles.dropdownButton}
+                        placeholder="Enter Username"
+                        value={username}
+                        onChangeText={setUsername}
+                        autoCapitalize="none"
+                    />
+                </>
+            )}
+
             <Text style={styles.Smallsubtitle}>Password</Text>
             <TextInput
-                style={inputStyles.input}
+                style={styles.dropdownButton}
                 placeholder="Enter Password"
                 value={password}
                 onChangeText={setPassword}
@@ -157,7 +171,7 @@ const Login: React.FC = () => {
                 <>
                     <Text style={styles.Smallsubtitle}>Confirm Password</Text>
                     <TextInput
-                        style={inputStyles.input}
+                        style={styles.dropdownButton}
                         placeholder="Re-enter Password"
                         value={confirmPassword}
                         onChangeText={setConfirmPassword}
@@ -169,7 +183,7 @@ const Login: React.FC = () => {
                     )}
                     <Text style={styles.Smallsubtitle}>Team Number</Text>
                     <TextInput
-                        style={inputStyles.input}
+                        style={styles.dropdownButton}
                         placeholder="Enter Team Number"
                         value={teamNumber}
                         onChangeText={setTeamNumber}
@@ -197,12 +211,6 @@ const Login: React.FC = () => {
                         </TouchableOpacity>
                         {isSecondDropdownVisible && (
                             <View style={styles.dropdownContainer}>
-                                <TextInput
-                                    style={inputStyles.searchInput}
-                                    placeholder="Search..."
-                                    value={searchSecondQuery}
-                                    onChangeText={(text: string) => setSearchSecondQuery(text)}
-                                />
                                 <FlatList
                                     data={secondOptions.filter(option =>
                                         option.toLowerCase().includes(searchSecondQuery.toLowerCase())
@@ -230,7 +238,7 @@ const Login: React.FC = () => {
             <Pressable
                 style={[
                     styles.buttonLogin,
-                    (!email || !password || (isSignUp && !teamNumber) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
+                    (!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
                 ]}
                 onPress={async () => {
                     setAuthError(null);
@@ -247,7 +255,7 @@ const Login: React.FC = () => {
                             setAuthError('Passwords do not match.');
                             return;
                         }
-                        const { error } = await signUp(email, password, Number(teamNumber));
+                        const { error } = await signUp(email, password, username, Number(teamNumber));
                         if (error) {
                             setAuthError(error.message);
                         } else {
@@ -262,6 +270,7 @@ const Login: React.FC = () => {
 
                             setPassword('');
                             setConfirmPassword('');
+                            setUsername('');
                             setTeamNumber('');
                         }
                     } else {
@@ -276,7 +285,7 @@ const Login: React.FC = () => {
                         }
                     }
                 }}
-                disabled={!email || !password || (isSignUp && !teamNumber) || (!isSignUp && !regional) || authLoading}
+                disabled={!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional) || authLoading}
             >
                 <Text style={styles.buttonText}>
                     {authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}
@@ -344,9 +353,9 @@ const styles = StyleSheet.create({
         height: 45,
         width: '100%',
         justifyContent: 'center',
-        borderWidth: 1,
-        borderColor: '#949494',
-        borderRadius: 8,
+        borderWidth: 2,
+        borderColor: '#BDBDBD',
+        borderRadius: 10,
         paddingHorizontal: 10,
         backgroundColor: '#fff',
     },
@@ -380,6 +389,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         textAlign: 'left',
         color: '#0071BC',
+        marginTop: 10,
     },
     option: {
         padding: 10,

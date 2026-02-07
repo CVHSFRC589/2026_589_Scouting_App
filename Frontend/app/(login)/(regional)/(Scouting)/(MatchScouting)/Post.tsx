@@ -8,8 +8,10 @@ import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
 import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Post = () => {
+  const { user } = useAuth();
   const params = useLocalSearchParams<{
     team_num: string;
     match_number: string;
@@ -113,7 +115,7 @@ const Post = () => {
         had_malfunction: malfunction,
         match_comments: text,
         report_type: 'match' as const,
-        submitter_username: 'scout' // todo: get from login context
+        submitter_username: user?.user_metadata?.username ?? ''
       };
 
       //submit to supabase
@@ -253,7 +255,7 @@ const Post = () => {
 
 
       <TextInput
-        style={inputStyles.input}
+        style={styles.dropdownButton}
         placeholder="Enter Comments"
         value={text}
         onChangeText={setText}
@@ -465,6 +467,16 @@ const styles = StyleSheet.create({
     borderColor: "#d3d3d3",
     borderRadius: 5,
     textAlign: "center",
+  },
+  dropdownButton: {
+      height: 45,
+      width: '100%',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: '#BDBDBD',
+      borderRadius: 10,
+      paddingHorizontal: 10,
+      backgroundColor: '#fff',
   },
   buttonSubmit: {
     alignItems: 'center',

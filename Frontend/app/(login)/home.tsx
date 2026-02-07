@@ -14,7 +14,7 @@ const teamPhotoYear = 2025;
 
 const Home = () => {
   const router = useRouter();
-  const { signOut, session } = useAuth();
+  const { signOut, session } = useAuth() as { signOut: () => Promise<void>; session: any };
   const [firstTeamImage, setFirstTeamImage] = useState(null);
   const [firstPlaceTeam, setFirstPlaceTeam] = useState<string | null>(null);
 
@@ -63,7 +63,6 @@ const Home = () => {
 
         const cache = await AppCache.getData();
         const regional = cache!.regional;
-
         console.log("Attempting to fetch data...");
         const API_URL = "https://589falkonroboticsscouting.com/tests"; // Replace with your actual API URL
         
@@ -96,6 +95,7 @@ const Home = () => {
         console.error("Error fetching data:", error);
       } finally {
         setIsLoading(false);
+        console.log("isLoading is false");
       }
     };
     
@@ -165,7 +165,7 @@ const Home = () => {
             onPress={() => router.push("../(login)/(regional)/(Scouting)/PitScouting")}>
             <Text style={styles.text}>Pit</Text>
             <Image
-              source={require("../../assets/images/pit icon 26.png")}
+              source={require("../../assets/images/pit icon 4x.png")}
               style={styles.buttonImage}
             />
           </Pressable>
@@ -175,7 +175,7 @@ const Home = () => {
             onPress={() => router.push("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
             <Text style={styles.text}>Match</Text>
             <Image
-              source={require("../../assets/images/match icon fuel.png")}
+              source={require("../../assets/images/petrol 4x.png")}
               style={styles.buttonImage}
             />
           </Pressable>
@@ -191,7 +191,7 @@ const Home = () => {
           </Pressable>
         </View>
   
-  {!isLoading && (
+  {!isLoading ? (
         <View style={styles.group}>
           <Pressable
             style={styles.bigButton}
@@ -290,7 +290,20 @@ const Home = () => {
             </View>
           </Pressable>
         </View>
+      )
+      :      
+      (
+        <View style={styles.container2}>
+        <Image
+          source={require("../../assets/images/ranking image.png")}
+          style={styles.rankingImageSize}
+          />
+        </View>
       )}
+
+
+
+
         {/* <Pressable style={styles.upcomingContainer} onPress={() => router.push("/(login)/projection")}>
             <Text style={styles.subtitle}>Upcoming</Text>
               <View style={styles.line2}></View> */}
@@ -729,6 +742,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     // marginTop: 20,
+  },
+  rankingImageSize: {
+    width: '100%',
+    height: undefined,
+    aspectRatio: 1,
+    resizeMode: 'contain',
+  },
+  container2: {
+    flex: 1,
+    justifyContent: "flex-start",
+    alignItems: "center",
+    // padding: 10,
   },
 });
 
