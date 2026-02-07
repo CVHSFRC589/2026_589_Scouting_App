@@ -495,7 +495,6 @@ const MatchData = () => {
           {matchComments !== "No comments available" && currentMatch?.submitter_username && (
             <Text style={styles.commentSubmitter}>
               - {currentMatch?.submitter_username}, {new Date(currentMatch?.submitted_at || "").toLocaleDateString()}
-              - {currentMatch.submitter_username}, {new Date(currentMatch.submitted_at || "").toLocaleDateString()}
             </Text>
           )}
         </View>

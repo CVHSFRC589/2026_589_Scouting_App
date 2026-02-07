@@ -137,7 +137,7 @@ const Login: React.FC = () => {
 
             <Text style={styles.Smallsubtitle}>Email</Text>
             <TextInput
-                style={inputStyles.input}
+                style={styles.dropdownButton}
                 placeholder="Enter Email"
                 value={email}
                 onChangeText={setEmail}
@@ -149,7 +149,7 @@ const Login: React.FC = () => {
                 <>
                     <Text style={styles.Smallsubtitle}>Username</Text>
                     <TextInput
-                        style={inputStyles.input}
+                        style={styles.dropdownButton}
                         placeholder="Enter Username"
                         value={username}
                         onChangeText={setUsername}
@@ -160,7 +160,7 @@ const Login: React.FC = () => {
 
             <Text style={styles.Smallsubtitle}>Password</Text>
             <TextInput
-                style={inputStyles.input}
+                style={styles.dropdownButton}
                 placeholder="Enter Password"
                 value={password}
                 onChangeText={setPassword}
@@ -171,7 +171,7 @@ const Login: React.FC = () => {
                 <>
                     <Text style={styles.Smallsubtitle}>Confirm Password</Text>
                     <TextInput
-                        style={inputStyles.input}
+                        style={styles.dropdownButton}
                         placeholder="Re-enter Password"
                         value={confirmPassword}
                         onChangeText={setConfirmPassword}
@@ -211,12 +211,6 @@ const Login: React.FC = () => {
                         </TouchableOpacity>
                         {isSecondDropdownVisible && (
                             <View style={styles.dropdownContainer}>
-                                <TextInput
-                                    style={inputStyles.searchInput}
-                                    placeholder="Search..."
-                                    value={searchSecondQuery}
-                                    onChangeText={(text: string) => setSearchSecondQuery(text)}
-                                />
                                 <FlatList
                                     data={secondOptions.filter(option =>
                                         option.toLowerCase().includes(searchSecondQuery.toLowerCase())
@@ -359,9 +353,9 @@ const styles = StyleSheet.create({
         height: 45,
         width: '100%',
         justifyContent: 'center',
-        borderWidth: 1,
-        borderColor: '#949494',
-        borderRadius: 8,
+        borderWidth: 2,
+        borderColor: '#BDBDBD',
+        borderRadius: 10,
         paddingHorizontal: 10,
         backgroundColor: '#fff',
     },
@@ -395,6 +389,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         textAlign: 'left',
         color: '#0071BC',
+        marginTop: 10,
     },
     option: {
         padding: 10,
