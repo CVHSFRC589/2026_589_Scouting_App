@@ -1,12 +1,13 @@
 import { Link, router, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TouchableOpacity, TextInput, FlatList, Dimensions, ScrollView } from "react-native";
 import { inputStyles } from "@/styles/common";
 import { useFonts } from 'expo-font';
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
+import AppCache from "@/data/cache";
 
 
 let aws_url = "ec2-18-220-35-32.us-east-2.compute.amazonaws.com"
@@ -15,6 +16,18 @@ let aws_url = "ec2-18-220-35-32.us-east-2.compute.amazonaws.com"
 const Pregame = () => {
     const router = useRouter();
 
+
+    // Regional from local storage
+    const [regional, setRegional] = useState<string>('');
+
+    useEffect(() => {
+        const getRegional = async () => {
+            const cache = await AppCache.getData();
+            console.log("Pregame - Regional from cache:", cache?.regional);
+            setRegional(cache?.regional || '');
+        };
+        getRegional();
+    }, []);
 
     //robot dropdown functions
     const [isDropdownVisible, setDropdownVisible] = useState(false);
@@ -36,11 +49,9 @@ const Pregame = () => {
    
     // Team Number Dropdown functions
     const toggleTeamDropdown = async () => {
-        const formatted_regional = 'ph'; // Hardcoded to Hueneme
-       
         setDropdownVisible(!isDropdownVisible);
         setSearchQuery('');
-        await fetchRobots(formatted_regional);
+        await fetchRobots(regional);
     };
 
 
@@ -231,7 +242,7 @@ const Pregame = () => {
 
 
             <View style={styles.buttonContainer}>
-                <Pressable style={styles.button} onPress={() => nextButton(selectedTeam, selectedMatch, auto_starting_position, false, setScoutingReport, router)}>
+                <Pressable style={styles.button} onPress={() => nextButton(selectedTeam, selectedMatch, auto_starting_position, regional, false, setScoutingReport, router)}>
                     <Text style={styles.buttonText}>Next</Text>
                 </Pressable>
             </View>
@@ -245,15 +256,14 @@ async function nextButton(
     team_num: number | null,
     match_number: number | null,
     auto_starting_position: number | null,
+    regional: string,
     skipValidation: boolean = false,
     setScoutingReport: any,
     router: any
 ) {
-    const formatted_regional = "ph"; // Hardcoded to Hueneme
-
     console.log("Selected Team: " + team_num);
     console.log("Selected Match: " + match_number);
-    console.log("Selected Regional: " + formatted_regional);
+    console.log("Selected Regional: " + regional);
     console.log("Starting Position: " + auto_starting_position);
 
     if (!skipValidation && (team_num == null || match_number == null || auto_starting_position == null)) {
@@ -269,7 +279,7 @@ async function nextButton(
     // let teamMatch: TeamMatchPregame = {
     //     team_num: finalTeamNum,
     //     match_number: finalMatchNum,
-    //     regional: formatted_regional!,
+    //     regional: regional!,
     //     auto_starting_position: finalStartingPos
     // };
 
@@ -288,14 +298,14 @@ async function nextButton(
     setScoutingReport((prev: any) => ({
         ...prev,
         team_number: finalTeamNum,
-        regional_code: formatted_regional,
+        regional_code: regional,
         match_number: finalMatchNum,
         starting_position: startingPositionStr,
         report_type: 'match',  // This is a match scouting report
     }));
 
     // Always navigate to Auto page
-    router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${formatted_regional}&match=${finalMatchNum.toString()}`);
+    router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${regional}&match=${finalMatchNum.toString()}`);
 }
 
 

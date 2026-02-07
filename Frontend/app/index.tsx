@@ -18,9 +18,12 @@ const Login: React.FC = () => {
     // Auth form state
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
+    const [confirmPassword, setConfirmPassword] = useState<string>('');
     const [teamNumber, setTeamNumber] = useState<string>('');
     const [isSignUp, setIsSignUp] = useState<boolean>(false);
     const [authError, setAuthError] = useState<string | null>(null);
+
+    const [justSignedUp, setJustSignedUp] = useState<boolean>(false);
 
     const [text, setText] = useState<string>('');
     const [isDropdownVisible, setDropdownVisible] = useState<boolean>(false);
@@ -37,13 +40,15 @@ const Login: React.FC = () => {
     const secondOptions: string[] = ['Ventura', 'Aerospace'];
     const [regional, setRegional] = useState<string>('')
 
-    // Redirect if already logged in
+    // State for password mismatch tracking
+    const [passwordMismatch, setPasswordMismatch] = useState<boolean>(false);
+
     useEffect(() => {
-        if (session) {
+        if (session && !justSignedUp) {
             router.replace("/(login)/home");
         }
-    }, [session]);
-    
+    }, [session, justSignedUp]);
+
     const fetchRobots = async (regional: string): Promise<void> => {
         setLoading(true);
         setError(null);
@@ -59,11 +64,19 @@ const Login: React.FC = () => {
     };
 
     useEffect(() => {
-    // Only fetch if regional is not empty
-    if (regional) {
-        fetchRobots(regional);
-    }
-}, [regional]);
+        if (regional) {
+            fetchRobots(regional);
+        }
+    }, [regional]);
+
+    // useEffect for live password mismatch checking
+    useEffect(() => {
+        if (isSignUp && confirmPassword.length > 0) {
+            setPasswordMismatch(password !== confirmPassword);
+        } else {
+            setPasswordMismatch(false);
+        }
+    }, [password, confirmPassword, isSignUp]);
 
     const toggleDropdown = (): void => {
         setDropdownVisible(!isDropdownVisible);
@@ -85,17 +98,15 @@ const Login: React.FC = () => {
     };
 
     const handleSecondSelect = async (value: string): Promise<void> => {
-    setSelectedSecondValue(value);
-    if (value === "Aerospace") {
-        setRegional('2026caae')
-    }
-    else if (value === "Ventura") {
-        setRegional('2026caven')
-    }
-    // Remove this line - fetchRobots handles loading
-    // setLoading(true);
-    setSecondDropdownVisible(false);
-    setSelectedValue(null);
+        setSelectedSecondValue(value);
+        if (value === "Aerospace") {
+            setRegional('2026caae')
+        }
+        else if (value === "Ventura") {
+            setRegional('2026caven')
+        }
+        setSecondDropdownVisible(false);
+        setSelectedValue(null);
     };
 
     const [fontLoaded] = useFonts({
@@ -109,7 +120,7 @@ const Login: React.FC = () => {
     }
 
     const filteredRobots: RobotOption[] = robots
-        .filter(robot => 
+        .filter(robot =>
             robot.team_num.toString().includes(searchQuery.toLowerCase())
         )
         .map(robot => ({
@@ -122,6 +133,7 @@ const Login: React.FC = () => {
             <Image source={require('../assets/images/589_logo.png')} style={styles.logo} />
             <Text style={styles.title}>{isSignUp ? 'Sign Up' : 'Login'}</Text>
             <Text style={styles.subtitle}>Welcome to the 589 Scouting App!</Text>
+
             <Text style={styles.Smallsubtitle}>Email</Text>
             <TextInput
                 style={inputStyles.input}
@@ -131,6 +143,7 @@ const Login: React.FC = () => {
                 autoCapitalize="none"
                 keyboardType="email-address"
             />
+
             <Text style={styles.Smallsubtitle}>Password</Text>
             <TextInput
                 style={inputStyles.input}
@@ -139,8 +152,21 @@ const Login: React.FC = () => {
                 onChangeText={setPassword}
                 secureTextEntry
             />
+
             {isSignUp && (
                 <>
+                    <Text style={styles.Smallsubtitle}>Confirm Password</Text>
+                    <TextInput
+                        style={inputStyles.input}
+                        placeholder="Re-enter Password"
+                        value={confirmPassword}
+                        onChangeText={setConfirmPassword}
+                        secureTextEntry
+                    />
+                    {/* Live mismatch indicator */}
+                    {passwordMismatch && (
+                        <Text style={styles.mismatchText}>Passwords do not match</Text>
+                    )}
                     <Text style={styles.Smallsubtitle}>Team Number</Text>
                     <TextInput
                         style={inputStyles.input}
@@ -151,91 +177,118 @@ const Login: React.FC = () => {
                     />
                 </>
             )}
+
             {authError && <Text style={styles.errorText}>{authError}</Text>}
-            {/* Competition Dropdown */}
-            <Text style={styles.Smallsubtitle}>Competition</Text> 
-            <View style={{ position: 'relative' }}>
-                <TouchableOpacity style={styles.dropdownButton} onPress={toggleSecondDropdown}>
-                    <View style={styles.dropdownContent}>
-                        <Text style={styles.dropdownButtonText}>
-                            {selectedSecondValue || 'Select Competition'}
-                        </Text>
-                        <Text style={styles.dropdownArrow}>
-                            {isSecondDropdownVisible ? '∧' : '∨'}
-                        </Text>
+
+            {/* Competition Dropdown - only show during login */}
+            {!isSignUp && (
+                <>
+                    <Text style={styles.Smallsubtitle}>Competition</Text>
+                    <View style={{ position: 'relative' }}>
+                        <TouchableOpacity style={styles.dropdownButton} onPress={toggleSecondDropdown}>
+                            <View style={styles.dropdownContent}>
+                                <Text style={styles.dropdownButtonText}>
+                                    {selectedSecondValue || 'Select Competition'}
+                                </Text>
+                                <Text style={styles.dropdownArrow}>
+                                    {isSecondDropdownVisible ? '∧' : '∨'}
+                                </Text>
+                            </View>
+                        </TouchableOpacity>
+                        {isSecondDropdownVisible && (
+                            <View style={styles.dropdownContainer}>
+                                <TextInput
+                                    style={inputStyles.searchInput}
+                                    placeholder="Search..."
+                                    value={searchSecondQuery}
+                                    onChangeText={(text: string) => setSearchSecondQuery(text)}
+                                />
+                                <FlatList
+                                    data={secondOptions.filter(option =>
+                                        option.toLowerCase().includes(searchSecondQuery.toLowerCase())
+                                    )}
+                                    keyExtractor={(item: string, index: number) => index.toString()}
+                                    renderItem={({ item }: { item: string }) => (
+                                        <TouchableOpacity style={styles.option} onPress={async () => {
+                                            await handleSecondSelect(item)
+                                        }}>
+                                            <Text style={styles.optionText}>{item}</Text>
+                                        </TouchableOpacity>
+                                    )}
+                                    ListEmptyComponent={() => (
+                                        <Text style={styles.noResultsText}>No results found</Text>
+                                    )}
+                                />
+                            </View>
+                        )}
                     </View>
-                </TouchableOpacity>
-                {isSecondDropdownVisible && (
-                    <View style={styles.dropdownContainer}>
-                        <TextInput
-                            style={inputStyles.searchInput}
-                            placeholder="Search..."
-                            value={searchSecondQuery}
-                            onChangeText={(text: string) => setSearchSecondQuery(text)}
-                        />
-                        <FlatList
-                            data={secondOptions.filter(option => 
-                                option.toLowerCase().includes(searchSecondQuery.toLowerCase())
-                            )}
-                            keyExtractor={(item: string, index: number) => index.toString()}
-                            renderItem={({ item }: { item: string }) => (
-                                <TouchableOpacity style={styles.option} onPress={async () => {
-                                    await handleSecondSelect(item)
-                                }}>
-                                    <Text style={styles.optionText}>{item}</Text>
-                                </TouchableOpacity>
-                            )}
-                            ListEmptyComponent={() => (
-                                <Text style={styles.noResultsText}>No results found</Text>
-                            )}
-                        />
-                    </View>
-                )}
-            </View>
+                </>
+            )}
 
             <View style={styles.container2}></View>
 
             <Pressable
                 style={[
                     styles.buttonLogin,
-                    (!email || !password || (isSignUp && !teamNumber)) && styles.buttonLoginDisabled
+                    (!email || !password || (isSignUp && !teamNumber) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
                 ]}
                 onPress={async () => {
                     setAuthError(null);
 
-                    // Validate competition is selected
-                    if (!regional) {
+                    // Validate competition is selected (only for login)
+                    if (!isSignUp && !regional) {
                         setAuthError('Please select a competition first.');
                         return;
                     }
 
                     if (isSignUp) {
+                        // Check password match before signing up
+                        if (passwordMismatch) {
+                            setAuthError('Passwords do not match.');
+                            return;
+                        }
                         const { error } = await signUp(email, password, Number(teamNumber));
                         if (error) {
                             setAuthError(error.message);
                         } else {
-                            // Save regional to cache after successful sign up
-                            await AppCache.updateRegional(regional);
-                            Alert.alert('Success', 'Check your email to confirm your account! Check spam if you don\'t see it.');
+                            setJustSignedUp(true);
+
+                            Alert.alert(
+                                'Success',
+                                'Check your email to confirm your account! Check spam if you don\'t see it.'
+                            );
+
+                            setIsSignUp(false);
+
+                            setPassword('');
+                            setConfirmPassword('');
+                            setTeamNumber('');
                         }
                     } else {
+                        setJustSignedUp(false);
+
                         const { error } = await signIn(email, password);
                         if (error) {
                             setAuthError(error.message);
                         } else {
-                            // Save regional to cache after successful login
                             await AppCache.updateRegional(regional);
+                            // If successful, the session useEffect will redirect
                         }
-                        // If successful, the session useEffect will redirect
                     }
                 }}
-                disabled={!email || !password || (isSignUp && !teamNumber) || authLoading}
+                disabled={!email || !password || (isSignUp && !teamNumber) || (!isSignUp && !regional) || authLoading}
             >
-                <Text style={styles.buttonText}>{authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}</Text>
+                <Text style={styles.buttonText}>
+                    {authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}
+                </Text>
             </Pressable>
+
             <Pressable
                 style={styles.buttonLogin}
-                onPress={() => setIsSignUp(!isSignUp)}
+                onPress={() => {
+                    if (isSignUp) setJustSignedUp(false);
+                    setIsSignUp(!isSignUp);
+                }}
             >
                 <Text style={styles.buttonText}>{isSignUp ? 'Back to Login' : 'Create Account'}</Text>
             </Pressable>
@@ -273,7 +326,7 @@ const styles = StyleSheet.create({
     buttonLogin: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: '29%',
+        paddingHorizontal: '10%',
         borderRadius: 10,
         backgroundColor: 'rgba(0, 130, 190, 255)',
         borderWidth: 10,
@@ -361,6 +414,14 @@ const styles = StyleSheet.create({
         padding: 15,
         fontSize: 16,
         color: '#ff0000',
+    },
+    // Style for mismatch text
+    mismatchText: {
+        color: '#ff0000',
+        fontSize: 12,
+        marginTop: -8,
+        marginBottom: 8,
+        fontFamily: 'InterBold',
     },
 });
 

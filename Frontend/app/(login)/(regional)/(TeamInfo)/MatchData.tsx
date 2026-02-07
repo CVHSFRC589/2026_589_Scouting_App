@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   ScrollView,
@@ -8,10 +8,8 @@ import {
   TouchableOpacity,
   TextInput,
   FlatList,
-  Animated,
-  Dimensions,
-  Image,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { Stack, useRouter, useLocalSearchParams } from "expo-router";
 import { inputStyles } from "@/styles/common";
@@ -39,16 +37,20 @@ interface MatchReport {
   tele_climb_fail3: boolean;
   driver_rating: number;
   match_comments: string;
+  was_disabled?: boolean;
+  was_no_show?: boolean;
+  played_defense?: boolean;
+  had_malfunction?: boolean;
 }
 
-const matchData = () => {
+const MatchData = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
 
   const [fontLoaded] = useFonts({
-    Koulen: require("../../../../../assets/fonts/Koulen-Regular.ttf"),
-    InterBold: require("../../../../../assets/fonts/Inter_18pt-Bold.ttf"),
-    InterExtraBold: require("../../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
+    Koulen: require("../../../../assets/fonts/Koulen-Regular.ttf"),
+    InterBold: require("../../../../assets/fonts/Inter_18pt-Bold.ttf"),
+    InterExtraBold: require("../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
   });
 
   const [isDropdownVisible, setDropdownVisible] = useState(false);
@@ -167,8 +169,8 @@ const matchData = () => {
 
   const FuelBarChart = () => {
     const barWidth = 100;
-    const chartHeight = 350;
-    const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
+    const chartHeight = 225;
+    const chartPadding = { top: 10, right: 10, bottom: 15, left: 40 };
 
     const scored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
     const passed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
@@ -242,9 +244,8 @@ const matchData = () => {
     );
   };
 
-  const ClimbRow = ({ label, status }: { label: "L3" | "L2" | "L1"; status: "success" | "fail" | "none" }) => (
+  const ClimbRow = ({ status }: { status: "success" | "fail" | "none" }) => (
     <View style={styles.climbRow}>
-      <Text style={styles.climbLevelLabel}>{label}</Text>
       <Pressable
         disabled
         style={[
@@ -333,11 +334,11 @@ const matchData = () => {
             <Text style={styles.fuelTotalText}>Total Fuel: {totalFuelInteractions}</Text>
             <View style={styles.fuelStatLine}>
               <View style={[styles.fuelDot, { backgroundColor: "#FFA500" }]} />
-              <Text style={styles.fuelStatText}>Fuel Scored: {totalFuelScored}</Text>
+              <Text style={styles.fuelStatText}>Scored: {totalFuelScored}</Text>
             </View>
             <View style={styles.fuelStatLine}>
               <View style={[styles.fuelDot, { backgroundColor: "#FFD700" }]} />
-              <Text style={styles.fuelStatText}>Fuel Passed: {totalFuelPassed}</Text>
+              <Text style={styles.fuelStatText}>Passed: {totalFuelPassed}</Text>
             </View>
           </View>
         </View>
@@ -349,14 +350,14 @@ const matchData = () => {
             <Image source={require("@/assets/images/Climb.png")} style={styles.ladderImageSmall} />
           </View>
           <View style={styles.climbPanelRight}>
-            <ClimbRow label="L3" status={l3Status} />
-            <ClimbRow label="L2" status={l2Status} />
-            <ClimbRow label="L1" status={l1Status} />
+            <ClimbRow status={l3Status} />
+            <ClimbRow status={l2Status} />
+            <ClimbRow status={l1Status} />
           </View>
         </View>
 
         <View style={styles.l1AutoContainer}>
-          <Text style={styles.l1AutoLabel}>Auto</Text>
+          <Text style={styles.fuelStatText}>Auto</Text>
           <View style={styles.l1AutoButtonRow}>
             <Pressable
               disabled
@@ -364,7 +365,7 @@ const matchData = () => {
                 styles.l1AutoButton,
                 styles.climbSuccessButton,
                 l1AutoStatus === "success" && styles.climbChoiceSelected,
-                l1AutoStatus === "none" && { opacity: 0.5 },
+                l1AutoStatus === "none" && styles.climbNone
               ]}
             >
               <Text style={styles.climbChoiceText}>Success</Text>
@@ -384,6 +385,7 @@ const matchData = () => {
         </View>
 
         <Text style={styles.subtitle}>Starting Position</Text>
+        <View style={styles.line}></View>
         <View style={styles.buttonRow}>
           <Pressable
             disabled
@@ -417,7 +419,41 @@ const matchData = () => {
           </Pressable>
         </View>
 
+        <Text style={styles.subtitle}>Quick Tags</Text>
+        <View style={styles.line}></View>
+        <View style={styles.quickTagsContainer}>
+          <View style={styles.column}>
+            <View style={[
+              styles.quickTagBox,
+              currentMatch?.was_disabled && styles.quickTagBoxDarkBlue,
+            ]}>           
+              <Text style={styles.quickTagText}>Disabled</Text>
+            </View>
+            <View style={[
+              styles.quickTagBox,
+              currentMatch?.played_defense && styles.quickTagBoxDarkBlue,
+            ]}>           
+              <Text style={styles.quickTagText}>Defense</Text>
+            </View>
+          </View>
+          <View style={styles.column}>
+            <View style={[
+              styles.quickTagBox,
+              currentMatch?.was_no_show && styles.quickTagBoxDarkBlue,
+            ]}>           
+              <Text style={styles.quickTagText}>No Show</Text>
+            </View>
+            <View style={[
+              styles.quickTagBox,
+              currentMatch?.had_malfunction && styles.quickTagBoxDarkBlue,
+            ]}>           
+              <Text style={styles.quickTagText}>Malfunction</Text>
+            </View>
+          </View>
+        </View>
+
         <Text style={styles.subtitle}>Driver Rating</Text>
+        <View style={styles.line}></View>
         <View style={styles.ratingRow}>
           {ratings.map((rating) => (
             <Pressable
@@ -458,6 +494,7 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     paddingHorizontal: 25,
     paddingTop: 10,
+    paddingBottom: 50,
   },
   title: {
     fontFamily: "Koulen",
@@ -472,11 +509,11 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   miniSubtitle: {
-    fontFamily: "InterBold",
+    fontFamily: "Inter",
     fontSize: 20,
     color: "#000",
+    marginTop: -10,
     justifyContent: "center",
-    marginTop: 10,
   },
   dropdownButton: {
     height: 45,
@@ -546,7 +583,7 @@ const styles = StyleSheet.create({
   },
   fuelTotalText: {
     fontFamily: "InterBold",
-    fontSize: 22,
+    fontSize: 30,
     textAlign: "left",
     color: "#000000",
     marginBottom: 12,
@@ -554,20 +591,19 @@ const styles = StyleSheet.create({
   fuelStatLine: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 8,
+    marginVertical: 10,
   },
   fuelDot: {
-    width: 15,
-    height: 15,
-    borderRadius: 10,
+    width: 25,
+    height: 25,
+    borderRadius: 15,
     marginRight: 10,
   },
   fuelStatText: {
-    fontFamily: "InterBold",
-    fontSize: 18,
+    fontFamily: "Inter",
+    fontSize: 23,
     textAlign: "left",
     color: "#000000",
-    padding: 0,
     flexShrink: 1,
   },
   climbPanel: {
@@ -597,12 +633,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  climbLevelLabel: {
-    width: 28,
-    fontFamily: "InterBold",
-    fontSize: 16,
-    color: "#000",
-  },
   climbChoiceButton: {
     flex: 1,
     height: 40,
@@ -619,6 +649,9 @@ const styles = StyleSheet.create({
   climbChoiceSelected: {
     backgroundColor: "#041347",
   },
+  climbNone: {
+    backgroundColor: "#BDBDBD",
+  },
   climbChoiceText: {
     fontFamily: "InterBold",
     fontSize: 16,
@@ -628,15 +661,10 @@ const styles = StyleSheet.create({
     width: '100%',
     marginBottom: 16,
   },
-  l1AutoLabel: {
-    fontFamily: "InterBold",
-    fontSize: 18,
-    color: "#000",
-    marginBottom: 8,
-  },
   l1AutoButtonRow: {
     flexDirection: "row",
     gap: 10,
+    marginTop: 8,
   },
   l1AutoButton: {
     flex: 1,
@@ -711,7 +739,7 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: '#000',
     marginTop: 1,
-    marginBottom: "5%",
+    marginBottom: 15,
     borderRadius: 5,
   },
   commentBox: {
@@ -730,6 +758,33 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#000",
   },
+  column: {
+    width: "49%",
+    marginBottom: 5,
+    alignItems: "center",
+  },
+  quickTagsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+  },
+  quickTagBox: {
+    width: '100%',
+    height: 35,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#0071BC",
+    borderRadius: 10,
+    marginBottom: 5,
+  },
+  quickTagBoxDarkBlue: {
+    backgroundColor: "#041347",
+  },
+  quickTagText: {
+    fontFamily: "InterBold",
+    fontSize: 14,
+    color: "#F5FAFA",
+  },
 });
 
-export default matchData;
+export default MatchData;
