@@ -179,23 +179,23 @@ const Pregame = () => {
                     />
 
 
-                    <FlatList
-                        data={filteredRobots}
-                        keyExtractor={(item: RobotOption) => item.value}
-                        renderItem={({ item }: { item: RobotOption }) => (
-                            <TouchableOpacity
-                                style={styles.option}
-                                onPress={() => {
-                                    handleTeamSelect(Number(item.value))
-                                }}
-                            >
-                                <Text style={styles.optionText}>{item.label}</Text>
-                            </TouchableOpacity>
-                        )}
-                        ListEmptyComponent={() => (
+                    <ScrollView nestedScrollEnabled>
+                        {filteredRobots.length === 0 ? (
                             <Text style={styles.noResultsText}>No results found</Text>
+                        ) : (
+                            filteredRobots.map((item) => (
+                                <TouchableOpacity
+                                    key={item.value}
+                                    style={styles.option}
+                                    onPress={() => {
+                                        handleTeamSelect(Number(item.value))
+                                    }}
+                                >
+                                    <Text style={styles.optionText}>{item.label}</Text>
+                                </TouchableOpacity>
+                            ))
                         )}
-                    />
+                    </ScrollView>
                 </View>
             )}
            

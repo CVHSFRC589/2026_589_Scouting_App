@@ -210,7 +210,8 @@ const Home = () => {
                 </View> */}
                 {/* New 2nd Icon on top of bar2nd */}
                 <View style={styles.iconOverlay}>
-                  <View style={styles.backgroundCircleSilver}></View> {/* Background Circle */}
+                  <View style={styles.backgroundCircleSilver}></View>
+                  {/* Background Circle */}
                   <Image
                     source={require("../../assets/images/2nd.png")} // New icon
                     style={styles.iconImageOverlay}
@@ -239,7 +240,8 @@ const Home = () => {
                 </View> */}
                 {/* New 1st Icon on top of bar1st */}
                 <View style={styles.iconOverlay}>
-                  <View style={styles.backgroundCircleGold}></View> {/* Background Circle */}
+                  <View style={styles.backgroundCircleGold}></View>
+                  {/* Background Circle */}
                   <Image
                     source={require("../../assets/images/1st.png")} // New icon
                     style={styles.iconImageOverlay}
@@ -273,7 +275,8 @@ const Home = () => {
                 {/* </View> */}
                 {/* New 3rd Icon on top of bar3rd */}
                 <View style={styles.iconOverlay}>
-                  <View style={styles.backgroundCircleBronze}></View> {/* Background Circle */}
+                  <View style={styles.backgroundCircleBronze}></View>
+                  {/* Background Circle */}
                   <Image
                     source={require("../../assets/images/3rd.png")} // New icon
                     style={styles.iconImageOverlay}

@@ -493,7 +493,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   );
 })}
 
-// In TeamData component, find this Pressable (around line 280):
+{/* Pressable overlay for each bar */}
 {matchReports.map((match, index) => {
   const x = index * (barWidth + barSpacing);
 

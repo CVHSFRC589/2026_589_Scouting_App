@@ -1,5 +1,5 @@
 import { Link, router } from "expo-router";
-import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, FlatList, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
+import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
 import SuccessModal from '../components/SuccessModal';
 import { inputStyles } from "@/styles/common";
 import { useFonts } from 'expo-font';
@@ -225,22 +225,21 @@ const Login: React.FC = () => {
                                     </TouchableOpacity>
                                     {isSecondDropdownVisible && (
                                         <View style={styles.dropdownContainer}>
-                                            <FlatList
-                                                data={secondOptions.filter(option =>
+                                            {secondOptions.filter(option =>
+                                                option.toLowerCase().includes(searchSecondQuery.toLowerCase())
+                                            ).length === 0 ? (
+                                                <Text style={styles.noResultsText}>No results found</Text>
+                                            ) : (
+                                                secondOptions.filter(option =>
                                                     option.toLowerCase().includes(searchSecondQuery.toLowerCase())
-                                                )}
-                                                keyExtractor={(item: string, index: number) => index.toString()}
-                                                renderItem={({ item }: { item: string }) => (
-                                                    <TouchableOpacity style={styles.option} onPress={async () => {
+                                                ).map((item, index) => (
+                                                    <TouchableOpacity key={index} style={styles.option} onPress={async () => {
                                                         await handleSecondSelect(item)
                                                     }}>
                                                         <Text style={styles.optionText}>{item}</Text>
                                                     </TouchableOpacity>
-                                                )}
-                                                ListEmptyComponent={() => (
-                                                    <Text style={styles.noResultsText}>No results found</Text>
-                                                )}
-                                            />
+                                                ))
+                                            )}
                                         </View>
                                     )}
                                 </View>
