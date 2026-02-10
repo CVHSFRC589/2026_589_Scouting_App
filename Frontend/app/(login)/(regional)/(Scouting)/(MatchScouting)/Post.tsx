@@ -247,7 +247,8 @@ const Post = () => {
         title="Report Submitted!"
         details={[
           { label: 'Confirmation ID:', value: receipt ? `#${receipt.id}` : '' },
-          { label: 'Team:', value: receipt?.match_number },
+          { label: 'Team:', value: receipt?.team_number },
+          { label: 'Match:', value: receipt?.match_number },
           { label: 'Event:', value: receipt?.regional_code },
           { label: 'Submitted:', value: receipt?.submitted_at ? new Date(receipt.submitted_at).toLocaleTimeString() : '' },
         ]}
