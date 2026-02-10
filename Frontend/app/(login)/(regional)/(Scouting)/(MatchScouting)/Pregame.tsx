@@ -35,10 +35,10 @@ const Pregame = () => {
     const [selectedTeam, setSelectedTeam] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [filteredTeams, setFilteredTeams] = useState<RobotOption[] | null>(null);
+    const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
 
 
     //match dropdown functions
-    const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
    
     const [auto_starting_position, setAutoStartingPosition] = useState<number | null>(null);
     const { scoutingReport, setScoutingReport } = useScoutingReport();
@@ -75,9 +75,10 @@ const Pregame = () => {
     };
 
 
-    const handleMatchSelect = (value: number) => {
-        setSelectedMatch(value);
-    };
+        const handleMatchSelect = (match: number | null) => {
+            setSelectedMatch(match);
+            // rest of your logic
+        };
 
 
     const [loading, setLoading] = useState<boolean>(false);
@@ -189,8 +190,14 @@ const Pregame = () => {
             <TextInput
                 style={styles.dropdownButton}
                 placeholder="Match Number"
-                value={selectedMatch?.toString()}
-                onChangeText={(text: string) => handleMatchSelect(Number(text))}
+                value={selectedMatch?.toString() || ""}
+                onChangeText={(text: string) => {
+                    if (text === "") {
+                        handleMatchSelect(null); // or undefined, depending on your type
+                    } else {
+                        handleMatchSelect(Number(text));
+                    }
+                }}
                 keyboardType="numeric"
             />
 

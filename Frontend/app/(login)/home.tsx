@@ -183,7 +183,7 @@ const Home = () => {
         </View>
   
         <View style={styles.rankingContainer}>
-          <Text style={styles.subtitle}>Ranking</Text>
+          <Text style={styles.Rankingsubtitle}>Ranking</Text>
           <Pressable onPress={() => router.push("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
             <Image
               source={require("../../assets/images/Back.png")} 
@@ -760,6 +760,14 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     alignItems: "center",
     // padding: 10,
+  },
+  Rankingsubtitle: {    
+    fontFamily: "InterBold",
+    fontSize: 30,
+    textAlign: "left",
+    marginTop: 20,
+    marginBottom: 0,
+    color: "#0071BC",
   },
 });
 
