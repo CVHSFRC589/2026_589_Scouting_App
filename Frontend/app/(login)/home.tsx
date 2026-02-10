@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 2,
     backgroundColor: "#000",
-    marginTop: -10,
+    marginTop: -15,
     borderRadius: 5,
   },
   line2: {
@@ -748,6 +748,8 @@ const styles = StyleSheet.create({
   buttonImage2: {
     width: 45,
     height: 45,
+    marginTop: 7,
+    marginLeft: -5,
   },
   buttonImage3: {
     width: 30,
