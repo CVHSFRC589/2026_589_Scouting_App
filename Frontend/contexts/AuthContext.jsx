@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import * as Linking from 'expo-linking'
 
 const AuthContext = createContext(undefined)
 
@@ -46,6 +47,7 @@ export function AuthProvider({ children }) {
         data: {
           username: username,
           team_number: teamNumber,
+          emailRedirectTo: Linking.createURL('/auth/callback'),
         },
       },
     })
