@@ -78,13 +78,31 @@ const Post = () => {
   const { scoutingReport, setScoutingReport } = useScoutingReport();
 
 
-  const handleSubmit = async () => {
+const handleSubmit = async () => {
     if (isSubmitting) return;
+
+    // DEBUG: Let's see what we have
+    console.log('🔍 DEBUG - Full user object:', user);
+    console.log('🔍 DEBUG - user.user_metadata:', user?.user_metadata);
+    console.log('🔍 DEBUG - user.username:', user?.username);
+    console.log('🔍 DEBUG - user.email:', user?.email);
 
     setIsSubmitting(true);
     setSubmitError(null);
 
     try {
+      // Try multiple possible locations for username
+      const username = user?.user_metadata?.username 
+        || user?.username 
+        || user?.email?.split('@')[0] 
+        || '';
+
+      console.log('📝 Using username:', username);
+
+      if (!username) {
+        throw new Error('Could not determine username from user object');
+      }
+
       const finalReport = {
         ...scoutingReport,
         driver_rating: driverRating,
@@ -94,8 +112,10 @@ const Post = () => {
         had_malfunction: malfunction,
         match_comments: text,
         report_type: 'match' as const,
-        submitter_username: user?.user_metadata?.username ?? ''
+        submitter_username: username
       };
+
+      console.log('📤 Submitting report with username:', username);
 
       //submit to supabase
       const result = await submitMatchReport(finalReport);
@@ -112,9 +132,9 @@ const Post = () => {
       if(error.message?.includes('network'))
         userMessage = 'No internet connection. Please check your connection and try again.';
       else if(error.message?.includes('duplicate'))
-          userMessage = 'This report may have already been submitted. Check with a mentor.';
-      else if(error.message?.includes('required'))
-        userMessage = error.message;
+          userMessage = 'This report may have already been submitted. Check with your lead.';
+      else if(error.message?.includes('required') || error.message?.includes('username'))
+        userMessage = 'Username not found. Please log out and log back in.';
       else if(error.code == '401' || error.message?.includes('unauthorized'))
         userMessage = 'Authentication error. Please restart the app or contact a mentor.';
 
