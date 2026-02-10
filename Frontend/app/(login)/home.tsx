@@ -151,7 +151,7 @@ const Home = () => {
         <View style={styles.titleContainer}>
           <Text style={styles.title}>HOME</Text>
           <Image
-            source={require("../../assets/images/Dog House.png")}
+            source={require("../../assets/images/Home Button 4x.png")}
             style={styles.buttonImage2}
           />
         </View>
