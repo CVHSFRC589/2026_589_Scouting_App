@@ -30,7 +30,7 @@ export interface MatchScoutingReport
     driver_rating?: number;
     was_disabled?: boolean;
     was_no_show?: boolean;
-    played_Defense?: boolean;
+    played_defense?: boolean;
     had_malfunction?: boolean;
     match_comments?: string;
 }

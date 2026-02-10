@@ -59,22 +59,34 @@ const Home = () => {
     console.log("DATA FETCH: Starting data fetch useEffect");
     
     const getLeaderboardData = async () => {
-      try {
-
+    try {
         const cache = await AppCache.getData();
-        const regional = cache!.regional;
+
+        // Safe check - don't crash if cache is empty
+        if (!cache || !cache.regional) {
+            console.log("No regional data in cache yet, skipping leaderboard fetch");
+            return;
+        }
+
+        const regional = cache.regional;
         console.log("Attempting to fetch data...");
-        const API_URL = "https://589falkonroboticsscouting.com/tests"; // Replace with your actual API URL
-        
+        const API_URL = "https://589falkonroboticsscouting.com/tests";
+
+        // Add a timeout using AbortController (10 second timeout)
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
         const response = await fetch(`${API_URL}/robots/ranking/sorted/${regional}`, {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-          }),
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({}),
+            signal: controller.signal
         });
+
+        clearTimeout(timeoutId);
         
         // console.log("Response received:", response.status);
         
@@ -191,7 +203,7 @@ const Home = () => {
           </Pressable>
         </View>
   
-  {!isLoading ? (
+  {!isLoading && firstPlaceTeam && secondPlaceTeam && thirdPlaceTeam ? (
         <View style={styles.group}>
           <Pressable
             style={styles.bigButton}
