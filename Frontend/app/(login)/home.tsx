@@ -298,10 +298,13 @@ const Home = () => {
       :      
       (
         <View style={styles.container2}>
-        <Image
-          source={require("../../assets/images/ranking image.png")}
-          style={styles.rankingImageSize}
-          />
+          <Pressable
+            onPress={() => router.push("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
+            <Image
+              source={require("../../assets/images/ranking image.png")}
+              style={styles.rankingImageSize}
+              />
+            </Pressable>
         </View>
       )}
 
