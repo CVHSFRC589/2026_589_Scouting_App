@@ -363,7 +363,7 @@ const Home = () => {
               router.replace("/");
             }}>
           <Image
-            source={require("../../assets/images/Logout Rounded Left.png")}
+            source={require("../../assets/images/logout 4x.png")}
             style={styles.buttonImage3}
           />
           <Text style={styles.text2}> Logout</Text>
