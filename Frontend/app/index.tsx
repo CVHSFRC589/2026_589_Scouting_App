@@ -32,7 +32,6 @@ const Login: React.FC = () => {
     const [isDropdownVisible, setDropdownVisible] = useState<boolean>(false);
     const [selectedValue, setSelectedValue] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [robots, setRobots] = useState<Robot[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -51,26 +50,6 @@ const Login: React.FC = () => {
             router.replace("/(login)/home");
         }
     }, [session, justSignedUp]);
-
-    const fetchRobots = async (regional: string): Promise<void> => {
-        setLoading(true);
-        setError(null);
-        try {
-            const robotData = await robotApiService.getAllRobots(regional);
-            setRobots(robotData);
-        } catch (err) {
-            setError('Failed to fetch robot data');
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        if (regional) {
-            fetchRobots(regional);
-        }
-    }, [regional]);
 
     // useEffect for live password mismatch checking
     useEffect(() => {
@@ -122,14 +101,6 @@ const Login: React.FC = () => {
         return <View style={styles.container}><Text>Loading...</Text></View>;
     }
 
-    const filteredRobots: RobotOption[] = robots
-        .filter(robot =>
-            robot.team_num.toString().includes(searchQuery.toLowerCase())
-        )
-        .map(robot => ({
-            value: robot.team_num.toString(),
-            label: `Team ${robot.team_num}`
-        }));
     const handleOutsidePress = () => {
         Keyboard.dismiss();
         setText('');
