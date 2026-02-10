@@ -1,16 +1,10 @@
-import { Link, router, useGlobalSearchParams, useRouter } from "expo-router";
+import { useGlobalSearchParams, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
 import React, { useState, useRef } from "react";
-import { View, Text, Pressable, StyleSheet, Image, ScrollView, Animated } from "react-native";
-import { underDampedSpringCalculations } from "react-native-reanimated/lib/typescript/animation/springUtils";
-import { time } from "console";
-import { start } from "repl";
-import { robotApiService } from "@/data/processing";
-import { supabase } from '@/lib/supabase';
+import { View, Text, Pressable, StyleSheet, ScrollView, Animated } from "react-native";
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import { useAuth } from '@/contexts/AuthContext';
 import ProgressBar from '../../../../../components/ProgressBar'
-import { stringify } from "querystring";
 
 
 
