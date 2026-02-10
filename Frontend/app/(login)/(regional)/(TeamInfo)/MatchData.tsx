@@ -5,14 +5,10 @@ import {
   Text,
   Pressable,
   StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  FlatList,
   ActivityIndicator,
   Image,
 } from "react-native";
 import { Stack, useRouter, useLocalSearchParams } from "expo-router";
-import { inputStyles } from "@/styles/common";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
 import { supabase } from "@/lib/supabase";

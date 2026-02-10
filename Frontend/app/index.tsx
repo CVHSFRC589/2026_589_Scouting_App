@@ -1,17 +1,11 @@
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
 import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
 import SuccessModal from '../components/SuccessModal';
-import { inputStyles } from "@/styles/common";
 import { useFonts } from 'expo-font';
 import React, { useState, useEffect } from 'react';
-import { robotApiService } from "@/data/processing";
 import AppCache from "@/data/cache";
 import { useAuth } from "@/contexts/AuthContext";
 
-interface RobotOption {
-    value: string;
-    label: string;
-}
 
 const Login: React.FC = () => {
     const { session, signIn, signUp, loading: authLoading } = useAuth();
@@ -29,11 +23,7 @@ const Login: React.FC = () => {
     const [showSignUpSuccess, setShowSignUpSuccess] = useState(false);
 
     const [text, setText] = useState<string>('');
-    const [isDropdownVisible, setDropdownVisible] = useState<boolean>(false);
     const [selectedValue, setSelectedValue] = useState<string | null>(null);
-    const [searchQuery, setSearchQuery] = useState<string>('');
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
 
     const [isSecondDropdownVisible, setSecondDropdownVisible] = useState<boolean>(false);
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
@@ -59,20 +49,6 @@ const Login: React.FC = () => {
             setPasswordMismatch(false);
         }
     }, [password, confirmPassword, isSignUp]);
-
-    const toggleDropdown = (): void => {
-        setDropdownVisible(!isDropdownVisible);
-        setSearchQuery('');
-    };
-
-    const handleSelect = (value: string): void => {
-        setSelectedValue(value);
-        setDropdownVisible(false);
-    };
-
-    const handleSearch = (query: string): void => {
-        setSearchQuery(query);
-    };
 
     const toggleSecondDropdown = async (): Promise<void> => {
         setSecondDropdownVisible(!isSecondDropdownVisible);

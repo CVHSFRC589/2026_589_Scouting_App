@@ -1,18 +1,9 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { useRouter } from "expo-router";
-import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
 
 
 const Projection = () => {
-  const router = useRouter();
-
-  const [fontLoaded] = useFonts({
-    Koulen: require("../../assets/fonts/Koulen-Regular.ttf"),
-    InterBold: require("../../assets/fonts/Inter_18pt-Bold.ttf"),
-    InterExtraBold: require("../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
-  });
 
   /*
   1. Get next match (search for team's unplayed, return first)

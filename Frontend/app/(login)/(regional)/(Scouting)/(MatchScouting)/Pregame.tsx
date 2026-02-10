@@ -34,7 +34,6 @@ const Pregame = () => {
     const [isDropdownVisible, setDropdownVisible] = useState(false);
     const [selectedTeam, setSelectedTeam] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [robots, setRobots] = useState<Robot[]>([]);
     const [filteredTeams, setFilteredTeams] = useState<RobotOption[] | null>(null);
 
 
@@ -90,7 +89,6 @@ const Pregame = () => {
         setError(null);
         try {
             const robotData = await robotApiService.getAllRobots(regional);
-            setRobots(robotData);
         } catch (err) {
             setError('Failed to fetch robot data');
             console.error(err);
@@ -132,14 +130,6 @@ const Pregame = () => {
 
     const filteredRobots: RobotOption[] = [
         ...fakeTeams,
-        ...robots
-            .filter(robot =>
-                robot.team_num.toString().includes(searchQuery.toLowerCase())
-            )
-            .map(robot => ({
-                value: robot.team_num.toString(),
-                label: `Team ${robot.team_num}`
-            }))
     ];
 
 

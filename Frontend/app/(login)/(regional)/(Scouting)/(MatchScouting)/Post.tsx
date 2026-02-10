@@ -46,30 +46,6 @@ const Post = () => {
   const trackWidth = screenWidth * 0.8;
   const ratings = [1, 2, 3, 4, 5];
   const tickSpacing = trackWidth / (ratings.length - 1);
- 
-  const panResponder = PanResponder.create({
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderMove: (e, gestureState) => {
-          const totalDrag = gestureState.dx + pan._value;
-          const clampedX = Math.max(0, Math.min(totalDrag, trackWidth));
-          
-          // Find nearest rating based on finger position
-          const ratingIndex = Math.round(clampedX / tickSpacing);
-          const snappedX = ratingIndex * tickSpacing;
-          const rating = ratings[Math.min(ratingIndex, ratings.length - 1)];
-          
-          pan.setValue(snappedX);
-          setDriverRating(rating);
-        },
-      onPanResponderRelease: () => {
-          // Finalize position
-          const finalX = pan._value;
-          const ratingIndex = Math.round(finalX / tickSpacing);
-          const rating = ratings[Math.min(ratingIndex, ratings.length - 1)];
-          setDriverRating(rating);
-        },
-  });
-
 
   // Function to handle clicking on a specific rating
   const handleRatingPress = (rating: number) => {
@@ -191,7 +167,6 @@ const Post = () => {
                 styles.ratingButton,
                 driverRating === rating && styles.ratingButtonActive
               ]}
-              activeOpacity={0.7}
             >
               <Text style={[
                 styles.ratingButtonText,
@@ -215,14 +190,12 @@ const Post = () => {
             <Pressable
               onPress={() => set_disabled(!disabled)}
               style={[styles.quickTagBox, disabled && styles.pressed]}
-              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>Disabled</Text>
             </Pressable>
             <Pressable
               onPress={() => set_noshow(!noshow)}
               style={[styles.quickTagBox, noshow && styles.pressed]}
-              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>No Show</Text>
             </Pressable>
@@ -231,14 +204,12 @@ const Post = () => {
             <Pressable
               onPress={() => set_malfunction(!malfunction)}
               style={[styles.quickTagBox, malfunction && styles.pressed]}
-              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>Malfunction</Text>
             </Pressable>
             <Pressable
               onPress={() => set_defense(!defense)}
               style={[styles.quickTagBox, defense && styles.pressed]}
-              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>Defense</Text>
             </Pressable>
@@ -259,8 +230,7 @@ const Post = () => {
 
       <TouchableOpacity
         style={[
-          styles.buttonSubmit,
-          isSubmitting && styles.submitButtonDisabled
+          styles.buttonSubmit
         ]}
         onPress={handleSubmit}
         disabled={isSubmitting}

@@ -3,12 +3,10 @@ import { View, ScrollView, Image, Text, Pressable, StyleSheet, Dimensions } from
 
 import { useRouter } from "expo-router";
 import { useFonts } from "expo-font";
-import {PieChart} from "react-native-chart-kit";
 import AppCache from "@/data/cache";
 import { useAuth } from "@/contexts/AuthContext";
 
 const API_URL = "ec2-18-220-35-32.us-east-2.compute.amazonaws.com";
-//const API_URL = "localhost:8000"
 
 const teamPhotoYear = 2025;
 
@@ -24,16 +22,7 @@ const Home = () => {
   const [thirdTeamImage, setThirdTeamImage] = useState(null);
   const [thirdPlaceTeam, setThirdPlaceTeam] = useState<string | null>(null);
 
-  const [dataLoaded, setDataLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-
-  const screenWidth = Dimensions.get('window').width;  // Defined here
-
-  const [fontLoaded] = useFonts({
-    Koulen: require("../../assets/fonts/Koulen-Regular.ttf"),
-    InterBold: require("../../assets/fonts/Inter_18pt-Bold.ttf"),
-    InterExtraBold: require("../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
-  });
 
   // const winfo = [
   //   {

@@ -1,15 +1,13 @@
-import { Link, router, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import BackButton from '../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Linking, Platform, TouchableOpacity, Modal, SafeAreaView, KeyboardAvoidingView } from "react-native";
 import { useFonts } from "expo-font";
 import { inputStyles } from "@/styles/common";
-import { robotApiService } from "@/data/processing";
 import AppCache from "@/data/cache";
 import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 // Update the path below to the correct location of _ScoutingReportContext
 import { useScoutingReport } from '../../../_ScoutingReportContext';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import SuccessModal from '../../../../components/SuccessModal';
 import ErrorModal from '../../../../components/ErrorModal';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,8 +20,8 @@ const PitScouting = () => {
 
     const [facing, setFacing] = useState<CameraType>('back');
     const [permission, requestPermission] = useCameraPermissions();
-    const cameraRef = useRef(null);
-    const [photo, setPhoto] = useState(null);
+    const cameraRef = useRef<CameraView>(null);
+    const [photo, setPhoto] = useState<string | null>(null);
     const [isCameraVisible, setIsCameraVisible] = useState(false);
 
     const router = useRouter();
@@ -36,7 +34,7 @@ const PitScouting = () => {
 
 
     //form data
-    const [team, setTeam] = useState(0)
+    const [team, setTeam] = useState<string>('')
     const [regional, setRegional] = useState<string>("")
     const [vision, setVision] = useState<string>("")
     const [driveTrain, setDriveTrain] = useState<string>("")
@@ -356,7 +354,7 @@ if(!fontLoaded){
                     style={styles.buttonSubmit}
                     onPress={async () => {
                         // Validate required fields
-                        if (!team || team === 0) {
+                        if (!team || team === '') {
                             setErrorMessage('Please enter a team number before submitting.');
                             setShowError(true);
                             return;
