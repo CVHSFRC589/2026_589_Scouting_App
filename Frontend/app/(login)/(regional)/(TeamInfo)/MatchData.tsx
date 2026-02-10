@@ -368,7 +368,7 @@ const MatchData = () => {
                 styles.l1AutoButton,
                 styles.climbFailButton,
                 l1AutoStatus === "fail" && styles.climbChoiceSelected,
-                l1AutoStatus === "none" && { opacity: 0.5 },
+                l1AutoStatus === "none" && styles.climbNone,
               ]}
             >
               <Text style={styles.climbChoiceText}>Fail</Text>
@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
   },
   fuelTotalText: {
     fontFamily: "InterBold",
-    fontSize: 30,
+    fontSize: 22,
     textAlign: "left",
     color: "#000000",
     marginBottom: 12,
@@ -830,7 +830,7 @@ const styles = StyleSheet.create({
   },
   commentText: {
     fontFamily: "Inter",
-    fontSize: 14,
+    fontSize: 18,
     color: "#000",
   },
   column: {
