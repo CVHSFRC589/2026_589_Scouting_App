@@ -138,7 +138,7 @@ const Post = () => {
       else if(error.message?.includes('duplicate'))
           userMessage = 'This report may have already been submitted. Check with a mentor.';
       else if(error.message?.includes('required'))
-        userMessage = error.messsage;
+        userMessage = error.message;
       else if(error.code == '401' || error.message?.includes('unauthorized'))
         userMessage = 'Authentication error. Please restart the app or contact a mentor.';
 

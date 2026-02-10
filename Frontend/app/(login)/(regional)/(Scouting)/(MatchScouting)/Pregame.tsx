@@ -169,35 +169,31 @@ const Pregame = () => {
             </TouchableOpacity>
 
 
-            {isDropdownVisible &&(
-                <View style={styles.dropdownContainer}>
-                    <TextInput
-                        style={styles.dropdownSearch}
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChangeText={handleTeamSearch}
-                    />
-
-
-                    <ScrollView nestedScrollEnabled>
-                        {filteredRobots.length === 0 ? (
-                            <Text style={styles.noResultsText}>No results found</Text>
-                        ) : (
-                            filteredRobots.map((item) => (
-                                <TouchableOpacity
-                                    key={item.value}
-                                    style={styles.option}
-                                    onPress={() => {
-                                        handleTeamSelect(Number(item.value))
-                                    }}
-                                >
-                                    <Text style={styles.optionText}>{item.label}</Text>
-                                </TouchableOpacity>
-                            ))
-                        )}
-                    </ScrollView>
-                </View>
-            )}
+            {isDropdownVisible && (
+            <View style={styles.dropdownContainer}>
+                <TextInput
+                    style={styles.dropdownSearch}
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChangeText={handleTeamSearch}
+                />
+                <ScrollView nestedScrollEnabled={true}>
+                    {filteredRobots.length > 0 ? (
+                        filteredRobots.map((item) => (
+                            <TouchableOpacity
+                                key={item.value}
+                                style={styles.option}
+                                onPress={() => handleTeamSelect(Number(item.value))}
+                            >
+                                <Text style={styles.optionText}>{item.label}</Text>
+                            </TouchableOpacity>
+                        ))
+                    ) : (
+                        <Text style={styles.noResultsText}>No results found</Text>
+                    )}
+                </ScrollView>
+            </View>
+        )}
            
             <Text style={styles.Smallsubtitle}>Match</Text>
             <TextInput
