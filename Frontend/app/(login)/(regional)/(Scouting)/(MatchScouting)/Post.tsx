@@ -46,30 +46,6 @@ const Post = () => {
   const trackWidth = screenWidth * 0.8;
   const ratings = [1, 2, 3, 4, 5];
   const tickSpacing = trackWidth / (ratings.length - 1);
- 
-  const panResponder = PanResponder.create({
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderMove: (e, gestureState) => {
-          const totalDrag = gestureState.dx + pan._value;
-          const clampedX = Math.max(0, Math.min(totalDrag, trackWidth));
-          
-          // Find nearest rating based on finger position
-          const ratingIndex = Math.round(clampedX / tickSpacing);
-          const snappedX = ratingIndex * tickSpacing;
-          const rating = ratings[Math.min(ratingIndex, ratings.length - 1)];
-          
-          pan.setValue(snappedX);
-          setDriverRating(rating);
-        },
-      onPanResponderRelease: () => {
-          // Finalize position
-          const finalX = pan._value;
-          const ratingIndex = Math.round(finalX / tickSpacing);
-          const rating = ratings[Math.min(ratingIndex, ratings.length - 1)];
-          setDriverRating(rating);
-        },
-  });
-
 
   // Function to handle clicking on a specific rating
   const handleRatingPress = (rating: number) => {
@@ -102,13 +78,31 @@ const Post = () => {
   const { scoutingReport, setScoutingReport } = useScoutingReport();
 
 
-  const handleSubmit = async () => {
+const handleSubmit = async () => {
     if (isSubmitting) return;
+
+    // DEBUG: Let's see what we have
+    console.log('🔍 DEBUG - Full user object:', user);
+    console.log('🔍 DEBUG - user.user_metadata:', user?.user_metadata);
+    console.log('🔍 DEBUG - user.username:', user?.username);
+    console.log('🔍 DEBUG - user.email:', user?.email);
 
     setIsSubmitting(true);
     setSubmitError(null);
 
     try {
+      // Try multiple possible locations for username
+      const username = user?.user_metadata?.username 
+        || user?.username 
+        || user?.email?.split('@')[0] 
+        || '';
+
+      console.log('📝 Using username:', username);
+
+      if (!username) {
+        throw new Error('Could not determine username from user object');
+      }
+
       const finalReport = {
         ...scoutingReport,
         driver_rating: driverRating,
@@ -118,8 +112,10 @@ const Post = () => {
         had_malfunction: malfunction,
         match_comments: text,
         report_type: 'match' as const,
-        submitter_username: user?.user_metadata?.username ?? ''
+        submitter_username: username
       };
+
+      console.log('📤 Submitting report with username:', username);
 
       //submit to supabase
       const result = await submitMatchReport(finalReport);
@@ -136,9 +132,9 @@ const Post = () => {
       if(error.message?.includes('network'))
         userMessage = 'No internet connection. Please check your connection and try again.';
       else if(error.message?.includes('duplicate'))
-          userMessage = 'This report may have already been submitted. Check with a mentor.';
-      else if(error.message?.includes('required'))
-        userMessage = error.messsage;
+          userMessage = 'This report may have already been submitted. Check with your lead.';
+      else if(error.message?.includes('required') || error.message?.includes('username'))
+        userMessage = 'Username not found. Please log out and log back in.';
       else if(error.code == '401' || error.message?.includes('unauthorized'))
         userMessage = 'Authentication error. Please restart the app or contact a mentor.';
 
@@ -191,7 +187,6 @@ const Post = () => {
                 styles.ratingButton,
                 driverRating === rating && styles.ratingButtonActive
               ]}
-              activeOpacity={0.7}
             >
               <Text style={[
                 styles.ratingButtonText,
@@ -215,14 +210,12 @@ const Post = () => {
             <Pressable
               onPress={() => set_disabled(!disabled)}
               style={[styles.quickTagBox, disabled && styles.pressed]}
-              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>Disabled</Text>
             </Pressable>
             <Pressable
               onPress={() => set_noshow(!noshow)}
               style={[styles.quickTagBox, noshow && styles.pressed]}
-              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>No Show</Text>
             </Pressable>
@@ -231,14 +224,12 @@ const Post = () => {
             <Pressable
               onPress={() => set_malfunction(!malfunction)}
               style={[styles.quickTagBox, malfunction && styles.pressed]}
-              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>Malfunction</Text>
             </Pressable>
             <Pressable
               onPress={() => set_defense(!defense)}
               style={[styles.quickTagBox, defense && styles.pressed]}
-              activeOpacity={0.7}
             >
               <Text style={styles.quickTagText}>Defense</Text>
             </Pressable>
@@ -259,8 +250,7 @@ const Post = () => {
 
       <TouchableOpacity
         style={[
-          styles.buttonSubmit,
-          isSubmitting && styles.submitButtonDisabled
+          styles.buttonSubmit
         ]}
         onPress={handleSubmit}
         disabled={isSubmitting}
@@ -277,7 +267,8 @@ const Post = () => {
         title="Report Submitted!"
         details={[
           { label: 'Confirmation ID:', value: receipt ? `#${receipt.id}` : '' },
-          { label: 'Team:', value: receipt?.match_number },
+          { label: 'Team:', value: receipt?.team_number },
+          { label: 'Match:', value: receipt?.match_number },
           { label: 'Event:', value: receipt?.regional_code },
           { label: 'Submitted:', value: receipt?.submitted_at ? new Date(receipt.submitted_at).toLocaleTimeString() : '' },
         ]}

@@ -1,6 +1,5 @@
-import { Link, router, useLocalSearchParams } from "expo-router";
-import { Pressable, Button, Image, Text, View, StyleSheet } from "react-native";
-import { useFonts } from 'expo-font';
+import { router } from "expo-router";
+import { Pressable, Image, StyleSheet } from "react-native";
 import React from "react";
 
 type backButtonProps = {
@@ -9,7 +8,6 @@ type backButtonProps = {
   };
   
 const BackButton = (props: backButtonProps) => {
-let imageUrl: string;
 
 return (
     <Pressable 
@@ -24,8 +22,6 @@ return (
 const styles = StyleSheet.create({
 backButton: {
     borderRadius: 4,
-    //backgroundColor: 'rgba(0, 130, 190, 255)', //removing background color so we can use an image. 
-    //borderWidth: 1,                            //removing border for same reason as above
     borderColor: 'white',
     width: 20,
     height: 20,

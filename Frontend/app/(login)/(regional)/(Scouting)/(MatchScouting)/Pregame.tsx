@@ -34,12 +34,11 @@ const Pregame = () => {
     const [isDropdownVisible, setDropdownVisible] = useState(false);
     const [selectedTeam, setSelectedTeam] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [robots, setRobots] = useState<Robot[]>([]);
     const [filteredTeams, setFilteredTeams] = useState<RobotOption[] | null>(null);
+    const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
 
 
     //match dropdown functions
-    const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
    
     const [auto_starting_position, setAutoStartingPosition] = useState<number | null>(null);
     const { scoutingReport, setScoutingReport } = useScoutingReport();
@@ -76,9 +75,10 @@ const Pregame = () => {
     };
 
 
-    const handleMatchSelect = (value: number) => {
-        setSelectedMatch(value);
-    };
+        const handleMatchSelect = (match: number | null) => {
+            setSelectedMatch(match);
+            // rest of your logic
+        };
 
 
     const [loading, setLoading] = useState<boolean>(false);
@@ -90,7 +90,6 @@ const Pregame = () => {
         setError(null);
         try {
             const robotData = await robotApiService.getAllRobots(regional);
-            setRobots(robotData);
         } catch (err) {
             setError('Failed to fetch robot data');
             console.error(err);
@@ -132,14 +131,6 @@ const Pregame = () => {
 
     const filteredRobots: RobotOption[] = [
         ...fakeTeams,
-        ...robots
-            .filter(robot =>
-                robot.team_num.toString().includes(searchQuery.toLowerCase())
-            )
-            .map(robot => ({
-                value: robot.team_num.toString(),
-                label: `Team ${robot.team_num}`
-            }))
     ];
 
 
@@ -169,42 +160,44 @@ const Pregame = () => {
             </TouchableOpacity>
 
 
-            {isDropdownVisible &&(
-                <View style={styles.dropdownContainer}>
-                    <TextInput
-                        style={styles.dropdownSearch}
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChangeText={handleTeamSearch}
-                    />
-
-
-                    <ScrollView nestedScrollEnabled>
-                        {filteredRobots.length === 0 ? (
-                            <Text style={styles.noResultsText}>No results found</Text>
-                        ) : (
-                            filteredRobots.map((item) => (
-                                <TouchableOpacity
-                                    key={item.value}
-                                    style={styles.option}
-                                    onPress={() => {
-                                        handleTeamSelect(Number(item.value))
-                                    }}
-                                >
-                                    <Text style={styles.optionText}>{item.label}</Text>
-                                </TouchableOpacity>
-                            ))
-                        )}
-                    </ScrollView>
-                </View>
-            )}
+            {isDropdownVisible && (
+            <View style={styles.dropdownContainer}>
+                <TextInput
+                    style={styles.dropdownSearch}
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChangeText={handleTeamSearch}
+                />
+                <ScrollView nestedScrollEnabled={true}>
+                    {filteredRobots.length > 0 ? (
+                        filteredRobots.map((item) => (
+                            <TouchableOpacity
+                                key={item.value}
+                                style={styles.option}
+                                onPress={() => handleTeamSelect(Number(item.value))}
+                            >
+                                <Text style={styles.optionText}>{item.label}</Text>
+                            </TouchableOpacity>
+                        ))
+                    ) : (
+                        <Text style={styles.noResultsText}>No results found</Text>
+                    )}
+                </ScrollView>
+            </View>
+        )}
            
             <Text style={styles.Smallsubtitle}>Match</Text>
             <TextInput
                 style={styles.dropdownButton}
                 placeholder="Match Number"
-                value={selectedMatch?.toString()}
-                onChangeText={(text: string) => handleMatchSelect(Number(text))}
+                value={selectedMatch?.toString() || ""}
+                onChangeText={(text: string) => {
+                    if (text === "") {
+                        handleMatchSelect(null); // or undefined, depending on your type
+                    } else {
+                        handleMatchSelect(Number(text));
+                    }
+                }}
                 keyboardType="numeric"
             />
 

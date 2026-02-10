@@ -1,16 +1,10 @@
-import { Link, router, useGlobalSearchParams, useRouter } from "expo-router";
+import { useGlobalSearchParams, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
 import React, { useState, useRef } from "react";
-import { View, Text, Pressable, StyleSheet, Image, ScrollView, Animated } from "react-native";
-import { underDampedSpringCalculations } from "react-native-reanimated/lib/typescript/animation/springUtils";
-import { time } from "console";
-import { start } from "repl";
-import { robotApiService } from "@/data/processing";
-import { supabase } from '@/lib/supabase';
+import { View, Text, Pressable, StyleSheet, ScrollView, Animated } from "react-native";
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import { useAuth } from '@/contexts/AuthContext';
 import ProgressBar from '../../../../../components/ProgressBar'
-import { stringify } from "querystring";
 
 
 
@@ -65,70 +59,7 @@ const Auto = () => {
     };
 
 
-
-
-    // arrays of fuel and climb used to format the api request
-    const [fuel, setFuel] = useState<Fuel[]>([])
-    const [climb, setClimb] = useState<Climb[]>([])
    
-    const addClimb = (timedelta: string, where_scored: string) => {
-        const climb_data: Fuel = {
-            team_number: Number(team),
-            match_number: Number(match),
-            regional_code: regional_code,
-            where_scored: where_scored,
-            made: true,
-            timestamp: timedelta
-        }
-
-
-        const new_climb = [...climb, climb_data]
-        setClimb(new_climb)
-    }
-
-
-    const addFuel = (timedelta: string, level: number) => {
-        const fuel_data: Climb = {
-            team_number: Number(team),
-            match_number: Number(match),
-            regional_code: regional_code,
-            level: level,
-            made: true,
-            timestamp: timedelta
-        }
-
-
-        const new_fuels = [...fuel, fuel_data]
-        setFuel(new_fuels)
-    }
-
-
-
-
-    //note: popping functions remove the last climb added to the array. So we are
-    //counting on the scouter to not make long-lasting mistakes (basically just decrease
-    //immediately in case of a misclick)
-    const popClimb = () => {
-        const new_climb = [...climb];
-
-
-        new_climb.pop();
-
-
-        setClimb(new_climb);
-    }
-
-
-    const popFuel = (timedelta: string, level: number) => {
-        const new_fuel = [...fuel];
-
-
-        new_fuel.pop();
-
-
-        setFuel(new_fuel);
-    }
-
 
     const eventStartTime = new Date(Date.now());
 
@@ -192,7 +123,6 @@ const Auto = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelScoredMinus1, counts.FuelScored === 0);
-                                    popFuel;
                                     incrementCount('FuelScored', -1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -216,7 +146,6 @@ const Auto = () => {
                                 onPress={() => {
                                     animateButtonPress(fuelScoredPlus1, false);
                                     let now = new Date(Date.now())
-                                    addFuel(createTimeDelta(eventStartTime, now), 1)
                                     incrementCount('FuelScored', 1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -245,7 +174,6 @@ const Auto = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelScoredMinus5, counts.FuelScored === 0);
-                                    popFuel;
                                     incrementCount('FuelScored', -5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -269,7 +197,6 @@ const Auto = () => {
                                 onPress={() => {
                                     animateButtonPress(fuelScoredPlus5, false);
                                     let now = new Date(Date.now())
-                                    addFuel(createTimeDelta(eventStartTime, now), 2)
                                     incrementCount('FuelScored', 5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -301,7 +228,6 @@ const Auto = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelPassedMinus1, counts.FuelPassed === 0);
-                                    popFuel;
                                     incrementCount('FuelPassed', -1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -325,7 +251,6 @@ const Auto = () => {
                                 onPress={() => {
                                     animateButtonPress(fuelPassedPlus1, false);
                                     let now = new Date(Date.now())
-                                    addFuel(createTimeDelta(eventStartTime, now), 3)
                                     incrementCount('FuelPassed', 1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -354,7 +279,6 @@ const Auto = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelPassedMinus5, counts.FuelPassed === 0);
-                                    popFuel;
                                     incrementCount('FuelPassed', -5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -378,7 +302,6 @@ const Auto = () => {
                                 onPress={() => {
                                     animateButtonPress(fuelPassedPlus5, false);
                                     let now = new Date(Date.now())
-                                    addFuel(createTimeDelta(eventStartTime, now), 4)
                                     incrementCount('FuelPassed', 5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}

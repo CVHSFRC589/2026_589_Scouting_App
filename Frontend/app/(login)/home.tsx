@@ -3,12 +3,10 @@ import { View, ScrollView, Image, Text, Pressable, StyleSheet, Dimensions } from
 
 import { useRouter } from "expo-router";
 import { useFonts } from "expo-font";
-import {PieChart} from "react-native-chart-kit";
 import AppCache from "@/data/cache";
 import { useAuth } from "@/contexts/AuthContext";
 
 const API_URL = "ec2-18-220-35-32.us-east-2.compute.amazonaws.com";
-//const API_URL = "localhost:8000"
 
 const teamPhotoYear = 2025;
 
@@ -24,16 +22,7 @@ const Home = () => {
   const [thirdTeamImage, setThirdTeamImage] = useState(null);
   const [thirdPlaceTeam, setThirdPlaceTeam] = useState<string | null>(null);
 
-  const [dataLoaded, setDataLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-
-  const screenWidth = Dimensions.get('window').width;  // Defined here
-
-  const [fontLoaded] = useFonts({
-    Koulen: require("../../assets/fonts/Koulen-Regular.ttf"),
-    InterBold: require("../../assets/fonts/Inter_18pt-Bold.ttf"),
-    InterExtraBold: require("../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
-  });
 
   // const winfo = [
   //   {
@@ -59,22 +48,34 @@ const Home = () => {
     console.log("DATA FETCH: Starting data fetch useEffect");
     
     const getLeaderboardData = async () => {
-      try {
-
+    try {
         const cache = await AppCache.getData();
-        const regional = cache!.regional;
+
+        // Safe check - don't crash if cache is empty
+        if (!cache || !cache.regional) {
+            console.log("No regional data in cache yet, skipping leaderboard fetch");
+            return;
+        }
+
+        const regional = cache.regional;
         console.log("Attempting to fetch data...");
-        const API_URL = "https://589falkonroboticsscouting.com/tests"; // Replace with your actual API URL
-        
+        const API_URL = "https://589falkonroboticsscouting.com/tests";
+
+        // Add a timeout using AbortController (10 second timeout)
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
         const response = await fetch(`${API_URL}/robots/ranking/sorted/${regional}`, {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-          }),
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({}),
+            signal: controller.signal
         });
+
+        clearTimeout(timeoutId);
         
         // console.log("Response received:", response.status);
         
@@ -151,7 +152,7 @@ const Home = () => {
         <View style={styles.titleContainer}>
           <Text style={styles.title}>HOME</Text>
           <Image
-            source={require("../../assets/images/Dog House.png")}
+            source={require("../../assets/images/Home Button 4x.png")}
             style={styles.buttonImage2}
           />
         </View>
@@ -182,7 +183,7 @@ const Home = () => {
         </View>
   
         <View style={styles.rankingContainer}>
-          <Text style={styles.subtitle}>Ranking</Text>
+          <Text style={styles.Rankingsubtitle}>Ranking</Text>
           <Pressable onPress={() => router.push("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
             <Image
               source={require("../../assets/images/Back.png")} 
@@ -191,7 +192,7 @@ const Home = () => {
           </Pressable>
         </View>
   
-  {!isLoading ? (
+  {!isLoading && firstPlaceTeam && secondPlaceTeam && thirdPlaceTeam ? (
         <View style={styles.group}>
           <Pressable
             style={styles.bigButton}
@@ -511,7 +512,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 2,
     backgroundColor: "#000",
-    marginTop: -10,
+    marginTop: -15,
     borderRadius: 5,
   },
   line2: {
@@ -739,6 +740,8 @@ const styles = StyleSheet.create({
   buttonImage2: {
     width: 45,
     height: 45,
+    marginTop: 7,
+    marginLeft: -5,
   },
   buttonImage3: {
     width: 30,
@@ -760,6 +763,14 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
     alignItems: "center",
     // padding: 10,
+  },
+  Rankingsubtitle: {    
+    fontFamily: "InterBold",
+    fontSize: 30,
+    textAlign: "left",
+    marginTop: 20,
+    marginBottom: 0,
+    color: "#0071BC",
   },
 });
 

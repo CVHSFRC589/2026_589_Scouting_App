@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import BackButton from '../../../backButton';
 import React, { useState, useEffect } from "react";
 import { View, Text, ScrollView, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator } from "react-native";
@@ -32,7 +31,6 @@ interface Team {
 }
 
 const Leaderboard = () => { 
-  const { width, height } = Dimensions.get('window');
   const [showLeaderboard, setShowLeaderboard] = useState<boolean>(true);
   const [showFields, setShowFields] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -47,13 +45,12 @@ const Leaderboard = () => {
   
   const [items] = useState<Array<{ label: string; value: keyof Team }>>([
   { label: "Team Number", value: "team_number" },
-  { label: "Total Fuel Scored", value: "avg_total_fuel_scored" },
-  { label: "Total Fuel Passed", value: "avg_total_fuel_passed" },
-  { label: "Auto L1 Accuracy", value: "auto_l1_accuracy" },
-  { label: "Tele L1 Accuracy", value: "tele_l1_accuracy" },
-  { label: "Tele L2 Accuracy", value: "tele_l2_accuracy" },
-  { label: "Tele L3 Accuracy", value: "tele_l3_accuracy" },
-]);
+  { label: "Avg Auto Fuel", value: "avg_auto_fuel" },
+  { label: "Avg Tele Fuel", value: "avg_tele_fuel" },
+  { label: "Avg Driver Rating", value: "avg_driver_rating" },
+  { label: "Climb Success Rate", value: "climb_success_rate" },
+  { label: "Matches Scouted", value: "matches_scouted" },
+  ]);
 
   // Load regional code from cache
   useEffect(() => {
