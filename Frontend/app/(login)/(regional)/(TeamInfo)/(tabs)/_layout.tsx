@@ -11,7 +11,7 @@ export default function TabLayout() {
           title: 'Robot',
           tabBarIcon: ({ color, focused }) => (
             <Image
-              source={require("../../../../../assets/images/Bot.png")} // replace with your own image path
+              source={require("../../../../../assets/images/robot icon 4x.png")} // replace with your own image path
               style={{
                 width: 28,
                 height: 28,
@@ -28,7 +28,7 @@ export default function TabLayout() {
           title: 'Team',
           tabBarIcon: ({ color, focused }) => (
             <Image
-              source={require("../../../../../assets/images/Xbox Controller.png")} // replace with your own image path
+              source={require("../../../../../assets/images/team icon 4x.png")} // replace with your own image path
               style={{
                 width: 28,
                 height: 28,

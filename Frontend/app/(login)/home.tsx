@@ -186,7 +186,7 @@ const Home = () => {
           <Text style={styles.Rankingsubtitle}>Ranking</Text>
           <Pressable onPress={() => router.push("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
             <Image
-              source={require("../../assets/images/Back.png")} 
+              source={require("../../assets/images/back 4x.png")} 
               style={styles.rankingImage}
             />
           </Pressable>

@@ -165,7 +165,7 @@ const robotData = () => {
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
-            source={require("../../../../../assets/images/fuel-capacity.png")}
+            source={require("../../../../../assets/images/fuel capacity 4x.png")}
             style={styles.StairsContainer}
           />
         </View>
@@ -177,7 +177,7 @@ const robotData = () => {
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
-            source={require("../../../../../assets/images/enter-2.png")}
+            source={require("../../../../../assets/images/intake 4x.png")}
             style={styles.VisionaryContainer}
           />
         </View>
@@ -189,7 +189,7 @@ const robotData = () => {
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
-            source={require("../../../../../assets/images/stairs.png")}
+            source={require("../../../../../assets/images/climb icon 4x.png")}
             style={styles.VisionaryContainer}
           />
         </View>
@@ -201,7 +201,7 @@ const robotData = () => {
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
-            source={require("../../../../../assets/images/wheel.png")}
+            source={require("../../../../../assets/images/drive 4x.png")}
             style={styles.DriveTrainContainer}
           />
         </View>
@@ -213,7 +213,7 @@ const robotData = () => {
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
-            source={require("../../../../../assets/images/terrain.png")}
+            source={require("../../../../../assets/images/terrain 4x.png")}
             style={styles.DriveTrainContainer}
           />
         </View>
@@ -225,7 +225,7 @@ const robotData = () => {
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
-            source={require("../../../../../assets/images/vision.png")}
+            source={require("../../../../../assets/images/vision 4x.png")}
             style={styles.VisionaryContainer}
           />
         </View>

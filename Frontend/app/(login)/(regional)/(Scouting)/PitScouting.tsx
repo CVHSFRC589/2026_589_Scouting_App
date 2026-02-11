@@ -210,7 +210,7 @@ if(!fontLoaded){
                         keyboardType="numeric"
                     />
                 
-                <Text style={styles.Smallsubtitle}>Intake</Text>
+                <Text style={[styles.Smallsubtitle, { marginTop: 10 }]}>Intake</Text>
                 <View style={styles.group}>
                     <Pressable 
                         onPress={() => {
@@ -232,7 +232,7 @@ if(!fontLoaded){
                 </View>
                 
                 
-                <Text style={styles.Smallsubtitle}>Climb</Text>
+                <Text style={[styles.Smallsubtitle, { marginTop: 10 }]}>Climb</Text>
                 <View style={styles.group}>
                     <Pressable 
                         onPress={() => {
@@ -278,7 +278,7 @@ if(!fontLoaded){
                     
                 </View>
                 
-                <Text style={styles.Smallsubtitle}>Terrain</Text>
+                <Text style={[styles.Smallsubtitle, { marginTop: 10 }]}>Terrain</Text>
                 <View style={styles.group}>
                     <Pressable 
                         onPress={() => {
@@ -299,7 +299,7 @@ if(!fontLoaded){
                     </Pressable>
                 </View>
                 
-                <Text style={styles.Smallsubtitle}>Comments</Text> 
+                <Text style={[styles.Smallsubtitle, { marginTop: 10 }]}>Comments</Text> 
 
                     <TextInput
                         style={inputStyles.input}
