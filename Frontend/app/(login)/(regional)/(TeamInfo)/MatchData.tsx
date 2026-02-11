@@ -14,11 +14,13 @@ import BackButton from "@/app/backButton";
 import { supabase } from "@/lib/supabase";
 import ErrorModal from '../../../../components/ErrorModal';
 import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
+import AppCache from "@/data/cache";
 
 interface MatchReport {
   id: number;
   team_number: number;
   match_number: number;
+  regional_code: string;
   submitter_username: string;
   submitted_at: string;
   starting_position: string;
@@ -61,20 +63,31 @@ const MatchData = () => {
   const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
   const [showError, setShowError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [regional, setRegional] = useState<string>('');
 
   const driverRating = currentMatch?.driver_rating || 0;
   const ratings: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
 
+  useEffect(() => {
+  const loadRegional = async () => {
+    const cache = await AppCache.getData();
+    if (cache?.regional) setRegional(cache.regional);
+  };
+  loadRegional();
+}, []);
+
+
   // Fetch all matches for a team
-  const fetchAllMatches = async (teamNum: number) => {
+  const fetchAllMatches = async (teamNum: number, regionalCode: string) => {
     try {
       setLoading(true);
-      console.log('Fetching matches for team:', teamNum);
+      console.log('Fetching matches for team:', teamNum, 'Regional:', regionalCode);
       
       const { data, error } = await supabase
         .from('match_reports')
         .select('*')
         .eq('team_number', teamNum)
+        .eq('regional_code', regional)
         .order('match_number', { ascending: true });
 
       console.log('Supabase response:', { data, error });
@@ -129,17 +142,16 @@ const MatchData = () => {
 }
 
   useEffect(() => {
-    const teamNum = params.team ? Number(params.team) : 0;
-    console.log('Team number from params:', teamNum, 'Type:', typeof teamNum);
-    setTeamNumber(teamNum);
-    
-    if (teamNum > 0) {
-      fetchAllMatches(teamNum);
-    } else {
-      console.log('Invalid team number, not fetching');
-      setLoading(false);
-    }
-  }, [params.team, params.matchNumber]);
+  const teamNum = params.team ? Number(params.team) : 0;
+  setTeamNumber(teamNum);
+
+  if (teamNum > 0 && regional) {
+    fetchAllMatches(teamNum, regional);
+  } else {
+    setLoading(false);
+  }
+}, [params.team, params.matchNumber, regional]);
+
 
   // Loading check happens AFTER all functions are defined
   if (!fontLoaded || loading) {

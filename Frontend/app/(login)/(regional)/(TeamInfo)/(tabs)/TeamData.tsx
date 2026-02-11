@@ -5,6 +5,7 @@ import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
 import { supabase } from "@/lib/supabase";
 import Svg, { Rect, Text as SvgText, Line } from 'react-native-svg';
+import AppCache from "@/data/cache";
 
 interface MatchReport {
   id: number;
@@ -74,6 +75,7 @@ const TeamData = () => {
   const [error, setError] = useState<string | null>(null);
   const [teamStats, setTeamStats] = useState<Team | null>(null);
   const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
+  const [regional, setRegional] = useState<string>('');
 
   // Legend state: [fuel scored active, fuel passed active]
   const [activeLegend, setActiveLegend] = useState<boolean[]>([true, true, true, true]);
@@ -87,10 +89,18 @@ const TeamData = () => {
   });
 
   useEffect(() => {
-    if (team) {
-      loadMatchData();
-    }
-  }, [team]);
+  if (team && regional) {
+    loadMatchData();
+  }
+}, [team, regional]);
+
+  useEffect(() => {
+  const loadRegional = async () => {
+    const cache = await AppCache.getData();
+    if (cache?.regional) setRegional(cache.regional);
+  };
+  loadRegional();
+}, []);
 
   const loadMatchData = async () => {
     setLoading(true);
@@ -101,6 +111,7 @@ const TeamData = () => {
         .from('match_reports')
         .select('*')
         .eq('team_number', Number(team))
+        .eq('regional_code', regional)
         .order('match_number', { ascending: true });
 
       if (error) {

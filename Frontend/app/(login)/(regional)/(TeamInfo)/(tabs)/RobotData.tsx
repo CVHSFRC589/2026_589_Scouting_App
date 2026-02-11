@@ -4,6 +4,7 @@ import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
 import { supabase } from "@/lib/supabase";
 import BackButton from "@/app/backButton";
+import AppCache from "@/data/cache";
 
 interface PitReport {
   id: number;
@@ -39,15 +40,26 @@ const robotData = () => {
 
   const [pitReport, setPitReport] = useState<PitReport | null>(null);
   const pitComments = pitReport?.pit_comments || "No comments available";
+  const [regional, setRegional] = useState<string>(''); 
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (team) {
+    const loadRegional = async () => {
+      const cache = await AppCache.getData();
+      if (cache?.regional) {
+        setRegional(cache.regional);
+      }
+    };
+    loadRegional();
+  }, []);
+
+  useEffect(() => {
+    if (team && regional) {
       loadPitReport();
     }
-  }, [team]);
+  }, [team, regional]);
 
   const loadPitReport = async () => {
     setIsLoading(true);
@@ -58,6 +70,8 @@ const robotData = () => {
         .from('pit_reports')
         .select('*')
         .eq('team_number', Number(team))
+        .eq('regional_code', regional)
+        .eq('report_type', 'pit')
         .single();
 
       if (error) {
