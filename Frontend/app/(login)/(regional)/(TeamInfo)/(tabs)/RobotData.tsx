@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import BackButton from "@/app/backButton";
 import AppCache from "@/data/cache";
 
+
 interface PitReport {
   id: number;
   submitter_username: string;

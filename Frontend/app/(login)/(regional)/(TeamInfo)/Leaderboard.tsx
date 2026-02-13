@@ -5,6 +5,7 @@ import { inputStyles } from "@/styles/common";
 import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
 import AppCache from "@/data/cache";
+import { tbaService, TBATeamSimple, TBAOPRs, TBARankings } from '@/data/tbaService';
 
 interface Team {
   team_number: number;
@@ -40,16 +41,18 @@ const Leaderboard = () => {
   const [regionalCode, setRegionalCode] = useState<string>("");
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedValue, setSelectedValue] = useState<string>("Team Number");
-  const [sortField, setSortField] = useState<keyof Team>("team_number");
-  
-  const [items] = useState<Array<{ label: string; value: keyof Team }>>([
-  { label: "Team Number", value: "team_number" },
+  const [selectedValue, setSelectedValue] = useState<string>("Ranking");
+  const [sortField, setSortField] = useState<keyof Team | 'opr' | 'dpr'>("team_number");  const [tbaRankings, setTbaRankings] = useState<TBARankings | null>(null);
+  const [tbaOPRs, setTbaOPRs] = useState<TBAOPRs | null>(null);
+
+  const [items] = useState<Array<{ label: string; value: keyof Team | 'opr' | 'dpr' }>>([
+  { label: "Ranking", value: "team_number" },
   { label: "Avg Auto Fuel", value: "avg_auto_fuel" },
   { label: "Avg Tele Fuel", value: "avg_tele_fuel" },
   { label: "Avg Driver Rating", value: "avg_driver_rating" },
   { label: "Climb Success Rate", value: "climb_success_rate" },
-  { label: "Matches Scouted", value: "matches_scouted" },
+  { label: "Offensive Power Rating", value: "opr" },
+  { label: "Defensive Power Rating", value: "dpr" },
   ]);
 
   // Load regional code from cache
@@ -72,6 +75,24 @@ const Leaderboard = () => {
       loadTeams('');
     }
   };
+  useEffect(() => {
+  if (!regionalCode) return;
+
+  const loadTBAData = async () => {
+    try {
+      const [rankings, oprs] = await Promise.all([
+        tbaService.getEventRankings(regionalCode),
+        tbaService.getEventOPRs(regionalCode),
+      ]);
+      setTbaRankings(rankings);
+      setTbaOPRs(oprs);
+    } catch (error) {
+      console.error('Failed to load TBA data:', error);
+    }
+  };
+
+  loadTBAData();
+}, [regionalCode]);
 
   // Load teams when regional code changes
   useEffect(() => {
@@ -115,28 +136,83 @@ const loadTeams = async (regional: string) => {
 };
 
   // Function to sort teams by a given field (highest to lowest)
-  const sortTeams = (teamsToSort: Team[], field: keyof Team): Team[] => {
-    return [...teamsToSort].sort((a, b) => {
-      const aValue = a[field];
-      const bValue = b[field];
+  const sortTeams = (teamsToSort: Team[], field: keyof Team | 'opr' | 'dpr'): Team[] => {
+  return [...teamsToSort].sort((a, b) => {
+    // Special handling for team_number - use TBA ranking
+    if (field === 'team_number') {
+      const aRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${a.team_number}`);
+      const bRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${b.team_number}`);
       
-      // Handle null/undefined values
-      if (aValue === null || aValue === undefined) return 1;
-      if (bValue === null || bValue === undefined) return -1;
-      
-      // Sort numbers in descending order (highest to lowest)
-      if (typeof aValue === 'number' && typeof bValue === 'number') {
-        return bValue - aValue;
+      // If both have rankings, sort by rank (lower is better)
+      if (aRanking && bRanking) {
+        return aRanking.rank - bRanking.rank;
       }
       
-      // Sort strings alphabetically
-      if (typeof aValue === 'string' && typeof bValue === 'string') {
-        return aValue.localeCompare(bValue);
+      // If only one has ranking, prioritize it
+      if (aRanking) return -1;
+      if (bRanking) return 1;
+      
+      // If neither has ranking, sort by team number (ascending)
+      return a.team_number - b.team_number;
+    }
+    
+    // Special handling for OPR - highest to lowest
+    if (field === 'opr') {
+      const aOPR = tbaOPRs?.oprs[`frc${a.team_number}`];
+      const bOPR = tbaOPRs?.oprs[`frc${b.team_number}`];
+      
+      // If both have OPR, sort descending (highest first)
+      if (aOPR !== undefined && bOPR !== undefined) {
+        return bOPR - aOPR;
       }
       
-      return 0;
-    });
-  };
+      // If only one has OPR, prioritize it
+      if (aOPR !== undefined) return -1;
+      if (bOPR !== undefined) return 1;
+      
+      // If neither has OPR, sort by team number (ascending)
+      return a.team_number - b.team_number;
+    }
+    
+    // Special handling for DPR - lowest to highest
+    if (field === 'dpr') {
+      const aDPR = tbaOPRs?.dprs[`frc${a.team_number}`];
+      const bDPR = tbaOPRs?.dprs[`frc${b.team_number}`];
+      
+      // If both have DPR, sort ascending (lowest first)
+      if (aDPR !== undefined && bDPR !== undefined) {
+        return aDPR - bDPR;
+      }
+      
+      // If only one has DPR, prioritize it
+      if (aDPR !== undefined) return -1;
+      if (bDPR !== undefined) return 1;
+      
+      // If neither has DPR, sort by team number (ascending)
+      return a.team_number - b.team_number;
+    }
+    
+    // For all other fields, use the existing logic
+    const aValue = a[field];
+    const bValue = b[field];
+    
+    // Handle null/undefined values
+    if (aValue === null || aValue === undefined) return 1;
+    if (bValue === null || bValue === undefined) return -1;
+    
+    // Sort numbers in descending order (highest to lowest)
+    if (typeof aValue === 'number' && typeof bValue === 'number') {
+      return bValue - aValue;
+    }
+    
+    // Sort strings alphabetically
+    if (typeof aValue === 'string' && typeof bValue === 'string') {
+      return aValue.localeCompare(bValue);
+    }
+    
+    return 0;
+  });
+};
 
   const handleSearch = (query: string): void => {
     setSearchQuery(query);
@@ -158,15 +234,15 @@ const loadTeams = async (regional: string) => {
     
     console.log('Filtered teams:', result.length);
     setFiltered(result);
-  }, [searchQuery, teams, sortField]);
+  }, [searchQuery, teams, sortField, tbaRankings, tbaOPRs]); // Add tbaOPRs
 
   // Update sorting field
-  const updateSorting = (label: string, value: keyof Team) => {
+  const updateSorting = (label: string, value: keyof Team | 'opr' | 'dpr') => {
     console.log('Updating sort to:', label, value);
     setSelectedValue(label);
     setSortField(value);
     setModalVisible(false);
-  };
+};
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -295,12 +371,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   title: {
-        fontFamily: 'Koulen',
-        fontSize: 45,
-        alignSelf: 'flex-start',
-        marginTop: "-5%",
-        marginBottom: "-7%",
-    },
+    fontFamily: 'Koulen',
+    fontSize: 45,
+    alignSelf: 'flex-start',
+    marginTop: "-5%",
+    marginBottom: "-7%",
+  },
   modalItem: {
     paddingVertical: 12,
     borderBottomWidth: 1,
