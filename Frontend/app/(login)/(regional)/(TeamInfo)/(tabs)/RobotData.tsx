@@ -252,7 +252,7 @@ const robotData = () => {
           <Text style={styles.Commenttext}>Robot Photo</Text>
           <Image
             source={{ uri: pitReport.robot_photo_url }}
-            style={styles.robotPhoto}
+            style={styles.photoPreview}
             resizeMode="contain"
           />
         </View>
@@ -358,18 +358,18 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#BDBDBD',
   },
-  robotPhoto: {
-    width: '100%',
-    height: 300,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 8,
-    marginTop: 8,
-  },
   commentSubmitter: {
     fontFamily: 'Inter',
     fontSize: 12,
     color: '#666',
   },
+  photoPreview: {
+        width: '100%',
+        aspectRatio: 1, // Forces 1:1 square
+        resizeMode: 'cover',
+        borderRadius: 10,
+        marginTop: 10,
+    },
 });
 
 export default robotData;
