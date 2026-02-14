@@ -11,6 +11,7 @@ import SuccessModal from '../../../../components/SuccessModal';
 import ErrorModal from '../../../../components/ErrorModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
+import { supabase } from "@/lib/supabase";
 
 interface RobotOption {
     value: string;
@@ -91,6 +92,23 @@ const PitScouting = () => {
                     teams = await tbaService.getTeamsInYear(2025);
                 } else {
                     teams = await tbaService.getEventTeams(regional);
+                }
+
+
+
+                // check each team against the teams within the scouting db
+                const { data: existingTeams, error } = await supabase.from('teams')
+                    .select('team_number')
+                    .eq('regional_code', regional);
+
+                // for each team number, if it exisits in "teams", remove it from "teams"
+                if (existingTeams && existingTeams.length > 0) {
+                    const existingTeamNumbers = existingTeams.map(team => team.team_number);
+                    teams = teams.filter(team => !existingTeamNumbers.includes(team.team_number));
+                }
+
+                if (error) {
+                    console.error('Error fetching existing teams from scouting_reports:', error);
                 }
                 
                 setTbaTeams(teams);
