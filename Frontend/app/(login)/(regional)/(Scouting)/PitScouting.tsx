@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     },
     optionText: {
         fontSize: 14,
-        color: '#333',
+        color: '#000',
     },
     noResultsText: {
         textAlign: 'center',
