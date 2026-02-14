@@ -271,6 +271,7 @@ const PitScouting = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Vision System"
+                            placeholderTextColor="#BDBDBD"
                             value={vision}
                             onChangeText={setVision}
                         />
@@ -279,6 +280,7 @@ const PitScouting = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Drive Train"
+                            placeholderTextColor="#BDBDBD"
                             value={driveTrain}
                             onChangeText={setDriveTrain}
                         />
@@ -287,6 +289,7 @@ const PitScouting = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Fuel Capacity"
+                            placeholderTextColor="#BDBDBD"
                             value={fuelCapacity}
                             onChangeText={setFuelCapacity}
                             keyboardType="numeric"
@@ -372,6 +375,7 @@ const PitScouting = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Comments"
+                            placeholderTextColor="#BDBDBD"
                             value={comments}
                             onChangeText={(text) => setComments(text.slice(0, 70))}
                         />
@@ -600,7 +604,7 @@ const styles = StyleSheet.create({
     },
     dropdownArrow: {
         fontSize: 18,
-        color: '#000',
+        color: '#BDBDBD',
     },
     dropdownButtonText: {
         fontSize: 14,

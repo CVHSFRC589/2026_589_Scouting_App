@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
+import { TextInput, Pressable, Image, Text, View, StyleSheet, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
 import SuccessModal from '../components/SuccessModal';
 import { useFonts } from 'expo-font';
 import React, { useState, useEffect } from 'react';
@@ -103,6 +103,7 @@ const Login: React.FC = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Email"
+                            placeholderTextColor="#BDBDBD"
                             value={email}
                             onChangeText={setEmail}
                             autoCapitalize="none"
@@ -115,6 +116,7 @@ const Login: React.FC = () => {
                                 <TextInput
                                     style={styles.dropdownButton}
                                     placeholder="Enter Username"
+                                    placeholderTextColor="#BDBDBD"
                                     value={username}
                                     onChangeText={setUsername}
                                     autoCapitalize="none"
@@ -126,6 +128,7 @@ const Login: React.FC = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Password"
+                            placeholderTextColor="#BDBDBD"
                             value={password}
                             onChangeText={setPassword}
                             secureTextEntry
@@ -340,11 +343,11 @@ const styles = StyleSheet.create({
     },
     dropdownArrow: {
         fontSize: 18,
-        color: '#949494',
+        color: '#BDBDBD',
     },
     dropdownButtonText: {
         fontSize: 14,
-        color: '#949494',
+        color: '#000',
     },
     dropdownContainer: {
         position: 'absolute',
