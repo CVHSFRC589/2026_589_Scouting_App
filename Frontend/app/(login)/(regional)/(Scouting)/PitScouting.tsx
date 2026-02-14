@@ -458,16 +458,17 @@ const PitScouting = () => {
                                     ...reportData,
                                 }));
 
-                                // Insert into database
-                                const { supabase } = await import("@/lib/supabase");
-                                const { data, error } = await supabase
-                                    .from('scouting_reports')
-                                    .insert({
-                                        ...scoutingReport,
-                                        ...reportData,
-                                    })
-                                    .select()
-                                    .single();
+                            // Insert into database
+                            const { supabase } = await import("@/lib/supabase");
+                            const { data, error } = await supabase
+                                .from('scouting_reports')
+                                .insert({
+                                    ...scoutingReport,
+                                    ...reportData,
+                                    submitted_id: user?.id
+                                })
+                                .select()
+                                .single();
 
                                 if (error) {
                                     console.error('Error submitting pit report:', error);
