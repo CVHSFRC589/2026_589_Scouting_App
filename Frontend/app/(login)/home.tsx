@@ -201,12 +201,12 @@ const Home = () => {
   
         {!isLoading && firstPlaceTeam && secondPlaceTeam && thirdPlaceTeam ? (
           <View style={styles.group}>
-            <Pressable
-              style={styles.bigButton}
-              onPress={() => router.push("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
+            <View style={styles.bigButton}>
               <View style={styles.barContainer}> 
                 {/* Second Place */}
-                <View style={styles.barWrapper}>
+                <Pressable 
+                  style={styles.barWrapper}
+                  onPress={() => router.push(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${secondPlaceTeam.team_number}`)}>
                   <View style={styles.photoContainer}>
                     {renderTeamImage(secondPlaceTeam, 2)}
                   </View>
@@ -220,10 +220,12 @@ const Home = () => {
                   <View style={styles.bar2nd}>
                     <Text style={styles.barText2nd}>{secondPlaceTeam.team_number}</Text>
                   </View>
-                </View>
+                </Pressable>
 
                 {/* First Place */}
-                <View style={styles.barWrapper}>
+                <Pressable 
+                  style={styles.barWrapper}
+                  onPress={() => router.push(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${firstPlaceTeam.team_number}`)}>
                   <View style={styles.photoContainer}>
                     {renderTeamImage(firstPlaceTeam, 1)}
                   </View>
@@ -237,10 +239,12 @@ const Home = () => {
                   <View style={styles.bar1st}>
                     <Text style={styles.barText1st}>{firstPlaceTeam.team_number}</Text>
                   </View>
-                </View>
+                </Pressable>
 
                 {/* Third Place */}
-                <View style={styles.barWrapper}>
+                <Pressable 
+                  style={styles.barWrapper}
+                  onPress={() => router.push(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${thirdPlaceTeam.team_number}`)}>
                   <View style={styles.photoContainer}>
                     {renderTeamImage(thirdPlaceTeam, 3)}
                   </View>
@@ -254,9 +258,9 @@ const Home = () => {
                   <View style={styles.bar3rd}>
                     <Text style={styles.barText3rd}>{thirdPlaceTeam.team_number}</Text>
                   </View>
-                </View>
+                </Pressable>
               </View>
-            </Pressable>
+            </View>
           </View>
         ) : isLoading ? (
           <View style={styles.loadingContainer}>
