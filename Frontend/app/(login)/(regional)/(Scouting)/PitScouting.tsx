@@ -11,6 +11,7 @@ import SuccessModal from '../../../../components/SuccessModal';
 import ErrorModal from '../../../../components/ErrorModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
+import { supabase } from "@/lib/supabase";
 
 interface RobotOption {
     value: string;
@@ -91,6 +92,23 @@ const PitScouting = () => {
                     teams = await tbaService.getTeamsInYear(2025);
                 } else {
                     teams = await tbaService.getEventTeams(regional);
+                }
+
+
+
+                // check each team against the teams within the scouting db
+                const { data: existingTeams, error } = await supabase.from('teams')
+                    .select('team_number')
+                    .eq('regional_code', regional);
+
+                // for each team number, if it exisits in "teams", remove it from "teams"
+                if (existingTeams && existingTeams.length > 0) {
+                    const existingTeamNumbers = existingTeams.map(team => team.team_number);
+                    teams = teams.filter(team => !existingTeamNumbers.includes(team.team_number));
+                }
+
+                if (error) {
+                    console.error('Error fetching existing teams from scouting_reports:', error);
                 }
                 
                 setTbaTeams(teams);
@@ -271,6 +289,7 @@ const PitScouting = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Vision System"
+                            placeholderTextColor="#BDBDBD"
                             value={vision}
                             onChangeText={setVision}
                         />
@@ -279,6 +298,7 @@ const PitScouting = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Drive Train"
+                            placeholderTextColor="#BDBDBD"
                             value={driveTrain}
                             onChangeText={setDriveTrain}
                         />
@@ -287,6 +307,7 @@ const PitScouting = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Fuel Capacity"
+                            placeholderTextColor="#BDBDBD"
                             value={fuelCapacity}
                             onChangeText={setFuelCapacity}
                             keyboardType="numeric"
@@ -372,6 +393,7 @@ const PitScouting = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Comments"
+                            placeholderTextColor="#BDBDBD"
                             value={comments}
                             onChangeText={(text) => setComments(text.slice(0, 70))}
                         />
@@ -543,8 +565,8 @@ const styles = StyleSheet.create({
         height: 40,
         borderRadius: 10,
         backgroundColor: '#00BCF0',
-        marginTop: 40,
-        marginBottom: 60,
+        marginTop: 10,
+        marginBottom: 20,
         alignSelf: 'center',
         justifyContent: 'center',
         alignItems: 'center',
@@ -600,7 +622,7 @@ const styles = StyleSheet.create({
     },
     dropdownArrow: {
         fontSize: 18,
-        color: '#000',
+        color: '#BDBDBD',
     },
     dropdownButtonText: {
         fontSize: 14,
@@ -622,13 +644,13 @@ const styles = StyleSheet.create({
     },
     optionText: {
         fontSize: 14,
-        color: '#333',
+        color: '#000',
     },
     noResultsText: {
         textAlign: 'center',
         padding: 15,
         fontSize: 16,
-        color: '#999',
+        color: '#000',
     },
 });
 

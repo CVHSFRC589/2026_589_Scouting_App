@@ -1,19 +1,20 @@
-import { useRouter } from "expo-router";
+import { Link, router, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, FlatList, Dimensions, ScrollView } from "react-native";
 import ErrorModal from '../../../../../components/ErrorModal';
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import AppCache from "@/data/cache";
-import { tbaService, TBATeamSimple } from '@/data/tbaService';
+
 
 let aws_url = "ec2-18-220-35-32.us-east-2.compute.amazonaws.com"
 
 
 const Pregame = () => {
     const router = useRouter();
+
 
     // Regional from local storage
     const [regional, setRegional] = useState<string>('');
@@ -31,8 +32,8 @@ const Pregame = () => {
     const [isDropdownVisible, setDropdownVisible] = useState(false);
     const [selectedTeam, setSelectedTeam] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [filteredTeams, setFilteredTeams] = useState<RobotOption[]>([]);    const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
-    const [tbaTeams, setTbaTeams] = useState<TBATeamSimple[]>([]);
+    const [filteredTeams, setFilteredTeams] = useState<RobotOption[] | null>(null);
+    const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
 
 
     //match dropdown functions
@@ -58,63 +59,19 @@ const Pregame = () => {
         setDropdownVisible(false);
     };
 
+
     const handleTeamSearch = (query: string) => {
-    setSearchQuery(query);
-    
-    // Create the full list of robots
-    const allRobots: RobotOption[] = [
-        ...tbaTeams.map(team => ({
-            value: team.team_number.toString(),
-            label: `Team ${team.team_number} - ${team.nickname || 'Unknown'}`
-        })),
-        ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
-    ];
-    
-    if (query.trim() === '') {
-        setFilteredTeams(allRobots);
-    } else {
-        const filtered = allRobots.filter((option) =>
-            option.label.toLowerCase().includes(query.toLowerCase()) ||
-            option.value.includes(query)
-        );
-        setFilteredTeams(filtered);
-    }
-};
+        setSearchQuery(query);
+        if (query.trim() === '') {
+            setFilteredTeams(filteredRobots);
+        } else {
+            const filtered = filteredRobots.filter((option) =>
+                option.label.toLowerCase().includes(query.toLowerCase())
+            );
+            setFilteredTeams(filtered);
+        }
+    };
 
-    useEffect(() => {
-        if (!regional) return;
-
-        const loadTBATeams = async () => {
-            try {
-                let teams: TBATeamSimple[];
-                
-                if (regional.toLowerCase() === 'demo') {
-                    teams = await tbaService.getTeamsInYear(2025);
-                } else {
-                    teams = await tbaService.getEventTeams(regional);
-                }
-                
-                setTbaTeams(teams);
-            } catch (error) {
-                console.error('Failed to load TBA teams:', error);
-                setTbaTeams([]);
-            }
-        };
-
-        loadTBATeams();
-    }, [regional]);
-
-    useEffect(() => {
-    const robots: RobotOption[] = [
-        ...tbaTeams.map(team => ({
-            value: team.team_number.toString(),
-            label: `Team ${team.team_number} - ${team.nickname || 'Unknown'}`
-        })),
-        // Only include fake teams if NOT demo (for actual development)
-        ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
-    ];
-    setFilteredTeams(robots);
-}, [tbaTeams, regional]);
 
         const handleMatchSelect = (match: number | null) => {
             setSelectedMatch(match);
@@ -170,6 +127,11 @@ const Pregame = () => {
     ];
 
 
+    const filteredRobots: RobotOption[] = [
+        ...fakeTeams,
+    ];
+
+
     return (
         <ScrollView>
         <View style={styles.container}>
@@ -197,30 +159,30 @@ const Pregame = () => {
 
 
             {isDropdownVisible && (
-                <View style={styles.dropdownContainer}>
-                    <TextInput
-                        style={styles.dropdownSearch}
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChangeText={handleTeamSearch}
-                    />
-                    <ScrollView nestedScrollEnabled={true}>
-                        {filteredTeams && filteredTeams.length > 0 ? (
-                            filteredTeams.map((item) => (
-                                <TouchableOpacity
-                                    key={item.value}
-                                    style={styles.option}
-                                    onPress={() => handleTeamSelect(Number(item.value))}
-                                >
-                                    <Text style={styles.optionText}>{item.label}</Text>
-                                </TouchableOpacity>
-                            ))
-                        ) : (
-                            <Text style={styles.noResultsText}>No results found</Text>
-                        )}
-                    </ScrollView>
-                </View>
-            )}
+            <View style={styles.dropdownContainer}>
+                <TextInput
+                    style={styles.dropdownSearch}
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChangeText={handleTeamSearch}
+                />
+                <ScrollView nestedScrollEnabled={true}>
+                    {filteredRobots.length > 0 ? (
+                        filteredRobots.map((item) => (
+                            <TouchableOpacity
+                                key={item.value}
+                                style={styles.option}
+                                onPress={() => handleTeamSelect(Number(item.value))}
+                            >
+                                <Text style={styles.optionText}>{item.label}</Text>
+                            </TouchableOpacity>
+                        ))
+                    ) : (
+                        <Text style={styles.noResultsText}>No results found</Text>
+                    )}
+                </ScrollView>
+            </View>
+        )}
            
             <Text style={styles.Smallsubtitle}>Match</Text>
             <TextInput
@@ -407,7 +369,7 @@ const styles = StyleSheet.create({
     },
     dropdownArrow: {
         fontSize: 18,
-        color: '#000',
+        color: '#BDBDBD',
     },
     dropdownButtonText: {
         fontSize: 14,
@@ -436,7 +398,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         padding: 15,
         fontSize: 16,
-        color: '#999',
+        color: '#000',
     },
     button: {
         width: '48%',
