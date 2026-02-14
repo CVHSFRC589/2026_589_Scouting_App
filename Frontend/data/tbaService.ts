@@ -210,4 +210,9 @@ export const tbaService = {
             ties: entry.record.ties,
         };
     },
+    // In your tbaService file:
+    getTeamsInYear: async (year: number, page: number = 0): Promise<TBATeamSimple[]> => {
+        return tbaFetch<TBATeamSimple[]>(`/teams/${year}/${page}/simple`);
+    },
+    
 };

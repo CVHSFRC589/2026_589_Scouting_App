@@ -10,6 +10,12 @@ import { useScoutingReport } from '../../../_ScoutingReportContext';
 import SuccessModal from '../../../../components/SuccessModal';
 import ErrorModal from '../../../../components/ErrorModal';
 import { useAuth } from '@/contexts/AuthContext';
+import { tbaService, TBATeamSimple } from '@/data/tbaService';
+
+interface RobotOption {
+    value: string;
+    label: string;
+}
 
 const PitScouting = () => {
     const { user } = useAuth();
@@ -26,7 +32,7 @@ const PitScouting = () => {
     });
 
     // Form data
-    const [team, setTeam] = useState<string>('');
+    const [team, setTeam] = useState<number | null>(null);
     const [regional, setRegional] = useState<string>("");
     const [vision, setVision] = useState<string>("");
     const [driveTrain, setDriveTrain] = useState<string>("");
@@ -45,6 +51,12 @@ const PitScouting = () => {
     const [showSuccess, setShowSuccess] = useState(false);
     const [showError, setShowError] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+
+    // Team dropdown states
+    const [isDropdownVisible, setDropdownVisible] = useState(false);
+    const [searchQuery, setSearchQuery] = useState<string>('');
+    const [filteredTeams, setFilteredTeams] = useState<RobotOption[]>([]);
+    const [tbaTeams, setTbaTeams] = useState<TBATeamSimple[]>([]);
 
     // Request camera permissions on mount
     useEffect(() => {
@@ -67,12 +79,75 @@ const PitScouting = () => {
         getRegional();
     }, []);
 
+    // Load TBA teams when regional changes
+    useEffect(() => {
+        if (!regional) return;
+
+        const loadTBATeams = async () => {
+            try {
+                let teams: TBATeamSimple[];
+                
+                if (regional.toLowerCase() === 'demo') {
+                    teams = await tbaService.getTeamsInYear(2025);
+                } else {
+                    teams = await tbaService.getEventTeams(regional);
+                }
+                
+                setTbaTeams(teams);
+            } catch (error) {
+                console.error('Failed to load TBA teams:', error);
+                setTbaTeams([]);
+            }
+        };
+
+        loadTBATeams();
+    }, [regional]);
+
+    // Update filtered teams when tbaTeams changes
+    useEffect(() => {
+        const robots: RobotOption[] = tbaTeams.map(team => ({
+            value: team.team_number.toString(),
+            label: `Team ${team.team_number} - ${team.nickname || 'Unknown'}`
+        }));
+        setFilteredTeams(robots);
+    }, [tbaTeams, regional]);
+
+    // Team dropdown functions
+    const toggleTeamDropdown = () => {
+        setDropdownVisible(!isDropdownVisible);
+        setSearchQuery('');
+    };
+
+    const handleTeamSelect = (value: number) => {
+        setTeam(value);
+        setDropdownVisible(false);
+    };
+
+    const handleTeamSearch = (query: string) => {
+        setSearchQuery(query);
+        
+        const allRobots: RobotOption[] = tbaTeams.map(team => ({
+            value: team.team_number.toString(),
+            label: `Team ${team.team_number} - ${team.nickname || 'Unknown'}`
+        }));
+        
+        if (query.trim() === '') {
+            setFilteredTeams(allRobots);
+        } else {
+            const filtered = allRobots.filter((option) =>
+                option.label.toLowerCase().includes(query.toLowerCase()) ||
+                option.value.includes(query)
+            );
+            setFilteredTeams(filtered);
+        }
+    };
+
     const openCamera = async () => {
         try {
             const result = await ImagePicker.launchCameraAsync({
                 mediaTypes: ImagePicker.MediaTypeOptions.Images,
                 allowsEditing: true,
-                aspect: [1, 1], // Changed to 1:1 square
+                aspect: [1, 1],
                 quality: 0.8,
             });
 
@@ -152,14 +227,45 @@ const PitScouting = () => {
                         <BackButton buttonName="Home Page" />
                         <Text style={styles.title}>Pit Scouting</Text>
 
-                        <Text style={styles.Smallsubtitle}>Team</Text> 
-                        <TextInput
-                            style={inputStyles.input}
-                            placeholder="Enter Team Number"
-                            value={team}
-                            keyboardType="number-pad"
-                            onChangeText={setTeam}
-                        />
+                        <Text style={styles.Smallsubtitle}>Team</Text>
+                        
+                        {/* Team Number Dropdown */}
+                        <TouchableOpacity style={styles.dropdownButton} onPress={toggleTeamDropdown}>
+                            <View style={styles.dropdownContent}>
+                                <Text style={styles.dropdownButtonText}>
+                                    {team || 'Select Team Number'}
+                                </Text>
+                                <Text style={styles.dropdownArrow}>
+                                    {isDropdownVisible ? '∧' : '∨'}
+                                </Text>
+                            </View>
+                        </TouchableOpacity>
+
+                        {isDropdownVisible && (
+                            <View style={styles.dropdownContainer}>
+                                <TextInput
+                                    style={styles.dropdownSearch}
+                                    placeholder="Search..."
+                                    value={searchQuery}
+                                    onChangeText={handleTeamSearch}
+                                />
+                                <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 200 }}>
+                                    {filteredTeams && filteredTeams.length > 0 ? (
+                                        filteredTeams.map((item) => (
+                                            <TouchableOpacity
+                                                key={item.value}
+                                                style={styles.option}
+                                                onPress={() => handleTeamSelect(Number(item.value))}
+                                            >
+                                                <Text style={styles.optionText}>{item.label}</Text>
+                                            </TouchableOpacity>
+                                        ))
+                                    ) : (
+                                        <Text style={styles.noResultsText}>No results found</Text>
+                                    )}
+                                </ScrollView>
+                            </View>
+                        )}
 
                         <Text style={styles.Smallsubtitle}>Vision System</Text> 
                         <TextInput
@@ -276,16 +382,15 @@ const PitScouting = () => {
                             <Text style={styles.buttonText}>Open Camera</Text>
                         </TouchableOpacity>
 
-                        {/* Display taken photo */}
-                            {photo && <Image source={{ uri: photo }} style={styles.photoPreview} />}                    
-                        </View>
+                        {photo && <Image source={{ uri: photo }} style={styles.photoPreview} />}                    
+                    </View>
 
                     <Pressable 
                         style={styles.buttonSubmit}
                         onPress={async () => {
                             // Validate required fields
-                            if (!team || team === '') {
-                                setErrorMessage('Please enter a team number before submitting.');
+                            if (!team) {
+                                setErrorMessage('Please select a team before submitting.');
                                 setShowError(true);
                                 return;
                             }
@@ -301,13 +406,13 @@ const PitScouting = () => {
                             try {
                                 // Upload image to Supabase Storage if photo exists
                                 if (photo) {
-                                    imageUrl = await uploadImageToSupabase(photo, Number(team));
+                                    imageUrl = await uploadImageToSupabase(photo, team);
                                 }
 
                                 // Prepare the report data
                                 const reportData = {
                                     submitter_username: user?.user_metadata?.username ?? 'test',
-                                    team_number: Number(team),
+                                    team_number: team,
                                     regional_code: regional,
                                     vision_system: vision,
                                     drivetrain_type: driveTrain,
@@ -366,7 +471,7 @@ const PitScouting = () => {
                         visible={showSuccess}
                         title="Pit Report Submitted!"
                         details={[
-                            { label: 'Team:', value: team },
+                            { label: 'Team:', value: team?.toString() || '' },
                             { label: 'Event:', value: regional },
                         ]}
                         onDismiss={() => {
@@ -408,6 +513,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         textAlign: 'left',
         color: '#0071BC',
+        marginTop: 10,
     },
     pressed: {
         backgroundColor: "#041347",
@@ -462,10 +568,67 @@ const styles = StyleSheet.create({
     },
     photoPreview: {
         width: '100%',
-        aspectRatio: 1, // Forces 1:1 square
+        aspectRatio: 1,
         resizeMode: 'cover',
         borderRadius: 10,
         marginTop: 10,
+    },
+    dropdownButton: {
+        height: 45,
+        width: '100%',
+        justifyContent: 'center',
+        borderWidth: 2,
+        borderColor: '#BDBDBD',
+        borderRadius: 10,
+        paddingHorizontal: 10,
+        backgroundColor: '#fff',
+    },
+    dropdownSearch: {
+        height: 45,
+        width: '100%',
+        justifyContent: 'center',
+        borderWidth: 2,
+        borderColor: '#BDBDBD',
+        borderRadius: 5,
+        paddingHorizontal: 10,
+        backgroundColor: '#fff',
+    },
+    dropdownContent: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    dropdownArrow: {
+        fontSize: 18,
+        color: '#000',
+    },
+    dropdownButtonText: {
+        fontSize: 14,
+        color: '#000',
+    },
+    dropdownContainer: {
+        width: '100%',
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 8,
+        backgroundColor: '#fff',
+        maxHeight: 200,
+        overflow: 'hidden',
+    },
+    option: {
+        padding: 10,
+        borderBottomWidth: 1,
+        borderBottomColor: '#eee',
+    },
+    optionText: {
+        fontSize: 14,
+        color: '#333',
+    },
+    noResultsText: {
+        textAlign: 'center',
+        padding: 15,
+        fontSize: 16,
+        color: '#999',
     },
 });
 
