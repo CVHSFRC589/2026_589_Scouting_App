@@ -390,9 +390,9 @@ const styles = StyleSheet.create({
         borderColor: '#ccc',
     },
     buttonLoginDisabled: {
-        backgroundColor: "#041347",
+        backgroundColor: "#00BCF0",
         borderWidth: 10,
-        borderColor: '#041347',
+        borderColor: '#00BCF0',
     },
     loadingText: {
         textAlign: 'center',
