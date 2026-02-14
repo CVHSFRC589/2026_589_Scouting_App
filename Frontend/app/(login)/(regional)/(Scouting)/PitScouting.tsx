@@ -269,7 +269,7 @@ const PitScouting = () => {
 
                         <Text style={styles.Smallsubtitle}>Vision System</Text> 
                         <TextInput
-                            style={inputStyles.input}
+                            style={styles.dropdownButton}
                             placeholder="Enter Vision System"
                             value={vision}
                             onChangeText={setVision}
@@ -277,7 +277,7 @@ const PitScouting = () => {
 
                         <Text style={styles.Smallsubtitle}>Drive Train</Text> 
                         <TextInput
-                            style={inputStyles.input}
+                            style={styles.dropdownButton}
                             placeholder="Enter Drive Train"
                             value={driveTrain}
                             onChangeText={setDriveTrain}
@@ -285,7 +285,7 @@ const PitScouting = () => {
 
                         <Text style={styles.Smallsubtitle}>Maximum Fuel Capacity</Text> 
                         <TextInput
-                            style={inputStyles.input}
+                            style={styles.dropdownButton}
                             placeholder="Enter Fuel Capacity"
                             value={fuelCapacity}
                             onChangeText={setFuelCapacity}
@@ -370,7 +370,7 @@ const PitScouting = () => {
                         
                         <Text style={[styles.Smallsubtitle, { marginTop: 10 }]}>Comments</Text> 
                         <TextInput
-                            style={inputStyles.input}
+                            style={styles.dropdownButton}
                             placeholder="Enter Comments"
                             value={comments}
                             onChangeText={(text) => setComments(text.slice(0, 70))}
