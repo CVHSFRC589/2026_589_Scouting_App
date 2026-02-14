@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         padding: 15,
         fontSize: 16,
-        color: '#999',
+        color: '#000',
     },
     button: {
         width: '48%',

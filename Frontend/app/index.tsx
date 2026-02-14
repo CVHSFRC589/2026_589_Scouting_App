@@ -140,6 +140,7 @@ const Login: React.FC = () => {
                                 <TextInput
                                     style={styles.dropdownButton}
                                     placeholder="Re-enter Password"
+                                    placeholderTextColor="#BDBDBD"
                                     value={confirmPassword}
                                     onChangeText={setConfirmPassword}
                                     secureTextEntry
@@ -152,6 +153,7 @@ const Login: React.FC = () => {
                                 <TextInput
                                     style={styles.dropdownButton}
                                     placeholder="Enter Team Number"
+                                    placeholderTextColor="#BDBDBD"
                                     value={teamNumber}
                                     onChangeText={setTeamNumber}
                                     keyboardType="numeric"
@@ -314,9 +316,9 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: '10%',
         borderRadius: 10,
-        backgroundColor: 'rgba(0, 130, 190, 255)',
+        backgroundColor: '#0071BC',
         borderWidth: 10,
-        borderColor: 'rgba(0, 130, 190, 0)',
+        borderColor: '#0071BC',
         marginTop: 10,
     },
     buttonText: {
@@ -375,26 +377,28 @@ const styles = StyleSheet.create({
     },
     optionText: {
         fontSize: 14,
-        color: '#333',
+        color: '#000',
     },
     noResultsText: {
         textAlign: 'center',
         padding: 15,
         fontSize: 16,
-        color: '#999',
+        color: '#000',
     },
     dropdownButtonDisabled: {
         backgroundColor: '#f0f0f0',
         borderColor: '#ccc',
     },
     buttonLoginDisabled: {
-        backgroundColor: 'rgba(0, 130, 190, 0.5)',
+        backgroundColor: "#041347",
+        borderWidth: 10,
+        borderColor: '#041347',
     },
     loadingText: {
         textAlign: 'center',
         padding: 15,
         fontSize: 16,
-        color: '#666',
+        color: '#BDBDBD',
     },
     errorText: {
         textAlign: 'center',
