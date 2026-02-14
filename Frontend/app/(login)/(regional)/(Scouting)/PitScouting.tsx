@@ -138,6 +138,7 @@ const PitScouting = () => {
 
     const handleTeamSelect = (value: number) => {
         setTeam(value);
+        setSearchQuery('');
         setDropdownVisible(false);
     };
 
@@ -247,26 +248,23 @@ const PitScouting = () => {
 
                         <Text style={styles.Smallsubtitle}>Team</Text>
                         
-                        {/* Team Number Dropdown */}
-                        <TouchableOpacity style={styles.dropdownButton} onPress={toggleTeamDropdown}>
-                            <View style={styles.dropdownContent}>
-                                <Text style={styles.dropdownButtonText}>
-                                    {team || 'Select Team Number'}
-                                </Text>
-                                <Text style={styles.dropdownArrow}>
-                                    {isDropdownVisible ? '∧' : '∨'}
-                                </Text>
-                            </View>
-                        </TouchableOpacity>
+                        {/* Team Number Searchable Dropdown */}
+                        <View style={styles.searchableDropdown}>
+                            <TextInput
+                                style={styles.searchInput}
+                                placeholder={team ? `Team ${team}` : "Search or select team..."}
+                                placeholderTextColor="#BDBDBD"
+                                value={searchQuery}
+                                onChangeText={handleTeamSearch}
+                                onFocus={() => setDropdownVisible(true)}
+                            />
+                            <Text style={styles.dropdownArrow}>
+                                {isDropdownVisible ? '∧' : '∨'}
+                            </Text>
+                        </View>
 
                         {isDropdownVisible && (
-                            <View style={styles.dropdownContainer}>
-                                <TextInput
-                                    style={styles.dropdownSearch}
-                                    placeholder="Search..."
-                                    value={searchQuery}
-                                    onChangeText={handleTeamSearch}
-                                />
+                            <View style={styles.dropdownList}>
                                 <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 200 }}>
                                     {filteredTeams && filteredTeams.length > 0 ? (
                                         filteredTeams.map((item) => (
@@ -605,35 +603,35 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         backgroundColor: '#fff',
     },
-    dropdownSearch: {
+    searchableDropdown: {
         height: 45,
         width: '100%',
-        justifyContent: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
         borderWidth: 2,
         borderColor: '#BDBDBD',
-        borderRadius: 5,
+        borderRadius: 10,
         paddingHorizontal: 10,
         backgroundColor: '#fff',
     },
-    dropdownContent: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
+    searchInput: {
+        flex: 1,
+        height: '100%',
+        fontSize: 14,
+        color: '#000',
     },
     dropdownArrow: {
         fontSize: 18,
         color: '#BDBDBD',
+        marginLeft: 8,
     },
-    dropdownButtonText: {
-        fontSize: 14,
-        color: '#000',
-    },
-    dropdownContainer: {
+    dropdownList: {
         width: '100%',
         borderWidth: 1,
         borderColor: '#ccc',
         borderRadius: 8,
         backgroundColor: '#fff',
+        marginTop: 5,
         maxHeight: 200,
         overflow: 'hidden',
     },
