@@ -547,8 +547,8 @@ const styles = StyleSheet.create({
         height: 40,
         borderRadius: 10,
         backgroundColor: '#00BCF0',
-        marginTop: 40,
-        marginBottom: 60,
+        marginTop: 10,
+        marginBottom: 20,
         alignSelf: 'center',
         justifyContent: 'center',
         alignItems: 'center',
@@ -626,13 +626,13 @@ const styles = StyleSheet.create({
     },
     optionText: {
         fontSize: 14,
-        color: '#333',
+        color: '#000',
     },
     noResultsText: {
         textAlign: 'center',
         padding: 15,
         fontSize: 16,
-        color: '#999',
+        color: '#000',
     },
 });
 
