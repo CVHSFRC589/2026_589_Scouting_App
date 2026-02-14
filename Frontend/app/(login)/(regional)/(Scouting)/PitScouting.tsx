@@ -410,6 +410,7 @@ if(!fontLoaded){
                                 .insert({
                                     ...scoutingReport,
                                     ...reportData,
+                                    submitted_id: user?.id
                                 })
                                 .select()
                                 .single();

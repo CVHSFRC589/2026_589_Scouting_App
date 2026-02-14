@@ -4,6 +4,7 @@ export interface MatchScoutingReport
 {
     //Required
     submitter_username: string;
+    submitted_id?: string;
     report_type: 'match';
     team_number: number;
     regional_code: string;
@@ -65,15 +66,20 @@ export async function submitMatchReport(
     if(!report.submitter_username)
         throw new Error('Submitter username is required');
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if(!user) {
+        throw new Error('Not authenicated. Please log in again.');
+    }
+
     //send to supabase
     const { data, error } = await supabase
         .from('scouting_reports')
         .insert({
                 ...report,
                 report_type: 'match',
-                submitted_at: new Date().toISOString()
-            }
-        )
+                submitted_at: new Date().toISOString(),
+                submitted_id: user.id,
+            })
         .select('id, submitted_at, team_number, match_number, regional_code')
         .single();
 

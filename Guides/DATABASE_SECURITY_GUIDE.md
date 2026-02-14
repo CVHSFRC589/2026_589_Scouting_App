@@ -5,7 +5,7 @@ This guide presents four options for securing the scouting database so that anyo
 ---
 
 ## Table of Contents
-
+３と４を実行
 1. [The Problem](#the-problem)
 2. [How These Options Work Together](#how-these-options-work-together)
 3. [Option 1: Team Passphrase During Signup](#option-1-team-passphrase-during-signup)
@@ -68,7 +68,7 @@ This metadata is embedded in the user's **JWT token** (the authentication token 
 
 ```
 ┌────────────────────────────────────────────────────────────┐
-│                    Security Layers                          │
+│                    Security Layers                         │
 │                                                            │
 │  Option 1: Team Passphrase ──── WHO can sign up to write?  │
 │  Option 2: Whitelist Table ──── WHO is approved to write?  │

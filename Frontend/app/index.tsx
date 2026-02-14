@@ -263,7 +263,7 @@ const Login: React.FC = () => {
                             visible={showSignUpSuccess}
                             title="Account Created!"
                             details={[
-                                { label: 'Next Step:', value: 'Check your email to confirm your account. Check spam if you don\'t see it.' },
+                                { label: 'Next Step:', value: 'Ask the scouting team lead to approve your account for report submissions.' },
                             ]}
                             onDismiss={() => setShowSignUpSuccess(false)}
                         />

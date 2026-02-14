@@ -58,7 +58,8 @@ export function AuthProvider({ children }) {
         data: {
           username: username,
           team_number: teamNumber,
-          emailRedirectTo: Linking.createURL('/auth/callback'),
+          role: 'viewer',
+          // emailRedirectTo: Linking.createURL('/auth/callback'),
         },
       },
     })

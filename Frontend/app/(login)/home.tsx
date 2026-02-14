@@ -106,6 +106,15 @@ const Home = () => {
       console.log("Cleanup function called");
     };
   }, [session]);
+  const userRole = session?.user?.app_metadata?.role || 'viewer';
+  console.log(userRole)
+  {userRole === 'viewer' && (
+    <View style={{ padding: 10, backgroundColor: '#FFF3CD', borderRadius: 8, marginBottom: 10 }}>
+        <Text style={{ color: '#856404', fontFamily: 'InterBold' }}>
+            Read-only access. Ask the scouting team lead to promote your account to submit reports.
+        </Text>
+    </View>
+)}
   // The Doughnut Chart component that takes in an array of percentages
   // const Ring = ({ data }) => {
   //   const total = data.reduce((acc, value) => acc + value, 0);
