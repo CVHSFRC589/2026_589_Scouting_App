@@ -1,10 +1,11 @@
-import BackButton from '../../../backButton';
 import React, { useState, useEffect } from "react";
 import { View, Text, ScrollView, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator } from "react-native";
 import { inputStyles } from "@/styles/common";
 import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
 import AppCache from "@/data/cache";
+import { tbaService, TBARankings, TBAOPRs } from '@/data/tbaService';
+import BackButton from '../../../backButton';
 
 interface Team {
   team_number: number;
@@ -40,19 +41,21 @@ const Leaderboard = () => {
   const [regionalCode, setRegionalCode] = useState<string>("");
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedValue, setSelectedValue] = useState<string>("Team Number");
-  const [sortField, setSortField] = useState<keyof Team>("team_number");
-  
-  const [items] = useState<Array<{ label: string; value: keyof Team }>>([
-  { label: "Team Number", value: "team_number" },
-  { label: "Avg Auto Fuel", value: "avg_auto_fuel" },
-  { label: "Avg Tele Fuel", value: "avg_tele_fuel" },
-  { label: "Avg Driver Rating", value: "avg_driver_rating" },
-  { label: "Climb Success Rate", value: "climb_success_rate" },
-  { label: "Matches Scouted", value: "matches_scouted" },
+  const [selectedValue, setSelectedValue] = useState<string>("Ranking");
+  const [sortField, setSortField] = useState<keyof Team | 'opr' | 'dpr'>("team_number");
+  const [tbaRankings, setTbaRankings] = useState<TBARankings | null>(null);
+  const [tbaOPRs, setTbaOPRs] = useState<TBAOPRs | null>(null);
+
+  const [items] = useState<Array<{ label: string; value: keyof Team | 'opr' | 'dpr' }>>([
+    { label: "Ranking", value: "team_number" },
+    { label: "Avg Auto Fuel", value: "avg_auto_fuel" },
+    { label: "Avg Tele Fuel", value: "avg_tele_fuel" },
+    { label: "Avg Driver Rating", value: "avg_driver_rating" },
+    { label: "Climb Success Rate", value: "climb_success_rate" },
+    { label: "Offensive Power Rating", value: "opr" },
+    { label: "Defensive Power Rating", value: "dpr" },
   ]);
 
-  // Load regional code from cache
   useEffect(() => {
     loadRegionalCode();
   }, []);
@@ -60,11 +63,9 @@ const Leaderboard = () => {
   const loadRegionalCode = async () => {
     try {
       const cache = await AppCache.getData();
-      console.log('Cache data:', cache);
       if (cache?.regional) {
         setRegionalCode(cache.regional);
       } else {
-        console.log('No regional code, loading all teams');
         loadTeams('');
       }
     } catch (error) {
@@ -73,67 +74,82 @@ const Leaderboard = () => {
     }
   };
 
-  // Load teams when regional code changes
+  useEffect(() => {
+    if (!regionalCode) return;
+    const loadTBAData = async () => {
+      try {
+        const [rankings, oprs] = await Promise.all([
+          tbaService.getEventRankings(regionalCode),
+          tbaService.getEventOPRs(regionalCode),
+        ]);
+        setTbaRankings(rankings);
+        setTbaOPRs(oprs);
+      } catch (error) {
+        console.error('Failed to load TBA data:', error);
+      }
+    };
+    loadTBAData();
+  }, [regionalCode]);
+
   useEffect(() => {
     if (regionalCode) {
-      console.log('Regional code set:', regionalCode);
       loadTeams(regionalCode);
     }
   }, [regionalCode]);
 
-const loadTeams = async (regional: string) => {
-  setLoading(true);
-  console.log('Loading teams for regional:', regional);
-  
-  try {
-    let query = supabase
-      .from('teams')
-      .select('*');
-    
-    if (regional) {
-      query = query.eq('regional_code', regional);
-    }
-
-    const { data, error } = await query;
-    
-    if (error) {
-      console.error('Error loading teams:', error);
+  const loadTeams = async (regional: string) => {
+    setLoading(true);
+    try {
+      let query = supabase.from('teams').select('*');
+      if (regional) {
+        query = query.eq('regional_code', regional);
+      }
+      const { data, error } = await query;
+      if (error) {
+        console.error('Error loading teams:', error);
+        setLoading(false);
+        return;
+      }
+      setTeams(data || []);
+    } catch (err) {
+      console.error('Unexpected error loading teams:', err);
+    } finally {
       setLoading(false);
-      return;
     }
+  };
 
-    console.log('Teams loaded:', data);
-    
-    // Set your teams state here
-    setTeams(data || []);
-    
-  } catch (err) {
-    console.error('Unexpected error loading teams:', err);
-  } finally {
-    setLoading(false);
-  }
-};
-
-  // Function to sort teams by a given field (highest to lowest)
-  const sortTeams = (teamsToSort: Team[], field: keyof Team): Team[] => {
+  const sortTeams = (teamsToSort: Team[], field: keyof Team | 'opr' | 'dpr'): Team[] => {
     return [...teamsToSort].sort((a, b) => {
+      if (field === 'team_number') {
+        const aRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${a.team_number}`);
+        const bRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${b.team_number}`);
+        if (aRanking && bRanking) return aRanking.rank - bRanking.rank;
+        if (aRanking) return -1;
+        if (bRanking) return 1;
+        return a.team_number - b.team_number;
+      }
+      if (field === 'opr') {
+        const aOPR = tbaOPRs?.oprs[`frc${a.team_number}`];
+        const bOPR = tbaOPRs?.oprs[`frc${b.team_number}`];
+        if (aOPR !== undefined && bOPR !== undefined) return bOPR - aOPR;
+        if (aOPR !== undefined) return -1;
+        if (bOPR !== undefined) return 1;
+        return a.team_number - b.team_number;
+      }
+      if (field === 'dpr') {
+        const aDPR = tbaOPRs?.dprs[`frc${a.team_number}`];
+        const bDPR = tbaOPRs?.dprs[`frc${b.team_number}`];
+        if (aDPR !== undefined && bDPR !== undefined) return aDPR - bDPR;
+        if (aDPR !== undefined) return -1;
+        if (bDPR !== undefined) return 1;
+        return a.team_number - b.team_number;
+      }
       const aValue = a[field];
       const bValue = b[field];
-      
-      // Handle null/undefined values
       if (aValue === null || aValue === undefined) return 1;
       if (bValue === null || bValue === undefined) return -1;
-      
-      // Sort numbers in descending order (highest to lowest)
-      if (typeof aValue === 'number' && typeof bValue === 'number') {
-        return bValue - aValue;
-      }
-      
-      // Sort strings alphabetically
-      if (typeof aValue === 'string' && typeof bValue === 'string') {
-        return aValue.localeCompare(bValue);
-      }
-      
+      if (typeof aValue === 'number' && typeof bValue === 'number') return bValue - aValue;
+      if (typeof aValue === 'string' && typeof bValue === 'string') return aValue.localeCompare(bValue);
       return 0;
     });
   };
@@ -142,27 +158,16 @@ const loadTeams = async (regional: string) => {
     setSearchQuery(query);
   };
 
-  // Filter and sort teams based on search query
   useEffect(() => {
     let result = teams;
-    
-    // Apply search filter
     if (searchQuery) {
-      result = teams.filter((team) => {
-        return team.team_number.toString().includes(searchQuery);
-      });
+      result = teams.filter((team) => team.team_number.toString().includes(searchQuery));
     }
-    
-    // Apply sort
     result = sortTeams(result, sortField);
-    
-    console.log('Filtered teams:', result.length);
     setFiltered(result);
-  }, [searchQuery, teams, sortField]);
+  }, [searchQuery, teams, sortField, tbaRankings, tbaOPRs]);
 
-  // Update sorting field
-  const updateSorting = (label: string, value: keyof Team) => {
-    console.log('Updating sort to:', label, value);
+  const updateSorting = (label: string, value: keyof Team | 'opr' | 'dpr') => {
     setSelectedValue(label);
     setSortField(value);
     setModalVisible(false);
@@ -171,78 +176,64 @@ const loadTeams = async (regional: string) => {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <BackButton buttonName="Home Page" />
+      <Text style={styles.title}>Leaderboard</Text>
+      
+      <View style={styles.navigationBar}>
+        <View style={[inputStyles.inputContainer, { width: '49%', height: 35 }]}>
+          <View style={styles.imagebox}>
+            <Image
+              source={require('../../../../assets/images/search.png')}
+              style={styles.icon}
+            />
+          </View>
+          <TextInput
+            style={inputStyles.inputInContainer}
+            placeholder="Search Team"
+            keyboardType="numeric"
+            onChangeText={handleSearch}
+            maxLength={5}
+            value={searchQuery}
+          />
+        </View>
+        <TouchableOpacity
+          style={styles.dropdownButton}
+          onPress={() => setModalVisible(true)}
+        >
+          <Text style={styles.selectedText}>{selectedValue} {'>'}</Text>
+        </TouchableOpacity>
+      </View>
 
-      {/* Debug info - remove this in production */}
-      {/* <View style={{ padding: 10, backgroundColor: '#f0f0f0', marginVertical: 10 }}>
-        <Text>Loading: {loading ? 'Yes' : 'No'}</Text>
-        <Text>Regional: {regionalCode || 'None'}</Text>
-        <Text>Teams: {teams.length}</Text>
-        <Text>Filtered: {filtered.length}</Text>
-        <Text>Sort by: {selectedValue}</Text>
-      </View> */}
-      {showFields && (
-        <>
-        <Text style={styles.title}>Leaderboard</Text>
-          <View style={styles.navigationBar}>
-            <View style={[inputStyles.inputContainer, { width: '49%', height: 35 }]}>
-              <View style={styles.imagebox}>
-                <Image
-                  source={require('../../../../assets/images/search.png')}
-                  style={styles.icon}
-                />
-              </View>
-              <TextInput
-                style={inputStyles.inputInContainer}
-                placeholder="Search Team"
-                keyboardType="numeric"
-                onChangeText={handleSearch}
-                maxLength={5}
-                value={searchQuery}
-              />
-            </View>
+      <Modal
+        visible={modalVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            {items.map(({ label, value }) => (
+              <TouchableOpacity
+                style={styles.modalItem}
+                key={value}
+                onPress={() => updateSorting(label, value)}
+              >
+                <Text style={[
+                  styles.modalItemText,
+                  selectedValue === label && styles.modalItemTextActive
+                ]}>
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            ))}
             <TouchableOpacity
-              style={styles.dropdownButton}
-              onPress={() => setModalVisible(true)}
+              onPress={() => setModalVisible(false)}
+              style={styles.modalCloseButton}
             >
-              <Text style={styles.selectedText}>
-                {selectedValue} {'>'}
-              </Text>
+              <Text style={styles.buttonText}>Close</Text>
             </TouchableOpacity>
           </View>
-
-          <Modal
-            visible={modalVisible}
-            animationType="slide"
-            transparent={true}
-            onRequestClose={() => setModalVisible(false)}
-          >
-            <View style={styles.modalOverlay}>
-              <View style={styles.modalContainer}>
-                {items.map(({ label, value }) => (
-                  <TouchableOpacity
-                    style={styles.modalItem}
-                    key={value}
-                    onPress={() => updateSorting(label, value)}
-                  >
-                    <Text style={[
-                      styles.modalItemText,
-                      selectedValue === label && styles.modalItemTextActive
-                    ]}>
-                      {label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-                <TouchableOpacity
-                  onPress={() => setModalVisible(false)}
-                  style={styles.modalCloseButton}
-                >
-                  <Text style={styles.buttonText}>Close</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </Modal>
-        </>
-      )}
+        </View>
+      </Modal>
 
       {loading ? (
         <View style={{ padding: 20, alignItems: 'center' }}>
@@ -295,12 +286,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   title: {
-        fontFamily: 'Koulen',
-        fontSize: 45,
-        alignSelf: 'flex-start',
-        marginTop: "-5%",
-        marginBottom: "-7%",
-    },
+    fontFamily: 'Koulen',
+    fontSize: 45,
+    alignSelf: 'flex-start',
+    marginTop: "-5%",
+    marginBottom: "-7%",
+  },
   modalItem: {
     paddingVertical: 12,
     borderBottomWidth: 1,
@@ -344,7 +335,6 @@ const styles = StyleSheet.create({
   icon: {
     width: 25,
     height: 25,
-    // marginLeft: 0, 
   },
   imagebox: {
     borderRadius: 10,
@@ -358,4 +348,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Leaderboard;  // ✅ Export the page component
+export default Leaderboard;

@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { TextInput, Pressable, Button, Image, Text, View, StyleSheet, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
+import { TextInput, Pressable, Image, Text, View, StyleSheet, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Keyboard,} from "react-native";
 import SuccessModal from '../components/SuccessModal';
 import { useFonts } from 'expo-font';
 import React, { useState, useEffect } from 'react';
@@ -103,6 +103,7 @@ const Login: React.FC = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Email"
+                            placeholderTextColor="#BDBDBD"
                             value={email}
                             onChangeText={setEmail}
                             autoCapitalize="none"
@@ -115,6 +116,7 @@ const Login: React.FC = () => {
                                 <TextInput
                                     style={styles.dropdownButton}
                                     placeholder="Enter Username"
+                                    placeholderTextColor="#BDBDBD"
                                     value={username}
                                     onChangeText={setUsername}
                                     autoCapitalize="none"
@@ -126,6 +128,7 @@ const Login: React.FC = () => {
                         <TextInput
                             style={styles.dropdownButton}
                             placeholder="Enter Password"
+                            placeholderTextColor="#BDBDBD"
                             value={password}
                             onChangeText={setPassword}
                             secureTextEntry
@@ -137,6 +140,7 @@ const Login: React.FC = () => {
                                 <TextInput
                                     style={styles.dropdownButton}
                                     placeholder="Re-enter Password"
+                                    placeholderTextColor="#BDBDBD"
                                     value={confirmPassword}
                                     onChangeText={setConfirmPassword}
                                     secureTextEntry
@@ -149,6 +153,7 @@ const Login: React.FC = () => {
                                 <TextInput
                                     style={styles.dropdownButton}
                                     placeholder="Enter Team Number"
+                                    placeholderTextColor="#BDBDBD"
                                     value={teamNumber}
                                     onChangeText={setTeamNumber}
                                     keyboardType="numeric"
@@ -311,9 +316,9 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: '10%',
         borderRadius: 10,
-        backgroundColor: 'rgba(0, 130, 190, 255)',
+        backgroundColor: '#0071BC',
         borderWidth: 10,
-        borderColor: 'rgba(0, 130, 190, 0)',
+        borderColor: '#0071BC',
         marginTop: 10,
     },
     buttonText: {
@@ -340,11 +345,11 @@ const styles = StyleSheet.create({
     },
     dropdownArrow: {
         fontSize: 18,
-        color: '#949494',
+        color: '#BDBDBD',
     },
     dropdownButtonText: {
         fontSize: 14,
-        color: '#949494',
+        color: '#000',
     },
     dropdownContainer: {
         position: 'absolute',
@@ -372,26 +377,28 @@ const styles = StyleSheet.create({
     },
     optionText: {
         fontSize: 14,
-        color: '#333',
+        color: '#000',
     },
     noResultsText: {
         textAlign: 'center',
         padding: 15,
         fontSize: 16,
-        color: '#999',
+        color: '#000',
     },
     dropdownButtonDisabled: {
         backgroundColor: '#f0f0f0',
         borderColor: '#ccc',
     },
     buttonLoginDisabled: {
-        backgroundColor: 'rgba(0, 130, 190, 0.5)',
+        backgroundColor: "#00BCF0",
+        borderWidth: 10,
+        borderColor: '#00BCF0',
     },
     loadingText: {
         textAlign: 'center',
         padding: 15,
         fontSize: 16,
-        color: '#666',
+        color: '#BDBDBD',
     },
     errorText: {
         textAlign: 'center',

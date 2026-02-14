@@ -42,14 +42,16 @@ interface Team {
 interface StatsAccordionProps {
   stats: Team;
   title?: string;
-  rank?: number; // Add rank prop
+  rank?: number;
+  teamName?: string;
 }
 
 const StatsAccordion: React.FC<StatsAccordionProps> = ({ 
   stats, 
   title = "Robot Statistics",
-  rank 
-}) => {
+  rank,
+  teamName
+}) => {   
   const [expanded, setExpanded] = useState(false);
   const [starred, setStarred] = useState(false);
 
@@ -124,7 +126,10 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
           onPress={() => router.push(`../(TeamInfo)/(tabs)/RobotData?team=${stats.team_number}`)} 
           style={{ flex: 1 }}
         >
-          <Text style={styles.headerText}>{title}</Text>
+          <View style={styles.titleContainer}>
+            <Text style={styles.headerText}>{title}</Text>
+            {teamName && <Text style={styles.teamNameText}>{teamName}</Text>}
+          </View>
         </Pressable>
 
         <Pressable onPress={handleStarPress}> 
@@ -179,15 +184,26 @@ const styles = StyleSheet.create({
   headerPressed: {
     opacity: 0.9,
   },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  teamNameText: {
+    fontFamily: "InterBold",
+    fontSize: 12,
+    color: "#0071BC",
+    marginHorizontal: "3%",
+  },
   star: {
     width: 35,  
     height: 35, 
-    marginHorizontal: "3%",
+    marginHorizontal: "1%",
   },
   arrow: {
     width: 35,  
     height: 35,
-    marginHorizontal: "3%",
+    marginHorizontal: "1%",
   },
   headerText: {
     fontSize: 35,
