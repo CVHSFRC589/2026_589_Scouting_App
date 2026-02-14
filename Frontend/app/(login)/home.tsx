@@ -65,23 +65,42 @@ const Home = () => {
         
         console.log('Home - Fetching top 3 teams for regional:', regionalCode);
         
-        // Fetch teams from Supabase (same as Leaderboard)
-        const { data: teams, error: teamsError } = await supabase
+        // Fetch teams from TBA (same as Leaderboard)
+        const tbaTeams = await tbaService.getEventTeams(regionalCode);
+        
+        if (!tbaTeams || tbaTeams.length === 0) {
+          throw new Error("No teams found for this regional in TBA");
+        }
+        
+        console.log('Home - TBA Teams loaded:', tbaTeams.length);
+        
+        // Fetch scouting data from Supabase (optional)
+        const teamNumbers = tbaTeams.map(t => t.team_number);
+        const { data: scoutingData } = await supabase
           .from('teams')
           .select('*')
-          .eq('regional_code', regionalCode);
+          .eq('regional_code', regionalCode)
+          .in('team_number', teamNumbers);
         
-        if (teamsError) {
-          throw new Error(`Supabase error: ${teamsError.message}`);
-        }
+        console.log('Home - Scouting data loaded:', scoutingData?.length || 0);
         
-        if (!teams || teams.length === 0) {
-          throw new Error("No teams found for this regional");
-        }
+        // Merge TBA teams with Supabase data
+        const teams: Team[] = tbaTeams.map(tbaTeam => {
+          const scoutData = scoutingData?.find(s => s.team_number === tbaTeam.team_number);
+          return {
+            team_number: tbaTeam.team_number,
+            regional_code: regionalCode,
+            has_pit_data: scoutData?.has_pit_data || false,
+            robot_photo_url: scoutData?.robot_photo_url || null,
+            matches_scouted: scoutData?.matches_scouted || 0,
+            avg_auto_fuel: scoutData?.avg_auto_fuel || 0,
+            avg_tele_fuel: scoutData?.avg_tele_fuel || 0,
+            avg_driver_rating: scoutData?.avg_driver_rating || 0,
+            climb_success_rate: scoutData?.climb_success_rate || 0,
+          };
+        });
         
-        console.log('Home - Teams loaded:', teams.length);
-        
-        // Fetch TBA rankings to sort properly (same as Leaderboard)
+        // Fetch TBA rankings to sort properly
         let sortedTeams = teams;
         try {
           const tbaRankings = await tbaService.getEventRankings(regionalCode);
@@ -100,7 +119,7 @@ const Home = () => {
             return a.team_number - b.team_number;
           });
         } catch (tbaErr) {
-          console.log('Home - TBA fetch failed, sorting by team number:', tbaErr);
+          console.log('Home - TBA rankings fetch failed, sorting by team number:', tbaErr);
           // Fallback: sort by team number
           sortedTeams = [...teams].sort((a, b) => a.team_number - b.team_number);
         }
@@ -135,12 +154,25 @@ const Home = () => {
       3: "#9F4D21"
     };
 
+    // Priority: 1) Supabase photo, 2) TBA avatar, 3) Fallback circle
     if (team?.robot_photo_url) {
       return (
         <Image
           source={{ uri: team.robot_photo_url }}
           style={styles.teamPhoto}
           resizeMode="cover"
+        />
+      );
+    }
+    
+    // Use TBA team avatar
+    if (team?.team_number) {
+      const tbaAvatarUrl = `https://www.thebluealliance.com/avatar/2026/frc${team.team_number}.png`;
+      return (
+        <Image
+          source={{ uri: tbaAvatarUrl }}
+          style={styles.teamPhoto}
+          resizeMode="contain"
         />
       );
     }
@@ -218,7 +250,9 @@ const Home = () => {
                     />
                   </View>
                   <View style={styles.bar2nd}>
+                    <View style={styles.bar2TextContainer}>
                     <Text style={styles.barText2nd}>{secondPlaceTeam.team_number}</Text>
+                    </View>
                   </View>
                 </Pressable>
 
@@ -237,6 +271,7 @@ const Home = () => {
                     />
                   </View>
                   <View style={styles.bar1st}>
+                    <View style={styles.bar1TextContainer}></View>
                     <Text style={styles.barText1st}>{firstPlaceTeam.team_number}</Text>
                   </View>
                 </Pressable>
@@ -256,7 +291,9 @@ const Home = () => {
                     />
                   </View>
                   <View style={styles.bar3rd}>
+                    <View style={styles.bar3TextContainer}>
                     <Text style={styles.barText3rd}>{thirdPlaceTeam.team_number}</Text>
+                    </View>
                   </View>
                 </Pressable>
               </View>
@@ -414,7 +451,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-evenly",
     alignItems: "flex-end",
     width: "100%",
-    height: 280,
+    height: 300,
     position: "relative",
     paddingHorizontal: 10,
   },
@@ -435,7 +472,7 @@ const styles = StyleSheet.create({
     borderRadius: 35,
     borderWidth: 3,
     borderColor: "#fff",
-    backgroundColor: "#ddd",
+    backgroundColor: "#fff",
   },
   fallbackCircle: {
     width: 70,
@@ -516,7 +553,7 @@ const styles = StyleSheet.create({
   barText1st: {
     fontFamily: "Koulen",
     fontSize: 28,
-    color: "#ffffff",
+    color: "#E4A236",
     textShadowColor: "#E4A236",
     textShadowOffset: { width: 1, height: 1 },
     textShadowRadius: 3,
@@ -524,7 +561,7 @@ const styles = StyleSheet.create({
   barText2nd: {
     fontFamily: "Koulen",
     fontSize: 28,
-    color: "#ffffff",
+    color: "#949494",
     textShadowColor: "#949494",
     textShadowOffset: { width: 1, height: 1 },
     textShadowRadius: 3,
@@ -532,7 +569,7 @@ const styles = StyleSheet.create({
   barText3rd: {
     fontFamily: "Koulen",
     fontSize: 28,
-    color: "#ffffff",
+    color: "#9F4D21",
     textShadowColor: "#9F4D21",
     textShadowOffset: { width: 1, height: 1 },
     textShadowRadius: 3,
@@ -566,6 +603,30 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "flex-start",
     alignItems: "center",
+  },
+  bar1TextContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    marginTop: -20,
+    rowGap: '1%',
+    marginBottom: -10, 
+  },
+  bar2TextContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    marginTop: -20,
+    rowGap: '1%',
+    marginBottom: -10, 
+  },
+  bar3TextContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    marginTop: -20,
+    rowGap: '1%',
+    marginBottom: -10, 
   },
 });
 
