@@ -251,16 +251,18 @@ const PitScouting = () => {
                         {/* Team Number Searchable Dropdown */}
                         <View style={styles.searchableDropdown}>
                             <TextInput
-                                style={styles.searchInput}
-                                placeholder={team ? `Team ${team}` : "Search or select team..."}
-                                placeholderTextColor="#BDBDBD"
+                                style={[styles.searchInput, team !== null && { color: '#000' }]}
+                                placeholder={team ? `${team}` : "Select Team Number"}
+                                placeholderTextColor={team ? '#000' : "#BDBDBD"}
                                 value={searchQuery}
                                 onChangeText={handleTeamSearch}
                                 onFocus={() => setDropdownVisible(true)}
                             />
-                            <Text style={styles.dropdownArrow}>
-                                {isDropdownVisible ? '∧' : '∨'}
-                            </Text>
+                            <TouchableOpacity onPress={() => setDropdownVisible(!isDropdownVisible)}>
+                                <Text style={styles.dropdownArrow}>
+                                    {isDropdownVisible ? '∧' : '∨'}
+                                </Text>
+                            </TouchableOpacity>
                         </View>
 
                         {isDropdownVisible && (
@@ -632,7 +634,6 @@ const styles = StyleSheet.create({
         borderColor: '#ccc',
         borderRadius: 8,
         backgroundColor: '#fff',
-        marginTop: 5,
         maxHeight: 200,
         overflow: 'hidden',
     },

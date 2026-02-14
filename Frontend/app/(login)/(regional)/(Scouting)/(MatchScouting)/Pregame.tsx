@@ -36,6 +36,10 @@ const Pregame = () => {
     const [filteredTeams, setFilteredTeams] = useState<RobotOption[]>([]);
     const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
     const [tbaTeams, setTbaTeams] = useState<TBATeamSimple[]>([]);
+    const [tbaMatches, setTbaMatches] = useState<any[]>([]);
+    const [isMatchDropdownVisible, setMatchDropdownVisible] = useState(false);
+    const [matchSearchQuery, setMatchSearchQuery] = useState<string>('');
+    const [filteredMatches, setFilteredMatches] = useState<any[]>([]);
 
 
     //match dropdown functions
@@ -47,20 +51,24 @@ const Pregame = () => {
         value: string;
         label: string;
     }
-   
-    // Team Number Dropdown functions
-    const toggleTeamDropdown = async () => {
-        setDropdownVisible(!isDropdownVisible);
-        setSearchQuery('');
-        await fetchRobots(regional);
-    };
-
 
     const handleTeamSelect = (value: number) => {
         setSelectedTeam(value);
         setSearchQuery('');
         setDropdownVisible(false);
     };
+    const handleMatchSearch = (query: string) => {
+    setMatchSearchQuery(query);
+    
+    if (query.trim() === '') {
+        setFilteredMatches(tbaMatches);
+    } else {
+        const filtered = tbaMatches.filter((match) =>
+            match.match_number.toString().includes(query)
+        );
+        setFilteredMatches(filtered);
+    }
+};
     // Add this useEffect after your existing regional useEffect
 useEffect(() => {
     if (!regional) return;
@@ -84,6 +92,63 @@ useEffect(() => {
 
     loadTBATeams();
 }, [regional]);
+
+// Add special handling for Demo regional
+useEffect(() => {
+    if (regional === 'Demo' || regional === 'demo') {
+        // Create fake matches for Demo
+        const demoMatches = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => ({
+            key: `demo_qm${num}`,
+            match_number: num,
+            comp_level: 'qm',
+            alliances: {
+                red: { team_keys: [], score: 0 },
+                blue: { team_keys: [], score: 0 }
+            }
+        }));
+        
+        setTbaMatches(demoMatches);
+        setFilteredMatches(demoMatches);
+    }
+}, [regional]);
+
+useEffect(() => {
+    // Skip TBA API for Demo regional
+    if (regional === 'Demo' || regional === 'demo') {
+        return;
+    }
+
+    if (!regional || !selectedTeam) {
+        setTbaMatches([]);
+        setFilteredMatches([]);
+        return;
+    }
+
+    const loadTBAMatches = async () => {
+        try {
+            const matches = await tbaService.getEventMatches(regional);
+            
+            // Filter matches that include the selected team
+            const teamKey = `frc${selectedTeam}`;
+            const teamMatches = matches.filter(match => 
+                match.alliances.red.team_keys.includes(teamKey) ||
+                match.alliances.blue.team_keys.includes(teamKey)
+            );
+
+            // Sort by match number
+            teamMatches.sort((a, b) => a.match_number - b.match_number);
+            
+            setTbaMatches(teamMatches);
+            setFilteredMatches(teamMatches);
+        } catch (error) {
+            console.error('Failed to load TBA matches:', error);
+            setTbaMatches([]);
+            setFilteredMatches([]);
+        }
+    };
+
+    loadTBAMatches();
+}, [regional, selectedTeam]);
 
 // Add a new useEffect to update filteredTeams whenever tbaTeams changes
 useEffect(() => {
@@ -127,26 +192,6 @@ useEffect(() => {
             setSelectedMatch(match);
             // rest of your logic
         };
-
-
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
-
-
-    const fetchRobots = async (regional: string): Promise<void> => {
-        setLoading(true);
-        setError(null);
-        try {
-            const robotData = await robotApiService.getAllRobots(regional);
-        } catch (err) {
-            setError('Failed to fetch robot data');
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-
 
     // Add fake teams for development
     const fakeTeams: RobotOption[] = [
@@ -192,16 +237,18 @@ useEffect(() => {
             {/* Team Number Searchable Dropdown */}
             <View style={styles.searchableDropdown}>
                 <TextInput
-                    style={styles.searchInput}
-                    placeholder={selectedTeam ? `Team ${selectedTeam}` : "Search or select team..."}
-                    placeholderTextColor="#BDBDBD"
+                    style={[styles.searchInput, selectedTeam !== null && { color: '#000' }]}
+                    placeholder={selectedTeam ? `${selectedTeam}` : "Select Team Number"}
+                    placeholderTextColor={selectedTeam ? '#000' : "#BDBDBD"}
                     value={searchQuery}
                     onChangeText={handleTeamSearch}
                     onFocus={() => setDropdownVisible(true)}
                 />
-                <Text style={styles.dropdownArrow}>
-                    {isDropdownVisible ? '∧' : '∨'}
-                </Text>
+                <TouchableOpacity onPress={() => setDropdownVisible(!isDropdownVisible)}>
+                    <Text style={styles.dropdownArrow}>
+                        {isDropdownVisible ? '∧' : '∨'}
+                    </Text>
+                </TouchableOpacity>
             </View>
 
             {isDropdownVisible && (
@@ -225,20 +272,52 @@ useEffect(() => {
             )}
            
             <Text style={styles.Smallsubtitle}>Match</Text>
-            <TextInput
-                style={styles.dropdownButton}
-                placeholder="Match Number"
-                value={selectedMatch?.toString() || ""}
-                onChangeText={(text: string) => {
-                    if (text === "") {
-                        handleMatchSelect(null); // or undefined, depending on your type
-                    } else {
-                        handleMatchSelect(Number(text));
-                    }
-                }}
-                keyboardType="numeric"
-            />
 
+            {/* Match Number Searchable Dropdown */}
+            <View style={styles.searchableDropdown}>
+                <TextInput
+                    style={[styles.searchInput, selectedMatch !== null && { color: '#000' }]}
+                    placeholder={selectedMatch ? `${selectedMatch}` : "Select Match Number"}
+                    placeholderTextColor={selectedMatch ? '#000' : "#BDBDBD"}
+                    value={matchSearchQuery}
+                    onChangeText={handleMatchSearch}
+                    onFocus={() => setMatchDropdownVisible(true)}
+                    keyboardType="numeric"
+                />
+                <TouchableOpacity onPress={() => setMatchDropdownVisible(!isMatchDropdownVisible)}>
+                    <Text style={styles.dropdownArrow}>
+                        {isMatchDropdownVisible ? '∧' : '∨'}
+                    </Text>
+                </TouchableOpacity>
+            </View>
+
+            {isMatchDropdownVisible && (
+                <View style={styles.dropdownList}>
+                    <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 200 }}>
+                        {filteredMatches && filteredMatches.length > 0 ? (
+                            filteredMatches.map((match) => (
+                                <TouchableOpacity
+                                    key={match.key}
+                                    style={styles.option}
+                                    onPress={() => {
+                                        setSelectedMatch(match.match_number);
+                                        setMatchSearchQuery('');
+                                        setMatchDropdownVisible(false);
+                                    }}
+                                >
+                                    <Text style={styles.optionText}>
+                                        Match {match.match_number}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))
+                        ) : (
+                            <Text style={styles.noResultsText}>
+                                {selectedTeam ? 'No matches found for this team' : 'Please select a team first'}
+                            </Text>
+                        )}
+                    </ScrollView>
+                </View>
+            )}
 
             <Text style={styles.Smallsubtitle}>Starting Position</Text>
             <View style={styles.buttonRow}>
@@ -407,7 +486,6 @@ const styles = StyleSheet.create({
         flex: 1,
         height: '100%',
         fontSize: 14,
-        color: '#000',
     },
     dropdownArrow: {
         fontSize: 18,
@@ -420,8 +498,6 @@ const styles = StyleSheet.create({
         borderColor: '#ccc',
         borderRadius: 8,
         backgroundColor: '#fff',
-        marginTop: 5,
-        marginBottom: 10,
         maxHeight: 200,
         overflow: 'hidden',
     },
@@ -432,7 +508,7 @@ const styles = StyleSheet.create({
     },
     optionText: {
         fontSize: 14,
-        color: '#333',
+        color: '#000',
     },
     noResultsText: {
         textAlign: 'center',
