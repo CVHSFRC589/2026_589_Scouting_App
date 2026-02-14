@@ -152,7 +152,7 @@ const Login: React.FC = () => {
                                 <Text style={styles.Smallsubtitle}>Team Number</Text>
                                 <TextInput
                                     style={styles.dropdownButton}
-                                    placeholder="Enter Team Number"
+                                    placeholder="Enter Team"
                                     placeholderTextColor="#BDBDBD"
                                     value={teamNumber}
                                     onChangeText={setTeamNumber}
@@ -165,41 +165,45 @@ const Login: React.FC = () => {
 
                         {/* Competition Dropdown - only show during login */}
                         {!isSignUp && (
-                            <>
-                                <Text style={styles.Smallsubtitle}>Competition</Text>
-                                <View style={{ position: 'relative' }}>
-                                    <TouchableOpacity style={styles.dropdownButton} onPress={toggleSecondDropdown}>
-                                        <View style={styles.dropdownContent}>
-                                            <Text style={styles.dropdownButtonText}>
-                                                {selectedSecondValue || 'Select Competition'}
-                                            </Text>
-                                            <Text style={styles.dropdownArrow}>
-                                                {isSecondDropdownVisible ? '∧' : '∨'}
-                                            </Text>
-                                        </View>
-                                    </TouchableOpacity>
-                                    {isSecondDropdownVisible && (
-                                        <View style={styles.dropdownContainer}>
-                                            {secondOptions.filter(option =>
-                                                option.toLowerCase().includes(searchSecondQuery.toLowerCase())
-                                            ).length === 0 ? (
-                                                <Text style={styles.noResultsText}>No results found</Text>
-                                            ) : (
-                                                secondOptions.filter(option =>
-                                                    option.toLowerCase().includes(searchSecondQuery.toLowerCase())
-                                                ).map((item, index) => (
-                                                    <TouchableOpacity key={index} style={styles.option} onPress={async () => {
-                                                        await handleSecondSelect(item)
-                                                    }}>
-                                                        <Text style={styles.optionText}>{item}</Text>
-                                                    </TouchableOpacity>
-                                                ))
-                                            )}
-                                        </View>
-                                    )}
+                        <>
+                            <Text style={styles.Smallsubtitle}>Competition</Text>
+                            <TouchableOpacity 
+                                style={styles.dropdownButton} 
+                                onPress={() => setSecondDropdownVisible(!isSecondDropdownVisible)}
+                            >
+                                <View style={styles.dropdownContent}>
+                                    <Text style={[
+                                        styles.dropdownButtonText,
+                                        selectedSecondValue && { color: '#000' }
+                                    ]}>
+                                        {selectedSecondValue || 'Select District'}
+                                    </Text>
+                                    <Text style={styles.dropdownArrow}>
+                                        {isSecondDropdownVisible ? '∧' : '∨'}
+                                    </Text>
                                 </View>
-                            </>
-                        )}
+                            </TouchableOpacity>
+
+                            {isSecondDropdownVisible && (
+                                <View style={styles.dropdownList}>
+                                    <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 200 }}>
+                                        {secondOptions.map((item, index) => (
+                                            <TouchableOpacity 
+                                                key={index} 
+                                                style={styles.option} 
+                                                onPress={async () => {
+                                                    await handleSecondSelect(item);
+                                                    setSecondDropdownVisible(false);
+                                                }}
+                                            >
+                                                <Text style={styles.optionText}>{item}</Text>
+                                            </TouchableOpacity>
+                                        ))}
+                                    </ScrollView>
+                                </View>
+                            )}
+                        </>
+                    )}
                         <View style={styles.container2}></View>
 
                         <Pressable
@@ -338,6 +342,16 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         backgroundColor: '#fff',
     },
+    dropdownList: {
+        width: '100%',
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 8,
+        backgroundColor: '#fff',
+        marginBottom: 10,
+        maxHeight: 200,
+        overflow: 'hidden',
+    },
     dropdownContent: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -349,7 +363,7 @@ const styles = StyleSheet.create({
     },
     dropdownButtonText: {
         fontSize: 14,
-        color: '#000',
+        color: '#BDBDBD',
     },
     dropdownContainer: {
         position: 'absolute',
