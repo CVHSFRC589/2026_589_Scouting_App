@@ -77,7 +77,7 @@ const robotData = () => {
 
       if (error) {
         console.error('Error loading pit report:', error);
-        setError('Failed to load robot data');
+        setError('No Pit Scouting data found');
         return;
       }
 
