@@ -214,7 +214,7 @@ const MatchData = () => {
     const scored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
     const passed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
 
-    const maxValue = Math.max(scored + passed, 10);
+    const maxValue = Math.max(scored + passed);
     const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
     const yAxisStep = yAxisMax / 5;
 
@@ -419,122 +419,44 @@ const MatchData = () => {
           </Pressable>
         </View>
 
-               <Text style={styles.subtitle}>Quick Tags</Text>
-               <View style={styles.line}></View>
-               {(() => {
-                 const quickTags = computeQuickTagStats(matchReports);
-                 const tags = [
-                   { name: 'Disabled', count: quickTags.disabledCount },
-                   { name: 'No Show', count: quickTags.noShowCount },
-                   { name: 'Defense', count: quickTags.defenseCount },
-                   { name: 'Malfunction', count: quickTags.malfunctionCount }
-                 ];
- 
-                 const sorted = [...tags].sort((a, b) => b.count - a.count);
-                 const uniqueCounts = [...new Set(sorted.map(t => t.count))];
-                 const allZero = tags.every(t => t.count === 0);
-                 const isAllTie = uniqueCounts.length === 1 && !allZero;
-                 const isTopTwoTie = uniqueCounts.length === 2 && 
-                   sorted.filter(t => t.count === sorted[0].count).length === 2;
-                 const isTopThreeTie = uniqueCounts.length === 2 && 
-                   sorted.filter(t => t.count === sorted[0].count).length === 3;
-                 const isBottomThreeTie = uniqueCounts.length === 2 && 
-                   sorted.filter(t => t.count === sorted[3].count).length === 3;
- 
-                 const getTagStyle = (name: string) => {
-                   const tag = tags.find(t => t.name === name);
-                   
-                   // Individual tag has zero count - make it gray
-                   if (tag && tag.count === 0) {
-                     return styles.quickTagBoxGray;
-                   }
-                   
-                   // All tags are zero
-                   if (allZero) {
-                     return styles.quickTagBoxGray;
-                   }
-                   
-                   // All non-zero tags tied
-                   if (isAllTie) {
-                     return styles.quickTagBox;
-                   }
- 
-                   if (isTopThreeTie) {
-                     if (sorted.slice(0, 3).some(t => t.name === name)) {
-                       return styles.quickTagBoxDarkBlue;
-                     }
-                     return styles.quickTagBox;
-                   }
- 
-                   if (isBottomThreeTie) {
-                     if (name === sorted[0].name) {
-                       return styles.quickTagBoxDarkBlue;
-                     }
-                     return styles.quickTagBox;
-                   }
- 
-                   if (isTopTwoTie) {
-                     if (name === sorted[0].name || name === sorted[1].name) {
-                       return styles.quickTagBoxDarkBlue;
-                     }
-                     return styles.quickTagBox;
-                   }
- 
-                   // No ties - assign colors by rank
-                   if (name === sorted[0].name) return styles.quickTagBoxNavyBlue;
-                   if (name === sorted[1].name) return styles.quickTagBoxDarkBlue;
-                   if (name === sorted[2].name) return styles.quickTagBox;
-                   if (name === sorted[3].name) return styles.quickTagBox;
-                   
-                   return styles.quickTagBox;
-                 };
- 
-                 return (
-                   <View style={styles.quickTagsContainer}>
-                     <View style={styles.column}>
-                       <View style={getTagStyle('Disabled')}>
-                         <Text style={styles.quickTagText}>Disabled: {quickTags.disabledCount}</Text>
-                       </View>
-                       <View style={getTagStyle('Defense')}>
-                         <Text style={styles.quickTagText}>Defense: {quickTags.defenseCount}</Text>
-                       </View>
-                     </View>
-                     <View style={styles.column}>
-                       <View style={getTagStyle('No Show')}>
-                         <Text style={styles.quickTagText}>No Show: {quickTags.noShowCount}</Text>
-                       </View>
-                       <View style={getTagStyle('Malfunction')}>
-                         <Text style={styles.quickTagText}>Malfunction: {quickTags.malfunctionCount}</Text>
-                       </View>
-                     </View>
-                   </View>
-                 );
-               })()}
+            <Text style={styles.subtitle}>Quick Tags</Text>
+            <View style={styles.line}></View>
+            {(() => {
+              const isDisabled = currentMatch?.was_disabled || false;
+              const isNoShow = currentMatch?.was_no_show || false;
+              const isDefense = currentMatch?.played_defense || false;
+              const isMalfunction = currentMatch?.had_malfunction || false;
 
-        <Text style={styles.subtitle}>Driver Rating</Text>
-        <View style={styles.line}></View>
-        <View style={styles.ratingRow}>
-          {ratings.map((rating) => (
-            <Pressable
-              key={rating}
-              disabled
-              style={[
-                styles.ratingButton,
-                driverRating === rating && styles.ratingButtonActive,
-                styles.disabledRatingButton,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.ratingButtonText,
-                  driverRating === rating && styles.ratingButtonTextActive,
-                ]}
-              >
-                {rating}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+              const allZero = !isDisabled && !isNoShow && !isDefense && !isMalfunction;
+
+              const getTagStyle = (isActive: boolean) => {
+                if (allZero) {
+                  return styles.quickTagBoxGray;
+                }
+                return isActive ? styles.quickTagBoxNavyBlue : styles.quickTagBoxDarkBlue;
+              };
+
+              return (
+                <View style={styles.quickTagsContainer}>
+                  <View style={styles.column}>
+                    <View style={getTagStyle(isDisabled)}>
+                      <Text style={styles.quickTagText}>Disabled</Text>
+                    </View>
+                    <View style={getTagStyle(isDefense)}>
+                      <Text style={styles.quickTagText}>Defense</Text>
+                    </View>
+                  </View>
+                  <View style={styles.column}>
+                    <View style={getTagStyle(isNoShow)}>
+                      <Text style={styles.quickTagText}>No Show</Text>
+                    </View>
+                    <View style={getTagStyle(isMalfunction)}>
+                      <Text style={styles.quickTagText}>Malfunction</Text>
+                    </View>
+                  </View>
+                </View>
+              );
+            })()}
 
 
             {/* Match Comments Section */}
@@ -639,13 +561,13 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontSize: 14,
-    color: "#333",
+    color: "#000",
   },
   noResultsText: {
     textAlign: "center",
     padding: 15,
     fontSize: 16,
-    color: "#999",
+    color: "#BDBDBD",
   },
   chartContainer: {
     marginVertical: 10,
@@ -738,7 +660,7 @@ const styles = StyleSheet.create({
   climbChoiceText: {
     fontFamily: "InterBold",
     fontSize: 16,
-    color: "#F5FAFA",
+    color: "#FFF",
   },
   l1AutoContainer: {
     width: '100%',
@@ -779,7 +701,7 @@ const styles = StyleSheet.create({
   },
   positionButtonText: {
     fontFamily: "InterBold",
-    color: "#F5FAFA",
+    color: "#FFF",
     fontSize: 14,
   },
   ratingRow: {
@@ -802,11 +724,11 @@ const styles = StyleSheet.create({
   },
   ratingButtonText: {
     fontFamily: "InterBold",
-    color: "#F5FAFA",
+    color: "#FFF",
     fontSize: 16,
   },
   ratingButtonTextActive: {
-    color: "#F5FAFA",
+    color: "#FFF",
   },
   disabledRatingButton: {
     opacity: 0.9,
@@ -832,7 +754,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: '#BDBDBD',
     marginTop: 3,
     marginBottom: 20,
   },
