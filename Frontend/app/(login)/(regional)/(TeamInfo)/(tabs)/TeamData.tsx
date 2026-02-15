@@ -251,7 +251,6 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     const barWidth = 60;
     const barSpacing = 20;
     const chartHeight = 300;
-    const iconHeight = 20;
     const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
     const barsWidth = matchReports.length * (barWidth + barSpacing);
 
@@ -265,8 +264,10 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
       })
     );
 
-    // Round up to nearest 10 for cleaner Y-axis
-    const yAxisMax = Math.ceil((maxValue + iconHeight) / 10) * 10 || 10;
+    const iconHeight = maxValue * 0.2;
+
+    // Round up to nearest 10 for cleaner Y-axis, including space for icon
+    const yAxisMax = Math.ceil((maxValue + iconHeight) / 10) * 10;
     const yAxisStep = yAxisMax / 5;
 
     const getHighestClimb = (match: MatchReport) => {
@@ -443,8 +444,8 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         fill="#000"
         textAnchor="middle"
       >
-        Q{match.match_number}
-      </SvgText>
+    {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
+    </SvgText>
     </React.Fragment>
   );
 })}
@@ -474,7 +475,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   
   // Position icon 15px above the top of the bar
   const barTop = iconHeight + chartPadding.top + (chartHeight - chartPadding.top - chartPadding.bottom) - barHeight;
-  const iconTop = barTop - iconSize - 25;
+  const iconTop = barTop - iconSize - (iconHeight * 1.25);
   
   const getClimbImage = () => {
     if (climb.success) {
@@ -956,7 +957,6 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
 
                 // Y-axis max is always 5 for driver rating
                 const yAxisMax = 5;
-                const yAxisStep = 1;
 
                 return (
                   <View style={{ flexDirection: 'row' }}>
@@ -1043,7 +1043,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                                   fill="#000"
                                   textAnchor="middle"
                                 >
-                                  Q{match.match_number}
+                                  {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
                                 </SvgText>
                               </React.Fragment>
                             );
@@ -1318,7 +1318,7 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   matchesPlayed: {
-    fontFamily: 'InterBold',
+    fontFamily: 'Inter',
     fontSize: 20,
     color: '#000',
     textAlign: 'left',
