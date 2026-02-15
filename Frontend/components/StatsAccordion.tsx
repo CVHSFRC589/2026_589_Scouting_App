@@ -127,8 +127,24 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
           style={{ flex: 1 }}
         >
           <View style={styles.titleContainer}>
-            <Text style={styles.headerText}>{title}</Text>
-            {teamName && <Text style={styles.teamNameText}>{teamName}</Text>}
+            {/* Team Avatar */}
+            <Image
+              source={{ uri: `https://www.thebluealliance.com/avatar/2026/frc${stats.team_number}.png` }}
+              style={styles.teamAvatar}
+              resizeMode="contain"
+            />
+            <View style={styles.teamTextContainer}>
+              <Text style={styles.headerText} numberOfLines={1}>{title}</Text>
+              {teamName && (
+                <Text 
+                  style={styles.teamNameText} 
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {teamName}
+                </Text>
+              )}
+            </View>
           </View>
         </Pressable>
 
@@ -188,12 +204,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flex: 1,
+    overflow: 'hidden',
+  },
+  teamAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#fff',
+    borderWidth: 2,
+    borderColor: '#0071BC',
+  },
+  teamTextContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   teamNameText: {
     fontFamily: "InterBold",
     fontSize: 12,
     color: "#0071BC",
     marginHorizontal: "3%",
+    flexShrink: 1,
   },
   star: {
     width: 35,  
@@ -210,7 +243,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#000',
     textAlign: "left",
-    flex: 1,
+    flexShrink: 0,
   },
   expandIcon: {
     fontSize: 35,

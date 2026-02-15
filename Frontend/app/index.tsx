@@ -60,11 +60,11 @@ const Login: React.FC = () => {
         if (value === "Demo") {
             setRegional('Demo')
         }
-        if (value === "Aerospace") {
-            setRegional('2026caae')
+        else if (value === "Aerospace") {
+            setRegional('2026caasv')
         }
         else if (value === "Ventura") {
-            setRegional('2026caven')
+            setRegional('2026caven')  
         }
         setSecondDropdownVisible(false);
         setSelectedValue(null);
