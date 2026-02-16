@@ -53,6 +53,7 @@ const PitScouting = () => {
     const [showSuccess, setShowSuccess] = useState(false);
     const [showError, setShowError] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
 
     // Team dropdown states
     const [isDropdownVisible, setDropdownVisible] = useState(false);
@@ -94,7 +95,7 @@ const PitScouting = () => {
                 } else {
                     teams = await tbaService.getEventTeams(regional);
                 }
-
+                
 
 
                 // check each team against the teams within the scouting db
@@ -160,6 +161,14 @@ const PitScouting = () => {
             );
             setFilteredTeams(filtered);
         }
+    };
+
+    // Function to get team logo URL from Supabase
+    const getTeamLogoUrl = (teamNumber: string) => {
+        const { data } = supabase.storage
+            .from('team-logos')
+            .getPublicUrl(`team_${teamNumber}.png`);
+        return data.publicUrl;
     };
 
     const openCamera = async () => {
@@ -276,7 +285,21 @@ const PitScouting = () => {
                                                 style={styles.option}
                                                 onPress={() => handleTeamSelect(Number(item.value))}
                                             >
-                                                <Text style={styles.optionText}>{item.label}</Text>
+                                                <View style={styles.row}>
+                                                    <Text style={styles.optionText}>{item.label}</Text>
+                                                    <Image
+                                                        source={
+                                                            imageErrors[item.value]
+                                                                ? require('../../../../assets/images/FIRST-Icon1.png')
+                                                                : { uri: `https://www.thebluealliance.com/avatar/2026/frc${item.value}.png` }
+                                                        }
+                                                        style={styles.teamAvatar}
+                                                        resizeMode="contain"
+                                                        onError={() => {
+                                                            setImageErrors(prev => ({ ...prev, [item.value]: true }));
+                                                        }}
+                                                    />
+                                                </View>
                                             </TouchableOpacity>
                                         ))
                                     ) : (
@@ -538,6 +561,11 @@ const styles = StyleSheet.create({
         gap: '1%',
         marginBottom: 5
     },
+    row: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
     title: {
         fontFamily: 'Koulen',
         fontSize: 45,
@@ -664,6 +692,15 @@ const styles = StyleSheet.create({
         padding: 15,
         fontSize: 16,
         color: '#000',
+    },
+    teamAvatar: {
+        width: 20,
+        height: 20,
+        borderRadius: 5,
+        backgroundColor: '#fff',
+        borderWidth: 1,
+        borderColor: '#0071BC',
+        marginLeft: 10,
     },
 });
 
