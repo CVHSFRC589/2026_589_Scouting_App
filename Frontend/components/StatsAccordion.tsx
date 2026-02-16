@@ -290,7 +290,8 @@ const styles = StyleSheet.create({
     color: '#0071bc',
     fontFamily: 'InterBold',
     paddingRight: "5%",
-  }
+  },
+  
 });
 
 export default StatsAccordion;
