@@ -5,12 +5,12 @@
     "slug": "Rebuilt-Scouting-App",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/Gears_589.gif",
+    "icon": "./assets/images/icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/Gears_589.gif",
+      "image": "./assets/images/icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -23,7 +23,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/Gears_589.gif",
+        "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.589scouting.RebuiltScoutingApp"
