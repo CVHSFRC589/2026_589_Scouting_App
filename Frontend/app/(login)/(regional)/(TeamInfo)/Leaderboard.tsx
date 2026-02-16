@@ -110,7 +110,14 @@ const loadTeams = async (regional: string) => {
         return;
       }
       console.log('Loaded teams from Supabase:', data?.length);
-      setTeams(data || []);
+      
+      // Map teams to ensure nickname field
+      const mappedTeams: Team[] = (data || []).map(team => ({
+        ...team,
+        nickname: team.nickname || team.team_name || team.name || `Team ${team.team_number}`,
+      }));
+      
+      setTeams(mappedTeams);
       setLoading(false);
       return;
     }
@@ -131,11 +138,24 @@ const loadTeams = async (regional: string) => {
       }
 
       console.log('Loaded Demo teams from Supabase:', demoTeams?.length);
+      console.log('First Demo team raw data:', demoTeams?.[0]); // Debug log to see what fields are available
       
       // For Demo, we don't have TBA rankings or OPRs
       setTbaRankings(null);
       setTbaOPRs(null);
-      setTeams(demoTeams || []);
+      
+      // Map Demo teams to ensure nickname field is populated from various possible field names
+      const mappedDemoTeams: Team[] = (demoTeams || []).map(team => {
+        const nickname = team.nickname || team.team_name || team.name || `Team ${team.team_number}`;
+        console.log(`Team ${team.team_number} nickname: ${nickname} (from fields: nickname=${team.nickname}, team_name=${team.team_name}, name=${team.name})`);
+        return {
+          ...team,
+          nickname: nickname,
+        };
+      });
+      
+      console.log('Mapped Demo teams:', mappedDemoTeams.map(t => ({ num: t.team_number, nickname: t.nickname })));
+      setTeams(mappedDemoTeams);
       setLoading(false);
       return;
     }
@@ -219,6 +239,8 @@ const loadTeams = async (regional: string) => {
         matches_scouted: scoutData?.matches_scouted || 0,
         avg_total_fuel_scored: scoutData?.avg_total_fuel_scored || 0,
         avg_total_fuel_passed: scoutData?.avg_total_fuel_passed || 0,
+        avg_auto_fuel: scoutData?.avg_auto_fuel || 0,
+        avg_tele_fuel: scoutData?.avg_tele_fuel || 0,
         auto_l1_accuracy: scoutData?.auto_l1_accuracy || null,
         tele_l1_accuracy: scoutData?.tele_l1_accuracy || null,
         tele_l2_accuracy: scoutData?.tele_l2_accuracy || null,
