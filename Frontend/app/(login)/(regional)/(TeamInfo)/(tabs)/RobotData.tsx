@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, Dimensions } from "react-native";
-import { useGlobalSearchParams, useRouter } from "expo-router";
+import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
+import { useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
 import { supabase } from "@/lib/supabase";
 import BackButton from "@/app/backButton";
@@ -30,7 +30,6 @@ interface PitReport {
 }
 
 const robotData = () => {
-  const router = useRouter();
   const { team } = useGlobalSearchParams<{ team: string }>();
   
   const [fontLoaded] = useFonts({
@@ -46,13 +45,14 @@ const robotData = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [teamNickname, setTeamNickname] = useState<string>('');
-    const fetchTeamNickname = async (teamNum: number) => {
+
+  const fetchTeamNickname = async (teamNum: number) => {
     try {
       const teamData = await tbaService.getTeam(teamNum);
       setTeamNickname(teamData.nickname);
     } catch (error) {
       console.error('Error fetching team nickname:', error);
-      setTeamNickname(''); // Set empty string if fetch fails
+      setTeamNickname('');
     }
   };
 
@@ -71,6 +71,7 @@ const robotData = () => {
       loadPitReport();
     }
   }, [team, regional]);
+
   useEffect(() => {
     if (team) {
       fetchTeamNickname(Number(team));
@@ -136,9 +137,9 @@ const robotData = () => {
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{team} ROBOT DATA</Text>
         </View>
-         {teamNickname && (
-            <Text style={styles.matchesPlayed}>{teamNickname}</Text>
-          )}
+        {teamNickname && (
+          <Text style={styles.matchesPlayed}>{teamNickname}</Text>
+        )}
         
         <Text style={[styles.text, { color: 'red', marginTop: 20 }]}>
           {error || 'No pit scouting data available'}
@@ -147,7 +148,6 @@ const robotData = () => {
     );
   }
 
-  // Helper function to format climb capabilities
   const getClimbCapabilities = () => {
     const capabilities = [];
     if (pitReport.pit_climb_l1) capabilities.push('L1');
@@ -157,7 +157,6 @@ const robotData = () => {
     return capabilities.length > 0 ? capabilities.join(', ') : 'N/A';
   };
 
-  // Helper function to format intake capabilities
   const getIntakeCapabilities = () => {
     const capabilities = [];
     if (pitReport.ground_intake) capabilities.push('Ground');
@@ -165,7 +164,6 @@ const robotData = () => {
     return capabilities.length > 0 ? capabilities.join(', ') : 'N/A';
   };
 
-  // Helper function to format terrain capabilities
   const getTerrainCapabilities = () => {
     const capabilities = [];
     if (pitReport.can_bump) capabilities.push('Bump');
@@ -261,25 +259,26 @@ const robotData = () => {
         <Text style={styles.Commenttext}>Comments</Text>
         <View style={styles.commentBox}>
           <Text style={styles.textComment}>{pitComments}</Text>
-            {pitComments !== "No comments available" && pitReport?.submitter_username && (
-              <Text style={styles.commentSubmitter}>
-                - {pitReport?.submitter_username}, {new Date(pitReport?.submitted_at || "").toLocaleDateString()}
-              </Text>
-            )}
+          {pitComments !== "No comments available" && pitReport?.submitter_username && (
+            <Text style={styles.commentSubmitter}>
+              - {pitReport?.submitter_username}, {new Date(pitReport?.submitted_at || "").toLocaleDateString()}
+            </Text>
+          )}
         </View>
       </View>
 
-      {/* Robot Photo (optional - if you want to display it) */}
-      {pitReport.robot_photo_url && (
-        <View style={{ marginTop: 20, marginBottom: 20 }}>
-          <Text style={styles.Commenttext}>Robot Photo</Text>
-          <Image
-            source={{ uri: pitReport.robot_photo_url }}
-            style={styles.photoPreview}
-            resizeMode="contain"
-          />
-        </View>
-      )}
+        // Change the JSX to this:
+        {pitReport.robot_photo_url && (
+          <View style={{ marginTop: 20, marginBottom: 20 }}>
+            <Text style={styles.Commenttext}>Robot Photo</Text>
+            <View style={styles.photoWrapper}>
+              <Image
+                source={{ uri: pitReport.robot_photo_url }}
+                style={styles.photoImage}
+              />
+            </View>
+          </View>
+        )}`
       <View style={{ marginTop: 20, marginBottom: 20 }}></View>
     </ScrollView>
   );
@@ -314,13 +313,13 @@ const styles = StyleSheet.create({
     textAlign: "left",
     marginTop: 20,
   },
-  subtitle: {
-    fontFamily: 'Koulen',
-    fontSize: 36,
-    color: '#0071BC',
-    textAlign: "left",
-    marginTop: -20,
-    marginBottom: 10,
+  matchesPlayed: {
+    fontFamily: 'Inter',
+    fontSize: 20,
+    color: '#000',
+    textAlign: 'left',
+    marginTop: "-5%",
+    marginBottom: "5%",
   },
   text: {
     fontFamily: 'InterBold',
@@ -362,19 +361,25 @@ const styles = StyleSheet.create({
     flex: 1,
     flexWrap: 'wrap',
   },
+    photoWrapper: {
+    width: '100%',
+    height: undefined,
+    aspectRatio: 1,
+    borderRadius: 15,
+    overflow: 'hidden',
+    marginTop: 10,
+    backgroundColor: '#f0f0f0',
+  },
+  photoImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
   textComment: {
     fontFamily: 'Inter',
     fontSize: 18,
     color: '#000',
     lineHeight: 20,
-  },
-  matchesPlayed: {
-    fontFamily: 'Inter',
-    fontSize: 20,
-    color: '#000',
-    textAlign: 'left',
-    marginTop: "-5%",
-    marginBottom: "5%",
   },
   Commenttext: {
     fontFamily: "InterBold",
@@ -395,14 +400,21 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter',
     fontSize: 12,
     color: '#666',
+    marginTop: 8,
+  },
+  // Square cropped photo with rounded corners
+  photoContainer: {
+    width: '100%',
+    aspectRatio: 1, // Forces square
+    borderRadius: 15, // Rounded corners
+    overflow: 'hidden', // Clips image to rounded corners
+    marginTop: 10,
+    backgroundColor: '#f0f0f0', // Placeholder while loading
   },
   photoPreview: {
-        width: '100%',
-        aspectRatio: 1, // Forces 1:1 square
-        resizeMode: 'cover',
-        borderRadius: 10,
-        marginTop: 10,
-    },
+    width: '100%',
+    height: '100%', // Fill container
+  },
 });
 
 export default robotData;
