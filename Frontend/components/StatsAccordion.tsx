@@ -54,6 +54,7 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
 }) => {   
   const [expanded, setExpanded] = useState(false);
   const [starred, setStarred] = useState(false);
+  const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
 
   // Load favorite status from storage on mount
   useEffect(() => {
@@ -128,11 +129,23 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
         >
           <View style={styles.titleContainer}>
             {/* Team Avatar */}
-            <Image
+            {/* <Image
               source={{ uri: `https://www.thebluealliance.com/avatar/2026/frc${stats.team_number}.png` }}
               style={styles.teamAvatar}
               resizeMode="contain"
-            />
+            /> */}
+            <Image
+              source={
+                  imageErrors[stats.team_number]
+                      ? require('../assets/images/FIRST-Icon1.png')
+                      : { uri: `https://www.thebluealliance.com/avatar/2026/frc${stats.team_number}.png` }
+              }
+              style={styles.teamAvatar}
+              resizeMode="contain"
+              onError={() => {
+                  setImageErrors(prev => ({ ...prev, [stats.team_number]: true }));
+              }}
+          />
             <View style={styles.teamTextContainer}>
               <Text style={styles.headerText} numberOfLines={1}>{title}</Text>
               {teamName && (
