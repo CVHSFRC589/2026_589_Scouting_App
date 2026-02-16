@@ -170,7 +170,6 @@ const robotData = () => {
     if (pitReport.can_trench) capabilities.push('Trench');
     return capabilities.length > 0 ? capabilities.join(', ') : 'N/A';
   };
-
   return (
     <ScrollView style={styles.contentContainer}>
       <BackButton buttonName="Home Page" />
@@ -267,19 +266,18 @@ const robotData = () => {
         </View>
       </View>
 
-        // Change the JSX to this:
-        {pitReport.robot_photo_url && (
-          <View style={{ marginTop: 20, marginBottom: 20 }}>
-            <Text style={styles.Commenttext}>Robot Photo</Text>
-            <View style={styles.photoWrapper}>
-              <Image
-                source={{ uri: pitReport.robot_photo_url }}
-                style={styles.photoImage}
-              />
-            </View>
+        {/* Robot Photo */}
+      {pitReport.robot_photo_url && (
+        <View style={{ marginTop: 20, marginBottom: 20 }}>
+          <Text style={styles.Commenttext}>Robot Photo</Text>
+          <View style={styles.photoWrapper}>
+            <Image
+              source={{ uri: pitReport.robot_photo_url }}
+              style={styles.photoImage}
+            />
           </View>
-        )}`
-      <View style={{ marginTop: 20, marginBottom: 20 }}></View>
+        </View>
+      )}
     </ScrollView>
   );
 };
