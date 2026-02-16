@@ -31,23 +31,27 @@ const Home = () => {
   const [error, setError] = useState<string | null>(null);
   const [regionalCode, setRegionalCode] = useState<string>("");
 
-  // Load regional code from cache (same as Leaderboard)
+  // Load regional code from cache
   useEffect(() => {
     const loadRegionalCode = async () => {
       try {
         const cache = await AppCache.getData();
         console.log('Home - Cache data:', cache);
+        
         if (cache?.regional) {
           setRegionalCode(cache.regional);
+          console.log('Home - Using cached regional:', cache.regional);
         } else {
-          console.log('Home - No regional code in cache');
-          setError("No regional selected");
-          setIsLoading(false);
+          // AUTO-FIX: Set to Aerospace Valley if no cache
+          console.log('Home - No regional code in cache, setting to Aerospace Valley');
+          await AppCache.updateRegional('2026caasv');
+          setRegionalCode('2026caasv');
         }
       } catch (err) {
         console.error('Home - Error loading regional code:', err);
-        setError("Failed to load regional");
-        setIsLoading(false);
+        // FALLBACK: Set to Aerospace Valley on error
+        console.log('Home - Error occurred, defaulting to Aerospace Valley');
+        setRegionalCode('2026caasv');
       }
     };
     
@@ -56,7 +60,10 @@ const Home = () => {
 
   // Fetch top 3 teams when regional code changes
   useEffect(() => {
-    if (!regionalCode) return;
+    if (!regionalCode) {
+      console.log('Home - No regional code yet, skipping fetch');
+      return;
+    }
     
     const getTopThreeTeams = async () => {
       try {
@@ -65,7 +72,63 @@ const Home = () => {
         
         console.log('Home - Fetching top 3 teams for regional:', regionalCode);
         
-        // Fetch teams from TBA (same as Leaderboard)
+        // Check if this is the Demo regional
+        if (regionalCode === 'Demo') {
+          console.log('Home - Demo mode: fetching from Supabase only');
+          
+          // Fetch teams directly from Supabase for Demo
+          const { data: demoTeams, error: demoError } = await supabase
+            .from('teams')
+            .select('*')
+            .eq('regional_code', 'Demo')
+            .order('team_number', { ascending: true });
+          
+          if (demoError) {
+            console.error('Home - Supabase error:', demoError);
+            throw new Error(`Failed to fetch Demo teams: ${demoError.message}`);
+          }
+          
+          if (!demoTeams || demoTeams.length === 0) {
+            throw new Error("No Demo teams found in Supabase");
+          }
+          
+          console.log('Home - Demo teams loaded:', demoTeams.length);
+          
+          // Map Supabase data to Team interface
+          const teams: Team[] = demoTeams.map(team => ({
+            team_number: team.team_number,
+            regional_code: team.regional_code,
+            has_pit_data: team.has_pit_data || false,
+            robot_photo_url: team.robot_photo_url || null,
+            matches_scouted: team.matches_scouted || 0,
+            avg_auto_fuel: team.avg_auto_fuel || 0,
+            avg_tele_fuel: team.avg_tele_fuel || 0,
+            avg_driver_rating: team.avg_driver_rating || 0,
+            climb_success_rate: team.climb_success_rate || 0,
+          }));
+          
+          // For Demo, sort by team number
+          const sortedTeams = teams.sort((a, b) => a.team_number - b.team_number);
+          
+          // Set top 3
+          if (sortedTeams.length >= 1) setFirstPlaceTeam(sortedTeams[0]);
+          if (sortedTeams.length >= 2) setSecondPlaceTeam(sortedTeams[1]);
+          if (sortedTeams.length >= 3) setThirdPlaceTeam(sortedTeams[2]);
+          
+          console.log('Home - Demo Top 3 set:', 
+            sortedTeams[0]?.team_number,
+            sortedTeams[1]?.team_number,
+            sortedTeams[2]?.team_number
+          );
+          
+          setIsLoading(false);
+          return; // Exit early for Demo
+        }
+        
+        // Normal flow: Use TBA for real regionals (Ventura, Aerospace Valley)
+        console.log('Home - TBA mode for regional:', regionalCode);
+        
+        // Fetch teams from TBA
         const tbaTeams = await tbaService.getEventTeams(regionalCode);
         
         if (!tbaTeams || tbaTeams.length === 0) {
@@ -74,15 +137,19 @@ const Home = () => {
         
         console.log('Home - TBA Teams loaded:', tbaTeams.length);
         
-        // Fetch scouting data from Supabase (optional)
+        // Fetch scouting data from Supabase
         const teamNumbers = tbaTeams.map(t => t.team_number);
-        const { data: scoutingData } = await supabase
+        const { data: scoutingData, error: scoutError } = await supabase
           .from('teams')
           .select('*')
           .eq('regional_code', regionalCode)
           .in('team_number', teamNumbers);
         
-        console.log('Home - Scouting data loaded:', scoutingData?.length || 0);
+        if (scoutError) {
+          console.error('Home - Supabase error:', scoutError);
+        } else {
+          console.log('Home - Scouting data loaded:', scoutingData?.length || 0);
+        }
         
         // Merge TBA teams with Supabase data
         const teams: Team[] = tbaTeams.map(tbaTeam => {
@@ -106,18 +173,23 @@ const Home = () => {
           const tbaRankings = await tbaService.getEventRankings(regionalCode);
           console.log('Home - TBA rankings loaded:', tbaRankings?.rankings?.length || 0);
           
-          // Sort by TBA ranking (same logic as Leaderboard)
-          sortedTeams = [...teams].sort((a, b) => {
-            const aRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${a.team_number}`);
-            const bRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${b.team_number}`);
-            
-            if (aRanking && bRanking) {
-              return aRanking.rank - bRanking.rank;
-            }
-            if (aRanking) return -1;
-            if (bRanking) return 1;
-            return a.team_number - b.team_number;
-          });
+          if (tbaRankings && tbaRankings.rankings) {
+            // Sort by TBA ranking
+            sortedTeams = [...teams].sort((a, b) => {
+              const aRanking = tbaRankings.rankings.find(r => r.team_key === `frc${a.team_number}`);
+              const bRanking = tbaRankings.rankings.find(r => r.team_key === `frc${b.team_number}`);
+              
+              if (aRanking && bRanking) {
+                return aRanking.rank - bRanking.rank;
+              }
+              if (aRanking) return -1;
+              if (bRanking) return 1;
+              return a.team_number - b.team_number;
+            });
+          } else {
+            console.log('Home - No rankings available, sorting by team number');
+            sortedTeams = [...teams].sort((a, b) => a.team_number - b.team_number);
+          }
         } catch (tbaErr) {
           console.log('Home - TBA rankings fetch failed, sorting by team number:', tbaErr);
           // Fallback: sort by team number
@@ -242,17 +314,15 @@ const Home = () => {
                   <View style={styles.photoContainer}>
                     {renderTeamImage(secondPlaceTeam, 2)}
                   </View>
-                  <View style={styles.iconOverlay}>
-                    <View style={styles.backgroundCircleSilver} />
-                    <Image
-                      source={require("../../assets/images/2nd.png")}
-                      style={styles.rankBadge}
-                    />
-                  </View>
                   <View style={styles.bar2nd}>
-                    <View style={styles.bar2TextContainer}>
-                    <Text style={styles.barText2nd}>{secondPlaceTeam.team_number}</Text>
+                    <View style={styles.badgeOnBar}>
+                      <View style={styles.backgroundCircleSilver} />
+                      <Image
+                        source={require("../../assets/images/2nd.png")}
+                        style={styles.rankBadgeLarge}
+                      />
                     </View>
+                    <Text style={styles.barText2nd}>{secondPlaceTeam.team_number}</Text>
                   </View>
                 </Pressable>
 
@@ -263,15 +333,14 @@ const Home = () => {
                   <View style={styles.photoContainer}>
                     {renderTeamImage(firstPlaceTeam, 1)}
                   </View>
-                  <View style={styles.iconOverlay}>
-                    <View style={styles.backgroundCircleGold} />
-                    <Image
-                      source={require("../../assets/images/1st.png")}
-                      style={styles.rankBadge}
-                    />
-                  </View>
                   <View style={styles.bar1st}>
-                    <View style={styles.bar1TextContainer}></View>
+                    <View style={styles.badgeOnBar}>
+                      <View style={styles.backgroundCircleGold} />
+                      <Image
+                        source={require("../../assets/images/1st.png")}
+                        style={styles.rankBadgeLarge}
+                      />
+                    </View>
                     <Text style={styles.barText1st}>{firstPlaceTeam.team_number}</Text>
                   </View>
                 </Pressable>
@@ -283,17 +352,15 @@ const Home = () => {
                   <View style={styles.photoContainer}>
                     {renderTeamImage(thirdPlaceTeam, 3)}
                   </View>
-                  <View style={styles.iconOverlay}>
-                    <View style={styles.backgroundCircleBronze} />
-                    <Image
-                      source={require("../../assets/images/3rd.png")}
-                      style={styles.rankBadge}
-                    />
-                  </View>
                   <View style={styles.bar3rd}>
-                    <View style={styles.bar3TextContainer}>
-                    <Text style={styles.barText3rd}>{thirdPlaceTeam.team_number}</Text>
+                    <View style={styles.badgeOnBar}>
+                      <View style={styles.backgroundCircleBronze} />
+                      <Image
+                        source={require("../../assets/images/3rd.png")}
+                        style={styles.rankBadgeLarge}
+                      />
                     </View>
+                    <Text style={styles.barText3rd}>{thirdPlaceTeam.team_number}</Text>
                   </View>
                 </Pressable>
               </View>
@@ -496,6 +563,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 5,
     justifyContent: "center",
     alignItems: "center",
+    paddingTop: 20,
   },
   bar2nd: {
     width: '85%',
@@ -505,6 +573,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 5,
     justifyContent: "center",
     alignItems: "center",
+    paddingTop: 20,
   },
   bar3rd: {
     width: '85%',
@@ -514,65 +583,69 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 5,
     justifyContent: "center",
     alignItems: "center",
+    paddingTop: 15,
   },
-  iconOverlay: {
-    position: "absolute",
-    top: 55,
-    zIndex: 10,
+  badgeOnBar: {
     justifyContent: "center",
     alignItems: "center",
+    marginBottom: 10,
   },
   backgroundCircleGold: {
-    width: 36,
-    height: 36,
+    width: 50,
+    height: 50,
     backgroundColor: "#E4A236",
-    borderRadius: 18,
+    borderRadius: 25,
     position: "absolute",
-    zIndex: -1,
   },
   backgroundCircleSilver: {
-    width: 36,
-    height: 36,
+    width: 50,
+    height: 50,
     backgroundColor: "#949494",
-    borderRadius: 18,
+    borderRadius: 25,
     position: "absolute",
-    zIndex: -1,
+
   },
   backgroundCircleBronze: {
-    width: 36,
-    height: 36,
+    width: 50,
+    height: 50,
     backgroundColor: "#9F4D21",
-    borderRadius: 18,
+    borderRadius: 25,
     position: "absolute",
-    zIndex: -1,
+  
   },
-  rankBadge: {
-    width: 36,
-    height: 36,
+  rankBadgeLarge: {
+    width: 50,
+    height: 50,
   },
   barText1st: {
     fontFamily: "Koulen",
-    fontSize: 28,
-    color: "#E4A236",
+    fontSize: 32,
+    color: "#fff",
     textShadowColor: "#E4A236",
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
+    marginTop:-20,
+    marginBottom:80,
   },
   barText2nd: {
     fontFamily: "Koulen",
-    fontSize: 28,
-    color: "#949494",
+    fontSize: 32,
+    color: "#fff",
     textShadowColor: "#949494",
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
+    marginTop:-20,
+    marginBottom:40,
   },
   barText3rd: {
     fontFamily: "Koulen",
-    fontSize: 28,
-    color: "#9F4D21",
+    fontSize: 32,
+    color: "#fff",
     textShadowColor: "#9F4D21",
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 4,
+     marginTop:-20,
+    marginBottom:0,
   },
   buttonImage: {
     width: 70,

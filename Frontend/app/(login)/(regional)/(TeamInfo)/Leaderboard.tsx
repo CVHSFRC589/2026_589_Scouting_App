@@ -91,125 +91,150 @@ const Leaderboard = () => {
     }
   }, [regionalCode]);
 
-  const loadTeams = async (regional: string) => {
-    setLoading(true);
-    setErrorMessage("");
-    console.log('Loading teams for regional:', regional);
-    
-    try {
-      if (!regional) {
-        // No regional selected, just load from Supabase
-        console.log('No regional code, loading from Supabase only');
-        const { data, error } = await supabase.from('teams').select('*');
-        if (error) {
-          console.error('Supabase error:', error);
-          setErrorMessage(`Database error: ${error.message}`);
-          setLoading(false);
-          return;
-        }
-        console.log('Loaded teams from Supabase:', data?.length);
-        setTeams(data || []);
+const loadTeams = async (regional: string) => {
+  setLoading(true);
+  setErrorMessage("");
+  console.log('Loading teams for regional:', regional);
+  
+  try {
+    if (!regional) {
+      // No regional selected, just load from Supabase
+      console.log('No regional code, loading from Supabase only');
+      const { data, error } = await supabase.from('teams').select('*');
+      if (error) {
+        console.error('Supabase error:', error);
+        setErrorMessage(`Database error: ${error.message}`);
         setLoading(false);
         return;
       }
+      console.log('Loaded teams from Supabase:', data?.length);
+      setTeams(data || []);
+      setLoading(false);
+      return;
+    }
 
-      console.log('Fetching TBA data for event:', regional);
-      
-      // Load TBA data in parallel
-      const [tbaTeams, rankings, oprs] = await Promise.all([
-        tbaService.getEventTeams(regional).catch(err => {
-          console.error('Error fetching teams from TBA:', err);
-          throw err;
-        }),
-        tbaService.getEventRankings(regional).catch(err => {
-          console.log('Rankings not available:', err.message);
-          return null;
-        }),
-        tbaService.getEventOPRs(regional).catch(err => {
-          console.log('OPRs not available:', err.message);
-          return null;
-        }),
-      ]);
-
-      console.log('TBA Teams loaded:', tbaTeams?.length);
-      console.log('Rankings loaded:', rankings ? 'Yes' : 'No');
-      console.log('OPRs loaded:', oprs ? 'Yes' : 'No');
-
-      if (!tbaTeams || tbaTeams.length === 0) {
-        console.log('No teams returned from TBA');
-        setErrorMessage(`No teams found for event ${regional}. The event may not exist yet in The Blue Alliance.`);
-        setTeams([]);
-        setTbaRankings(null);
-        setTbaOPRs(null);
-        setLoading(false);
-        return;
-      }
-
-      setTbaRankings(rankings);
-      setTbaOPRs(oprs);
-
-      // Load scouting data from Supabase for these teams
-      const teamNumbers = tbaTeams.map(t => t.team_number);
-      console.log('Fetching scouting data for teams:', teamNumbers.slice(0, 5), '...');
-      
-      const { data: scoutingData, error: scoutError } = await supabase
+    // Check if this is Demo mode
+    if (regional === 'Demo') {
+      console.log('Demo mode: Loading from Supabase only');
+      const { data: demoTeams, error: demoError } = await supabase
         .from('teams')
         .select('*')
-        .eq('regional_code', regional)
-        .in('team_number', teamNumbers);
+        .eq('regional_code', 'Demo');
 
-      if (scoutError) {
-        console.error('Error loading scouting data:', scoutError);
-      } else {
-        console.log('Scouting data loaded for teams:', scoutingData?.length);
+      if (demoError) {
+        console.error('Supabase error:', demoError);
+        setErrorMessage(`Database error: ${demoError.message}`);
+        setLoading(false);
+        return;
       }
 
-      // Merge TBA data with Supabase scouting data
-      const mergedTeams: Team[] = tbaTeams.map(tbaTeam => {
-        const scoutData = scoutingData?.find(s => s.team_number === tbaTeam.team_number);
-        return {
-          team_number: tbaTeam.team_number,
-          nickname: tbaTeam.nickname,
-          city: tbaTeam.city,
-          state_prov: tbaTeam.state_prov,
-          country: tbaTeam.country,
-          regional_code: regional,
-          // Default values for required fields if no scouting data
-          has_pit_data: scoutData?.has_pit_data || false,
-          vision_system: scoutData?.vision_system || null,
-          drivetrain_type: scoutData?.drivetrain_type || null,
-          fuel_capacity: scoutData?.fuel_capacity || null,
-          ground_intake: scoutData?.ground_intake || null,
-          outpost_intake: scoutData?.outpost_intake || null,
-          can_climb_l1: scoutData?.can_climb_l1 || null,
-          can_climb_l2: scoutData?.can_climb_l2 || null,
-          can_climb_l3: scoutData?.can_climb_l3 || null,
-          can_bump: scoutData?.can_bump || null,
-          can_trench: scoutData?.can_trench || null,
-          robot_photo_url: scoutData?.robot_photo_url || null,
-          pit_comments: scoutData?.pit_comments || null,
-          matches_scouted: scoutData?.matches_scouted || 0,
-          avg_total_fuel_scored: scoutData?.avg_total_fuel_scored || 0,
-          avg_total_fuel_passed: scoutData?.avg_total_fuel_passed || 0,
-          auto_l1_accuracy: scoutData?.auto_l1_accuracy || null,
-          tele_l1_accuracy: scoutData?.tele_l1_accuracy || null,
-          tele_l2_accuracy: scoutData?.tele_l2_accuracy || null,
-          tele_l3_accuracy: scoutData?.tele_l3_accuracy || null,
-          avg_driver_rating: scoutData?.avg_driver_rating || 0,
-          last_updated: scoutData?.last_updated || new Date().toISOString(),
-        };
-      });
-
-      console.log('Merged teams:', mergedTeams.length);
-      setTeams(mergedTeams);
-    } catch (err: any) {
-      console.error('Unexpected error loading teams:', err);
-      setErrorMessage(`Error: ${err.message || 'Failed to load teams'}`);
-    } finally {
+      console.log('Loaded Demo teams from Supabase:', demoTeams?.length);
+      
+      // For Demo, we don't have TBA rankings or OPRs
+      setTbaRankings(null);
+      setTbaOPRs(null);
+      setTeams(demoTeams || []);
       setLoading(false);
+      return;
     }
-  };
 
+    // Normal flow: Use TBA for real regionals
+    console.log('Fetching TBA data for event:', regional);
+    
+    // Load TBA data in parallel
+    const [tbaTeams, rankings, oprs] = await Promise.all([
+      tbaService.getEventTeams(regional).catch(err => {
+        console.error('Error fetching teams from TBA:', err);
+        throw err;
+      }),
+      tbaService.getEventRankings(regional).catch(err => {
+        console.log('Rankings not available:', err.message);
+        return null;
+      }),
+      tbaService.getEventOPRs(regional).catch(err => {
+        console.log('OPRs not available:', err.message);
+        return null;
+      }),
+    ]);
+
+    console.log('TBA Teams loaded:', tbaTeams?.length);
+    console.log('Rankings loaded:', rankings ? 'Yes' : 'No');
+    console.log('OPRs loaded:', oprs ? 'Yes' : 'No');
+
+    if (!tbaTeams || tbaTeams.length === 0) {
+      console.log('No teams returned from TBA');
+      setErrorMessage(`No teams found for event ${regional}. The event may not exist yet in The Blue Alliance.`);
+      setTeams([]);
+      setTbaRankings(null);
+      setTbaOPRs(null);
+      setLoading(false);
+      return;
+    }
+
+    setTbaRankings(rankings);
+    setTbaOPRs(oprs);
+
+    // Load scouting data from Supabase for these teams
+    const teamNumbers = tbaTeams.map(t => t.team_number);
+    console.log('Fetching scouting data for teams:', teamNumbers.slice(0, 5), '...');
+    
+    const { data: scoutingData, error: scoutError } = await supabase
+      .from('teams')
+      .select('*')
+      .eq('regional_code', regional)
+      .in('team_number', teamNumbers);
+
+    if (scoutError) {
+      console.error('Error loading scouting data:', scoutError);
+    } else {
+      console.log('Scouting data loaded for teams:', scoutingData?.length);
+    }
+
+    // Merge TBA data with Supabase scouting data
+    const mergedTeams: Team[] = tbaTeams.map(tbaTeam => {
+      const scoutData = scoutingData?.find(s => s.team_number === tbaTeam.team_number);
+      return {
+        team_number: tbaTeam.team_number,
+        nickname: tbaTeam.nickname,
+        city: tbaTeam.city,
+        state_prov: tbaTeam.state_prov,
+        country: tbaTeam.country,
+        regional_code: regional,
+        // Default values for required fields if no scouting data
+        has_pit_data: scoutData?.has_pit_data || false,
+        vision_system: scoutData?.vision_system || null,
+        drivetrain_type: scoutData?.drivetrain_type || null,
+        fuel_capacity: scoutData?.fuel_capacity || null,
+        ground_intake: scoutData?.ground_intake || null,
+        outpost_intake: scoutData?.outpost_intake || null,
+        can_climb_l1: scoutData?.can_climb_l1 || null,
+        can_climb_l2: scoutData?.can_climb_l2 || null,
+        can_climb_l3: scoutData?.can_climb_l3 || null,
+        can_bump: scoutData?.can_bump || null,
+        can_trench: scoutData?.can_trench || null,
+        robot_photo_url: scoutData?.robot_photo_url || null,
+        pit_comments: scoutData?.pit_comments || null,
+        matches_scouted: scoutData?.matches_scouted || 0,
+        avg_total_fuel_scored: scoutData?.avg_total_fuel_scored || 0,
+        avg_total_fuel_passed: scoutData?.avg_total_fuel_passed || 0,
+        auto_l1_accuracy: scoutData?.auto_l1_accuracy || null,
+        tele_l1_accuracy: scoutData?.tele_l1_accuracy || null,
+        tele_l2_accuracy: scoutData?.tele_l2_accuracy || null,
+        tele_l3_accuracy: scoutData?.tele_l3_accuracy || null,
+        avg_driver_rating: scoutData?.avg_driver_rating || 0,
+        last_updated: scoutData?.last_updated || new Date().toISOString(),
+      };
+    });
+
+    console.log('Merged teams:', mergedTeams.length);
+    setTeams(mergedTeams);
+  } catch (err: any) {
+    console.error('Unexpected error loading teams:', err);
+    setErrorMessage(`Error: ${err.message || 'Failed to load teams'}`);
+  } finally {
+    setLoading(false);
+  }
+};
   const sortTeams = (teamsToSort: Team[], field: keyof Team | 'opr' | 'dpr' | 'rank'): Team[] => {
     return [...teamsToSort].sort((a, b) => {
       // Sort by TBA ranking
