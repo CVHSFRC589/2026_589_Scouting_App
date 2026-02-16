@@ -169,14 +169,17 @@ const Login: React.FC = () => {
                                 <Text style={styles.Smallsubtitle}>Competition</Text>
                                 <View style={{ position: 'relative' }}>
                                     <TouchableOpacity style={styles.dropdownButton} onPress={toggleSecondDropdown}>
-                                        <View style={styles.dropdownContent}>
-                                            <Text style={styles.dropdownButtonText}>
-                                                {selectedSecondValue || 'Select Competition'}
-                                            </Text>
-                                            <Text style={styles.dropdownArrow}>
-                                                {isSecondDropdownVisible ? '∧' : '∨'}
-                                            </Text>
-                                        </View>
+                                    <View style={styles.dropdownContent}>
+                                        <Text style={[
+                                        styles.dropdownButtonText,
+                                        { color: selectedSecondValue ? "#000" : "#BDBDBD" }
+                                        ]}>
+                                        {selectedSecondValue || 'Select Competition'}
+                                        </Text>
+                                        <Text style={styles.dropdownArrow}>
+                                        {isSecondDropdownVisible ? '∧' : '∨'}
+                                        </Text>
+                                    </View>
                                     </TouchableOpacity>
                                     {isSecondDropdownVisible && (
                                         <View style={styles.dropdownContainer}>
