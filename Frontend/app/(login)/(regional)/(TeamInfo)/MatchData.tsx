@@ -205,7 +205,9 @@ const MatchData = () => {
   const l1Status = getClimbStatus(1);
   const l1AutoStatus = getL1AutoStatus();
 
-  const FuelBarChart = () => {
+  // Replace the FuelBarChart component (around line 178):
+
+const FuelBarChart = () => {
   const barWidth = 90;
   const chartHeight = 225;
   const chartPadding = { top: 10, right: 5, bottom: 15, left: 40 };
@@ -233,10 +235,14 @@ const MatchData = () => {
     const isTopSegment = autoScored === 0 && telePassed === 0 && autoPassed === 0;
 
     if (isTopSegment) {
+      // Dynamic rounding: 15% of height, capped at 8px
+      const roundRadius = Math.min(8, height * 0.5);
+      const capHeight = roundRadius * 2;
+      
       bars.push(
         <React.Fragment key="tele-scored">
-          <Rect x={x} y={currentY + 8} width={barWidth} height={height - 8} fill="#FFA500" />
-          <Rect x={x} y={currentY} width={barWidth} height={16} fill="#FFA500" rx={8} ry={8} />
+          <Rect x={x} y={currentY + roundRadius} width={barWidth} height={Math.max(0, height - roundRadius)} fill="#FFA500" />
+          <Rect x={x} y={currentY} width={barWidth} height={capHeight} fill="#FFA500" rx={roundRadius} ry={roundRadius} />
         </React.Fragment>
       );
     } else {
@@ -253,10 +259,14 @@ const MatchData = () => {
     const isTopSegment = telePassed === 0 && autoPassed === 0;
 
     if (isTopSegment) {
+      // Dynamic rounding: 15% of height, capped at 8px
+      const roundRadius = Math.min(8, height * 0.5);
+      const capHeight = roundRadius * 2;
+      
       bars.push(
         <React.Fragment key="auto-scored">
-          <Rect x={x} y={currentY + 8} width={barWidth} height={height - 8} fill="#FFB84D" />
-          <Rect x={x} y={currentY} width={barWidth} height={16} fill="#FFB84D" rx={8} ry={8} />
+          <Rect x={x} y={currentY + roundRadius} width={barWidth} height={Math.max(0, height - roundRadius)} fill="#FFB84D" />
+          <Rect x={x} y={currentY} width={barWidth} height={capHeight} fill="#FFB84D" rx={roundRadius} ry={roundRadius} />
         </React.Fragment>
       );
     } else {
@@ -273,10 +283,14 @@ const MatchData = () => {
     const isTopSegment = autoPassed === 0;
 
     if (isTopSegment) {
+      // Dynamic rounding: 15% of height, capped at 8px
+      const roundRadius = Math.min(8, height * 0.5);
+      const capHeight = roundRadius * 2;
+      
       bars.push(
         <React.Fragment key="tele-passed">
-          <Rect x={x} y={currentY + 8} width={barWidth} height={height - 8} fill="#FFD700" />
-          <Rect x={x} y={currentY} width={barWidth} height={16} fill="#FFD700" rx={8} ry={8} />
+          <Rect x={x} y={currentY + roundRadius} width={barWidth} height={Math.max(0, height - roundRadius)} fill="#FFD700" />
+          <Rect x={x} y={currentY} width={barWidth} height={capHeight} fill="#FFD700" rx={roundRadius} ry={roundRadius} />
         </React.Fragment>
       );
     } else {
@@ -289,10 +303,15 @@ const MatchData = () => {
   // Draw auto fuel passed (top)
   if (autoPassed > 0) {
     const height = (autoPassed / yAxisMax) * plotHeight;
+    
+    // Dynamic rounding: 15% of height, capped at 8px
+    const roundRadius = Math.min(8, height * 0.5);
+    const capHeight = roundRadius * 2;
+    
     bars.push(
       <React.Fragment key="auto-passed">
-        <Rect x={x} y={currentY - height + 8} width={barWidth} height={height - 8} fill="#FFE699" />
-        <Rect x={x} y={currentY - height} width={barWidth} height={16} fill="#FFE699" rx={8} ry={8} />
+        <Rect x={x} y={currentY - height + roundRadius} width={barWidth} height={Math.max(0, height - roundRadius)} fill="#FFE699" />
+        <Rect x={x} y={currentY - height} width={barWidth} height={capHeight} fill="#FFE699" rx={roundRadius} ry={roundRadius} />
       </React.Fragment>
     );
   }

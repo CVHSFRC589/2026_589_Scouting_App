@@ -273,10 +273,12 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
 
     // Calculate max value for scaling
     const maxValue = Math.max(
-      ...matchReports.map(match => {
+        ...matchReports.map(match => {
         let total = 0;
-        if (activeLegend[0]) total += (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
-        if (activeLegend[1]) total += (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
+        if (activeLegend[0]) total += (match.tele_fuel_scored || 0);
+        if (activeLegend[1]) total += (match.auto_fuel_scored || 0);
+        if (activeLegend[2]) total += (match.tele_fuel_passed || 0);
+        if (activeLegend[3]) total += (match.auto_fuel_passed || 0);
         return total;
       })
     );
@@ -366,258 +368,278 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
       {/* Bars (rounded like before) */}
       
 
-{matchReports.map((match, index) => {
-  const x = index * (barWidth + barSpacing);
-  
-  // Separate auto and tele values
-  const autoScored = match.auto_fuel_scored || 0;
-  const teleScored = match.tele_fuel_scored || 0;
-  const autoPassed = match.auto_fuel_passed || 0;
-  const telePassed = match.tele_fuel_passed || 0;
+      // Replace the bars rendering section in CustomBarChart (around line 390-580):
 
-  let currentY = chartHeight - chartPadding.bottom;
-  const bars: JSX.Element[] = [];
+      {matchReports.map((match, index) => {
+        const x = index * (barWidth + barSpacing);
+        
+        // Separate auto and tele values
+        const autoScored = match.auto_fuel_scored || 0;
+        const teleScored = match.tele_fuel_scored || 0;
+        const autoPassed = match.auto_fuel_passed || 0;
+        const telePassed = match.tele_fuel_passed || 0;
 
-  // Draw tele fuel scored (bottom segment)
-  if (activeLegend[0] && teleScored > 0) {
-    const height =
-      (teleScored / yAxisMax) *
-      (chartHeight - chartPadding.top - chartPadding.bottom);
+        let currentY = chartHeight - chartPadding.bottom;
+        const bars: JSX.Element[] = [];
+        
+        const plotHeight = chartHeight - chartPadding.top - chartPadding.bottom;
 
-    currentY -= height;
+        // Draw tele fuel scored (bottom segment)
+        if (activeLegend[0] && teleScored > 0) {
+          const height = (teleScored / yAxisMax) * plotHeight;
 
-    const isTopSegment = (!activeLegend[1] || autoScored === 0) && 
-                         (!activeLegend[2] || telePassed === 0) &&
-                         (!activeLegend[3] || autoPassed === 0);
+          currentY -= height;
 
-    if (isTopSegment) {
-      bars.push(
-        <React.Fragment key={`tele-scored-${index}`}>
-          <Rect
-            x={x}
-            y={currentY + 8}
-            width={barWidth}
-            height={Math.max(0, height - 8)}
-            fill={legend[0].color}
-          />
-          <Rect
-            x={x}
-            y={currentY}
-            width={barWidth}
-            height={16}
-            fill={legend[0].color}
-            rx={8}
-            ry={8}
-          />
-        </React.Fragment>
-      );
-    } else {
-      bars.push(
-        <Rect
-          key={`tele-scored-${index}`}
-          x={x}
-          y={currentY}
-          width={barWidth}
-          height={height}
-          fill={legend[0].color}
-        />
-      );
-    }
-  }
+          const isTopSegment = (!activeLegend[1] || autoScored === 0) && 
+                              (!activeLegend[2] || telePassed === 0) &&
+                              (!activeLegend[3] || autoPassed === 0);
 
-  // Draw auto fuel scored
-  if (activeLegend[1] && autoScored > 0) {
-    const height =
-      (autoScored / yAxisMax) *
-      (chartHeight - chartPadding.top - chartPadding.bottom);
+          if (isTopSegment) {
+            // Dynamic rounding: 15% of height, capped at 8px
+            const roundRadius = Math.min(8, height * 0.5);
+            const capHeight = roundRadius * 2;
+            
+            bars.push(
+              <React.Fragment key={`tele-scored-${index}`}>
+                <Rect
+                  x={x}
+                  y={currentY + roundRadius}
+                  width={barWidth}
+                  height={Math.max(0, height - roundRadius)}
+                  fill={legend[0].color}
+                />
+                <Rect
+                  x={x}
+                  y={currentY}
+                  width={barWidth}
+                  height={capHeight}
+                  fill={legend[0].color}
+                  rx={roundRadius}
+                  ry={roundRadius}
+                />
+              </React.Fragment>
+            );
+          } else {
+            bars.push(
+              <Rect
+                key={`tele-scored-${index}`}
+                x={x}
+                y={currentY}
+                width={barWidth}
+                height={height}
+                fill={legend[0].color}
+              />
+            );
+          }
+        }
 
-    currentY -= height;
+        // Draw auto fuel scored
+        if (activeLegend[1] && autoScored > 0) {
+          const height = (autoScored / yAxisMax) * plotHeight;
 
-    const isTopSegment = (!activeLegend[2] || telePassed === 0) &&
-                         (!activeLegend[3] || autoPassed === 0);
+          currentY -= height;
 
-    if (isTopSegment) {
-      bars.push(
-        <React.Fragment key={`auto-scored-${index}`}>
-          <Rect
-            x={x}
-            y={currentY + 8}
-            width={barWidth}
-            height={Math.max(0, height - 8)}
-            fill={legend[1].color}
-          />
-          <Rect
-            x={x}
-            y={currentY}
-            width={barWidth}
-            height={16}
-            fill={legend[1].color}
-            rx={8}
-            ry={8}
-          />
-        </React.Fragment>
-      );
-    } else {
-      bars.push(
-        <Rect
-          key={`auto-scored-${index}`}
-          x={x}
-          y={currentY}
-          width={barWidth}
-          height={height}
-          fill={legend[1].color}
-        />
-      );
-    }
-  }
+          const isTopSegment = (!activeLegend[2] || telePassed === 0) &&
+                              (!activeLegend[3] || autoPassed === 0);
 
-  // Draw tele fuel passed
-  if (activeLegend[2] && telePassed > 0) {
-    const height =
-      (telePassed / yAxisMax) *
-      (chartHeight - chartPadding.top - chartPadding.bottom);
+          if (isTopSegment) {
+            // Dynamic rounding: 15% of height, capped at 8px
+            const roundRadius = Math.min(8, height * 0.5);
+            const capHeight = roundRadius * 2;
+            
+            bars.push(
+              <React.Fragment key={`auto-scored-${index}`}>
+                <Rect
+                  x={x}
+                  y={currentY + roundRadius}
+                  width={barWidth}
+                  height={Math.max(0, height - roundRadius)}
+                  fill={legend[1].color}
+                />
+                <Rect
+                  x={x}
+                  y={currentY}
+                  width={barWidth}
+                  height={capHeight}
+                  fill={legend[1].color}
+                  rx={roundRadius}
+                  ry={roundRadius}
+                />
+              </React.Fragment>
+            );
+          } else {
+            bars.push(
+              <Rect
+                key={`auto-scored-${index}`}
+                x={x}
+                y={currentY}
+                width={barWidth}
+                height={height}
+                fill={legend[1].color}
+              />
+            );
+          }
+        }
 
-    currentY -= height;
+        // Draw tele fuel passed
+        if (activeLegend[2] && telePassed > 0) {
+          const height = (telePassed / yAxisMax) * plotHeight;
 
-    const isTopSegment = (!activeLegend[3] || autoPassed === 0);
+          currentY -= height;
 
-    if (isTopSegment) {
-      bars.push(
-        <React.Fragment key={`tele-passed-${index}`}>
-          <Rect
-            x={x}
-            y={currentY + 8}
-            width={barWidth}
-            height={Math.max(0, height - 8)}
-            fill={legend[2].color}
-          />
-          <Rect
-            x={x}
-            y={currentY}
-            width={barWidth}
-            height={16}
-            fill={legend[2].color}
-            rx={8}
-            ry={8}
-          />
-        </React.Fragment>
-      );
-    } else {
-      bars.push(
-        <Rect
-          key={`tele-passed-${index}`}
-          x={x}
-          y={currentY}
-          width={barWidth}
-          height={height}
-          fill={legend[2].color}
-        />
-      );
-    }
-  }
+          const isTopSegment = (!activeLegend[3] || autoPassed === 0);
 
-  // Draw auto fuel passed (top segment)
-  if (activeLegend[3] && autoPassed > 0) {
-    const height =
-      (autoPassed / yAxisMax) *
-      (chartHeight - chartPadding.top - chartPadding.bottom);
+          if (isTopSegment) {
+            // Dynamic rounding: 15% of height, capped at 8px
+            const roundRadius = Math.min(8, height * 0.5);
+            const capHeight = roundRadius * 2;
+            
+            bars.push(
+              <React.Fragment key={`tele-passed-${index}`}>
+                <Rect
+                  x={x}
+                  y={currentY + roundRadius}
+                  width={barWidth}
+                  height={Math.max(0, height - roundRadius)}
+                  fill={legend[2].color}
+                />
+                <Rect
+                  x={x}
+                  y={currentY}
+                  width={barWidth}
+                  height={capHeight}
+                  fill={legend[2].color}
+                  rx={roundRadius}
+                  ry={roundRadius}
+                />
+              </React.Fragment>
+            );
+          } else {
+            bars.push(
+              <Rect
+                key={`tele-passed-${index}`}
+                x={x}
+                y={currentY}
+                width={barWidth}
+                height={height}
+                fill={legend[2].color}
+              />
+            );
+          }
+        }
 
-    bars.push(
-      <React.Fragment key={`auto-passed-${index}`}>
-        <Rect
-          x={x}
-          y={currentY - height + 8}
-          width={barWidth}
-          height={Math.max(0, height - 8)}
-          fill={legend[3].color}
-        />
-        <Rect
-          x={x}
-          y={currentY - height}
-          width={barWidth}
-          height={16}
-          fill={legend[3].color}
-          rx={8}
-          ry={8}
-        />
-      </React.Fragment>
-    );
-    
-    currentY -= height;
-  }
+        // Draw auto fuel passed (top segment - always top)
+        if (activeLegend[3] && autoPassed > 0) {
+          const height = (autoPassed / yAxisMax) * plotHeight;
 
-  return (
-    <React.Fragment key={index}>
-      {bars}
-      <SvgText
-        x={x + barWidth / 2}
-        y={chartHeight - chartPadding.bottom + 20}
-        fontSize="12"
-        fill="#000"
-        textAnchor="middle"
-      >
-        {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
-      </SvgText>
-    </React.Fragment>
-  );
-})}
+          // Dynamic rounding: 15% of height, capped at 8px
+          const roundRadius = Math.min(8, height * 0.5);
+          const capHeight = roundRadius * 2;
+          
+          bars.push(
+            <React.Fragment key={`auto-passed-${index}`}>
+              <Rect
+                x={x}
+                y={currentY - height + roundRadius}
+                width={barWidth}
+                height={Math.max(0, height - roundRadius)}
+                fill={legend[3].color}
+              />
+              <Rect
+                x={x}
+                y={currentY - height}
+                width={barWidth}
+                height={capHeight}
+                fill={legend[3].color}
+                rx={roundRadius}
+                ry={roundRadius}
+              />
+            </React.Fragment>
+          );
+          
+          currentY -= height;
+        }
+
+        return (
+          <React.Fragment key={index}>
+            {bars}
+            <SvgText
+              x={x + barWidth / 2}
+              y={chartHeight - chartPadding.bottom + 20}
+              fontSize="12"
+              fill="#000"
+              textAnchor="middle"
+            >
+              {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
+            </SvgText>
+          </React.Fragment>
+        );
+      })}
 </Svg>
 {/* Climb icons - rendered BEFORE Pressables so they don't block touch */}
-{matchReports.map((match, index) => {
-  const climb = getHighestClimb(match);
-  if (!climb) return null;
-  
-  const shouldShow = climb.success ? activeLegend[4] : activeLegend[5];  if (!shouldShow) return null;
+    {matchReports.map((match, index) => {
+      const climb = getHighestClimb(match);
+      if (!climb) return null;
+      
+      const shouldShow = climb.success ? activeLegend[4] : activeLegend[5];
+      if (!shouldShow) return null;
 
-  const x = index * (barWidth + barSpacing);
-  const iconSize = 45;
-  
-  // Calculate the height of this bar to position icon above it
-  const totalScored = (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0);
-  const totalPassed = (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0);
-  
-  let barHeight = 0;
-  if (activeLegend[0]) {
-    barHeight += (totalScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-  }
-  if (activeLegend[1]) {
-    barHeight += (totalPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-  }
-  
-  // Position icon 15px above the top of the bar
-  const barTop = iconHeight + chartPadding.top + (chartHeight - chartPadding.top - chartPadding.bottom) - barHeight;
-  const iconTop = barTop - iconSize - (iconHeight * 1.25);
-  
-  const getClimbImage = () => {
-    if (climb.success) {
-      if (climb.level === 1) return require("@/assets/images/successL1.png");
-      if (climb.level === 2) return require("@/assets/images/successL2.png");
-      if (climb.level === 3) return require("@/assets/images/successL3.png");
-    } else {
-      if (climb.level === 1) return require("@/assets/images/failedL1.png");
-      if (climb.level === 2) return require("@/assets/images/failedL2.png");
-      if (climb.level === 3) return require("@/assets/images/failedL3.png");
-    }
-  };
+      const x = index * (barWidth + barSpacing);
+      const iconSize = 45;
+      
+      // Calculate the height of this bar to position icon above it
+      const autoScored = match.auto_fuel_scored || 0;
+      const teleScored = match.tele_fuel_scored || 0;
+      const autoPassed = match.auto_fuel_passed || 0;
+      const telePassed = match.tele_fuel_passed || 0;
+      
+      let barHeight = 0;
+      if (activeLegend[0]) {
+        barHeight += (teleScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+      }
+      if (activeLegend[1]) {
+        barHeight += (autoScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+      }
+      if (activeLegend[2]) {
+        barHeight += (telePassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+      }
+      if (activeLegend[3]) {
+        barHeight += (autoPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+      }
+      
+      // Position icon 15px above the top of the bar
+      const barTop = iconHeight + chartPadding.top + (chartHeight - chartPadding.top - chartPadding.bottom) - barHeight;
+      const iconTop = barTop - iconSize - (iconHeight * 1.25);
+      
+      const getClimbImage = () => {
+        if (climb.success) {
+          if (climb.level === 1) return require("@/assets/images/successL1.png");
+          if (climb.level === 2) return require("@/assets/images/successL2.png");
+          if (climb.level === 3) return require("@/assets/images/successL3.png");
+        } else {
+          if (climb.level === 1) return require("@/assets/images/failedL1.png");
+          if (climb.level === 2) return require("@/assets/images/failedL2.png");
+          if (climb.level === 3) return require("@/assets/images/failedL3.png");
+        }
+      };
 
-  return (
-    <Image
-      key={`climb-${index}`}
-      source={getClimbImage()}
-      style={{
-        position: 'absolute',
-        left: x + (barWidth - iconSize) / 2,
-        top: iconTop,
-        width: iconSize,
-        height: iconSize,
-      }}
-      resizeMode="contain"
-    />
-  );
-})}
+      return (
+        <Image
+          key={`climb-${index}`}
+          source={getClimbImage()}
+          style={{
+            position: 'absolute',
+            left: x + (barWidth - iconSize) / 2,
+            top: iconTop,
+            width: iconSize,
+            height: iconSize,
+          }}
+          resizeMode="contain"
+        />
+      );
+    })}
 
-{/* Pressable overlay for each bar */}
-{matchReports.map((match, index) => {
+    {matchReports.map((match, index) => {
   const x = index * (barWidth + barSpacing);
 
   return (
@@ -626,7 +648,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
       onPress={() => {
         console.log("BAR PRESSED → team:", team, "match:", match.match_number);
         router.push(
-          `../MatchData?team=${team}&matchNumber=${match.match_number}` // Changed teamNumber to team
+          `../MatchData?team=${team}&matchNumber=${match.match_number}`
         );
       }}
       style={{
@@ -639,6 +661,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     />
   );
 })}
+
   </View>
 </ScrollView>
 
@@ -1189,10 +1212,10 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                                     height={height - 8}
                                     fill={
                                       rating === 5 ? "#041347" :
-                                      rating === 4 ? "#005A8C" :
+                                      rating === 4 ? "#053f86ff" :
                                       rating === 3 ? "#0071BC" :
-                                      rating === 2 ? "#4FB2F4" :
-                                      "#A3D5F5"
+                                      rating === 2 ? "#3494d5ff" :
+                                      "#4FB2F4"
                                     }
                                   />
                                   {/* Top part (rounded) */}
@@ -1203,10 +1226,10 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                                     height={16}
                                     fill={
                                       rating === 5 ? "#041347" :
-                                      rating === 4 ? "#005A8C" :
+                                      rating === 4 ? "#053f86ff" :
                                       rating === 3 ? "#0071BC" :
-                                      rating === 2 ? "#4FB2F4" :
-                                      "#A3D5F5"
+                                      rating === 2 ? "#3494d5ff" :
+                                      "#4FB2F4"
                                     }
                                     rx={8}
                                     ry={8}
