@@ -127,7 +127,7 @@ const handleSubmit = async () => {
     } catch(error: any) {
       console.error('Submission failed: ', error);
 
-      let userMessage = 'An unexpected error occurred. Please try again.';
+      let userMessage = 'You do not have the permissions to submit a report. Please contact the administrator if you believe this is an error.';
 
       if(error.message?.includes('network'))
         userMessage = 'No internet connection. Please check your connection and try again.';

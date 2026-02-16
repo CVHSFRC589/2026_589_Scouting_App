@@ -12,6 +12,7 @@ import ErrorModal from '../../../../components/ErrorModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from "@/lib/supabase";
+import { permission } from "process";
 
 interface RobotOption {
     value: string;
@@ -495,12 +496,24 @@ const PitScouting = () => {
                                 .select()
                                 .single();
 
-                                if (error) {
-                                    console.error('Error submitting pit report:', error);
+                            if (error) {
+                                console.error('Error submitting pit report:', error);
+                                
+                                const errorMsg = error.message?.toLowerCase() || '';
+                                const isPermissionError = errorMsg.includes('row-level') || 
+                                                        errorMsg.includes('unauthorized') ||
+                                                        errorMsg.includes('security policy') ||
+                                                        errorMsg.includes('table')
+                                
+                                if (isPermissionError) {
+                                    setErrorMessage('You do not have the permissions to submit a report. Please contact the administrator if you believe this is an error.');
+                                } else {
                                     setErrorMessage('Submission Error: ' + error.message);
-                                    setShowError(true);
-                                    return;
                                 }
+                                
+                                setShowError(true);
+                                return;
+                            }
 
                                 setShowSuccess(true);
                             } catch (err: any) {
