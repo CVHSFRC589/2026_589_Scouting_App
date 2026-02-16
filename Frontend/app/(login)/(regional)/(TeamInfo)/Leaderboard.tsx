@@ -30,6 +30,8 @@ interface Team {
   matches_scouted: number;
   avg_total_fuel_scored: number;
   avg_total_fuel_passed: number;
+  avg_auto_fuel: number;
+  avg_tele_fuel: number;
   auto_l1_accuracy: number | null;
   tele_l1_accuracy: number | null;
   tele_l2_accuracy: number | null;
@@ -56,10 +58,10 @@ const Leaderboard = () => {
 
   const [items] = useState<Array<{ label: string; value: keyof Team | 'opr' | 'dpr' | 'rank' }>>([
     { label: "Ranking", value: "rank" },
-    { label: "Team Number", value: "team_number" },
+    { label: "Total Tele Fuel", value: "avg_auto_fuel" },
+    { label: "Total Auto Fuel", value: "avg_tele_fuel" },
     { label: "Total Fuel Scored", value: "avg_total_fuel_scored" },
     { label: "Total Fuel Passed", value: "avg_total_fuel_passed" },
-    { label: "Avg Driver Rating", value: "avg_driver_rating" },
     { label: "Offensive Power Rating", value: "opr" },
     { label: "Defensive Power Rating", value: "dpr" },
   ]);
@@ -336,7 +338,7 @@ const loadTeams = async (regional: string) => {
           style={styles.dropdownButton}
           onPress={() => setModalVisible(true)}
         >
-          <Text style={styles.selectedText}>{selectedValue} {'>'}</Text>
+          <Text style={styles.selectedText}>{selectedValue} {''}</Text>
         </TouchableOpacity>
       </View>
 
