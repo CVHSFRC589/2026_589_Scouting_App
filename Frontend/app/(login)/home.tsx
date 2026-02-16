@@ -8,6 +8,7 @@ import { tbaService, TBARankings, TBAOPRs } from '@/data/tbaService';
 
 interface Team {
   team_number: number;
+  nickname: string; // Added nickname field
   regional_code: string;
   has_pit_data: boolean;
   robot_photo_url: string | null;
@@ -97,6 +98,7 @@ const Home = () => {
           // Map Supabase data to Team interface
           const teams: Team[] = demoTeams.map(team => ({
             team_number: team.team_number,
+            nickname: team.nickname || 'Unknown Team', // Get nickname from Supabase
             regional_code: team.regional_code,
             has_pit_data: team.has_pit_data || false,
             robot_photo_url: team.robot_photo_url || null,
@@ -156,6 +158,7 @@ const Home = () => {
           const scoutData = scoutingData?.find(s => s.team_number === tbaTeam.team_number);
           return {
             team_number: tbaTeam.team_number,
+            nickname: tbaTeam.nickname || 'Unknown Team', // Get nickname from TBA
             regional_code: regionalCode,
             has_pit_data: scoutData?.has_pit_data || false,
             robot_photo_url: scoutData?.robot_photo_url || null,
@@ -318,11 +321,14 @@ const Home = () => {
                     <View style={styles.badgeOnBar}>
                       <View style={styles.backgroundCircleSilver} />
                       <Image
-                        source={require("../../assets/images/2nd.png")}
+                        source={require("../../assets/images/2nd.4x.png")}
                         style={styles.rankBadgeLarge}
                       />
                     </View>
                     <Text style={styles.barText2nd}>{secondPlaceTeam.team_number}</Text>
+                    <Text style={styles.teamNames} numberOfLines={2} ellipsizeMode="tail">
+                      {secondPlaceTeam.nickname}
+                    </Text>
                   </View>
                 </Pressable>
 
@@ -337,11 +343,14 @@ const Home = () => {
                     <View style={styles.badgeOnBar}>
                       <View style={styles.backgroundCircleGold} />
                       <Image
-                        source={require("../../assets/images/1st.png")}
+                        source={require("../../assets/images/1st.4x.png")}
                         style={styles.rankBadgeLarge}
                       />
                     </View>
                     <Text style={styles.barText1st}>{firstPlaceTeam.team_number}</Text>
+                    <Text style={styles.teamNames} numberOfLines={2} ellipsizeMode="tail">
+                      {firstPlaceTeam.nickname}
+                    </Text>
                   </View>
                 </Pressable>
 
@@ -356,11 +365,14 @@ const Home = () => {
                     <View style={styles.badgeOnBar}>
                       <View style={styles.backgroundCircleBronze} />
                       <Image
-                        source={require("../../assets/images/3rd.png")}
+                        source={require("../../assets/images/3rd.4x.png")}
                         style={styles.rankBadgeLarge}
                       />
                     </View>
                     <Text style={styles.barText3rd}>{thirdPlaceTeam.team_number}</Text>
+                    <Text style={styles.teamNames} numberOfLines={2} ellipsizeMode="tail">
+                      {thirdPlaceTeam.nickname}
+                    </Text>
                   </View>
                 </Pressable>
               </View>
@@ -518,9 +530,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-evenly",
     alignItems: "flex-end",
     width: "100%",
-    height: 300,
+    height: 340,
     position: "relative",
     paddingHorizontal: 10,
+    paddingBottom: 20,
   },
   barWrapper: {
     alignItems: "center",
@@ -564,6 +577,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingTop: 20,
+    paddingHorizontal: 5,
   },
   bar2nd: {
     width: '85%',
@@ -574,16 +588,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingTop: 20,
+    paddingHorizontal: 5,
   },
   bar3rd: {
     width: '85%',
-    height: 100,
+    height: 130, // Increased from 100 to 130
     backgroundColor: "#C6753C",
     borderTopLeftRadius: 5,
     borderTopRightRadius: 5,
     justifyContent: "center",
     alignItems: "center",
     paddingTop: 15,
+    paddingHorizontal: 5,
   },
   badgeOnBar: {
     justifyContent: "center",
@@ -591,31 +607,33 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   backgroundCircleGold: {
-    width: 50,
-    height: 50,
+    width: 43,
+    height: 43,
     backgroundColor: "#E4A236",
     borderRadius: 25,
     position: "absolute",
+    marginTop: -10,
   },
   backgroundCircleSilver: {
-    width: 50,
-    height: 50,
+    width: 43,
+    height: 43,
     backgroundColor: "#949494",
     borderRadius: 25,
     position: "absolute",
-
+    marginTop: -10,
   },
   backgroundCircleBronze: {
-    width: 50,
-    height: 50,
+    width: 43,
+    height: 43,
     backgroundColor: "#9F4D21",
     borderRadius: 25,
     position: "absolute",
-  
+    marginTop: -10,
   },
   rankBadgeLarge: {
-    width: 50,
-    height: 50,
+    width: 40,
+    height: 40,
+    marginTop: -10,
   },
   barText1st: {
     fontFamily: "Koulen",
@@ -625,7 +643,7 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,
     marginTop:-20,
-    marginBottom:80,
+    marginBottom:5,
   },
   barText2nd: {
     fontFamily: "Koulen",
@@ -635,7 +653,7 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,
     marginTop:-20,
-    marginBottom:40,
+    marginBottom:5,
   },
   barText3rd: {
     fontFamily: "Koulen",
@@ -644,8 +662,8 @@ const styles = StyleSheet.create({
     textShadowColor: "#9F4D21",
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,
-     marginTop:-20,
-    marginBottom:0,
+    marginTop:-20,
+    marginBottom:5,
   },
   buttonImage: {
     width: 70,
@@ -700,6 +718,15 @@ const styles = StyleSheet.create({
     marginTop: -20,
     rowGap: '1%',
     marginBottom: -10, 
+  },
+  teamNames: {
+    fontFamily: "InterBold",
+    fontSize: 11,
+    color: "#fff",
+    textAlign: "center",
+    paddingHorizontal: 3,
+    lineHeight: 14,
+    marginTop:-20,
   },
 });
 

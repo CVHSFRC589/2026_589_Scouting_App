@@ -135,10 +135,10 @@ const robotData = () => {
         <BackButton buttonName="Home Page" />
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{team} ROBOT DATA</Text>
-          {teamNickname && (
+        </View>
+         {teamNickname && (
             <Text style={styles.matchesPlayed}>{teamNickname}</Text>
           )}
-        </View>
         
         <Text style={[styles.text, { color: 'red', marginTop: 20 }]}>
           {error || 'No pit scouting data available'}
