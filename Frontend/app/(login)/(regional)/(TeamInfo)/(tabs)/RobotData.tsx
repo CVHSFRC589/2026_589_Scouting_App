@@ -5,7 +5,7 @@ import { useFonts } from "expo-font";
 import { supabase } from "@/lib/supabase";
 import BackButton from "@/app/backButton";
 import AppCache from "@/data/cache";
-
+import { tbaService } from "@/data/tbaService"; 
 
 interface PitReport {
   id: number;
@@ -45,6 +45,16 @@ const robotData = () => {
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [teamNickname, setTeamNickname] = useState<string>('');
+    const fetchTeamNickname = async (teamNum: number) => {
+    try {
+      const teamData = await tbaService.getTeam(teamNum);
+      setTeamNickname(teamData.nickname);
+    } catch (error) {
+      console.error('Error fetching team nickname:', error);
+      setTeamNickname(''); // Set empty string if fetch fails
+    }
+  };
 
   useEffect(() => {
     const loadRegional = async () => {
@@ -61,6 +71,11 @@ const robotData = () => {
       loadPitReport();
     }
   }, [team, regional]);
+  useEffect(() => {
+    if (team) {
+      fetchTeamNickname(Number(team));
+    }
+  }, [team]);
 
   const loadPitReport = async () => {
     setIsLoading(true);
@@ -120,7 +135,11 @@ const robotData = () => {
         <BackButton buttonName="Home Page" />
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{team} ROBOT DATA</Text>
+          {teamNickname && (
+            <Text style={styles.matchesPlayed}>{teamNickname}</Text>
+          )}
         </View>
+        
         <Text style={[styles.text, { color: 'red', marginTop: 20 }]}>
           {error || 'No pit scouting data available'}
         </Text>
@@ -161,6 +180,9 @@ const robotData = () => {
       <View style={styles.titleContainer}>
         <Text style={styles.title}>{team} ROBOT DATA</Text>
       </View>
+      {teamNickname && (
+        <Text style={styles.matchesPlayed}>{teamNickname}</Text>
+      )}
 
       {/* Fuel Capacity */}
       <View style={styles.textWithBoxContainer}>
@@ -273,6 +295,7 @@ const styles = StyleSheet.create({
     padding: 25,
     flexGrow: 1,
     flex: 1,
+    marginTop: "-5%",
   },
   centerContainer: {
     flex: 1,
@@ -283,6 +306,7 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: "row",
     alignItems: "center",
+    marginTop: "-5%",
   },
   title: {
     fontFamily: "Koulen",
@@ -343,6 +367,14 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#000',
     lineHeight: 20,
+  },
+  matchesPlayed: {
+    fontFamily: 'Inter',
+    fontSize: 20,
+    color: '#000',
+    textAlign: 'left',
+    marginTop: "-5%",
+    marginBottom: "5%",
   },
   Commenttext: {
     fontFamily: "InterBold",
