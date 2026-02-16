@@ -1,7 +1,7 @@
 import { Link, router, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, FlatList, Dimensions, ScrollView } from "react-native";
+import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, FlatList, Dimensions, ScrollView, Image } from "react-native";
 import ErrorModal from '../../../../../components/ErrorModal';
 import ProgressBar from '../../../../../components/ProgressBar'
 import { robotApiService } from "@/data/processing";
@@ -15,7 +15,7 @@ let aws_url = "ec2-18-220-35-32.us-east-2.compute.amazonaws.com"
 
 const Pregame = () => {
     const router = useRouter();
-
+    const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
 
     // Regional from local storage
     const [regional, setRegional] = useState<string>('');
@@ -163,6 +163,8 @@ useEffect(() => {
     setFilteredTeams(robots);
 }, [tbaTeams, regional]);
 
+const [iconUrl, setIconUrl] = useState<string | null>(null);
+
 
     const handleTeamSearch = (query: string) => {
     setSearchQuery(query);
@@ -218,7 +220,8 @@ useEffect(() => {
         {
             value: '5',
             label: 'None' // none
-        }
+        },
+
     ];
 
 
@@ -229,7 +232,6 @@ useEffect(() => {
             <ProgressBar currentStep="Pre" />
 
 
-            <Text style={styles.title}>Pregame</Text>
 
 
             <Text style={styles.Smallsubtitle}>Team</Text>
@@ -261,7 +263,27 @@ useEffect(() => {
                                     style={styles.option}
                                     onPress={() => handleTeamSelect(Number(item.value))}
                                 >
-                                    <Text style={styles.optionText}>{item.label}</Text>
+                                    <View style={styles.row}>
+                                        <Text style={styles.optionText}>{item.label}</Text>
+                                        {/* <Image
+                                            source={{ uri: `https://www.thebluealliance.com/avatar/2026/frc${item.value}.png` }}
+                                            style={styles.teamAvatar}
+                                            resizeMode="contain"
+                                            defaultSource={require('../../../../../assets/images/589_logo.png')}
+                                        /> */}
+                                        <Image
+                                            source={
+                                                imageErrors[item.value]
+                                                    ? require('../../../../../assets/images/FIRST-Icon1.png')
+                                                    : { uri: `https://www.thebluealliance.com/avatar/2026/frc${item.value}.png` }
+                                            }
+                                            style={styles.teamAvatar}
+                                            resizeMode="contain"
+                                            onError={() => {
+                                                setImageErrors(prev => ({ ...prev, [item.value]: true }));
+                                            }}
+                                        />
+                                    </View>
                                 </TouchableOpacity>
                             ))
                         ) : (
@@ -271,6 +293,7 @@ useEffect(() => {
                 </View>
             )}
            
+
             <Text style={styles.Smallsubtitle}>Match</Text>
 
             {/* Match Number Searchable Dropdown */}
@@ -441,6 +464,7 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'space-between',
     },
     title: {
         fontFamily: 'Koulen',
@@ -577,6 +601,16 @@ const styles = StyleSheet.create({
         fontFamily: 'InterBold',
         fontSize: 16,
         color: '#fff',
+    },
+    
+    teamAvatar: {
+    width: 20,
+    height: 20,
+    borderRadius: 5,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#0071BC',
+    marginLeft: 10,
     },
 });
 

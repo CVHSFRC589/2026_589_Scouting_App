@@ -206,82 +206,127 @@ const MatchData = () => {
   const l1AutoStatus = getL1AutoStatus();
 
   const FuelBarChart = () => {
-    const barWidth = 90;
-    const chartHeight = 225;
-    const chartPadding = { top: 10, right: 5, bottom: 15, left: 40 };
-    const totalChartWidth = 100;
+  const barWidth = 90;
+  const chartHeight = 225;
+  const chartPadding = { top: 10, right: 5, bottom: 15, left: 40 };
+  const totalChartWidth = 100;
 
-    const scored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
-    const passed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
+  // Separate auto and tele values
+  const autoScored = currentMatch?.auto_fuel_scored || 0;
+  const teleScored = currentMatch?.tele_fuel_scored || 0;
+  const autoPassed = currentMatch?.auto_fuel_passed || 0;
+  const telePassed = currentMatch?.tele_fuel_passed || 0;
 
-    const maxValue = Math.max(scored + passed);
-    const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
-    const yAxisStep = yAxisMax / 5;
+  const maxValue = autoScored + teleScored + autoPassed + telePassed;
+  const yAxisMax = Math.ceil(maxValue / 10) * 10 || 10;
+  const yAxisStep = yAxisMax / 5;
 
-    const plotHeight = chartHeight - chartPadding.top - chartPadding.bottom;
-    const x = 8;
-    let currentY = chartHeight - chartPadding.bottom;
-    const bars: JSX.Element[] = [];
+  const plotHeight = chartHeight - chartPadding.top - chartPadding.bottom;
+  const x = 8;
+  let currentY = chartHeight - chartPadding.bottom;
+  const bars: JSX.Element[] = [];
 
-    if (scored > 0) {
-      const height = (scored / yAxisMax) * plotHeight;
-      currentY -= height;
-      const isTopSegment = passed === 0;
+  // Draw tele fuel scored (bottom)
+  if (teleScored > 0) {
+    const height = (teleScored / yAxisMax) * plotHeight;
+    currentY -= height;
+    const isTopSegment = autoScored === 0 && telePassed === 0 && autoPassed === 0;
 
-      if (isTopSegment) {
-        bars.push(
-          <React.Fragment key="scored">
-            <Rect x={x} y={currentY + 8} width={barWidth} height={height - 8} fill="#FFA500" />
-            <Rect x={x} y={currentY} width={barWidth} height={16} fill="#FFA500" rx={8} ry={8} />
-          </React.Fragment>
-        );
-      } else {
-        bars.push(
-          <Rect key="scored" x={x} y={currentY} width={barWidth} height={height} fill="#FFA500" />
-        );
-      }
-    }
-
-    if (passed > 0) {
-      const height = (passed / yAxisMax) * plotHeight;
+    if (isTopSegment) {
       bars.push(
-        <React.Fragment key="passed">
-          <Rect x={x} y={currentY - height + 8} width={barWidth} height={height - 8} fill="#FFD700" />
-          <Rect x={x} y={currentY - height} width={barWidth} height={16} fill="#FFD700" rx={8} ry={8} />
+        <React.Fragment key="tele-scored">
+          <Rect x={x} y={currentY + 8} width={barWidth} height={height - 8} fill="#FFA500" />
+          <Rect x={x} y={currentY} width={barWidth} height={16} fill="#FFA500" rx={8} ry={8} />
         </React.Fragment>
       );
+    } else {
+      bars.push(
+        <Rect key="tele-scored" x={x} y={currentY} width={barWidth} height={height} fill="#FFA500" />
+      );
     }
+  }
 
-    return (
-      <View style={{ flexDirection: "row" }}>
-        <View style={{ width: chartPadding.left, height: chartHeight }}>
-          <Svg width={chartPadding.left} height={chartHeight}>
-            {[0, 1, 2, 3, 4, 5].map((i) => {
-              const value = yAxisMax - i * yAxisStep;
-              const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
-              return (
-                <SvgText key={i} x={chartPadding.left - 20} y={y + 5} fontSize="12" fill="#000" textAnchor="end">
-                  {Math.round(value)}
-                </SvgText>
-              );
-            })}
-          </Svg>
-        </View>
+  // Draw auto fuel scored
+  if (autoScored > 0) {
+    const height = (autoScored / yAxisMax) * plotHeight;
+    currentY -= height;
+    const isTopSegment = telePassed === 0 && autoPassed === 0;
 
-        <View style={styles.chartContainer}>
-          <Svg width={totalChartWidth + chartPadding.right} height={chartHeight}>
-            {[0, 1, 2, 3, 4, 5].map((i) => {
-              const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
-              return (
-                <Line key={i} x1={0} y1={y} x2={totalChartWidth + chartPadding.right} y2={y} stroke="#e0e0e0" strokeWidth="1" />
-              );
-            })}
-            {bars}
-          </Svg>
-        </View>
-      </View>
+    if (isTopSegment) {
+      bars.push(
+        <React.Fragment key="auto-scored">
+          <Rect x={x} y={currentY + 8} width={barWidth} height={height - 8} fill="#FFB84D" />
+          <Rect x={x} y={currentY} width={barWidth} height={16} fill="#FFB84D" rx={8} ry={8} />
+        </React.Fragment>
+      );
+    } else {
+      bars.push(
+        <Rect key="auto-scored" x={x} y={currentY} width={barWidth} height={height} fill="#FFB84D" />
+      );
+    }
+  }
+
+  // Draw tele fuel passed
+  if (telePassed > 0) {
+    const height = (telePassed / yAxisMax) * plotHeight;
+    currentY -= height;
+    const isTopSegment = autoPassed === 0;
+
+    if (isTopSegment) {
+      bars.push(
+        <React.Fragment key="tele-passed">
+          <Rect x={x} y={currentY + 8} width={barWidth} height={height - 8} fill="#FFD700" />
+          <Rect x={x} y={currentY} width={barWidth} height={16} fill="#FFD700" rx={8} ry={8} />
+        </React.Fragment>
+      );
+    } else {
+      bars.push(
+        <Rect key="tele-passed" x={x} y={currentY} width={barWidth} height={height} fill="#FFD700" />
+      );
+    }
+  }
+
+  // Draw auto fuel passed (top)
+  if (autoPassed > 0) {
+    const height = (autoPassed / yAxisMax) * plotHeight;
+    bars.push(
+      <React.Fragment key="auto-passed">
+        <Rect x={x} y={currentY - height + 8} width={barWidth} height={height - 8} fill="#FFE699" />
+        <Rect x={x} y={currentY - height} width={barWidth} height={16} fill="#FFE699" rx={8} ry={8} />
+      </React.Fragment>
     );
-  };
+  }
+
+  return (
+    <View style={{ flexDirection: "row" }}>
+      <View style={{ width: chartPadding.left, height: chartHeight }}>
+        <Svg width={chartPadding.left} height={chartHeight}>
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const value = yAxisMax - i * yAxisStep;
+            const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
+            return (
+              <SvgText key={i} x={chartPadding.left - 20} y={y + 5} fontSize="12" fill="#000" textAnchor="end">
+                {Math.round(value)}
+              </SvgText>
+            );
+          })}
+        </Svg>
+      </View>
+
+      <View style={styles.chartContainer}>
+        <Svg width={totalChartWidth + chartPadding.right} height={chartHeight}>
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
+            return (
+              <Line key={i} x1={0} y1={y} x2={totalChartWidth + chartPadding.right} y2={y} stroke="#e0e0e0" strokeWidth="1" />
+            );
+          })}
+          {bars}
+        </Svg>
+      </View>
+    </View>
+  );
+};
 
 
 
@@ -318,7 +363,7 @@ const MatchData = () => {
       <View style={styles.container}>
         <Stack.Screen options={{ headerShown: false }} />
         <BackButton buttonName="Home Page" />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 0 }}>
           <Text style={styles.teamnumber}>{currentMatch?.team_number}</Text>
           <Text style={styles.title}>MATCH DATA</Text>
         </View>
@@ -331,14 +376,26 @@ const MatchData = () => {
 
           <View style={styles.fuelStats}>
             <Text style={styles.fuelTotalText}>Total Fuel: {totalFuelInteractions}</Text>
+            
             <View style={styles.fuelStatLine}>
-              <View style={[styles.fuelDot, { backgroundColor: "#FFA500" }]} />
-              <Text style={styles.fuelStatText}>Scored: {totalFuelScored}</Text>
-            </View>
+              <View style={[styles.fuelDot, { backgroundColor: "#FFE699" }]} />
+                <Text style={styles.fuelStatText}>Auto Passed: {currentMatch?.auto_fuel_passed || 0}</Text>
+              </View>
+            
             <View style={styles.fuelStatLine}>
               <View style={[styles.fuelDot, { backgroundColor: "#FFD700" }]} />
-              <Text style={styles.fuelStatText}>Passed: {totalFuelPassed}</Text>
-            </View>
+                <Text style={styles.fuelStatText}>Tele Passed: {currentMatch?.tele_fuel_passed || 0}</Text>
+              </View>
+            
+            <View style={styles.fuelStatLine}>
+              <View style={[styles.fuelDot, { backgroundColor: "#FFB84D" }]} />
+                <Text style={styles.fuelStatText}>Auto Scored: {currentMatch?.auto_fuel_scored || 0}</Text>
+              </View>
+            
+            <View style={styles.fuelStatLine}>
+              <View style={[styles.fuelDot, { backgroundColor: "#FFA500" }]} />
+                <Text style={styles.fuelStatText}>Tele Scored: {currentMatch?.tele_fuel_scored || 0}</Text>
+              </View>
           </View>
         </View>
 
@@ -587,7 +644,7 @@ const styles = StyleSheet.create({
   },
   fuelTotalText: {
     fontFamily: "InterBold",
-    fontSize: 22,
+    fontSize: 20,
     textAlign: "left",
     color: "#000000",
     marginBottom: 12,
@@ -606,7 +663,7 @@ const styles = StyleSheet.create({
   },
   fuelStatText: {
     fontFamily: "Inter",
-    fontSize: 23,
+    fontSize: 15,
     textAlign: "left",
     color: "#000000",
     flexShrink: 1,
