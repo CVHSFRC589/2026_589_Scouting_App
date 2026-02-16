@@ -56,7 +56,7 @@ export const inputStyles = StyleSheet.create({
   inputInContainer: {
     flex: 1,
     height: '100%',
-    fontSize: 14,
+    fontSize: 10,
     color: colors.text,
     paddingHorizontal: 8,
   },

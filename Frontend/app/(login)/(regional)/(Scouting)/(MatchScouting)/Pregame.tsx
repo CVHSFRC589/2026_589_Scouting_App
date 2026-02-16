@@ -230,10 +230,7 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
         <View style={styles.container}>
             <BackButton buttonName="Home Page" />
             <ProgressBar currentStep="Pre" />
-
-
-
-
+            <Text style={styles.title}>Pregame</Text>
             <Text style={styles.Smallsubtitle}>Team</Text>
 
             {/* Team Number Searchable Dropdown */}
@@ -469,7 +466,6 @@ const styles = StyleSheet.create({
     title: {
         fontFamily: 'Koulen',
         fontSize: 40,
-        marginBottom: 20,
         textAlign: 'left',
     },
     Smallsubtitle: {
