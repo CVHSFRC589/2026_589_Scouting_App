@@ -29,7 +29,7 @@ interface PitReport {
   robot_photo_url: string;
 }
 
-const robotData = () => {
+const RobotData = () => {
   const { team } = useGlobalSearchParams<{ team: string }>();
   
   const [fontLoaded] = useFonts({
@@ -278,6 +278,7 @@ const robotData = () => {
           </View>
         </View>
       )}
+      <View style={{ marginTop: 20, marginBottom: 20}}></View>
     </ScrollView>
   );
 };
@@ -415,4 +416,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default robotData;
+export default RobotData;

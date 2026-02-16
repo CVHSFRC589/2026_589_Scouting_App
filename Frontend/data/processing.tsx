@@ -1,5 +1,16 @@
 import { getCustomTabsSupportingBrowsersAsync } from "expo-web-browser";
-
+import type {
+    TeamMatch,
+    TeamMatchBase,
+    TeamMatchPregame,
+    TeamMatchAuto,
+    TeamMatchTele,
+    TeamMatchPostGame,
+    TeamMatchResponse,
+    RobotPitData,
+    ClimbData,
+    SortFieldParams,
+} from './types';
 const BASE_URL = 'https://589falkonroboticsscouting.com/tests'; // Replace with your actual API base URL
 
 export const robotApiService = {
