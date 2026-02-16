@@ -234,59 +234,59 @@ const Home = () => {
     getTopThreeTeams();
   }, [regionalCode]);
 
-  // Helper to render team photo or fallback
-const renderTeamImage = (team: Team | null, rank: number) => {
-  const rankColors = {
-    1: "#E4A236",
-    2: "#949494", 
-    3: "#9F4D21"
-  };
+  // TeamImage component with error handling
+  const TeamImage = ({ team, rank }: { team: Team | null; rank: number }) => {
+    const [imageError, setImageError] = useState(false);
 
-  // For Demo regional, prioritize TBA avatar over robot photo
-  if (regionalCode === 'Demo') {
-    // Use TBA team avatar first for Demo
-    if (team?.team_number) {
+    // If image failed to load or no team, show FIRST logo fallback
+    if (imageError || !team?.team_number) {
+      return (
+        <View style={styles.fallbackCircle}>
+          <Image
+            source={require("../../assets/images/FIRST-Icon1.png")}
+            style={styles.fallbackBadgeImage}
+            resizeMode="contain"
+          />
+        </View>
+      );
+    }
+
+    // For Demo regional, use TBA avatar
+    if (regionalCode === 'Demo') {
       const tbaAvatarUrl = `https://www.thebluealliance.com/avatar/2026/frc${team.team_number}.png`;
       return (
         <Image
           source={{ uri: tbaAvatarUrl }}
           style={styles.teamPhoto}
           resizeMode="contain"
+          onError={() => setImageError(true)}
         />
       );
     }
-  }
 
-  // For non-Demo regionals, priority: 1) Supabase photo, 2) TBA avatar, 3) Fallback
-  if (team?.robot_photo_url) {
-    return (
-      <Image
-        source={{ uri: team.robot_photo_url }}
-        style={styles.teamPhoto}
-        resizeMode="cover"
-      />
-    );
-  }
-  
-  // Use TBA team avatar
-  if (team?.team_number) {
+    // For non-Demo regionals: Supabase photo first
+    if (team.robot_photo_url) {
+      return (
+        <Image
+          source={{ uri: team.robot_photo_url }}
+          style={styles.teamPhoto}
+          resizeMode="cover"
+          onError={() => setImageError(true)}
+        />
+      );
+    }
+    
+    // Fall back to TBA avatar
     const tbaAvatarUrl = `https://www.thebluealliance.com/avatar/2026/frc${team.team_number}.png`;
     return (
       <Image
         source={{ uri: tbaAvatarUrl }}
         style={styles.teamPhoto}
         resizeMode="contain"
+        onError={() => setImageError(true)}
       />
     );
-  }
-  
-  // Fallback: show team number in circle
-  return (
-    <View style={[styles.fallbackCircle, { borderColor: rankColors[rank as keyof typeof rankColors] }]}>
-      <Text style={styles.fallbackText}>{team?.team_number || '?'}</Text>
-    </View>
-  );
-};
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.scrollContainer}>
@@ -343,7 +343,7 @@ const renderTeamImage = (team: Team | null, rank: number) => {
                   style={styles.barWrapper}
                   onPress={() => router.push(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${secondPlaceTeam.team_number}`)}>
                   <View style={styles.photoContainer}>
-                    {renderTeamImage(secondPlaceTeam, 2)}
+                    <TeamImage team={secondPlaceTeam} rank={2} />
                   </View>
                   <View style={styles.bar2nd}>
                     <View style={styles.badgeOnBar}>
@@ -365,7 +365,7 @@ const renderTeamImage = (team: Team | null, rank: number) => {
                   style={styles.barWrapper}
                   onPress={() => router.push(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${firstPlaceTeam.team_number}`)}>
                   <View style={styles.photoContainer}>
-                    {renderTeamImage(firstPlaceTeam, 1)}
+                    <TeamImage team={firstPlaceTeam} rank={1} />
                   </View>
                   <View style={styles.bar1st}>
                     <View style={styles.badgeOnBar}>
@@ -387,7 +387,7 @@ const renderTeamImage = (team: Team | null, rank: number) => {
                   style={styles.barWrapper}
                   onPress={() => router.push(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${thirdPlaceTeam.team_number}`)}>
                   <View style={styles.photoContainer}>
-                    {renderTeamImage(thirdPlaceTeam, 3)}
+                    <TeamImage team={thirdPlaceTeam} rank={3} />
                   </View>
                   <View style={styles.bar3rd}>
                     <View style={styles.badgeOnBar}>
@@ -588,8 +588,13 @@ const styles = StyleSheet.create({
     borderRadius: 35,
     backgroundColor: "#fff",
     borderWidth: 3,
+    borderColor: "#fff",
     justifyContent: "center",
     alignItems: "center",
+  },
+  fallbackBadgeImage: {
+    width: 50,
+    height: 50,
   },
   fallbackText: {
     fontFamily: "Koulen",
@@ -663,12 +668,12 @@ const styles = StyleSheet.create({
     height: 40,
     marginTop: -90,
   },
-    rank2BadgeLarge: {
+  rank2BadgeLarge: {
     width: 40,
     height: 40,
     marginTop: -40,
   },
-    rank3BadgeLarge: {
+  rank3BadgeLarge: {
     width: 40,
     height: 40,
     marginTop: -10,
@@ -680,8 +685,8 @@ const styles = StyleSheet.create({
     textShadowColor: "#E4A236",
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,
-    marginTop:-30,
-    marginBottom:5,
+    marginTop: -40,
+    marginBottom: 5,
   },
   barText2nd: {
     fontFamily: "Koulen",
@@ -690,8 +695,8 @@ const styles = StyleSheet.create({
     textShadowColor: "#949494",
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,
-    marginTop:-20,
-    marginBottom:5,
+    marginTop: -20,
+    marginBottom: 5,
   },
   barText3rd: {
     fontFamily: "Koulen",
@@ -700,8 +705,8 @@ const styles = StyleSheet.create({
     textShadowColor: "#9F4D21",
     textShadowOffset: { width: 2, height: 2 },
     textShadowRadius: 4,
-    marginTop:-20,
-    marginBottom:5,
+    marginTop: -20,
+    marginBottom: 5,
   },
   buttonImage: {
     width: 70,
@@ -764,7 +769,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingHorizontal: 3,
     lineHeight: 14,
-    marginTop:-20,
+    marginTop: -20,
   },
 });
 
