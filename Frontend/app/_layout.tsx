@@ -25,7 +25,7 @@ const RootLayout = () => {
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#ffffff' }}>
         <Image
           source={require('../assets/images/Gears_589.gif')}
-          style={{ width: 200, height: 200 }}
+          style={{ width: 300, height: 300 }}
           contentFit="contain"
         />
       </View>
