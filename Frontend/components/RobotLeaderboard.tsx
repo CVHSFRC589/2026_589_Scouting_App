@@ -19,6 +19,7 @@ interface Team {
   can_climb_l1: boolean | null;
   can_climb_l2: boolean | null;
   can_climb_l3: boolean | null;
+  pit_no_climb: boolean | null;
   can_bump: boolean | null;
   can_trench: boolean | null;
   robot_photo_url: string | null;
@@ -51,20 +52,7 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
   tbaRankings,
   tbaOPRs
 }) => {
-  // Debug logging
   useEffect(() => {
-    console.log('=== LeaderboardView Debug ===');
-    console.log('showLeaderboard:', showLeaderboard);
-    console.log('isLoading:', isLoading);
-    console.log('error:', error);
-    console.log('sortedStats:', sortedStats?.length || 0, 'teams');
-    if (sortedStats && sortedStats.length > 0) {
-      console.log('First team:', sortedStats[0]);
-      console.log('First team has nickname?', !!sortedStats[0].nickname);
-    }
-    console.log('tbaRankings:', tbaRankings ? 'Present' : 'Null');
-    console.log('tbaOPRs:', tbaOPRs ? 'Present' : 'Null');
-    console.log('===========================');
   }, [sortedStats, showLeaderboard, isLoading, error, tbaRankings, tbaOPRs]);
 
   // If not meant to be shown, return null
@@ -75,7 +63,6 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
 
   // Handle loading state
   if (isLoading) {
-    console.log('LeaderboardView: Showing loading spinner');
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color="#3B82F6" />
@@ -84,9 +71,7 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
     );
   }
 
-  // Handle error state
   if (error) {
-    console.log('LeaderboardView: Showing error:', error);
     return (
       <View style={styles.centerContainer}>
         <Text style={styles.errorText}>{error}</Text>
@@ -94,28 +79,18 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
     );
   }
 
-  // Handle empty state
   if (!sortedStats || sortedStats.length === 0) {
-    console.log('LeaderboardView: Showing empty state');
-    console.log('sortedStats is:', sortedStats);
     return (
       <View style={styles.centerContainer}>
         <Text style={styles.emptyText}>No team statistics available</Text>
-        <Text style={styles.debugText}>
-          Debug: sortedStats = {sortedStats ? `array with ${sortedStats.length} items` : 'null/undefined'}
-        </Text>
       </View>
     );
   }
 
-  console.log(`LeaderboardView: Rendering ${sortedStats.length} teams`);
-
   return (
     <View style={styles.container}>
-      <Text style={styles.debugInfo}>Showing {sortedStats.length} teams</Text>
       <ScrollView style={styles.scrollView}>
         {sortedStats.map((team, index) => {
-          console.log(`Rendering team ${index + 1}: ${team.team_number} - ${team.nickname}`);
           return (
             <View key={`${team.team_number}-${team.regional_code}-${index}`} style={styles.rankContainer}>
               <View style={styles.accordionContainer}>

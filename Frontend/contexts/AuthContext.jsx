@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import * as Linking from 'expo-linking'
 
 /**
  * @typedef {Object} AuthContextType
@@ -21,14 +20,11 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Always sign out on app start to force re-login
     supabase.auth.signOut().then(() => {
-      // After signing out, ensure session and user are cleared
       setSession(null)
       setUser(null)
       setLoading(false)
       
-      // Now listen for auth state changes (for when user logs in)
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
         (_event, session) => {
           setSession(session)
@@ -59,7 +55,6 @@ export function AuthProvider({ children }) {
           username: username,
           team_number: teamNumber,
           role: 'viewer',
-          // emailRedirectTo: Linking.createURL('/auth/callback'),
         },
       },
     })

@@ -2,10 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 class FavoritesStorage {
   private static readonly FAVORITES_KEY = 'favorited_teams';
-
-  /**
-   * Add a team to favorites
-   */
   static async addFavorite(teamNumber: number, regionalCode: string): Promise<void> {
     try {
       const favorites = await this.getFavorites();
@@ -20,10 +16,6 @@ class FavoritesStorage {
       throw error;
     }
   }
-
-  /**
-   * Remove a team from favorites
-   */
   static async removeFavorite(teamNumber: number, regionalCode: string): Promise<void> {
     try {
       const favorites = await this.getFavorites();
@@ -37,9 +29,6 @@ class FavoritesStorage {
     }
   }
 
-  /**
-   * Get all favorited teams
-   */
   static async getFavorites(): Promise<string[]> {
     try {
       const data = await AsyncStorage.getItem(this.FAVORITES_KEY);
@@ -53,9 +42,6 @@ class FavoritesStorage {
     }
   }
 
-  /**
-   * Check if a team is favorited
-   */
   static async isFavorited(teamNumber: number, regionalCode: string): Promise<boolean> {
     try {
       const favorites = await this.getFavorites();
@@ -67,9 +53,6 @@ class FavoritesStorage {
     }
   }
 
-  /**
-   * Clear all favorites
-   */
   static async clearFavorites(): Promise<void> {
     try {
       await AsyncStorage.removeItem(this.FAVORITES_KEY);
@@ -79,9 +62,6 @@ class FavoritesStorage {
     }
   }
 
-  /**
-   * Toggle favorite status
-   */
   static async toggleFavorite(teamNumber: number, regionalCode: string): Promise<boolean> {
     try {
       const isFav = await this.isFavorited(teamNumber, regionalCode);
