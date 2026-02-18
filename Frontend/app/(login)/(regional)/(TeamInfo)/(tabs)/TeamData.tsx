@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { View, ScrollView, Text, StyleSheet, TouchableOpacity, Dimensions, ActivityIndicator, Image, Pressable } from "react-native";
+import { View, ScrollView, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image, Pressable } from "react-native";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
@@ -243,10 +243,6 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     newActiveLegend[index] = !newActiveLegend[index];
     setActiveLegend(newActiveLegend);
   };
-  const goToMatch = (matchNumber: number) => {
-  router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`);
-};
-
   if (!fontLoaded) {
     return (
       <View style={styles.container}>

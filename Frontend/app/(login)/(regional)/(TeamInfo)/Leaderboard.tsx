@@ -42,7 +42,7 @@ interface Team {
 }
 
 const Leaderboard = () => { 
-  const [showLeaderboard, setShowLeaderboard] = useState<boolean>(true);
+  const [showLeaderboard] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [teams, setTeams] = useState<Team[]>([]);
   const [filtered, setFiltered] = useState<Team[]>([]);

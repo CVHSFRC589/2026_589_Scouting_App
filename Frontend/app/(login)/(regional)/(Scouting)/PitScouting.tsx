@@ -193,7 +193,7 @@ const PitScouting = () => {
                 reader.readAsArrayBuffer(blob);
             });
 
-            const { data, error } = await supabase.storage
+            const { error } = await supabase.storage
                 .from('Pit Scouting Robot Images')
                 .upload(fileName, arrayBuffer, {
                     contentType: 'image/jpeg',
@@ -467,7 +467,7 @@ const PitScouting = () => {
 
                                 
                             const { supabase } = await import("@/lib/supabase");
-                            const { data, error } = await supabase
+                            const { error } = await supabase
                                 .from('scouting_reports')
                                 .insert({
                                     ...scoutingReport,

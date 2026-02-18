@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import * as Linking from 'expo-linking'
 import type { Session, User } from '@supabase/supabase-js'
 
 interface AuthContextType {
