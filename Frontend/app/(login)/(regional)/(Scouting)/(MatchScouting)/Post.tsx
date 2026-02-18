@@ -135,7 +135,7 @@ const handleSubmit = async () => {
           userMessage = 'This report may have already been submitted. Check with your lead.';
       else if(error.message?.includes('required') || error.message?.includes('username'))
         userMessage = 'Username not found. Please log out and log back in.';
-      else if(error.code == '401' || error.message?.includes('unauthorized'))
+      else if(error.code === '401' || error.message?.includes('unauthorized'))
         userMessage = 'Authentication error. Please restart the app or contact a mentor.';
 
       setSubmitError(error.message || 'Unknown error occurred');
