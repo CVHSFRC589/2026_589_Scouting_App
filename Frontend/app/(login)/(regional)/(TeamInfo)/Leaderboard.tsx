@@ -4,7 +4,7 @@ import { inputStyles } from "@/styles/common";
 import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
 import AppCache from "@/data/cache";
-import { tbaService, TBARankings, TBAOPRs, TBATeamSimple } from '@/data/tbaService';
+import { tbaService, TBARankings, TBAOPRs } from '@/data/tbaService';
 import BackButton from '../../../backButton';
 
 interface Team {
@@ -23,6 +23,7 @@ interface Team {
   can_climb_l1: boolean | null;
   can_climb_l2: boolean | null;
   can_climb_l3: boolean | null;
+  pit_no_climb: boolean | null;
   can_bump: boolean | null;
   can_trench: boolean | null;
   pit_no_climb: boolean | null;
@@ -43,7 +44,6 @@ interface Team {
 
 const Leaderboard = () => { 
   const [showLeaderboard, setShowLeaderboard] = useState<boolean>(true);
-  const [showFields, setShowFields] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [teams, setTeams] = useState<Team[]>([]);
   const [filtered, setFiltered] = useState<Team[]>([]);
@@ -67,7 +67,6 @@ const Leaderboard = () => {
     { label: "Defensive Power Rating", value: "dpr" },
   ]);
 
-  // FIX #1: Wrap loadRegionalCode in useCallback and include in dependencies
   const loadRegionalCode = useCallback(async () => {
     try {
       const cache = await AppCache.getData();
@@ -82,22 +81,18 @@ const Leaderboard = () => {
       console.error('Error loading regional code:', error);
       loadTeams('');
     }
-  }, []); // Empty deps since AppCache.getData is stable
+  }, []); 
 
   useEffect(() => {
     loadRegionalCode();
   }, [loadRegionalCode]);
 
-  // FIX #2: Wrap loadTeams in useCallback with proper dependencies
   const loadTeams = useCallback(async (regional: string) => {
     setLoading(true);
     setErrorMessage("");
-    console.log('Loading teams for regional:', regional);
     
     try {
       if (!regional) {
-        // No regional selected, just load from Supabase
-        console.log('No regional code, loading from Supabase only');
         const { data, error } = await supabase.from('teams').select('*');
         if (error) {
           console.error('Supabase error:', error);
@@ -105,9 +100,7 @@ const Leaderboard = () => {
           setLoading(false);
           return;
         }
-        console.log('Loaded teams from Supabase:', data?.length);
         
-        // Map teams to ensure nickname field
         const mappedTeams: Team[] = (data || []).map(team => ({
           ...team,
           nickname: team.nickname || team.team_name || team.name || `Team ${team.team_number}`,
@@ -118,9 +111,7 @@ const Leaderboard = () => {
         return;
       }
 
-      // Check if this is Demo mode
       if (regional === 'Demo') {
-        console.log('Demo mode: Loading from Supabase only');
         const { data: demoTeams, error: demoError } = await supabase
           .from('teams')
           .select('*')
@@ -132,15 +123,10 @@ const Leaderboard = () => {
           setLoading(false);
           return;
         }
-
-        console.log('Loaded Demo teams from Supabase:', demoTeams?.length);
-        console.log('First Demo team raw data:', demoTeams?.[0]); // Debug log to see what fields are available
         
-        // For Demo, we don't have TBA rankings or OPRs
         setTbaRankings(null);
         setTbaOPRs(null);
         
-        // Map Demo teams to ensure nickname field is populated from various possible field names
         const mappedDemoTeams: Team[] = (demoTeams || []).map(team => {
           const nickname = team.nickname || team.team_name || team.name || `Team ${team.team_number}`;
           console.log(`Team ${team.team_number} nickname: ${nickname} (from fields: nickname=${team.nickname}, team_name=${team.team_name}, name=${team.name})`);
@@ -150,16 +136,13 @@ const Leaderboard = () => {
           };
         });
         
-        console.log('Mapped Demo teams:', mappedDemoTeams.map(t => ({ num: t.team_number, nickname: t.nickname })));
         setTeams(mappedDemoTeams);
         setLoading(false);
         return;
       }
 
-      // Normal flow: Use TBA for real regionals
       console.log('Fetching TBA data for event:', regional);
       
-      // Load TBA data in parallel
       const [tbaTeams, rankings, oprs] = await Promise.all([
         tbaService.getEventTeams(regional).catch(err => {
           console.error('Error fetching teams from TBA:', err);
@@ -175,10 +158,6 @@ const Leaderboard = () => {
         }),
       ]);
 
-      console.log('TBA Teams loaded:', tbaTeams?.length);
-      console.log('Rankings loaded:', rankings ? 'Yes' : 'No');
-      console.log('OPRs loaded:', oprs ? 'Yes' : 'No');
-
       if (!tbaTeams || tbaTeams.length === 0) {
         console.log('No teams returned from TBA');
         setErrorMessage(`No teams found for event ${regional}. The event may not exist yet in The Blue Alliance.`);
@@ -192,9 +171,7 @@ const Leaderboard = () => {
       setTbaRankings(rankings);
       setTbaOPRs(oprs);
 
-      // Load scouting data from Supabase for these teams
       const teamNumbers = tbaTeams.map(t => t.team_number);
-      console.log('Fetching scouting data for teams:', teamNumbers.slice(0, 5), '...');
       
       const { data: scoutingData, error: scoutError } = await supabase
         .from('teams')
@@ -208,7 +185,6 @@ const Leaderboard = () => {
         console.log('Scouting data loaded for teams:', scoutingData?.length);
       }
 
-      // Merge TBA data with Supabase scouting data
       const mergedTeams: Team[] = tbaTeams.map(tbaTeam => {
         const scoutData = scoutingData?.find(s => s.team_number === tbaTeam.team_number);
         return {
@@ -218,7 +194,6 @@ const Leaderboard = () => {
           state_prov: tbaTeam.state_prov,
           country: tbaTeam.country,
           regional_code: regional,
-          // Default values for required fields if no scouting data
           has_pit_data: scoutData?.has_pit_data || false,
           vision_system: scoutData?.vision_system || null,
           drivetrain_type: scoutData?.drivetrain_type || null,
@@ -228,6 +203,7 @@ const Leaderboard = () => {
           can_climb_l1: scoutData?.can_climb_l1 || null,
           can_climb_l2: scoutData?.can_climb_l2 || null,
           can_climb_l3: scoutData?.can_climb_l3 || null,
+          pit_no_climb: scoutData?.pit_no_climb || null,
           can_bump: scoutData?.can_bump || null,
           can_trench: scoutData?.can_trench || null,
           pit_no_climb: scoutData?.pit_no_climb || null,
@@ -255,7 +231,7 @@ const Leaderboard = () => {
     } finally {
       setLoading(false);
     }
-  }, []); // Empty deps - this function doesn't depend on any component state/props
+  }, [])
 
   useEffect(() => {
     if (regionalCode) {
@@ -264,10 +240,8 @@ const Leaderboard = () => {
     }
   }, [regionalCode, loadTeams]);
 
-  // FIX #3: Wrap sortTeams in useCallback with proper dependencies
   const sortTeams = useCallback((teamsToSort: Team[], field: keyof Team | 'opr' | 'dpr' | 'rank'): Team[] => {
     return [...teamsToSort].sort((a, b) => {
-      // Sort by TBA ranking
       if (field === 'rank') {
         const aRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${a.team_number}`);
         const bRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${b.team_number}`);
@@ -277,7 +251,6 @@ const Leaderboard = () => {
         return a.team_number - b.team_number;
       }
 
-      // Sort by team number (fallback to TBA ranking if available)
       if (field === 'team_number') {
         const aRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${a.team_number}`);
         const bRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${b.team_number}`);
@@ -287,7 +260,6 @@ const Leaderboard = () => {
         return a.team_number - b.team_number;
       }
 
-      // Sort by OPR
       if (field === 'opr') {
         const aOPR = tbaOPRs?.oprs[`frc${a.team_number}`];
         const bOPR = tbaOPRs?.oprs[`frc${b.team_number}`];
@@ -297,7 +269,6 @@ const Leaderboard = () => {
         return a.team_number - b.team_number;
       }
 
-      // Sort by DPR
       if (field === 'dpr') {
         const aDPR = tbaOPRs?.dprs[`frc${a.team_number}`];
         const bDPR = tbaOPRs?.dprs[`frc${b.team_number}`];
@@ -307,7 +278,6 @@ const Leaderboard = () => {
         return a.team_number - b.team_number;
       }
 
-      // Sort by team fields
       const aValue = a[field as keyof Team];
       const bValue = b[field as keyof Team];
       if (aValue === null || aValue === undefined) return 1;
@@ -316,7 +286,7 @@ const Leaderboard = () => {
       if (typeof aValue === 'string' && typeof bValue === 'string') return aValue.localeCompare(bValue);
       return 0;
     });
-  }, [tbaRankings, tbaOPRs]); // Dependencies used inside sortTeams
+  }, [tbaRankings, tbaOPRs]);
 
   const handleSearch = (query: string): void => {
     setSearchQuery(query);
@@ -332,7 +302,7 @@ const Leaderboard = () => {
     }
     result = sortTeams(result, sortField);
     setFiltered(result);
-  }, [searchQuery, teams, sortField, sortTeams]); // Added sortTeams to dependencies
+  }, [searchQuery, teams, sortField, sortTeams]);
 
   const updateSorting = (label: string, value: keyof Team | 'opr' | 'dpr' | 'rank') => {
     setSelectedValue(label);
