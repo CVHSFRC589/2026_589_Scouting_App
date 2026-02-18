@@ -1,7 +1,6 @@
 // Import the API service to be tested
-import { mock } from 'node:test';
 import { robotApiService } from '../processing';
-import { json } from 'stream/consumers';
+import type { RobotPitData, RobotStats, SortFieldParams } from '../types';
 
 // Mock the global fetch function with Jest's mocking capability
 let BASE_URL = "http://127.0.0.1:8000/tests"
@@ -302,7 +301,7 @@ describe('processing', () => {
       json: jest.fn().mockResolvedValue(mockSortedRobots)
     });
 
-    const result = await robotApiService.getSortedRobots(mockParams);
+    const result = await robotApiService.getSortedRobots(mockParams, 'test+regional');
 
     expect(fetch).toHaveBeenCalledWith(
       `${BASE_URL}/robots/sorted`,
