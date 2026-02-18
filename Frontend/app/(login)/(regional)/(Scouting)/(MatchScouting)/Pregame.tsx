@@ -17,7 +17,6 @@ const Pregame = () => {
     const router = useRouter();
     const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
 
-    // Regional from local storage
     const [regional, setRegional] = useState<string>('');
 
     useEffect(() => {
@@ -29,7 +28,6 @@ const Pregame = () => {
         getRegional();
     }, []);
 
-    //robot dropdown functions
     const [isDropdownVisible, setDropdownVisible] = useState(false);
     const [selectedTeam, setSelectedTeam] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>('');
@@ -42,7 +40,6 @@ const Pregame = () => {
     const [filteredMatches, setFilteredMatches] = useState<any[]>([]);
 
 
-    //match dropdown functions
    
     const [auto_starting_position, setAutoStartingPosition] = useState<number | null>(null);
     const { scoutingReport, setScoutingReport } = useScoutingReport();
@@ -69,7 +66,6 @@ const Pregame = () => {
         setFilteredMatches(filtered);
     }
 };
-    // Add this useEffect after your existing regional useEffect
 useEffect(() => {
     if (!regional) return;
 
@@ -92,11 +88,9 @@ useEffect(() => {
 
     loadTBATeams();
 }, [regional]);
-
-// Add special handling for Demo regional
 useEffect(() => {
     if (regional === 'Demo' || regional === 'demo') {
-        // Create fake matches for Demo
+  
         const demoMatches = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => ({
             key: `demo_qm${num}`,
             match_number: num,
@@ -113,7 +107,6 @@ useEffect(() => {
 }, [regional]);
 
 useEffect(() => {
-    // Skip TBA API for Demo regional
     if (regional === 'Demo' || regional === 'demo') {
         return;
     }
@@ -128,14 +121,12 @@ useEffect(() => {
         try {
             const matches = await tbaService.getEventMatches(regional);
             
-            // Filter matches that include the selected team
             const teamKey = `frc${selectedTeam}`;
             const teamMatches = matches.filter(match => 
                 match.alliances.red.team_keys.includes(teamKey) ||
                 match.alliances.blue.team_keys.includes(teamKey)
             );
 
-            // Sort by match number
             teamMatches.sort((a, b) => a.match_number - b.match_number);
             
             setTbaMatches(teamMatches);
@@ -150,7 +141,6 @@ useEffect(() => {
     loadTBAMatches();
 }, [regional, selectedTeam]);
 
-// FIX: Move fakeTeams definition before it's used, wrap in useMemo
 const fakeTeams: RobotOption[] = [
     {
         value: '589',
@@ -158,39 +148,38 @@ const fakeTeams: RobotOption[] = [
     },
     {
         value: '1',
-        label: 'Scoring, L1' // fuel scoring, l1, bump, ground
+        label: 'Scoring, L1'
     },
     {
         value: '2',
-        label: 'Passing, L2' // fuel passing, l2, trench, outpost
+        label: 'Passing, L2' 
     },
     {
         value: '3',
-        label: 'Scoring & Passing, L3' // scoring and passing, l3, trench & bump, ground
+        label: 'Scoring & Passing, L3' 
     },
     {
         value: '4',
-        label: 'Scoring & Passing, L1 & L2 & L3' // any
+        label: 'Scoring & Passing, L1 & L2 & L3' 
     },
     {
         value: '5',
-        label: 'None' // none
+        label: 'None' 
     },
 ];
+ 
 
-// Add a new useEffect to update filteredTeams whenever tbaTeams changes
 useEffect(() => {
     const robots: RobotOption[] = [
         ...tbaTeams.map(team => ({
             value: team.team_number.toString(),
             label: `Team ${team.team_number} - ${team.nickname || 'Unknown'}`
         })),
-        // Only include fake teams if NOT demo (for actual development)
+   
         ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
     ];
     setFilteredTeams(robots);
-// eslint-disable-next-line react-hooks/exhaustive-deps
-}, [tbaTeams, regional]); // fakeTeams is constant, no need to include
+}, [tbaTeams, regional]); 
 
 const [iconUrl, setIconUrl] = useState<string | null>(null);
 
@@ -198,7 +187,6 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
     const handleTeamSearch = (query: string) => {
     setSearchQuery(query);
     
-    // Create the full list of robots
     const allRobots: RobotOption[] = [
         ...tbaTeams.map(team => ({
             value: team.team_number.toString(),
@@ -221,7 +209,6 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
 
         const handleMatchSelect = (match: number | null) => {
             setSelectedMatch(match);
-            // rest of your logic
         };
 
     return (
@@ -232,7 +219,6 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
             <Text style={styles.title}>Pregame</Text>
             <Text style={styles.Smallsubtitle}>Team</Text>
 
-            {/* Team Number Searchable Dropdown */}
             <View style={styles.searchableDropdown}>
                 <TextInput
                     style={[styles.searchInput, selectedTeam !== null && { color: '#000' }]}
@@ -261,12 +247,7 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
                                 >
                                     <View style={styles.row}>
                                         <Text style={styles.optionText}>{item.label}</Text>
-                                        {/* <Image
-                                            source={{ uri: `https://www.thebluealliance.com/avatar/2026/frc ${item.value}.png` }}
-                                            style={styles.teamAvatar}
-                                            resizeMode="contain"
-                                            defaultSource={require('../../../../../assets/images/589_logo.png')}
-                                        /> */}
+                                      
                                         <Image
                                             source={
                                                 imageErrors[item.value]
@@ -292,7 +273,6 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
 
             <Text style={styles.Smallsubtitle}>Match</Text>
 
-            {/* Match Number Searchable Dropdown */}
             <View style={styles.searchableDropdown}>
                 <TextInput
                     style={[styles.searchInput, selectedMatch !== null && { color: '#000' }]}
@@ -410,25 +390,11 @@ async function nextButton(
         return "Please fill out all fields";
     }
 
-    // Use fake data if skipping
     const finalTeamNum = team_num ?? 589;
     const finalMatchNum = match_number ?? 1;
     const finalStartingPos = auto_starting_position ?? 0;
 
-    // let teamMatch: TeamMatchPregame = {
-    //     team_num: finalTeamNum,
-    //     match_number: finalMatchNum,
-    //     regional: regional!,
-    //     auto_starting_position: finalStartingPos
-    // };
-
-    // console.log("Sending data to server: ", teamMatch);
-
-    // if (!skipValidation) {
-    //     await robotApiService.sendPregameData(teamMatch);
-    // }
-
-    // Map numeric starting position to string
+ 
     let startingPositionStr = '';
     if (auto_starting_position === 0) startingPositionStr = 'outpost';
     else if (auto_starting_position === 50) startingPositionStr = 'tower';
@@ -440,10 +406,9 @@ async function nextButton(
         regional_code: regional,
         match_number: finalMatchNum,
         starting_position: startingPositionStr,
-        report_type: 'match',  // This is a match scouting report
+        report_type: 'match',  
     }));
 
-    // Always navigate to Auto page
     router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${regional}&match=${finalMatchNum.toString()}`);
 }
 
