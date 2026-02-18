@@ -77,7 +77,7 @@ const MatchData = () => {
 }, []);
 
 
-  // Fetch all matches for a team
+
   const fetchAllMatches = async (teamNum: number, regionalCode: string) => {
     try {
       setLoading(true);
@@ -112,7 +112,7 @@ const MatchData = () => {
       setAllMatches(data);
       setMatchReports(data);
       
-      // Filter comments - only matches with non-empty comments
+      
       const commentsData = data.filter(match => 
         match.match_comments && match.match_comments.trim() !== ''
       );
@@ -153,7 +153,7 @@ const MatchData = () => {
 }, [params.team, params.matchNumber, fetchAllMatches, regional]);
 
 
-  // Loading check happens AFTER all functions are defined
+
   if (!fontLoaded || loading) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
@@ -176,7 +176,7 @@ const MatchData = () => {
   const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
   const totalFuelInteractions = totalFuelScored + totalFuelPassed;
 
-  // ... rest of your component code
+  
 
   const getClimbStatus = (level: 1 | 2 | 3) => {
     if (level === 3) {
@@ -205,7 +205,7 @@ const MatchData = () => {
   const l1Status = getClimbStatus(1);
   const l1AutoStatus = getL1AutoStatus();
 
-  // Replace the FuelBarChart component (around line 178):
+  
 
 const FuelBarChart = () => {
   const barWidth = 90;
@@ -213,7 +213,7 @@ const FuelBarChart = () => {
   const chartPadding = { top: 10, right: 5, bottom: 15, left: 40 };
   const totalChartWidth = 100;
 
-  // Separate auto and tele values
+  
   const autoScored = currentMatch?.auto_fuel_scored || 0;
   const teleScored = currentMatch?.tele_fuel_scored || 0;
   const autoPassed = currentMatch?.auto_fuel_passed || 0;
@@ -228,14 +228,14 @@ const FuelBarChart = () => {
   let currentY = chartHeight - chartPadding.bottom;
   const bars: JSX.Element[] = [];
 
-  // Draw tele fuel scored (bottom)
+  
   if (teleScored > 0) {
     const height = (teleScored / yAxisMax) * plotHeight;
     currentY -= height;
     const isTopSegment = autoScored === 0 && telePassed === 0 && autoPassed === 0;
 
     if (isTopSegment) {
-      // Dynamic rounding: 15% of height, capped at 8px
+      
       const roundRadius = Math.min(8, height * 0.5);
       const capHeight = roundRadius * 2;
       
@@ -252,14 +252,14 @@ const FuelBarChart = () => {
     }
   }
 
-  // Draw auto fuel scored
+  
   if (autoScored > 0) {
     const height = (autoScored / yAxisMax) * plotHeight;
     currentY -= height;
     const isTopSegment = telePassed === 0 && autoPassed === 0;
 
     if (isTopSegment) {
-      // Dynamic rounding: 15% of height, capped at 8px
+      
       const roundRadius = Math.min(8, height * 0.5);
       const capHeight = roundRadius * 2;
       
@@ -275,15 +275,14 @@ const FuelBarChart = () => {
       );
     }
   }
-
-  // Draw tele fuel passed
+  
   if (telePassed > 0) {
     const height = (telePassed / yAxisMax) * plotHeight;
     currentY -= height;
     const isTopSegment = autoPassed === 0;
 
     if (isTopSegment) {
-      // Dynamic rounding: 15% of height, capped at 8px
+      
       const roundRadius = Math.min(8, height * 0.5);
       const capHeight = roundRadius * 2;
       
@@ -300,11 +299,11 @@ const FuelBarChart = () => {
     }
   }
 
-  // Draw auto fuel passed (top)
+  
   if (autoPassed > 0) {
     const height = (autoPassed / yAxisMax) * plotHeight;
     
-    // Dynamic rounding: 15% of height, capped at 8px
+    
     const roundRadius = Math.min(8, height * 0.5);
     const capHeight = roundRadius * 2;
     
@@ -535,7 +534,7 @@ const FuelBarChart = () => {
             })()}
 
 
-            {/* Match Comments Section */}
+
             <View style={{ marginBottom: 10 }}>
               <Text style={styles.subtitle}>Comments</Text>
               <View style={styles.line}></View>
