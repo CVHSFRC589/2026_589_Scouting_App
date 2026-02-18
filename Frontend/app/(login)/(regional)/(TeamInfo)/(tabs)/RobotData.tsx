@@ -401,18 +401,18 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 8,
   },
-  // Square cropped photo with rounded corners
+ 
   photoContainer: {
     width: '100%',
-    aspectRatio: 1, // Forces square
-    borderRadius: 15, // Rounded corners
-    overflow: 'hidden', // Clips image to rounded corners
+    aspectRatio: 1,
+    borderRadius: 15,
+    overflow: 'hidden', 
     marginTop: 10,
-    backgroundColor: '#f0f0f0', // Placeholder while loading
+    backgroundColor: '#f0f0f0', 
   },
   photoPreview: {
     width: '100%',
-    height: '100%', // Fill container
+    height: '100%', 
   },
 });
 

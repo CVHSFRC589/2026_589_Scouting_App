@@ -11,11 +11,11 @@ export default function TabLayout() {
           title: 'Robot',
           tabBarIcon: ({ color, focused }) => (
             <Image
-              source={require("../../../../../assets/images/robot icon 4x.png")} // replace with your own image path
+              source={require("../../../../../assets/images/robot icon 4x.png")}
               style={{
                 width: 28,
                 height: 28,
-                tintColor: focused ? color : 'gray',  // Set gray when inactive
+                tintColor: focused ? color : 'gray',
               }}
             />
           ),
@@ -28,11 +28,11 @@ export default function TabLayout() {
           title: 'Team',
           tabBarIcon: ({ color, focused }) => (
             <Image
-              source={require("../../../../../assets/images/team icon 4x.png")} // replace with your own image path
+              source={require("../../../../../assets/images/team icon 4x.png")}
               style={{
                 width: 28,
                 height: 28,
-                tintColor: focused ? color : 'gray',  // Set gray when inactive
+                tintColor: focused ? color : 'gray', 
               }}
             />
           ),

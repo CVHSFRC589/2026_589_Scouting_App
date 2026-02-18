@@ -11,7 +11,7 @@ import { useScoutingReport } from '../../../../_ScoutingReportContext';
 const Tele = () => {
     const router = useRouter();
     const {team} = useGlobalSearchParams<{ team:string } > ();
-    
+
     const {regional} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
     const { scoutingReport, setScoutingReport } = useScoutingReport();
@@ -61,14 +61,6 @@ const Tele = () => {
 
     
     const eventStartTime = new Date(Date.now());
-
-
-    const createTimeDelta = (t_initial: Date, t_final: Date): string => {
-        const delta = t_final.valueOf() - eventStartTime.valueOf();
-       
-        
-        return `PT${delta/1000}S`
-    }
 
     
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {

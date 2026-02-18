@@ -79,18 +79,17 @@ const TeamData = () => {
   const [regional, setRegional] = useState<string>('');
   const [teamNickname, setTeamNickname] = useState<string>('');
 
-  // FIX #1: Wrap fetchTeamNickname in useCallback
+  
   const fetchTeamNickname = useCallback(async (teamNum: number) => {
     try {
       const teamData = await tbaService.getTeam(teamNum);
       setTeamNickname(teamData.nickname);
     } catch (error) {
       console.error('Error fetching team nickname:', error);
-      setTeamNickname(''); // Set empty string if fetch fails
+      setTeamNickname('');
     }
-  }, []); // No dependencies - tbaService.getTeam is stable
-
-  // Legend state: [fuel scored active, fuel passed active]
+  }, []); 
+  
   const [activeLegend, setActiveLegend] = useState<boolean[]>([true, true, true, true, true, true]);
   const screenWidth = Dimensions.get('window').width;
 
@@ -100,7 +99,7 @@ const TeamData = () => {
     InterExtraBold: require("../../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
   });
 
-  // FIX #2: Wrap loadMatchData in useCallback with proper dependencies
+  
   const loadMatchData = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -123,13 +122,13 @@ const TeamData = () => {
         setMatchReports(data);
         calculateTeamStats(data);
         
-        // Filter and set comments
+        
         const withComments = data.filter(match => 
           match.match_comments && match.match_comments.trim() !== ''
         );
         setTeamComments(withComments);
         
-        // Debug: Check what comments we got
+        
         console.log('Total matches:', data.length);
         console.log('Matches with comments:', withComments.length);
         console.log('Comment data:', withComments);
@@ -146,14 +145,13 @@ const TeamData = () => {
     } finally {
       setLoading(false);
     }
-  }, [team, regional]); // Dependencies: team and regional
+  }, [team, regional]); 
 
   useEffect(() => {
     if (team && regional) {
       loadMatchData();
     }
-  }, [team, regional, loadMatchData]); // Added loadMatchData to dependencies
-
+  }, [team, regional, loadMatchData]); 
   useEffect(() => {
     const loadRegional = async () => {
       const cache = await AppCache.getData();
@@ -166,7 +164,7 @@ const TeamData = () => {
     if (team) {
       fetchTeamNickname(Number(team));
     }
-  }, [team, fetchTeamNickname]); // Added fetchTeamNickname to dependencies
+  }, [team, fetchTeamNickname]);
 
   const calculateTeamStats = (reports: MatchReport[]) => {
     if (reports.length > 0) {
@@ -184,7 +182,7 @@ const TeamData = () => {
     }
   };
 
-  // New: compute climb success/attempt counts and accuracy per level
+  
   const computeClimbStats = (reports: MatchReport[]) => {
     const totalMatches = reports.length || 1;
 
@@ -236,7 +234,7 @@ const avgDriverRating = matchReports.length > 0 ?
 matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / matchReports.length : 0;
   
   const toggleLegend = (index: number) => {
-    // Prevent toggling off the last active item
+    
     const activeCount = activeLegend.filter(active => active).length;
     if (activeCount === 1 && activeLegend[index]) {
       return;
@@ -247,7 +245,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     setActiveLegend(newActiveLegend);
   };
   const goToMatch = (matchNumber: number) => {
-  router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`); // Changed teamNumber to team
+  router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`);
 };
 
   if (!fontLoaded) {
@@ -267,7 +265,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   { label: "Climb Fail", color: "#4FB2F4" }, 
 ];
 
-  // Custom Bar Chart Component
+
   const CustomBarChart = () => {
     const barWidth = 60;
     const barSpacing = 20;
@@ -275,7 +273,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
     const barsWidth = matchReports.length * (barWidth + barSpacing);
 
-    // Calculate max value for scaling
+    
     const maxValue = Math.max(
         ...matchReports.map(match => {
         let total = 0;
@@ -289,7 +287,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
 
     const iconHeight = maxValue * 0.2;
 
-    // Round up to nearest 10 for cleaner Y-axis, including space for icon
+    
     const yAxisMax = Math.ceil((maxValue + iconHeight) / 10) * 10;
     const yAxisStep = yAxisMax / 5;
 
@@ -308,7 +306,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   
   return (
     <View style={{ flexDirection: 'row' }}>
-      {/* Fixed Y-axis */}
+      
       <View style={{ width: chartPadding.left, height: chartHeight + iconHeight }}>
         <Svg width={chartPadding.left} height={chartHeight + iconHeight}>
           {[0, 1, 2, 3, 4, 5].map(i => {
@@ -332,7 +330,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         </Svg>
       </View>
 
-      {/* Scrollable bars area */}
+
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
   <View
     style={{
@@ -342,13 +340,12 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     }}
   >
     
-    {/* SVG GRAPH */}
     <Svg
       width={barsWidth + chartPadding.right}
       height={chartHeight + iconHeight}
       style={{ position: "absolute", top: 0, left: 0 }}
     >
-      {/* Grid lines */}
+      
       {[0, 1, 2, 3, 4, 5].map(i => {
         const y =
           chartPadding.top +
@@ -367,17 +364,12 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
           />
         );
       })}
-
-      {/* Bars */}
-      {/* Bars (rounded like before) */}
       
-
-      // Replace the bars rendering section in CustomBarChart (around line 390-580):
 
       {matchReports.map((match, index) => {
         const x = index * (barWidth + barSpacing);
         
-        // Separate auto and tele values
+        
         const autoScored = match.auto_fuel_scored || 0;
         const teleScored = match.tele_fuel_scored || 0;
         const autoPassed = match.auto_fuel_passed || 0;
@@ -388,7 +380,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         
         const plotHeight = chartHeight - chartPadding.top - chartPadding.bottom;
 
-        // Draw tele fuel scored (bottom segment)
+        
         if (activeLegend[0] && teleScored > 0) {
           const height = (teleScored / yAxisMax) * plotHeight;
 
@@ -399,7 +391,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                               (!activeLegend[3] || autoPassed === 0);
 
           if (isTopSegment) {
-            // Dynamic rounding: 15% of height, capped at 8px
+            
             const roundRadius = Math.min(8, height * 0.5);
             const capHeight = roundRadius * 2;
             
@@ -437,7 +429,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
           }
         }
 
-        // Draw auto fuel scored
+        
         if (activeLegend[1] && autoScored > 0) {
           const height = (autoScored / yAxisMax) * plotHeight;
 
@@ -447,7 +439,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                               (!activeLegend[3] || autoPassed === 0);
 
           if (isTopSegment) {
-            // Dynamic rounding: 15% of height, capped at 8px
+            
             const roundRadius = Math.min(8, height * 0.5);
             const capHeight = roundRadius * 2;
             
@@ -485,7 +477,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
           }
         }
 
-        // Draw tele fuel passed
+        
         if (activeLegend[2] && telePassed > 0) {
           const height = (telePassed / yAxisMax) * plotHeight;
 
@@ -494,7 +486,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
           const isTopSegment = (!activeLegend[3] || autoPassed === 0);
 
           if (isTopSegment) {
-            // Dynamic rounding: 15% of height, capped at 8px
+            
             const roundRadius = Math.min(8, height * 0.5);
             const capHeight = roundRadius * 2;
             
@@ -532,11 +524,11 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
           }
         }
 
-        // Draw auto fuel passed (top segment - always top)
+        
         if (activeLegend[3] && autoPassed > 0) {
           const height = (autoPassed / yAxisMax) * plotHeight;
 
-          // Dynamic rounding: 15% of height, capped at 8px
+          
           const roundRadius = Math.min(8, height * 0.5);
           const capHeight = roundRadius * 2;
           
@@ -580,7 +572,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         );
       })}
 </Svg>
-{/* Climb icons - rendered BEFORE Pressables so they don't block touch */}
+
     {matchReports.map((match, index) => {
       const climb = getHighestClimb(match);
       if (!climb) return null;
@@ -591,7 +583,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
       const x = index * (barWidth + barSpacing);
       const iconSize = 45;
       
-      // Calculate the height of this bar to position icon above it
+      
       const autoScored = match.auto_fuel_scored || 0;
       const teleScored = match.tele_fuel_scored || 0;
       const autoPassed = match.auto_fuel_passed || 0;
@@ -611,7 +603,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         barHeight += (autoPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
       }
       
-      // Position icon 15px above the top of the bar
+      
       const barTop = iconHeight + chartPadding.top + (chartHeight - chartPadding.top - chartPadding.bottom) - barHeight;
       const iconTop = barTop - iconSize - (iconHeight * 1.25);
       
@@ -681,9 +673,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         {teamNickname && (
           <Text style={styles.matchesPlayed}>{teamNickname}</Text>
         )}
-        {/* <Text style={styles.matchesPlayed}>
-          Matches Played: {matchReports.length}
-        </Text> */}
+        
 
         {loading && (
           <View style={styles.centerContainer}>
@@ -698,8 +688,6 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
           <>
             <Text style={styles.subtitle}>Overall</Text>
             <View style={styles.line}></View>
-
-            {/* Legend with toggle */}
 
 
             <CustomBarChart />
@@ -886,27 +874,27 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
             
             <Text style={styles.subtitle}>Climb</Text>
             <View style={styles.line}></View>
-            {/* Fresh climb section with ladder and aligned stats */}
+            
             {(() => {
               const stats = computeClimbStats(matchReports);
               return (
                 <View style={styles.climbContainer}>
-                  {/* Ladder image on left */}
+                  
                   <Image 
                     source={require("@/assets/images/Climb4x.png")} 
                     style={styles.ladderImage}
                   />
                   
-                  {/* Stats aligned to rungs on right */}
+                  
                   <View style={styles.climbStatsContainer}>
-                    {/* Header row */}
+                    
                     <View style={styles.climbHeaderRow}>
                       <Text style={styles.climbHeader}>Accuracy</Text>
                       <View style={styles.climbDivider} />
                       <Text style={styles.climbHeader}>Proportion</Text>
                     </View>
                     
-                    {/* L3 */}
+                    
                     <View style={styles.climbStatRow}>
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
@@ -921,7 +909,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                       </View>
                     </View>
 
-                    {/* L2 */}
+
                     <View style={styles.climbStatRow}>
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
@@ -936,7 +924,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                       </View>
                     </View>
 
-                    {/* L1 */}
+
                     <View style={styles.climbStatRow}>
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
@@ -1063,17 +1051,17 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                 const getTagStyle = (name: string) => {
                   const tag = tags.find(t => t.name === name);
                   
-                  // Individual tag has zero count - make it gray
+                  
                   if (tag && tag.count === 0) {
                     return styles.quickTagBoxGray;
                   }
                   
-                  // All tags are zero
+                  
                   if (allZero) {
                     return styles.quickTagBoxGray;
                   }
                   
-                  // All non-zero tags tied
+                  
                   if (isAllTie) {
                     return styles.quickTagBox;
                   }
@@ -1099,7 +1087,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                     return styles.quickTagBox;
                   }
 
-                  // No ties - assign colors by rank
+                  
                   if (name === sorted[0].name) return styles.quickTagBoxNavyBlue;
                   if (name === sorted[1].name) return styles.quickTagBoxDarkBlue;
                   if (name === sorted[2].name) return styles.quickTagBox;
@@ -1139,7 +1127,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
               </Text>
             </Text>
 
-            {/* Driver Rating Bar Chart */}
+
             {(() => {
               const DriverRatingChart = () => {
                 const barWidth = 60;
@@ -1148,12 +1136,12 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                 const chartPadding = { top: 20, right: 20, bottom: 20, left: 40 };
                 const barsWidth = matchReports.length * (barWidth + barSpacing);
 
-                // Y-axis max is always 5 for driver rating
+                
                 const yAxisMax = 5;
 
                 return (
                   <View style={{ flexDirection: 'row' }}>
-                    {/* Fixed Y-axis */}
+                    
                     <View style={{ width: chartPadding.left, height: chartHeight }}>
                       <Svg width={chartPadding.left} height={chartHeight}>
                         {[0, 1, 2, 3, 4, 5].map(i => {
@@ -1176,11 +1164,11 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                       </Svg>
                     </View>
 
-                    {/* Scrollable bars area */}
+
                     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                       <View style={styles.chartContainer}>
                         <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
-                          {/* Grid lines */}
+                          
                           {[0, 1, 2, 3, 4, 5].map(i => {
                             const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
                             
@@ -1197,7 +1185,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                             );
                           })}
 
-                          {/* Bars */}
+
                           {matchReports.map((match, index) => {
                             const x = index * (barWidth + barSpacing);
                             const rating = match.driver_rating || 0;
@@ -1208,7 +1196,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                               <React.Fragment key={index}>
                               {rating > 0 && (
                                 <>
-                                  {/* Bottom part (no rounding) */}
+                                
                                   <Rect
                                     x={x}
                                     y={currentY + 8}
@@ -1222,7 +1210,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                                       "#4FB2F4"
                                     }
                                   />
-                                  {/* Top part (rounded) */}
+                                  
                                   <Rect
                                     x={x}
                                     y={currentY}
@@ -1240,7 +1228,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                                   />
                                 </>
                               )}
-                                {/* X-axis label */}
+                              
                                 <SvgText
                                   x={x + barWidth / 2}
                                   y={chartHeight - chartPadding.bottom + 20}
@@ -1263,7 +1251,6 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
               return <DriverRatingChart />;
             })()}
 
-            {/* Match Comments Section */}
             <View style={{ marginBottom: 10 }}>
               <Text style={styles.subtitle}>Comments</Text>
               <View style={styles.line}></View>

@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, FlatList, Dimensions, ScrollView, Image } from "react-native";
 import ErrorModal from '../../../../../components/ErrorModal';
 import ProgressBar from '../../../../../components/ProgressBar'
-import { robotApiService } from "@/data/processing";
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import AppCache from "@/data/cache";
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
@@ -181,7 +180,6 @@ useEffect(() => {
     setFilteredTeams(robots);
 }, [tbaTeams, regional]); 
 
-const [iconUrl, setIconUrl] = useState<string | null>(null);
 
 
     const handleTeamSearch = (query: string) => {

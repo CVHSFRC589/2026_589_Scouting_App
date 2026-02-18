@@ -59,12 +59,6 @@ const Auto = () => {
     const eventStartTime = new Date(Date.now());
 
 
-    const createTimeDelta = (t_initial: Date, t_final: Date): string => {
-        const delta = t_final.valueOf() - eventStartTime.valueOf();
-       
-        return `PT${delta/1000}S`
-    }
-
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
         if (isDisabled) return;
         
