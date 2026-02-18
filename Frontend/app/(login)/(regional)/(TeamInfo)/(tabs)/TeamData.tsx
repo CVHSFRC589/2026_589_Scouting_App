@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { View, ScrollView, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image, Pressable } from "react-native";
-import { View, ScrollView, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image, Pressable } from "react-native";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
