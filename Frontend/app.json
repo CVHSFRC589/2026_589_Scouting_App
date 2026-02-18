@@ -15,7 +15,7 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.589scouting.RebuiltScoutingApp",
       "infoPlist": {
         "NSCameraUsageDescription": "We need access to your camera to take pictures."
