@@ -47,20 +47,6 @@ const Post = () => {
     setDriverRating(rating);
   };
  
-  const renderTicks = () => {
-      return ratings.map((_, index) => (
-          <View
-              key={index}
-              style={[
-                  styles.tick,
-                  {
-                      left: `${(index / (ratings.length - 1)) * 100}%`,
-                  },
-              ]}
-          />
-      ));
-  };
-
 
   const [disabled, set_disabled] = useState<boolean>(false);
   const [noshow, set_noshow] = useState<boolean>(false);

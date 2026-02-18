@@ -26,7 +26,6 @@ interface Team {
   pit_no_climb: boolean | null;
   can_bump: boolean | null;
   can_trench: boolean | null;
-  pit_no_climb: boolean | null;
   robot_photo_url: string | null;
   pit_comments: string | null;
   matches_scouted: number;
@@ -206,7 +205,6 @@ const Leaderboard = () => {
           pit_no_climb: scoutData?.pit_no_climb || null,
           can_bump: scoutData?.can_bump || null,
           can_trench: scoutData?.can_trench || null,
-          pit_no_climb: scoutData?.pit_no_climb || null,
           robot_photo_url: scoutData?.robot_photo_url || null,
           pit_comments: scoutData?.pit_comments || null,
           matches_scouted: scoutData?.matches_scouted || 0,
