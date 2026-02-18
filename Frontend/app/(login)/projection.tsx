@@ -5,15 +5,6 @@ import BackButton from "@/app/backButton";
 
 const Projection = () => {
 
-  /*
-  1. Get next match (search for team's unplayed, return first)
-    * it seems like the init team match function won't work for initializing matches (maybe it works before a regional?)
-    This needs more research. I have no idea if they'll initialize nearer to the regional.
-  2. fetch team data from API for each team (but only for their top scorings?)
-    * make this simpler. Only for avg total coral, avg total algae, and climb?
-  4. Display
-  */
-
   return (
     <View style={styles.container}>
       <View style={styles.titleContainer}>
@@ -21,7 +12,6 @@ const Projection = () => {
         <Text style={styles.title}>Projections</Text>
       </View>
 
-      {/* Row Container for Two Sets */}
       <View style={styles.rowContainer}>
         
         <View style={styles.column}>
@@ -75,13 +65,11 @@ const styles = StyleSheet.create({
   },
   column: {
     flex: 1,
-    // alignItems: "left",
   },
   subtitleBlue: {
     fontFamily: "InterBold",
     fontSize: 30,
     textAlign: "left",
-    //marginTop: 20,
     marginBottom: 5,
     color: "#0071BC",
   },
@@ -89,7 +77,6 @@ const styles = StyleSheet.create({
     fontFamily: "InterBold",
     fontSize: 30,
     textAlign: "left",
-    //marginTop: 20,
     marginBottom: 5,
     color: "#BF1414",
   },
