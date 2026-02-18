@@ -3,7 +3,6 @@ import BackButton from '../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Platform, TouchableOpacity, SafeAreaView, KeyboardAvoidingView } from "react-native";
 import { useFonts } from "expo-font";
-import { inputStyles } from "@/styles/common";
 import AppCache from "@/data/cache";
 import * as ImagePicker from 'expo-image-picker';
 import { useScoutingReport } from '../../../_ScoutingReportContext';
@@ -12,7 +11,6 @@ import ErrorModal from '../../../../components/ErrorModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from "@/lib/supabase";
-import { permission } from "process";
 
 interface RobotOption {
     value: string;
@@ -133,11 +131,6 @@ const PitScouting = () => {
     }, [tbaTeams, regional]);
 
     
-    const toggleTeamDropdown = () => {
-        setDropdownVisible(!isDropdownVisible);
-        setSearchQuery('');
-    };
-
     const handleTeamSelect = (value: number) => {
         setTeam(value);
         setSearchQuery('');
@@ -163,13 +156,7 @@ const PitScouting = () => {
         }
     };
 
-    
-    const getTeamLogoUrl = (teamNumber: string) => {
-        const { data } = supabase.storage
-            .from('team-logos')
-            .getPublicUrl(`team_${teamNumber}.png`);
-        return data.publicUrl;
-    };
+
 
     const openCamera = async () => {
         try {
@@ -230,12 +217,6 @@ const PitScouting = () => {
         }
     };
     
-    const scrollToPosition = (yCoordinate: number) => {
-        setTimeout(() => {
-            scrollViewRef.current?.scrollTo({ y: yCoordinate, animated: true });
-            console.log("scrolled to " + yCoordinate);
-        }, 100);
-    };
 
     if (!fontLoaded) {
         return (
