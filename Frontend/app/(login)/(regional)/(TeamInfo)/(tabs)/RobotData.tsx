@@ -66,6 +66,38 @@ const RobotData = () => {
   }, []);
 
   useEffect(() => {
+      const loadPitReport = async () => {
+      setIsLoading(true);
+      setError(null);
+      
+      try {
+        const { data, error } = await supabase
+          .from('pit_reports')
+          .select('*')
+          .eq('team_number', Number(team))
+          .eq('regional_code', regional)
+          .eq('report_type', 'pit')
+          .single();
+
+        if (error) {
+          console.error('Error loading pit report:', error);
+          setError('No Pit Scouting data found');
+          return;
+        }
+
+        if (data) {
+          setPitReport(data);
+        } else {
+          setError('No pit scouting data found for this team');
+        }
+      } catch (err) {
+        console.error('Error:', err);
+        setError('An unexpected error occurred');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     if (team && regional) {
       loadPitReport();
     }
@@ -77,37 +109,6 @@ const RobotData = () => {
     }
   }, [team]);
 
-  const loadPitReport = async () => {
-    setIsLoading(true);
-    setError(null);
-    
-    try {
-      const { data, error } = await supabase
-        .from('pit_reports')
-        .select('*')
-        .eq('team_number', Number(team))
-        .eq('regional_code', regional)
-        .eq('report_type', 'pit')
-        .single();
-
-      if (error) {
-        console.error('Error loading pit report:', error);
-        setError('No Pit Scouting data found');
-        return;
-      }
-
-      if (data) {
-        setPitReport(data);
-      } else {
-        setError('No pit scouting data found for this team');
-      }
-    } catch (err) {
-      console.error('Error:', err);
-      setError('An unexpected error occurred');
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   if (!fontLoaded) {
     return (

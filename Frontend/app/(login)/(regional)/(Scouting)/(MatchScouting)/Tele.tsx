@@ -15,11 +15,7 @@ const Tele = () => {
     const {regional} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
     const {setScoutingReport } = useScoutingReport();
-   
-    const [isToggled, setIsToggled] = useState(false);
-    const toggle = () => {
-        setIsToggled((prev) => !prev);
-      };
+
 
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
@@ -57,12 +53,6 @@ const Tele = () => {
         });
     };
 
-
-
-    
-    const eventStartTime = new Date(Date.now());
-
-    
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
         if (isDisabled) return;
         
