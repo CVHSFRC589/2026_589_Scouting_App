@@ -176,7 +176,7 @@ useEffect(() => {
         ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
     ];
     setFilteredTeams(robots);
-}, [tbaTeams, regional, fakeTeams]);
+}, [tbaTeams, regional]);
 
 
 
