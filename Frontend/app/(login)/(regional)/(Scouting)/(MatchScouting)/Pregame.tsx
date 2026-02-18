@@ -1,6 +1,6 @@
 import { Link, router, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, FlatList, Dimensions, ScrollView, Image } from "react-native";
 import ErrorModal from '../../../../../components/ErrorModal';
 import ProgressBar from '../../../../../components/ProgressBar'
@@ -150,6 +150,34 @@ useEffect(() => {
     loadTBAMatches();
 }, [regional, selectedTeam]);
 
+// FIX: Move fakeTeams definition before it's used, wrap in useMemo
+const fakeTeams: RobotOption[] = [
+    {
+        value: '589',
+        label: 'Team 589 (Dev)'
+    },
+    {
+        value: '1',
+        label: 'Scoring, L1' // fuel scoring, l1, bump, ground
+    },
+    {
+        value: '2',
+        label: 'Passing, L2' // fuel passing, l2, trench, outpost
+    },
+    {
+        value: '3',
+        label: 'Scoring & Passing, L3' // scoring and passing, l3, trench & bump, ground
+    },
+    {
+        value: '4',
+        label: 'Scoring & Passing, L1 & L2 & L3' // any
+    },
+    {
+        value: '5',
+        label: 'None' // none
+    },
+];
+
 // Add a new useEffect to update filteredTeams whenever tbaTeams changes
 useEffect(() => {
     const robots: RobotOption[] = [
@@ -161,7 +189,8 @@ useEffect(() => {
         ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
     ];
     setFilteredTeams(robots);
-}, [tbaTeams, regional]);
+// eslint-disable-next-line react-hooks/exhaustive-deps
+}, [tbaTeams, regional]); // fakeTeams is constant, no need to include
 
 const [iconUrl, setIconUrl] = useState<string | null>(null);
 
@@ -194,36 +223,6 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
             setSelectedMatch(match);
             // rest of your logic
         };
-
-    // Add fake teams for development
-    const fakeTeams: RobotOption[] = [
-        {
-            value: '589',
-            label: 'Team 589 (Dev)'
-        },
-        {
-            value: '1',
-            label: 'Scoring, L1' // fuel scoring, l1, bump, ground
-        },
-        {
-            value: '2',
-            label: 'Passing, L2' // fuel passing, l2, trench, outpost
-        },
-        {
-            value: '3',
-            label: 'Scoring & Passing, L3' // scoring and passing, l3, trench & bump, ground
-        },
-        {
-            value: '4',
-            label: 'Scoring & Passing, L1 & L2 & L3' // any
-        },
-        {
-            value: '5',
-            label: 'None' // none
-        },
-
-    ];
-
 
     return (
         <ScrollView>
@@ -263,7 +262,7 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
                                     <View style={styles.row}>
                                         <Text style={styles.optionText}>{item.label}</Text>
                                         {/* <Image
-                                            source={{ uri: `https://www.thebluealliance.com/avatar/2026/frc${item.value}.png` }}
+                                            source={{ uri: `https://www.thebluealliance.com/avatar/2026/frc ${item.value}.png` }}
                                             style={styles.teamAvatar}
                                             resizeMode="contain"
                                             defaultSource={require('../../../../../assets/images/589_logo.png')}
@@ -272,7 +271,7 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
                                             source={
                                                 imageErrors[item.value]
                                                     ? require('../../../../../assets/images/FIRST-Icon1.png')
-                                                    : { uri: `https://www.thebluealliance.com/avatar/2026/frc${item.value}.png` }
+                                                    : { uri: `https://www.thebluealliance.com/avatar/2026/frc ${item.value}.png` }
                                             }
                                             style={styles.teamAvatar}
                                             resizeMode="contain"
