@@ -3,7 +3,6 @@ import BackButton from '../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Platform, TouchableOpacity, SafeAreaView, KeyboardAvoidingView } from "react-native";
 import { useFonts } from "expo-font";
-import { inputStyles } from "@/styles/common";
 import AppCache from "@/data/cache";
 import * as ImagePicker from 'expo-image-picker';
 import { useScoutingReport } from '../../../_ScoutingReportContext';
@@ -12,7 +11,6 @@ import ErrorModal from '../../../../components/ErrorModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from "@/lib/supabase";
-import { permission } from "process";
 
 interface RobotOption {
     value: string;
@@ -33,7 +31,7 @@ const PitScouting = () => {
         'InterExtraBold': require('../../../../assets/fonts/Inter_18pt-ExtraBold.ttf'),
     });
 
-    // Form data
+
     const [team, setTeam] = useState<number | null>(null);
     const [regional, setRegional] = useState<string>("");
     const [vision, setVision] = useState<string>("");
@@ -55,13 +53,13 @@ const PitScouting = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
 
-    // Team dropdown states
+    
     const [isDropdownVisible, setDropdownVisible] = useState(false);
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [filteredTeams, setFilteredTeams] = useState<RobotOption[]>([]);
     const [tbaTeams, setTbaTeams] = useState<TBATeamSimple[]>([]);
 
-    // Request camera permissions on mount
+    
     useEffect(() => {
         const getPermission = async () => {
             const { status } = await ImagePicker.requestCameraPermissionsAsync();
@@ -82,7 +80,7 @@ const PitScouting = () => {
         getRegional();
     }, []);
 
-    // Load TBA teams when regional changes
+    
     useEffect(() => {
         if (!regional) return;
 
@@ -98,12 +96,12 @@ const PitScouting = () => {
                 
 
 
-                // check each team against the teams within the scouting db
+                
                 const { data: existingTeams, error } = await supabase.from('teams')
                     .select('team_number')
                     .eq('regional_code', regional);
 
-                // for each team number, if it exisits in "teams", remove it from "teams"
+                    
                 if (existingTeams && existingTeams.length > 0) {
                     const existingTeamNumbers = existingTeams.map(team => team.team_number);
                     teams = teams.filter(team => !existingTeamNumbers.includes(team.team_number));
@@ -123,7 +121,7 @@ const PitScouting = () => {
         loadTBATeams();
     }, [regional]);
 
-    // Update filtered teams when tbaTeams changes
+    
     useEffect(() => {
         const robots: RobotOption[] = tbaTeams.map(team => ({
             value: team.team_number.toString(),
@@ -132,12 +130,7 @@ const PitScouting = () => {
         setFilteredTeams(robots);
     }, [tbaTeams, regional]);
 
-    // Team dropdown functions
-    const toggleTeamDropdown = () => {
-        setDropdownVisible(!isDropdownVisible);
-        setSearchQuery('');
-    };
-
+    
     const handleTeamSelect = (value: number) => {
         setTeam(value);
         setSearchQuery('');
@@ -163,13 +156,7 @@ const PitScouting = () => {
         }
     };
 
-    // Function to get team logo URL from Supabase
-    const getTeamLogoUrl = (teamNumber: string) => {
-        const { data } = supabase.storage
-            .from('team-logos')
-            .getPublicUrl(`team_${teamNumber}.png`);
-        return data.publicUrl;
-    };
+
 
     const openCamera = async () => {
         try {
@@ -230,12 +217,6 @@ const PitScouting = () => {
         }
     };
     
-    const scrollToPosition = (yCoordinate: number) => {
-        setTimeout(() => {
-            scrollViewRef.current?.scrollTo({ y: yCoordinate, animated: true });
-            console.log("scrolled to " + yCoordinate);
-        }, 100);
-    };
 
     if (!fontLoaded) {
         return (
@@ -258,7 +239,7 @@ const PitScouting = () => {
 
                         <Text style={styles.Smallsubtitle}>Team</Text>
                         
-                        {/* Team Number Searchable Dropdown */}
+                        
                         <View style={styles.searchableDropdown}>
                             <TextInput
                                 style={[styles.searchInput, team !== null && { color: '#000' }]}
@@ -434,7 +415,7 @@ const PitScouting = () => {
                     <Pressable 
                         style={styles.buttonSubmit}
                         onPress={async () => {
-                            // Validate required fields
+                            
                             if (!team) {
                                 setErrorMessage('Please select a team before submitting.');
                                 setShowError(true);
@@ -450,12 +431,12 @@ const PitScouting = () => {
                             let imageUrl = '';
 
                             try {
-                                // Upload image to Supabase Storage if photo exists
+                                
                                 if (photo) {
                                     imageUrl = await uploadImageToSupabase(photo, team);
                                 }
 
-                                // Prepare the report data
+                                
                                 const reportData = {
                                     submitter_username: user?.user_metadata?.username ?? 'test',
                                     team_number: team,
@@ -478,13 +459,13 @@ const PitScouting = () => {
                                     driver_rating: 1,
                                 };
 
-                                // Update context
+                                
                                 setScoutingReport((prev: any) => ({
                                     ...prev,
                                     ...reportData,
                                 }));
 
-                            // Insert into database
+                                
                             const { supabase } = await import("@/lib/supabase");
                             const { data, error } = await supabase
                                 .from('scouting_reports')

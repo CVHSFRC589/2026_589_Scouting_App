@@ -183,7 +183,6 @@ const RobotData = () => {
         <Text style={styles.matchesPlayed}>{teamNickname}</Text>
       )}
 
-      {/* Fuel Capacity */}
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -195,7 +194,6 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{pitReport.fuel_capacity || 'N/A'}</Text>
       </View>
 
-      {/* Intake */}
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -207,7 +205,6 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{getIntakeCapabilities()}</Text>
       </View>
 
-      {/* Climb */}
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -219,7 +216,6 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{getClimbCapabilities()}</Text>
       </View>
 
-      {/* Drive Train */}
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -231,7 +227,7 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{pitReport.drivetrain_type || 'N/A'}</Text>
       </View>
 
-      {/* Terrain */}
+
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -243,7 +239,7 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{getTerrainCapabilities()}</Text>
       </View>
 
-      {/* Vision */}
+
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -255,7 +251,7 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{pitReport.vision_system || 'N/A'}</Text>
       </View>
 
-      {/* Comments */}
+
       <View style={{ marginTop: 20 }}>
         <Text style={styles.Commenttext}>Comments</Text>
         <View style={styles.commentBox}>
@@ -268,7 +264,7 @@ const RobotData = () => {
         </View>
       </View>
 
-        {/* Robot Photo */}
+
       {pitReport.robot_photo_url && (
         <View style={{ marginTop: 20, marginBottom: 20 }}>
           <Text style={styles.Commenttext}>Robot Photo</Text>
@@ -403,6 +399,22 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 8,
   },
+<<<<<<< HEAD
+=======
+ 
+  photoContainer: {
+    width: '100%',
+    aspectRatio: 1,
+    borderRadius: 15,
+    overflow: 'hidden', 
+    marginTop: 10,
+    backgroundColor: '#f0f0f0', 
+  },
+  photoPreview: {
+    width: '100%',
+    height: '100%', 
+  },
+>>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
 });
 
 export default RobotData;

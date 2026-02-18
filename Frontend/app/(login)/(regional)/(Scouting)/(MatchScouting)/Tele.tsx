@@ -11,17 +11,23 @@ import { useScoutingReport } from '../../../../_ScoutingReportContext';
 const Tele = () => {
     const router = useRouter();
     const {team} = useGlobalSearchParams<{ team:string } > ();
-    //regional string needs formatting to match backend naming scheme.
+
     const {regional} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
     const {setScoutingReport } = useScoutingReport();
    
+<<<<<<< HEAD
     // const [isToggled, setIsToggled] = useState(false);
     // const toggle = () => {
     //     setIsToggled((prev) => !prev); // Toggle the current state
     //   };
+=======
+    const [isToggled, setIsToggled] = useState(false);
+    const toggle = () => {
+        setIsToggled((prev) => !prev);
+      };
+>>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
 
-    // Animation values for fuel buttons
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
     const fuelPassedMinus1 = useRef(new Animated.Value(0)).current;
@@ -32,7 +38,6 @@ const Tele = () => {
     const fuelPassedPlus5 = useRef(new Animated.Value(0)).current;
 
 
-    // Initialize the state variable `count` with an initial value of 0
     const [counts, setCounts] = useState<{ [key: string]: number }>({
         FuelScored: 0,
         FuelPassed: 0,
@@ -51,7 +56,6 @@ const Tele = () => {
         setCounts((prev) => {
             let newValue = prev[key] + amount;
            
-            // Ensure value doesn't go negative
             if (newValue < 0) {
                 newValue = 0;
             }
@@ -65,6 +69,7 @@ const Tele = () => {
     
     const eventStartTime = new Date(Date.now());
 
+<<<<<<< HEAD
 
     // const createTimeDelta = (t_initial: Date, t_final: Date): string => {
     //     const delta = t_final.valueOf() - eventStartTime.valueOf();
@@ -75,6 +80,9 @@ const Tele = () => {
     // }
 
     // Animation function for button press feedback
+=======
+    
+>>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
         if (isDisabled) return;
         
@@ -108,7 +116,7 @@ const Tele = () => {
 
 
             <View style={styles.vertGroup}>
-                {/* Fuel Scored section */}
+                
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Animated.View
@@ -213,7 +221,6 @@ const Tele = () => {
                 <Text style={styles.subtitle}>Fuel Passed</Text>
                 <View style={styles.line}></View>
                    
-                {/* Fuel Passed section */}
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Animated.View
@@ -316,20 +323,16 @@ const Tele = () => {
             </View>
 
 
-            {/* CLIMB SECTION */}
             <Text style={styles.subtitle}>Climb</Text>
             <View style={styles.line}></View>
            
             <View style={styles.climbContainer}>
-                {/* Climb Image on the left */}
                 <Image
                 source={require("@/assets/images/Climb4x.png")}
                 style={styles.ClimbImage}
                 resizeMode="contain"
                 />
-                {/* All buttons on the right */}
                 <View style={styles.climbButtonsContainer}>
-                    {/* Level 3 Row (now at the top) */}
                     <View style={styles.climbButtonRow}>
                         <Pressable
                             style={[
@@ -376,7 +379,6 @@ const Tele = () => {
                         </Pressable>
                     </View>
 
-                    {/* Level 2 Row (unchanged) */}
                     <View style={styles.climbButtonRow}>
                         <Pressable
                             style={[
@@ -423,7 +425,6 @@ const Tele = () => {
                         </Pressable>
                     </View>
 
-                    {/* Level 1 Row (now at the bottom) */}
                     <View style={styles.climbButtonRow}>
                         <Pressable
                             style={[
@@ -487,7 +488,6 @@ const Tele = () => {
                         tele_climb_fail2: counts.Fail2 > 0,
                         tele_climb_fail3: counts.Fail3 > 0,
                     }));
-                    // Only navigate to Post page, do not submit to Supabase here
                     router.push({
                         pathname: './Post',
                         params: {

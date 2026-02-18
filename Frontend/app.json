@@ -1,8 +1,8 @@
 {
   "expo": {
     "sdkVersion": "54.0.0",
-    "name": "Rebuilt-Scouting-App",
-    "slug": "Rebuilt-Scouting-App",
+    "name": "589 Rebuilt Scouting App",
+    "slug": "589 Rebuilt Scouting App",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -15,8 +15,8 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.589scouting.RebuiltScoutingApp",
+      "supportsTablet": false,
+      "bundleIdentifier": "com.frc589.scoutingapp",
       "infoPlist": {
         "NSCameraUsageDescription": "We need access to your camera to take pictures."
       }
@@ -26,7 +26,7 @@
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.589scouting.RebuiltScoutingApp"
+      "package": "com.frc589.scoutingapp"
     },
     "web": {
       "bundler": "metro",

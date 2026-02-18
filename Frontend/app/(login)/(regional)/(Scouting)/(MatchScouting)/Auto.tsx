@@ -14,12 +14,17 @@ const Auto = () => {
     const { user } = useAuth();
     const {setScoutingReport } = useScoutingReport();
     const {team} = useGlobalSearchParams<{ team:string } > ();
-    //regional string needs formatting to match backend naming scheme.
     const {regional: regional_code} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
    
+<<<<<<< HEAD
+=======
+    const [isToggled, setIsToggled] = useState(false);
+    const toggle = () => {
+        setIsToggled((prev) => !prev);
+      };
+>>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
 
-    // Animation values for fuel buttons
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
     const fuelPassedMinus1 = useRef(new Animated.Value(0)).current;
@@ -29,8 +34,6 @@ const Auto = () => {
     const fuelPassedPlus1 = useRef(new Animated.Value(0)).current;
     const fuelPassedPlus5 = useRef(new Animated.Value(0)).current;
 
-
-    // Initialize the state variable `count` with an initial value of 0
     const [counts, setCounts] = useState<{ [key: string]: number }>({
         FuelScored: 0,
         FuelPassed: 0,
@@ -45,7 +48,6 @@ const Auto = () => {
         setCounts((prev) => {
             let newValue = prev[key] + amount;
            
-            // Ensure value doesn't go negative
             if (newValue < 0) {
                 newValue = 0;
             }
@@ -60,15 +62,6 @@ const Auto = () => {
     const eventStartTime = new Date(Date.now());
 
 
-    const createTimeDelta = (t_initial: Date, t_final: Date): string => {
-        const delta = t_final.valueOf() - eventStartTime.valueOf();
-       
-        //should be in seconds. Formatting to a string
-        // PT110S
-        return `PT${delta/1000}S`
-    }
-
-    // Animation function for button press feedback
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
         if (isDisabled) return;
         
@@ -102,7 +95,6 @@ const Auto = () => {
 
 
             <View style={styles.vertGroup}>
-                {/* Fuel Scored section */}
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Animated.View
@@ -207,7 +199,7 @@ const Auto = () => {
                 <Text style={styles.subtitle}>Fuel Passed</Text>
                 <View style={styles.line}></View>
                    
-                {/* Fuel Passed section */}
+
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Animated.View
@@ -310,7 +302,7 @@ const Auto = () => {
             </View>
 
 
-            {/* CLIMB SECTION */}
+
             <Text style={styles.subtitle}>Climb</Text>
             <View style={styles.line}></View>
                            
@@ -324,7 +316,7 @@ const Auto = () => {
                         setCounts(prev => ({
                             ...prev,
                             Level1: prev.Level1 === 1 ? 0 : 1,
-                            Fail: 0  // Unselect Fail when Level 1 is selected
+                            Fail: 0 
                         }));
                     }}
                 >
@@ -343,7 +335,7 @@ const Auto = () => {
                         setCounts(prev => ({
                             ...prev,
                             Fail: prev.Fail === 1 ? 0 : 1,
-                            Level1: 0  // Unselect Level 1 when Fail is selected
+                            Level1: 0 
                         }));
                     }}
                 >
@@ -358,66 +350,7 @@ const Auto = () => {
             <Pressable
                 style={styles.buttonSubmit}
                 onPress={async () => {
-                    // Create your team match object
-                    // const team_match_auto: TeamMatchAuto = {
-                    //     auto_fuel_scored: counts.FuelScored > 0,
-                    //     auto_fuel_passed: counts.FuelPassed > 0,
-                    //     auto_climb_level1: counts.Level1 === 1,
-                    //     auto_climb_failed: counts.Fail === 1,
-                    // };
-
-                    // Insert auto data into Supabase
-                    // try {
-                        // Save Auto data to context
-                    //     setScoutingReport(prev => ({
-                    //         ...prev,
-                    //         submitter_username: "test",
-                    //         report_type: "match", // <-- add this line
-                    //         auto_fuel_scored: counts.FuelScored,
-                    //         auto_fuel_passed: counts.FuelPassed,
-                    //         auto_climb_level1: counts.Level1 > 0,    // Convert count to boolean
-                    //         auto_climb_fail: counts.Fail > 0,        // Convert count to boolean
-                    //     }));
-
-                    //     const { data, error } = await supabase
-                    //         .from('scouting_reports')
-                    //         .insert({
-                    //             submitter_username: "test",
-                    //             report_type: "match",
-                    //             auto_fuel_scored: counts.FuelScored,
-                    //             auto_fuel_passed: counts.FuelPassed,
-                    //             auto_climb_level1: counts.Level1 > 0,
-                    //             auto_climb_fail: counts.Fail > 0,
-                    //             team_number: Number(team),
-                    //             match_number: Number(match),
-                    //             regional_code: regional_code,
-                    //         })
-                    //         .select()
-                    //         .single();
-                    //     if (error) {
-                    //         console.error('Error submitting auto report:', error);
-                    //         // Optionally show error to user
-                    //         return;
-                    //     }
-                    //     // Optionally show success to user
-                    // } catch (err) {
-                    //     console.error('Failed to submit auto report:', err);
-                    //     return;
-                    // }
-
-                    // // Navigate to Tele page with Expo Router
-                    // router.push({
-                    //     pathname: './Tele',
-                    //     params: {
-                    //         submitter_username: "test",
-                    //         report_type: "match",
-                    //         team: team,
-                    //         regional_code: regional_code,
-                    //         match: match,
-                    //         // If you need to pass the auto data, stringify it:
-                    //         // autoData: JSON.stringify(team_match_auto)
-                    //     }
-                    // });
+                  
                     setScoutingReport(prev => ({
                         ...prev,
                         submitter_username: user?.user_metadata?.username ?? '',
@@ -431,7 +364,6 @@ const Auto = () => {
                         regional_code: regional_code,
                     }));
 
-                    // Navigate to Tele page
                     router.push({
                         pathname: './Tele',
                         params: {

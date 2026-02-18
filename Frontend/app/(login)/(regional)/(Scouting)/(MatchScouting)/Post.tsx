@@ -17,19 +17,20 @@ const Post = () => {
   }>();
 
 
-  // Removed validation - allow page to load without parameters for testing
   useEffect(() => {
-    // Optional: Just log the parameters for debugging
+
     console.log('Post-Game Parameters:', params);
   }, [params]);
 
 
   const [text, setText] = useState('');
+<<<<<<< HEAD
 
 
+=======
+>>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  //for submission to supabase
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -44,7 +45,6 @@ const Post = () => {
   const ratings = [1, 2, 3, 4, 5];
   const tickSpacing = trackWidth / (ratings.length - 1);
 
-  // Function to handle clicking on a specific rating
   const handleRatingPress = (rating: number) => {
     const ratingIndex = ratings.indexOf(rating);
     const targetPosition = ratingIndex * tickSpacing;
@@ -53,7 +53,6 @@ const Post = () => {
   };
  
 
-  // State for form fields
   const [disabled, set_disabled] = useState<boolean>(false);
   const [noshow, set_noshow] = useState<boolean>(false);
   const [defense, set_defense] = useState<boolean>(false);
@@ -64,7 +63,6 @@ const Post = () => {
 const handleSubmit = async () => {
     if (isSubmitting) return;
 
-    // DEBUG: Let's see what we have
     console.log('🔍 DEBUG - Full user object:', user);
     console.log('🔍 DEBUG - user.user_metadata:', user?.user_metadata);
     console.log('🔍 DEBUG - user.username:', user?.username);
@@ -74,7 +72,6 @@ const handleSubmit = async () => {
     setSubmitError(null);
 
     try {
-      // Try multiple possible locations for username
       const username = user?.user_metadata?.username 
         || user?.username 
         || user?.email?.split('@')[0] 
@@ -100,7 +97,6 @@ const handleSubmit = async () => {
 
       console.log('📤 Submitting report with username:', username);
 
-      //submit to supabase
       const result = await submitMatchReport(finalReport);
 
       setReceipt(result);
@@ -118,7 +114,7 @@ const handleSubmit = async () => {
           userMessage = 'This report may have already been submitted. Check with your lead.';
       else if(error.message?.includes('required') || error.message?.includes('username'))
         userMessage = 'Username not found. Please log out and log back in.';
-      else if(error.code == '401' || error.message?.includes('unauthorized'))
+      else if(error.code === '401' || error.message?.includes('unauthorized'))
         userMessage = 'Authentication error. Please restart the app or contact a mentor.';
 
       setSubmitError(error.message || 'Unknown error occurred');
@@ -142,25 +138,6 @@ const handleSubmit = async () => {
       <Text style={styles.subtitle}>Driver Rating</Text>
       <View style={styles.line}></View>
 
-
-      {/* <View style={styles.sliderContainer}> */}
-        {/* <View style={[styles.track, { width: trackWidth }]}>
-            {renderTicks()}
-            <Animated.View
-                {...panResponder.panHandlers}
-                style={[
-                    styles.thumb,
-                    {
-                        transform: [{ translateX: pan }],
-                    },
-                ]}
-            />
-        </View> */}
-
-        {/* <View style={styles.ratingDisplay}>
-          <Text style={styles.ratingValue}>{driverRating}</Text>
-        </View> */}
-
         <View style={styles.numberContainer}>
           {ratings.map((rating) => (
             <Pressable
@@ -179,9 +156,7 @@ const handleSubmit = async () => {
               </Text>
             </Pressable>
           ))}
-        </View>
-      {/* </View> */}
-     
+        </View>     
 
 
       <Text style={styles.subtitle}>Quick Tags</Text>
@@ -241,7 +216,6 @@ const handleSubmit = async () => {
         {isSubmitting ? (
           <ActivityIndicator color="#fff" />
         ) : (
-         // <Text style={styles.submitButtonText}>Submit Report</Text>
           <Text style={styles.submitButtonDisabled}>Submit Report</Text>
         )}
       </TouchableOpacity>
@@ -261,7 +235,6 @@ const handleSubmit = async () => {
         }}
       />
 
-      {/* Inline two-button error modal for submission failures */}
       <Modal
         visible={showSubmitError}
         transparent={true}
@@ -413,7 +386,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginTop: -20,
     rowGap: '1%',
-    marginBottom: -10, // Add this to reduce gap to Comments title
+    marginBottom: -10, 
   },
   column: {
     width: "49%",

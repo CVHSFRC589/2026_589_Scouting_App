@@ -1,34 +1,30 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import * as Linking from 'expo-linking'
+import type { Session, User } from '@supabase/supabase-js'
 
-/**
- * @typedef {Object} AuthContextType
- * @property {any} session
- * @property {any} user
- * @property {boolean} loading
- * @property {(email: string, password: string) => Promise<{error: any}>} signIn
- * @property {(email: string, password: string, username: string, teamNumber: number) => Promise<{error: any}>} signUp
- * @property {() => Promise<void>} signOut
- */
+interface AuthContextType {
+  session: Session | null
+  user: User | null
+  loading: boolean
+  signIn: (email: string, password: string) => Promise<{ error: any }>
+  signUp: (email: string, password: string, username: string, teamNumber: number) => Promise<{ error: any }>
+  signOut: () => Promise<void>
+}
 
-/** @type {React.Context<AuthContextType | undefined>} */
-const AuthContext = createContext(undefined)
+const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null)
-  const [user, setUser] = useState(null)
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Always sign out on app start to force re-login
     supabase.auth.signOut().then(() => {
-      // After signing out, ensure session and user are cleared
       setSession(null)
       setUser(null)
       setLoading(false)
       
-      // Now listen for auth state changes (for when user logs in)
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
         (_event, session) => {
           setSession(session)
@@ -42,7 +38,7 @@ export function AuthProvider({ children }) {
     })
   }, [])
 
-  const signIn = async (email, password) => {
+  const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -50,7 +46,7 @@ export function AuthProvider({ children }) {
     return { error }
   }
 
-  const signUp = async (email, password, username, teamNumber) => {
+  const signUp = async (email: string, password: string, username: string, teamNumber: number) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
@@ -59,7 +55,6 @@ export function AuthProvider({ children }) {
           username: username,
           team_number: teamNumber,
           role: 'viewer',
-          // emailRedirectTo: Linking.createURL('/auth/callback'),
         },
       },
     })
