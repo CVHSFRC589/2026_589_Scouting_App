@@ -96,25 +96,30 @@ const Home = () => {
           console.log('Home - Demo teams loaded:', demoTeams.length);
           console.log('Home - First Demo team raw data:', demoTeams[0]);
           
-          // Map Supabase data to Team interface
-          const teams: Team[] = demoTeams.map(team => {
-            const nickname = team.nickname || team.team_name || team.name || `Team ${team.team_number}`;
-            console.log(`Home - Team ${team.team_number} nickname: "${nickname}" (from fields: nickname="${team.nickname}", team_name="${team.team_name}", name="${team.name}")`);
-            
-            return {
-              team_number: team.team_number,
-              nickname: nickname,
-              regional_code: team.regional_code,
-              has_pit_data: team.has_pit_data || false,
-              robot_photo_url: team.robot_photo_url || null,
-              matches_scouted: team.matches_scouted || 0,
-              avg_auto_fuel: team.avg_auto_fuel || 0,
-              avg_tele_fuel: team.avg_tele_fuel || 0,
-              avg_driver_rating: team.avg_driver_rating || 0,
-              climb_success_rate: team.climb_success_rate || 0,
-            };
-          });
-          
+         // Map Supabase data to Team interface
+        // Fetch real nicknames from TBA for each team
+const tbaTeamData = await Promise.all(
+  demoTeams.map(team =>
+    tbaService.getTeam(team.team_number).catch(() => null)
+  )
+);
+
+            const teams: Team[] = demoTeams.map((team, i) => {
+              const tbaTeam = tbaTeamData[i];
+              const nickname = tbaTeam?.nickname || team.nickname || team.team_name || team.name || `Team ${team.team_number}`;
+              return {
+                team_number: team.team_number,
+                nickname: nickname,
+                regional_code: team.regional_code,
+                has_pit_data: team.has_pit_data || false,
+                robot_photo_url: team.robot_photo_url || null,
+                matches_scouted: team.matches_scouted || 0,
+                avg_auto_fuel: team.avg_auto_fuel || 0,
+                avg_tele_fuel: team.avg_tele_fuel || 0,
+                avg_driver_rating: team.avg_driver_rating || 0,
+                climb_success_rate: team.climb_success_rate || 0,
+              };
+            });
           console.log('Home - Mapped Demo teams:', teams.map(t => ({ num: t.team_number, nickname: t.nickname })));
           
           // For Demo, sort by team number

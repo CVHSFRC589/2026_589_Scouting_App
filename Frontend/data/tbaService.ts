@@ -98,7 +98,6 @@ export const tbaService = {
         try {
             return await tbaFetch<TBARankings>(`/event/${eventKey}/rankings`);
         } catch (error) {
-            // Rankings may not exist yet if the event hasn't started
             console.log('Rankings not available yet for', eventKey);
             return null;
         }

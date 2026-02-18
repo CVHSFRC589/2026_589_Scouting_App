@@ -110,6 +110,7 @@ const Leaderboard = () => {
         return;
       }
 
+      // ── DEMO MODE ──────────────────────────────────────────────────────────
       if (regional === 'Demo') {
         const { data: demoTeams, error: demoError } = await supabase
           .from('teams')
@@ -122,23 +123,37 @@ const Leaderboard = () => {
           setLoading(false);
           return;
         }
-        
+
         setTbaRankings(null);
         setTbaOPRs(null);
-        
-        const mappedDemoTeams: Team[] = (demoTeams || []).map(team => {
-          const nickname = team.nickname || team.team_name || team.name || `Team ${team.team_number}`;
-          console.log(`Team ${team.team_number} nickname: ${nickname} (from fields: nickname=${team.nickname}, team_name=${team.team_name}, name=${team.name})`);
+
+        // Fetch real TBA nicknames for every demo team
+        const tbaTeamData = await Promise.all(
+          (demoTeams || []).map(team =>
+            tbaService.getTeam(team.team_number).catch(() => null)
+          )
+        );
+
+        const mappedDemoTeams: Team[] = (demoTeams || []).map((team, i) => {
+          const tbaTeam = tbaTeamData[i];
+          const nickname =
+            tbaTeam?.nickname ||
+            team.nickname ||
+            team.team_name ||
+            team.name ||
+            `Team ${team.team_number}`;
+          console.log(`Team ${team.team_number} nickname resolved to: "${nickname}"`);
           return {
             ...team,
-            nickname: nickname,
+            nickname,
           };
         });
-        
+
         setTeams(mappedDemoTeams);
         setLoading(false);
         return;
       }
+      // ── END DEMO MODE ──────────────────────────────────────────────────────
 
       console.log('Fetching TBA data for event:', regional);
       

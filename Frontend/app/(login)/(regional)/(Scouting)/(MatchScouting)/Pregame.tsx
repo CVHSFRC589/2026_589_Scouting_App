@@ -249,7 +249,7 @@ useEffect(() => {
                                             source={
                                                 imageErrors[item.value]
                                                     ? require('../../../../../assets/images/FIRST-Icon1.png')
-                                                    : { uri: `https://www.thebluealliance.com/avatar/2026/frc ${item.value}.png` }
+                                                    : { uri: `https://www.thebluealliance.com/avatar/2026/frc${item.value}.png` }
                                             }
                                             style={styles.teamAvatar}
                                             resizeMode="contain"
