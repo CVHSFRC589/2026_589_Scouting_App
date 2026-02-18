@@ -1,4 +1,3 @@
-import { getCustomTabsSupportingBrowsersAsync } from "expo-web-browser";
 import type {
     TeamMatch,
     TeamMatchBase,
@@ -110,11 +109,10 @@ export const robotApiService = {
     // Get all robots for a regional
     getAllRobots: async (regional: string) => {
         const response = await fetch(`${BASE_URL}/robots/${regional}`);
-        
-        console.log(response.json)
-        
         if (!response.ok) throw new Error('Failed to fetch robots');
-        return response.json();
+        const data = await response.json();
+        console.log("getAllRobots response: ", data);
+        return data;
     },
 
     getSortedRobots: async (sortBy: SortFieldParams, regional: string) => {        
