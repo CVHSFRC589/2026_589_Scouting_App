@@ -66,7 +66,7 @@ const MatchData = () => {
   const [regional, setRegional] = useState<string>('');
 
   const driverRating = currentMatch?.driver_rating || 0;
-  const ratings: Array<1 | 2 | 3 | 4 | 5> = [1, 2, 3, 4, 5];
+  const ratings: (1 | 2 | 3 | 4 | 5)[] = [1, 2, 3, 4, 5];
 
   useEffect(() => {
   const loadRegional = async () => {
@@ -150,7 +150,7 @@ const MatchData = () => {
   } else {
     setLoading(false);
   }
-}, [params.team, params.matchNumber, regional]);
+}, [params.team, params.matchNumber, fetchAllMatches, regional]);
 
 
   // Loading check happens AFTER all functions are defined

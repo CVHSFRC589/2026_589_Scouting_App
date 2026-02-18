@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { View, ScrollView, Text, StyleSheet, TouchableOpacity, Dimensions, ActivityIndicator, Image, Pressable } from "react-native";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
@@ -78,15 +78,17 @@ const TeamData = () => {
   const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
   const [regional, setRegional] = useState<string>('');
   const [teamNickname, setTeamNickname] = useState<string>('');
-  const fetchTeamNickname = async (teamNum: number) => {
-  try {
-    const teamData = await tbaService.getTeam(teamNum);
-    setTeamNickname(teamData.nickname);
-  } catch (error) {
-    console.error('Error fetching team nickname:', error);
-    setTeamNickname(''); // Set empty string if fetch fails
-  }
-};
+
+  // FIX #1: Wrap fetchTeamNickname in useCallback
+  const fetchTeamNickname = useCallback(async (teamNum: number) => {
+    try {
+      const teamData = await tbaService.getTeam(teamNum);
+      setTeamNickname(teamData.nickname);
+    } catch (error) {
+      console.error('Error fetching team nickname:', error);
+      setTeamNickname(''); // Set empty string if fetch fails
+    }
+  }, []); // No dependencies - tbaService.getTeam is stable
 
   // Legend state: [fuel scored active, fuel passed active]
   const [activeLegend, setActiveLegend] = useState<boolean[]>([true, true, true, true, true, true]);
@@ -98,26 +100,8 @@ const TeamData = () => {
     InterExtraBold: require("../../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
   });
 
-  useEffect(() => {
-  if (team && regional) {
-    loadMatchData();
-  }
-}, [team, regional]);
-
-  useEffect(() => {
-  const loadRegional = async () => {
-    const cache = await AppCache.getData();
-    if (cache?.regional) setRegional(cache.regional);
-  };
-  loadRegional();
-}, []);
-useEffect(() => {
-  if (team) {
-    fetchTeamNickname(Number(team));
-  }
-}, [team]);
-
-  const loadMatchData = async () => {
+  // FIX #2: Wrap loadMatchData in useCallback with proper dependencies
+  const loadMatchData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -162,7 +146,27 @@ useEffect(() => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [team, regional]); // Dependencies: team and regional
+
+  useEffect(() => {
+    if (team && regional) {
+      loadMatchData();
+    }
+  }, [team, regional, loadMatchData]); // Added loadMatchData to dependencies
+
+  useEffect(() => {
+    const loadRegional = async () => {
+      const cache = await AppCache.getData();
+      if (cache?.regional) setRegional(cache.regional);
+    };
+    loadRegional();
+  }, []);
+
+  useEffect(() => {
+    if (team) {
+      fetchTeamNickname(Number(team));
+    }
+  }, [team, fetchTeamNickname]); // Added fetchTeamNickname to dependencies
 
   const calculateTeamStats = (reports: MatchReport[]) => {
     if (reports.length > 0) {
