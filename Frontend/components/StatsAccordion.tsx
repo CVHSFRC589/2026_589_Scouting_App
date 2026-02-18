@@ -4,7 +4,6 @@ import { useFonts } from "expo-font";
 import { router } from 'expo-router';
 import FavoritesStorage from '@/data/favorites';
 
-// Enable LayoutAnimation for Android
 if (Platform.OS === 'android') {
   if (UIManager.setLayoutAnimationEnabledExperimental) {
     UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -29,12 +28,12 @@ interface Team {
   robot_photo_url: string | null;
   pit_comments: string | null;
   matches_scouted: number;
-  avg_total_fuel_scored: number;      // NEW
-  avg_total_fuel_passed: number;      // NEW
-  auto_l1_accuracy: number | null;    // NEW
-  tele_l1_accuracy: number | null;    // NEW
-  tele_l2_accuracy: number | null;    // NEW
-  tele_l3_accuracy: number | null;    // NEW
+  avg_total_fuel_scored: number;
+  avg_total_fuel_passed: number;
+  auto_l1_accuracy: number | null;
+  tele_l1_accuracy: number | null;
+  tele_l2_accuracy: number | null;
+  tele_l3_accuracy: number | null;
   avg_driver_rating: number;
   last_updated: string;
 }
@@ -56,7 +55,6 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
   const [starred, setStarred] = useState(false);
   const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
 
-  // Load favorite status from storage on mount
   useEffect(() => {
     const loadFavoriteStatus = async () => {
       try {
@@ -69,7 +67,6 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
     loadFavoriteStatus();
   }, [stats.team_number, stats.regional_code]);
 
-  // Handle star press with persistence
   const handleStarPress = async () => {
     try {
       const newStarredState = await FavoritesStorage.toggleFavorite(
@@ -128,12 +125,6 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
           style={{ flex: 1 }}
         >
           <View style={styles.titleContainer}>
-            {/* Team Avatar */}
-            {/* <Image
-              source={{ uri: `https://www.thebluealliance.com/avatar/2026/frc${stats.team_number}.png` }}
-              style={styles.teamAvatar}
-              resizeMode="contain"
-            /> */}
             <Image
               source={
                   imageErrors[stats.team_number]

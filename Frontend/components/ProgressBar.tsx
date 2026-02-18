@@ -17,17 +17,14 @@ const ProgressBar: React.FC<ProgressBarProps> = ({ currentStep }) => {
 
         return (
           <View key={step} style={styles.stepContainer}>
-            {/* Line before the circle (except for the first step) */}
             {index !== 0 && (
               <View
                 style={[styles.line, isCompleted && styles.activeLine, { width: screenWidth * 0.25 }]}
               />
             )}
 
-            {/* Step Circle */}
             <View style={[styles.circle, isCompleted && styles.completedCircle, isActive && styles.activeCircle]} />
 
-            {/* Step Label */}
             <Text style={[styles.label, isCompleted && styles.completedLabel, isActive && styles.activeLabel]}>
               {step}
             </Text>
@@ -71,10 +68,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#ccc",
   },
   completedCircle: {
-    backgroundColor: "#000000", // Black for completed steps
+    backgroundColor: "#000000", 
   },
   activeCircle: {
-    backgroundColor: "#000000", // Black for the active step
+    backgroundColor: "#000000",
   },
   label: {
     marginTop: 5,
@@ -82,11 +79,11 @@ const styles = StyleSheet.create({
     color: "#ccc",
   },
   completedLabel: {
-    color: "#000000", // Black for completed text
+    color: "#000000", 
   },
   activeLabel: {
     fontWeight: "bold",
-    color: "#000000", // Active step text is also black
+    color: "#000000", 
   },
 });
 
