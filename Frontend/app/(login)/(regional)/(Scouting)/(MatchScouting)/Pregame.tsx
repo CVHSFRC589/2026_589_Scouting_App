@@ -1,16 +1,13 @@
-import { Link, router, useRouter } from "expo-router";
+import {useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useEffect, useRef, useState, useCallback } from "react";
-import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, FlatList, Dimensions, ScrollView, Image } from "react-native";
+import React, { useEffect, useState, useCallback } from "react";
+import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, ScrollView, Image } from "react-native";
 import ErrorModal from '../../../../../components/ErrorModal';
 import ProgressBar from '../../../../../components/ProgressBar'
-import { robotApiService } from "@/data/processing";
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import AppCache from "@/data/cache";
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 
-
-let aws_url = "ec2-18-220-35-32.us-east-2.compute.amazonaws.com"
 
 
 const Pregame = () => {
@@ -219,10 +216,10 @@ const [iconUrl, setIconUrl] = useState<string | null>(null);
 };
 
 
-        const handleMatchSelect = (match: number | null) => {
-            setSelectedMatch(match);
-            // rest of your logic
-        };
+        // const handleMatchSelect = (match: number | null) => {
+        //     setSelectedMatch(match);
+        //     // rest of your logic
+        // };
 
     return (
         <ScrollView>
@@ -413,7 +410,7 @@ async function nextButton(
     // Use fake data if skipping
     const finalTeamNum = team_num ?? 589;
     const finalMatchNum = match_number ?? 1;
-    const finalStartingPos = auto_starting_position ?? 0;
+    // const finalStartingPos = auto_starting_position ?? 0;
 
     // let teamMatch: TeamMatchPregame = {
     //     team_num: finalTeamNum,

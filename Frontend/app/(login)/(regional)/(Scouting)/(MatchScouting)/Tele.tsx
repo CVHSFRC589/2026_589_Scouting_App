@@ -14,12 +14,12 @@ const Tele = () => {
     //regional string needs formatting to match backend naming scheme.
     const {regional} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
-    const { scoutingReport, setScoutingReport } = useScoutingReport();
+    const {setScoutingReport } = useScoutingReport();
    
-    const [isToggled, setIsToggled] = useState(false);
-    const toggle = () => {
-        setIsToggled((prev) => !prev); // Toggle the current state
-      };
+    // const [isToggled, setIsToggled] = useState(false);
+    // const toggle = () => {
+    //     setIsToggled((prev) => !prev); // Toggle the current state
+    //   };
 
     // Animation values for fuel buttons
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
@@ -66,13 +66,13 @@ const Tele = () => {
     const eventStartTime = new Date(Date.now());
 
 
-    const createTimeDelta = (t_initial: Date, t_final: Date): string => {
-        const delta = t_final.valueOf() - eventStartTime.valueOf();
+    // const createTimeDelta = (t_initial: Date, t_final: Date): string => {
+    //     const delta = t_final.valueOf() - eventStartTime.valueOf();
        
-        //should be in seconds. Formatting to a string
-        // PT110S
-        return `PT${delta/1000}S`
-    }
+    //     //should be in seconds. Formatting to a string
+    //     // PT110S
+    //     return `PT${delta/1000}S`
+    // }
 
     // Animation function for button press feedback
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
@@ -147,7 +147,7 @@ const Tele = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelScoredPlus1, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelScored', 1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -198,7 +198,7 @@ const Tele = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelScoredPlus5, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelScored', 5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -252,7 +252,7 @@ const Tele = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelPassedPlus1, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelPassed', 1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -303,7 +303,7 @@ const Tele = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelPassedPlus5, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelPassed', 5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}

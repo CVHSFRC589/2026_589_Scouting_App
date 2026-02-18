@@ -4,7 +4,7 @@ import { inputStyles } from "@/styles/common";
 import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
 import AppCache from "@/data/cache";
-import { tbaService, TBARankings, TBAOPRs, TBATeamSimple } from '@/data/tbaService';
+import { tbaService, TBARankings, TBAOPRs} from '@/data/tbaService';
 import BackButton from '../../../backButton';
 
 interface Team {
@@ -41,8 +41,7 @@ interface Team {
 }
 
 const Leaderboard = () => { 
-  const [showLeaderboard, setShowLeaderboard] = useState<boolean>(true);
-  const [showFields, setShowFields] = useState<boolean>(true);
+  const [showLeaderboard] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [teams, setTeams] = useState<Team[]>([]);
   const [filtered, setFiltered] = useState<Team[]>([]);

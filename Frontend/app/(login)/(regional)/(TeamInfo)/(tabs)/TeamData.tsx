@@ -92,7 +92,7 @@ const TeamData = () => {
 
   // Legend state: [fuel scored active, fuel passed active]
   const [activeLegend, setActiveLegend] = useState<boolean[]>([true, true, true, true, true, true]);
-  const screenWidth = Dimensions.get('window').width;
+  // const screenWidth = Dimensions.get('window').width;
 
   const [fontLoaded] = useFonts({
     Koulen: require("../../../../../assets/fonts/Koulen-Regular.ttf"),
@@ -246,9 +246,9 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     newActiveLegend[index] = !newActiveLegend[index];
     setActiveLegend(newActiveLegend);
   };
-  const goToMatch = (matchNumber: number) => {
-  router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`); // Changed teamNumber to team
-};
+//   const goToMatch = (matchNumber: number) => {
+//   router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`); // Changed teamNumber to team
+// };
 
   if (!fontLoaded) {
     return (

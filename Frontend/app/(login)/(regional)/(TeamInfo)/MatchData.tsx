@@ -45,7 +45,6 @@ interface MatchReport {
 }
 
 const MatchData = () => {
-  const router = useRouter();
   const params = useLocalSearchParams();
 
   const [fontLoaded] = useFonts({
@@ -65,8 +64,8 @@ const MatchData = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [regional, setRegional] = useState<string>('');
 
-  const driverRating = currentMatch?.driver_rating || 0;
-  const ratings: (1 | 2 | 3 | 4 | 5)[] = [1, 2, 3, 4, 5];
+  // const driverRating = currentMatch?.driver_rating || 0;
+  // const ratings: (1 | 2 | 3 | 4 | 5)[] = [1, 2, 3, 4, 5];
 
   useEffect(() => {
   const loadRegional = async () => {
@@ -132,14 +131,14 @@ const MatchData = () => {
       setLoading(false);
     }
   };
-    const computeQuickTagStats = (reports: MatchReport[]) => {
-    const disabledCount = reports.filter(r => r.was_disabled).length;
-    const noShowCount = reports.filter(r => r.was_no_show).length;
-    const defenseCount = reports.filter(r => r.played_defense).length;
-    const malfunctionCount = reports.filter(r => r.had_malfunction).length;
+//     const computeQuickTagStats = (reports: MatchReport[]) => {
+//     const disabledCount = reports.filter(r => r.was_disabled).length;
+//     const noShowCount = reports.filter(r => r.was_no_show).length;
+//     const defenseCount = reports.filter(r => r.played_defense).length;
+//     const malfunctionCount = reports.filter(r => r.had_malfunction).length;
 
-  return {disabledCount, noShowCount, defenseCount, malfunctionCount};
-}
+//   return {disabledCount, noShowCount, defenseCount, malfunctionCount};
+// }
 
   useEffect(() => {
   const teamNum = params.team ? Number(params.team) : 0;

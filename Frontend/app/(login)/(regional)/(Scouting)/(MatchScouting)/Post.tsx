@@ -1,12 +1,9 @@
-import { Link, router, useLocalSearchParams, useRouter } from "expo-router";
+import {router, useLocalSearchParams} from "expo-router";
 import BackButton from "../../../../backButton";
-import { useFonts } from "expo-font";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import SuccessModal from '../../../../../components/SuccessModal';
-import { inputStyles } from "@/styles/common";
 import ProgressBar from '../../../../../components/ProgressBar'
-import { robotApiService } from "@/data/processing";
 import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -28,8 +25,8 @@ const Post = () => {
 
 
   const [text, setText] = useState('');
-  const [selectedTags, setSelectedTags] = useState([]);
-  const [tagNames, setTagNames] = useState(["Disabled", "No show", "Defense", "Malfunction"]);
+
+
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   //for submission to supabase
@@ -55,27 +52,13 @@ const Post = () => {
     setDriverRating(rating);
   };
  
-  const renderTicks = () => {
-      return ratings.map((_, index) => (
-          <View
-              key={index}
-              style={[
-                  styles.tick,
-                  {
-                      left: `${(index / (ratings.length - 1)) * 100}%`,
-                  },
-              ]}
-          />
-      ));
-  };
-
 
   // State for form fields
   const [disabled, set_disabled] = useState<boolean>(false);
   const [noshow, set_noshow] = useState<boolean>(false);
   const [defense, set_defense] = useState<boolean>(false);
   const [malfunction, set_malfunction] = useState<boolean>(false);
-  const { scoutingReport, setScoutingReport } = useScoutingReport();
+  const {scoutingReport} = useScoutingReport();
 
 
 const handleSubmit = async () => {
@@ -127,7 +110,7 @@ const handleSubmit = async () => {
     } catch(error: any) {
       console.error('Submission failed: ', error);
 
-      let userMessage = 'You do not have the permissions to submit a report. Please contact the administrator if you believe this is an error.';
+      let userMessage = 'You do not have the permissions to submit a report. Please contact an administrator if you believe this is an error.';
 
       if(error.message?.includes('network'))
         userMessage = 'No internet connection. Please check your connection and try again.';
