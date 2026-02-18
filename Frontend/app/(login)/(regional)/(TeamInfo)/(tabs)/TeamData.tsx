@@ -214,7 +214,6 @@ const TeamData = () => {
   };
 
   const computeStartingPositionStats = (reports: MatchReport[]) => {
-    const totalMatches = reports.length
     const outpostCount = reports.filter(r => r.starting_position === 'outpost').length;
     const towerCount = reports.filter(r => r.starting_position === 'tower').length;
     const depotCount = reports.filter(r => r.starting_position === 'depot').length;

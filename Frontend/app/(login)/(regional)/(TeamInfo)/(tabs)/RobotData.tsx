@@ -181,7 +181,6 @@ const RobotData = () => {
         <Text style={styles.matchesPlayed}>{teamNickname}</Text>
       )}
 
-      {/* Fuel Capacity */}
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -193,7 +192,6 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{pitReport.fuel_capacity || 'N/A'}</Text>
       </View>
 
-      {/* Intake */}
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -205,7 +203,6 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{getIntakeCapabilities()}</Text>
       </View>
 
-      {/* Climb */}
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -217,7 +214,6 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{getClimbCapabilities()}</Text>
       </View>
 
-      {/* Drive Train */}
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -229,7 +225,7 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{pitReport.drivetrain_type || 'N/A'}</Text>
       </View>
 
-      {/* Terrain */}
+
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -241,7 +237,7 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{getTerrainCapabilities()}</Text>
       </View>
 
-      {/* Vision */}
+
       <View style={styles.textWithBoxContainer}>
         <View style={styles.roundedBox}>
           <Image
@@ -253,7 +249,7 @@ const RobotData = () => {
         <Text style={styles.textsmall}>{pitReport.vision_system || 'N/A'}</Text>
       </View>
 
-      {/* Comments */}
+
       <View style={{ marginTop: 20 }}>
         <Text style={styles.Commenttext}>Comments</Text>
         <View style={styles.commentBox}>
@@ -266,7 +262,7 @@ const RobotData = () => {
         </View>
       </View>
 
-        {/* Robot Photo */}
+
       {pitReport.robot_photo_url && (
         <View style={{ marginTop: 20, marginBottom: 20 }}>
           <Text style={styles.Commenttext}>Robot Photo</Text>
