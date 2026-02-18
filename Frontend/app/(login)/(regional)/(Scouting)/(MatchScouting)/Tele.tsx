@@ -16,17 +16,10 @@ const Tele = () => {
     const {match} = useGlobalSearchParams<{ match:string } > ();
     const {setScoutingReport } = useScoutingReport();
    
-<<<<<<< HEAD
-    // const [isToggled, setIsToggled] = useState(false);
-    // const toggle = () => {
-    //     setIsToggled((prev) => !prev); // Toggle the current state
-    //   };
-=======
     const [isToggled, setIsToggled] = useState(false);
     const toggle = () => {
         setIsToggled((prev) => !prev);
       };
->>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
 
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
@@ -69,20 +62,7 @@ const Tele = () => {
     
     const eventStartTime = new Date(Date.now());
 
-<<<<<<< HEAD
-
-    // const createTimeDelta = (t_initial: Date, t_final: Date): string => {
-    //     const delta = t_final.valueOf() - eventStartTime.valueOf();
-       
-    //     //should be in seconds. Formatting to a string
-    //     // PT110S
-    //     return `PT${delta/1000}S`
-    // }
-
-    // Animation function for button press feedback
-=======
     
->>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
         if (isDisabled) return;
         

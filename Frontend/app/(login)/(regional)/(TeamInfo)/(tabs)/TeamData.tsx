@@ -243,15 +243,9 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     newActiveLegend[index] = !newActiveLegend[index];
     setActiveLegend(newActiveLegend);
   };
-<<<<<<< HEAD
-//   const goToMatch = (matchNumber: number) => {
-//   router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`); // Changed teamNumber to team
-// };
-=======
   const goToMatch = (matchNumber: number) => {
   router.push(`../(tabs)/MatchData?team=${team}&matchNumber=${matchNumber}`);
 };
->>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
 
   if (!fontLoaded) {
     return (

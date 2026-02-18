@@ -17,13 +17,10 @@ const Auto = () => {
     const {regional: regional_code} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
    
-<<<<<<< HEAD
-=======
     const [isToggled, setIsToggled] = useState(false);
     const toggle = () => {
         setIsToggled((prev) => !prev);
       };
->>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
 
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;

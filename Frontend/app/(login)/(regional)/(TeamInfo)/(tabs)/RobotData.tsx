@@ -399,22 +399,6 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 8,
   },
-<<<<<<< HEAD
-=======
- 
-  photoContainer: {
-    width: '100%',
-    aspectRatio: 1,
-    borderRadius: 15,
-    overflow: 'hidden', 
-    marginTop: 10,
-    backgroundColor: '#f0f0f0', 
-  },
-  photoPreview: {
-    width: '100%',
-    height: '100%', 
-  },
->>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
 });
 
 export default RobotData;

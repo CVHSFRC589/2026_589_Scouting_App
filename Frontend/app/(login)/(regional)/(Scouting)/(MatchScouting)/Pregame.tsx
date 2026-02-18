@@ -203,16 +203,10 @@ useEffect(() => {
 };
 
 
-<<<<<<< HEAD
         // const handleMatchSelect = (match: number | null) => {
         //     setSelectedMatch(match);
         //     // rest of your logic
         // };
-=======
-        const handleMatchSelect = (match: number | null) => {
-            setSelectedMatch(match);
-        };
->>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
 
     return (
         <ScrollView>

@@ -1,7 +1,7 @@
 import {router, useLocalSearchParams} from "expo-router";
 import BackButton from "../../../../backButton";
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Animated, PanResponder, Pressable, TextInput, Dimensions, ScrollView, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, StyleSheet, Animated, Pressable, TextInput, Dimensions, ScrollView, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import SuccessModal from '../../../../../components/SuccessModal';
 import ProgressBar from '../../../../../components/ProgressBar'
 import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
@@ -24,11 +24,8 @@ const Post = () => {
 
 
   const [text, setText] = useState('');
-<<<<<<< HEAD
 
 
-=======
->>>>>>> 9bf2e37c22031755329b4bb8e51071a6baefde30
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
