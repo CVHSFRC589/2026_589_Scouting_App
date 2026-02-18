@@ -17,6 +17,10 @@ const Auto = () => {
     const {regional: regional_code} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
    
+    const [isToggled, setIsToggled] = useState(false);
+    const toggle = () => {
+        setIsToggled((prev) => !prev);
+      };
 
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
@@ -48,6 +52,12 @@ const Auto = () => {
             return { ...prev, [key]: newValue };
         });
     };
+
+
+   
+
+    const eventStartTime = new Date(Date.now());
+
 
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
         if (isDisabled) return;

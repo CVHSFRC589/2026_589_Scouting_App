@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
@@ -65,19 +65,18 @@ const RobotData = () => {
     loadRegional();
   }, []);
 
-  useEffect(() => {
-      const loadPitReport = async () => {
-      setIsLoading(true);
-      setError(null);
-      
-      try {
-        const { data, error } = await supabase
-          .from('pit_reports')
-          .select('*')
-          .eq('team_number', Number(team))
-          .eq('regional_code', regional)
-          .eq('report_type', 'pit')
-          .single();
+  const loadPitReport = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const { data, error } = await supabase
+        .from('pit_reports')
+        .select('*')
+        .eq('team_number', Number(team))
+        .eq('regional_code', regional)
+        .eq('report_type', 'pit')
+        .single();
 
         if (error) {
           console.error('Error loading pit report:', error);
@@ -85,30 +84,30 @@ const RobotData = () => {
           return;
         }
 
-        if (data) {
-          setPitReport(data);
-        } else {
-          setError('No pit scouting data found for this team');
-        }
-      } catch (err) {
-        console.error('Error:', err);
-        setError('An unexpected error occurred');
-      } finally {
-        setIsLoading(false);
+      if (data) {
+        setPitReport(data);
+      } else {
+        setError('No pit scouting data found for this team');
       }
-    };
+    } catch (err) {
+      console.error('Error:', err);
+      setError('An unexpected error occurred');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [team, regional]);
 
+  useEffect(() => {
     if (team && regional) {
       loadPitReport();
     }
-  }, [team, regional]);
+  }, [team, regional, loadPitReport]);
 
   useEffect(() => {
     if (team) {
       fetchTeamNickname(Number(team));
     }
   }, [team]);
-
 
   if (!fontLoaded) {
     return (

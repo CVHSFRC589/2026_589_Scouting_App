@@ -30,7 +30,7 @@ const Post = () => {
 
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [, setSubmitError] = useState<string | null>(null);
   const [showSubmitError, setShowSubmitError] = useState(false);
   const [submitErrorMessage, setSubmitErrorMessage] = useState('');
 

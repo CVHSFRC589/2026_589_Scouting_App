@@ -1,4 +1,4 @@
-import React, { useState, useEffect, JSX } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   ScrollView,
@@ -53,13 +53,13 @@ const MatchData = () => {
     InterExtraBold: require("../../../../assets/fonts/Inter_18pt-ExtraBold.ttf"),
   });
 
-  const [matchReports, setMatchReports] = useState<MatchReport[]>([]);
+  const [, setMatchReports] = useState<MatchReport[]>([]);
   const [loading, setLoading] = useState(true);
-  const [teamNumber, setTeamNumber] = useState<number>(0);
-  const [allMatches, setAllMatches] = useState<MatchReport[]>([]);
+  const [, setTeamNumber] = useState<number>(0);
+  const [, setAllMatches] = useState<MatchReport[]>([]);
   const [currentMatch, setCurrentMatch] = useState<MatchReport | null>(null);
-  const [selectedMatchNumber, setSelectedMatchNumber] = useState<number | null>(null);
-  const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
+  const [, setSelectedMatchNumber] = useState<number | null>(null);
+  const [, setTeamComments] = useState<MatchReport[]>([]);
   const [showError, setShowError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [regional, setRegional] = useState<string>('');
@@ -77,7 +77,7 @@ const MatchData = () => {
 
 
 
-  const fetchAllMatches = async (teamNum: number, regionalCode: string) => {
+  const fetchAllMatches = useCallback(async (teamNum: number, regionalCode: string) => {
     try {
       setLoading(true);
       console.log('Fetching matches for team:', teamNum, 'Regional:', regionalCode);
@@ -130,7 +130,7 @@ const MatchData = () => {
       setShowError(true);
       setLoading(false);
     }
-  };
+  }, [regional, params.matchNumber]);
 //     const computeQuickTagStats = (reports: MatchReport[]) => {
 //     const disabledCount = reports.filter(r => r.was_disabled).length;
 //     const noShowCount = reports.filter(r => r.was_no_show).length;

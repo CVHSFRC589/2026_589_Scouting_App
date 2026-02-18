@@ -1,6 +1,6 @@
 import {useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, ScrollView, Image } from "react-native";
 import ErrorModal from '../../../../../components/ErrorModal';
 import ProgressBar from '../../../../../components/ProgressBar'
@@ -9,6 +9,38 @@ import AppCache from "@/data/cache";
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 
 
+
+interface RobotOption {
+    value: string;
+    label: string;
+}
+
+const fakeTeams: RobotOption[] = [
+    {
+        value: '589',
+        label: 'Team 589 (Dev)'
+    },
+    {
+        value: '1',
+        label: 'Scoring, L1'
+    },
+    {
+        value: '2',
+        label: 'Passing, L2'
+    },
+    {
+        value: '3',
+        label: 'Scoring & Passing, L3'
+    },
+    {
+        value: '4',
+        label: 'Scoring & Passing, L1 & L2 & L3'
+    },
+    {
+        value: '5',
+        label: 'None'
+    },
+];
 
 const Pregame = () => {
     const router = useRouter();
@@ -39,12 +71,8 @@ const Pregame = () => {
 
    
     const [auto_starting_position, setAutoStartingPosition] = useState<number | null>(null);
-    const { scoutingReport, setScoutingReport } = useScoutingReport();
+    const { setScoutingReport } = useScoutingReport();
     const [showError, setShowError] = useState(false);
-    interface RobotOption {
-        value: string;
-        label: string;
-    }
 
     const handleTeamSelect = (value: number) => {
         setSelectedTeam(value);
@@ -138,45 +166,17 @@ useEffect(() => {
     loadTBAMatches();
 }, [regional, selectedTeam]);
 
-const fakeTeams: RobotOption[] = [
-    {
-        value: '589',
-        label: 'Team 589 (Dev)'
-    },
-    {
-        value: '1',
-        label: 'Scoring, L1'
-    },
-    {
-        value: '2',
-        label: 'Passing, L2' 
-    },
-    {
-        value: '3',
-        label: 'Scoring & Passing, L3' 
-    },
-    {
-        value: '4',
-        label: 'Scoring & Passing, L1 & L2 & L3' 
-    },
-    {
-        value: '5',
-        label: 'None' 
-    },
-];
- 
-
 useEffect(() => {
     const robots: RobotOption[] = [
         ...tbaTeams.map(team => ({
             value: team.team_number.toString(),
             label: `Team ${team.team_number} - ${team.nickname || 'Unknown'}`
         })),
-   
+
         ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
     ];
     setFilteredTeams(robots);
-}, [tbaTeams, regional]); 
+}, [tbaTeams, regional, fakeTeams]);
 
 
 

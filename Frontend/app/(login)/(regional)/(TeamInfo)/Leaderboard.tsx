@@ -66,26 +66,6 @@ const Leaderboard = () => {
     { label: "Defensive Power Rating", value: "dpr" },
   ]);
 
-  const loadRegionalCode = useCallback(async () => {
-    try {
-      const cache = await AppCache.getData();
-      if (cache?.regional) {
-        console.log('Loaded regional from cache:', cache.regional);
-        setRegionalCode(cache.regional);
-      } else {
-        console.log('No regional in cache, loading all teams');
-        loadTeams('');
-      }
-    } catch (error) {
-      console.error('Error loading regional code:', error);
-      loadTeams('');
-    }
-  }, []); 
-
-  useEffect(() => {
-    loadRegionalCode();
-  }, [loadRegionalCode]);
-
   const loadTeams = useCallback(async (regional: string) => {
     setLoading(true);
     setErrorMessage("");
@@ -245,6 +225,26 @@ const Leaderboard = () => {
       setLoading(false);
     }
   }, [])
+
+  const loadRegionalCode = useCallback(async () => {
+    try {
+      const cache = await AppCache.getData();
+      if (cache?.regional) {
+        console.log('Loaded regional from cache:', cache.regional);
+        setRegionalCode(cache.regional);
+      } else {
+        console.log('No regional in cache, loading all teams');
+        loadTeams('');
+      }
+    } catch (error) {
+      console.error('Error loading regional code:', error);
+      loadTeams('');
+    }
+  }, [loadTeams]);
+
+  useEffect(() => {
+    loadRegionalCode();
+  }, [loadRegionalCode]);
 
   useEffect(() => {
     if (regionalCode) {
