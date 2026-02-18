@@ -1,6 +1,6 @@
 import {useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState} from "react";
 import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, ScrollView, Image } from "react-native";
 import ErrorModal from '../../../../../components/ErrorModal';
 import ProgressBar from '../../../../../components/ProgressBar'
