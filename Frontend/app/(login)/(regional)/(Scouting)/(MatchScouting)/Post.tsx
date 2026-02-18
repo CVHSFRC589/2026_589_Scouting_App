@@ -62,7 +62,7 @@ const handleSubmit = async () => {
 
     console.log('🔍 DEBUG - Full user object:', user);
     console.log('🔍 DEBUG - user.user_metadata:', user?.user_metadata);
-    console.log('🔍 DEBUG - user.user_metadata.username:', user?.user_metadata?.username);
+    console.log('🔍 DEBUG - user.username:', user?.user_metadata?.username);
     console.log('🔍 DEBUG - user.email:', user?.email);
 
     setIsSubmitting(true);
@@ -70,6 +70,7 @@ const handleSubmit = async () => {
 
     try {
       const username = user?.user_metadata?.username 
+        || user?.user_metadata?.username 
         || user?.email?.split('@')[0] 
         || '';
 
