@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
 import { supabase } from '@/lib/supabase';
-import { tbaService, TBARankings, TBAOPRs } from '@/data/tbaService';
+import { tbaService} from '@/data/tbaService';
 
 interface Team {
   team_number: number;
@@ -21,7 +21,7 @@ interface Team {
 
 const Home = () => {
   const router = useRouter();
-  const { signOut, session } = useAuth() as { signOut: () => Promise<void>; session: any };
+  const { signOut} = useAuth() as { signOut: () => Promise<void>; session: any };
   
   // Team data states
   const [firstPlaceTeam, setFirstPlaceTeam] = useState<Team | null>(null);

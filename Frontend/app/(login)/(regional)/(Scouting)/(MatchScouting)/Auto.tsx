@@ -12,7 +12,7 @@ import ProgressBar from '../../../../../components/ProgressBar'
 const Auto = () => {
     const router = useRouter();
     const { user } = useAuth();
-    const { scoutingReport, setScoutingReport } = useScoutingReport();
+    const {setScoutingReport } = useScoutingReport();
     const {team} = useGlobalSearchParams<{ team:string } > ();
     const {regional: regional_code} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
@@ -130,7 +130,7 @@ const Auto = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelScoredPlus1, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelScored', 1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -181,7 +181,7 @@ const Auto = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelScoredPlus5, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelScored', 5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -235,7 +235,7 @@ const Auto = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelPassedPlus1, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelPassed', 1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -286,7 +286,7 @@ const Auto = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelPassedPlus5, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelPassed', 5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}

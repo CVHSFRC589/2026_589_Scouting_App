@@ -14,7 +14,7 @@ const Tele = () => {
 
     const {regional} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
-    const { scoutingReport, setScoutingReport } = useScoutingReport();
+    const {setScoutingReport } = useScoutingReport();
    
     const [isToggled, setIsToggled] = useState(false);
     const toggle = () => {
@@ -135,7 +135,7 @@ const Tele = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelScoredPlus1, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelScored', 1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -186,7 +186,7 @@ const Tele = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelScoredPlus5, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelScored', 5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -239,7 +239,7 @@ const Tele = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelPassedPlus1, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelPassed', 1)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
@@ -290,7 +290,7 @@ const Tele = () => {
                             <Pressable
                                 onPress={() => {
                                     animateButtonPress(fuelPassedPlus5, false);
-                                    let now = new Date(Date.now())
+                                    new Date(Date.now())
                                     incrementCount('FuelPassed', 5)
                                 }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}

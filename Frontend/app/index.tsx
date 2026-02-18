@@ -23,7 +23,7 @@ const Login: React.FC = () => {
     const [showSignUpSuccess, setShowSignUpSuccess] = useState(false);
 
     const [text, setText] = useState<string>('');
-    const [selectedValue, setSelectedValue] = useState<string | null>(null);
+    const [setSelectedValue] = useState<string | null>(null);
 
     const [isSecondDropdownVisible, setSecondDropdownVisible] = useState<boolean>(false);
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);

@@ -91,7 +91,7 @@ const TeamData = () => {
   }, []); 
   
   const [activeLegend, setActiveLegend] = useState<boolean[]>([true, true, true, true, true, true]);
-  const screenWidth = Dimensions.get('window').width;
+  // const screenWidth = Dimensions.get('window').width;
 
   const [fontLoaded] = useFonts({
     Koulen: require("../../../../../assets/fonts/Koulen-Regular.ttf"),

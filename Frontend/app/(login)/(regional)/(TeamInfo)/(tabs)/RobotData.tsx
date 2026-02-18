@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
@@ -39,7 +39,6 @@ const RobotData = () => {
   });
 
   const [pitReport, setPitReport] = useState<PitReport | null>(null);
-  const pitComments = pitReport?.pit_comments || "No comments available";
   const [regional, setRegional] = useState<string>(''); 
 
   const [isLoading, setIsLoading] = useState(true);
@@ -170,6 +169,9 @@ const RobotData = () => {
     if (pitReport.can_trench) capabilities.push('Trench');
     return capabilities.length > 0 ? capabilities.join(', ') : 'N/A';
   };
+
+  const pitComments = pitReport.pit_comments || "No comments available";
+
   return (
     <ScrollView style={styles.contentContainer}>
       <BackButton buttonName="Home Page" />
@@ -356,7 +358,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexWrap: 'wrap',
   },
-    photoWrapper: {
+  photoWrapper: {
     width: '100%',
     height: undefined,
     aspectRatio: 1,
@@ -396,19 +398,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     marginTop: 8,
-  },
- 
-  photoContainer: {
-    width: '100%',
-    aspectRatio: 1,
-    borderRadius: 15,
-    overflow: 'hidden', 
-    marginTop: 10,
-    backgroundColor: '#f0f0f0', 
-  },
-  photoPreview: {
-    width: '100%',
-    height: '100%', 
   },
 });
 
