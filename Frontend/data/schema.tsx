@@ -1,7 +1,7 @@
 
 export interface ScoutingReport {
   submitter_username: string;
-  submitted_at: string; // ISO string for timestamptz
+  submitted_at: string;
   report_type: string;
   team_number: number;
   regional_code: string;
