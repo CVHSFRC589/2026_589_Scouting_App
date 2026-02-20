@@ -18,7 +18,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.frc589.scoutingapp",
       "infoPlist": {
-        "NSCameraUsageDescription": "We need access to your camera to take pictures."
+        "NSCameraUsageDescription": "We need access to your camera to take pictures.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
