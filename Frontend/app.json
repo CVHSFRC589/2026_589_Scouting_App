@@ -16,7 +16,7 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.frc589.scoutingapp",
+      "bundleIdentifier": "com.falkonrobotics.scouting.rebuild",
       "infoPlist": {
         "NSCameraUsageDescription": "We need access to your camera to take pictures.",
         "ITSAppUsesNonExemptEncryption": false
@@ -27,7 +27,7 @@
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.frc589.scoutingapp"
+      "package": "com.falkonrobotics.scouting.rebuild"
     },
     "web": {
       "bundler": "metro",
