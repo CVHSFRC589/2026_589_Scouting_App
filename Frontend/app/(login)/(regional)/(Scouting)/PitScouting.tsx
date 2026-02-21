@@ -88,8 +88,10 @@ const PitScouting = () => {
             try {
                 let teams: TBATeamSimple[];
                 
-                if (regional.toLowerCase() === 'demo') {
-                    teams = await tbaService.getTeamsInYear(2025);
+                teams = await tbaService.getTeamsInYear(2025);
+                const team589: TBATeamSimple = { team_number: 589, nickname: 'Falkon Robotics', key: 'frc589', city: 'La Crescenta', state_prov: 'California', country: 'USA' };
+                if (!teams.some(team => team.team_number === 589)) {
+                    teams = [...teams, team589];
                 } else {
                     teams = await tbaService.getEventTeams(regional);
                 }
