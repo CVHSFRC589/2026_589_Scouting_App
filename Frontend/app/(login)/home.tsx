@@ -23,6 +23,16 @@ const Home = () => {
   const router = useRouter();
   const { signOut} = useAuth() as { signOut: () => Promise<void>; session: any };
   
+  // Navigation lock to prevent race conditions
+  const [isNavigating, setIsNavigating] = useState(false);
+
+  const navigate = (path: string) => {
+    if (isNavigating) return;
+    setIsNavigating(true);
+    router.push(path as any);
+    setTimeout(() => setIsNavigating(false), 1000);
+  };
+
   // Team data states
   const [firstPlaceTeam, setFirstPlaceTeam] = useState<Team | null>(null);
   const [secondPlaceTeam, setSecondPlaceTeam] = useState<Team | null>(null);
@@ -310,7 +320,7 @@ const tbaTeamData = await Promise.all(
         <View style={styles.group}>
           <Pressable
             style={styles.button}
-            onPress={() => router.push("../(login)/(regional)/(Scouting)/PitScouting")}>
+            onPress={() => navigate("../(login)/(regional)/(Scouting)/PitScouting")}>
             <Text style={styles.text}>Pit</Text>
             <Image
               source={require("../../assets/images/pit icon 4x.png")}
@@ -320,7 +330,7 @@ const tbaTeamData = await Promise.all(
   
           <Pressable
             style={styles.button}
-            onPress={() => router.push("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
+            onPress={() => navigate("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
             <Text style={styles.text}>Match</Text>
             <Image
               source={require("../../assets/images/petrol 4x.png")}
@@ -331,7 +341,7 @@ const tbaTeamData = await Promise.all(
   
         <View style={styles.rankingContainer}>
           <Text style={styles.Rankingsubtitle}>Ranking</Text>
-          <Pressable onPress={() => router.push("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
+          <Pressable onPress={() => navigate("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
             <Image
               source={require("../../assets/images/back 4x.png")} 
               style={styles.rankingImage}
@@ -346,7 +356,7 @@ const tbaTeamData = await Promise.all(
                 {/* Second Place */}
                 <Pressable 
                   style={styles.barWrapper}
-                  onPress={() => router.push(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${secondPlaceTeam.team_number}`)}>
+                  onPress={() => navigate(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${secondPlaceTeam.team_number}`)}>
                   <View style={styles.photoContainer}>
                     <TeamImage team={secondPlaceTeam} rank={2} />
                   </View>
@@ -368,7 +378,7 @@ const tbaTeamData = await Promise.all(
                 {/* First Place */}
                 <Pressable 
                   style={styles.barWrapper}
-                  onPress={() => router.push(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${firstPlaceTeam.team_number}`)}>
+                  onPress={() => navigate(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${firstPlaceTeam.team_number}`)}>
                   <View style={styles.photoContainer}>
                     <TeamImage team={firstPlaceTeam} rank={1} />
                   </View>
@@ -390,7 +400,7 @@ const tbaTeamData = await Promise.all(
                 {/* Third Place */}
                 <Pressable 
                   style={styles.barWrapper}
-                  onPress={() => router.push(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${thirdPlaceTeam.team_number}`)}>
+                  onPress={() => navigate(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${thirdPlaceTeam.team_number}`)}>
                   <View style={styles.photoContainer}>
                     <TeamImage team={thirdPlaceTeam} rank={3} />
                   </View>
@@ -418,7 +428,7 @@ const tbaTeamData = await Promise.all(
           </View>
         ) : (
           <View style={styles.container2}>
-            <Pressable onPress={() => router.push("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
+            <Pressable onPress={() => navigate("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
               <Image
                 source={require("../../assets/images/ranking image.png")}
                 style={styles.rankingImageSize}

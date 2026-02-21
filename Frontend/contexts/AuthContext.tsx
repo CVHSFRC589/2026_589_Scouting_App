@@ -18,24 +18,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    supabase.auth.signOut().then(() => {
-      setSession(null)
-      setUser(null)
-      setLoading(false)
-      
+ useEffect(() => {
+  // Restore persisted session on app launch
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        setSession(session)
+        setUser(session?.user ?? null)
+        setLoading(false)
+      })
+
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
         (_event, session) => {
           setSession(session)
           setUser(session?.user ?? null)
         }
       )
-      
+
       return () => {
         subscription.unsubscribe()
       }
-    })
-  }, [])
+    }, [])
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({

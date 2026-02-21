@@ -21,12 +21,12 @@ if (!supabaseUrl || !supabasePublishableKey) {
 
 // Create and export the Supabase client
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
-    auth: {
-        storage: AsyncStorage,
-        autoRefreshToken: false,
-        persistSession: false,
-        detectSessionInUrl: false,
-    },
+        auth: {
+            storage: AsyncStorage,
+            autoRefreshToken: true,   // was false
+            persistSession: true,     // was false
+            detectSessionInUrl: false,
+        },
 });
 
 // Export a function to check if connected (useful for testing)
