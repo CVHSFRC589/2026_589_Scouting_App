@@ -931,7 +931,80 @@ For your first release, test for **at least 3-5 days** with the team. This gives
 - Test during an actual competition practice or scrimmage if timing allows
 - Get feedback on the user experience from people who didn't build the app
 
-If you find bugs during testing, fix them, create a new build (Step 8), upload it (Step 9), and the new version will automatically appear in TestFlight for testers.
+If you find bugs during testing, fix them, and push a new build using the process below.
+
+### Step 6: Pushing Updated Builds During TestFlight Testing
+
+When testers find bugs or you want to push improvements during the TestFlight testing period, you do NOT need Mr. Poole for every update (as long as the cached Apple credentials haven't expired). Here is the full process from code fix to updated TestFlight build:
+
+**1. Fix the code and commit**
+
+Make your changes in the code, then commit and push:
+
+```bash
+cd Frontend
+git add -A
+git commit -m "fix: describe what you fixed"
+git push
+```
+
+> **Remember**: `eas.json` has `"requireCommit": true`, so EAS will refuse to build if you have uncommitted changes. Always commit first.
+
+**2. Build a new version**
+
+```bash
+eas build --platform ios --profile production
+```
+
+You do NOT need to bump the `version` in `app.json` for TestFlight updates. EAS automatically increments the `buildNumber` for you (because `"autoIncrement": true` is set in `eas.json`). Apple uses the build number -- not the version number -- to distinguish between TestFlight builds.
+
+| Field | When to Change | Who Changes It |
+|-------|---------------|----------------|
+| `version` (e.g., "1.0.0") | Only when submitting a new version to the App Store | You, manually in `app.json` |
+| `buildNumber` (e.g., 1, 2, 3...) | Every build | EAS, automatically |
+
+So if you are on version `1.0.0` and push 5 TestFlight builds during testing, they will be `1.0.0 (1)`, `1.0.0 (2)`, `1.0.0 (3)`, etc.
+
+**3. Submit the new build to TestFlight**
+
+After the build succeeds:
+
+```bash
+eas submit --platform ios --latest
+```
+
+The `--latest` flag tells EAS to submit the most recent successful build. You can also select a specific build if prompted.
+
+**4. Wait for processing**
+
+After submission, Apple processes the build (usually 5-15 minutes). You will see the new build appear in App Store Connect under the **TestFlight** tab with status "Processing." Once it changes to "Ready to Test," testers will be notified.
+
+**5. Testers get the update**
+
+TestFlight handles updates automatically:
+
+- If testers have **automatic updates enabled** in TestFlight settings, the new build downloads in the background and installs the next time they open the app
+- If automatic updates are off, testers will see an **Update** button next to the app in TestFlight
+- Testers do NOT need to uninstall and reinstall -- TestFlight replaces the old build in place
+
+**6. If EAS asks for Apple credentials again**
+
+Apple login sessions expire after a few weeks. If `eas build` or `eas submit` prompts for Apple credentials and Mr. Poole is not available, you are stuck until he can enter them. Plan accordingly -- try to batch your TestFlight updates rather than pushing every small fix individually.
+
+**Quick reference -- the complete update cycle:**
+
+```bash
+# 1. Fix code and commit
+git add -A && git commit -m "fix: description" && git push
+
+# 2. Build
+eas build --platform ios --profile production
+
+# 3. Submit (after build succeeds)
+eas submit --platform ios --latest
+```
+
+That's it -- three commands. The whole cycle takes about 20-40 minutes (mostly waiting for the cloud build and Apple processing).
 
 ### TestFlight Build Expiration
 
