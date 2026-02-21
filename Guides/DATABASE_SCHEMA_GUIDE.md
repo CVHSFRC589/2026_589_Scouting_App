@@ -1,558 +1,681 @@
 # Database Schema Guide
 
-This guide provides detailed documentation of the `scouting_reports` database schema and explains how to correctly interact with the Supabase database from both the frontend and backend.
+This guide documents the Supabase (PostgreSQL) database schema used by the scouting app, including the **tables** where data is stored and the **views** used to read it. All information has been verified against the live database.
 
 ---
 
 ## Table of Contents
 
-1. [Schema Overview](#schema-overview)
-2. [Field Reference](#field-reference)
-3. [Data Constraints](#data-constraints)
-4. [TypeScript Interfaces](#typescript-interfaces)
-5. [Backend Integration](#backend-integration)
-6. [Frontend Integration](#frontend-integration)
-7. [Common Queries](#common-queries)
-8. [Data Validation](#data-validation)
-9. [Error Handling](#error-handling)
-10. [Best Practices](#best-practices)
+1. [Architecture Overview](#1-architecture-overview)
+2. [Table: `scouting_reports`](#2-table-scouting_reports)
+3. [Table: `profiles`](#3-table-profiles)
+4. [View: `match_reports`](#4-view-match_reports)
+5. [View: `pit_reports`](#5-view-pit_reports)
+6. [View: `teams`](#6-view-teams)
+7. [Data Constraints](#7-data-constraints)
+8. [Indexes](#8-indexes)
+9. [TypeScript Interfaces](#9-typescript-interfaces)
+10. [Frontend Integration](#10-frontend-integration)
+11. [Common Queries](#11-common-queries)
+12. [Error Handling](#12-error-handling)
+13. [Best Practices](#13-best-practices)
 
 ---
 
-## 1. Schema Overview
+## 1. Architecture Overview
 
-The scouting app uses a **single unified table** design where all scouting data (pit scouting and match scouting) is stored in one table called `scouting_reports`.
-
-### Why a Single Table?
-
-| Benefit | Explanation |
-|---------|-------------|
-| **Simpler submissions** | One endpoint handles all report types |
-| **Flexible queries** | Easy to filter by `report_type` |
-| **Reduced complexity** | No joins needed for basic operations |
-| **Null handling** | Fields not applicable to a report type are simply `NULL` |
-
-### Table Structure Diagram
+The database uses a **tables + views** pattern:
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                      scouting_reports                           │
-├─────────────────────────────────────────────────────────────────┤
-│  METADATA          │ id, submitter_username, submitted_at,     │
-│                    │ report_type                                │
-├────────────────────┼────────────────────────────────────────────┤
-│  COMMON ID         │ team_number, regional_code                 │
-├────────────────────┼────────────────────────────────────────────┤
-│  MATCH ID          │ match_number, alliance, starting_position  │
-│  (match only)      │                                            │
-├────────────────────┼────────────────────────────────────────────┤
-│  AUTONOMOUS        │ auto_fuel_scored, auto_fuel_passed,        │
-│  (match only)      │ auto_climb_level1, auto_climb_fail         │
-├────────────────────┼────────────────────────────────────────────┤
-│  TELEOP            │ tele_fuel_scored, tele_fuel_passed,        │
-│  (match only)      │ tele_climb_level1/2/3, tele_climb_fail1/2/3│
-├────────────────────┼────────────────────────────────────────────┤
-│  POST-GAME         │ driver_rating, was_disabled, was_no_show,  │
-│  (match only)      │ played_defense, had_malfunction,           │
-│                    │ match_comments                             │
-├────────────────────┼────────────────────────────────────────────┤
-│  PIT SCOUTING      │ vision_system, drivetrain_type,            │
-│  (pit only)        │ fuel_capacity, ground_intake, etc.         │
-└────────────────────┴────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│                          TABLES (store data)                         │
+│                                                                      │
+│   scouting_reports  ── stores ALL match and pit scouting data        │
+│   profiles          ── stores user profile data (managed by auth)    │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────┐
+│                          VIEWS (read-only queries)                   │
+│                                                                      │
+│   match_reports  ◀── filters scouting_reports to report_type='match' │
+│   pit_reports    ◀── filters scouting_reports to report_type='pit'   │
+│   teams          ◀── aggregated stats per team + pit data            │
+└──────────────────────────────────────────────────────────────────────┘
 ```
+
+### How Data Flows
+
+```
+WRITING (inserts go to the table):
+  Match Scouting Screen ──┐
+                          ├──▶ scouting_reports TABLE
+  Pit Scouting Screen ────┘
+
+READING (queries come from the views):
+  TeamData / MatchData screens ──▶ match_reports VIEW
+  RobotData screen ──────────────▶ pit_reports VIEW
+  Home / Leaderboard screens ────▶ teams VIEW
+```
+
+### Tables vs. Views — What's the Difference?
+
+| | Table | View |
+|---|-------|------|
+| **Stores data?** | Yes — data lives here on disk | No — it's a saved SQL query that runs on demand |
+| **Can INSERT into?** | Yes | No (read-only) |
+| **Can UPDATE/DELETE?** | Yes | No (read-only) |
+| **Use for** | Writing new reports | Reading/displaying data |
 
 ---
 
-## 2. Field Reference
+## 2. Table: `scouting_reports`
 
-### Metadata Fields (All Reports)
+This is the **main table** where all scouting data is stored. Both match and pit reports are inserted here.
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `id` | `SERIAL` | Auto | Auto-incrementing primary key |
-| `submitter_username` | `TEXT` | Yes | Username of the person submitting |
-| `submitted_at` | `TIMESTAMP WITH TIME ZONE` | Auto | Defaults to `NOW()` |
-| `report_type` | `TEXT` | Yes | Must be `'pit'` or `'match'` |
+### Metadata Fields
+
+| Field | Type | Nullable | Default | Description |
+|-------|------|----------|---------|-------------|
+| `id` | `INTEGER` | NO | Auto-increment | Primary key |
+| `submitter_username` | `TEXT` | NO | — | Username of the person submitting |
+| `submitted_id` | `UUID` | YES | — | Supabase auth user ID of the submitter |
+| `submitted_at` | `TIMESTAMP WITH TIME ZONE` | YES | `now()` | Timestamp (app also sets this explicitly) |
+| `report_type` | `TEXT` | NO | — | Must be `'pit'` or `'match'` |
 
 ### Common Identification (All Reports)
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `team_number` | `INTEGER` | Yes | FRC team number (e.g., `589`) |
-| `regional_code` | `TEXT` | Yes | Event code (e.g., `'CAFR'`) |
+| Field | Type | Nullable | Default | Description |
+|-------|------|----------|---------|-------------|
+| `team_number` | `INTEGER` | NO | — | FRC team number (must be > 0) |
+| `regional_code` | `TEXT` | NO | `'CAFR'` | Event code — **constrained to allowed values** (see [Constraints](#7-data-constraints)) |
 
 ### Match Identification (Match Reports Only)
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `match_number` | `INTEGER` | No* | Match number at the event |
-| `alliance` | `TEXT` | No* | Must be `'red'` or `'blue'` |
-| `starting_position` | `TEXT` | No | Starting position on field |
+| Field | Type | Nullable | Default | Description |
+|-------|------|----------|---------|-------------|
+| `match_number` | `INTEGER` | YES | — | Required for match reports (enforced by CHECK) |
+| `starting_position` | `TEXT` | YES | — | Starting position on field |
 
-*Required for match reports, NULL for pit reports
+> **Note:** There is NO `alliance` column in the database. Some TypeScript interfaces reference it, but it does not exist in the table.
 
 ### Autonomous Period (Match Reports Only)
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `auto_fuel_scored` | `INTEGER` | No | Game pieces scored in auto |
-| `auto_fuel_passed` | `INTEGER` | No | Game pieces passed in auto |
-| `auto_climb_level1` | `BOOLEAN` | No | Achieved level 1 climb in auto |
-| `auto_climb_fail` | `BOOLEAN` | No | Failed climb attempt in auto |
+| Field | Type | Nullable | Default | Description |
+|-------|------|----------|---------|-------------|
+| `auto_fuel_scored` | `INTEGER` | YES | `0` | Game pieces scored in auto |
+| `auto_fuel_passed` | `INTEGER` | YES | `0` | Game pieces passed in auto |
+| `auto_climb_level1` | `BOOLEAN` | YES | `false` | Achieved level 1 climb in auto |
+| `auto_climb_fail` | `BOOLEAN` | YES | `false` | Failed climb attempt in auto |
 
 ### Teleop Period (Match Reports Only)
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `tele_fuel_scored` | `INTEGER` | No | Game pieces scored in teleop |
-| `tele_fuel_passed` | `INTEGER` | No | Game pieces passed in teleop |
-| `tele_climb_level1` | `BOOLEAN` | No | Achieved level 1 climb |
-| `tele_climb_level2` | `BOOLEAN` | No | Achieved level 2 climb |
-| `tele_climb_level3` | `BOOLEAN` | No | Achieved level 3 climb |
-| `tele_climb_fail1` | `BOOLEAN` | No | Failed level 1 climb |
-| `tele_climb_fail2` | `BOOLEAN` | No | Failed level 2 climb |
-| `tele_climb_fail3` | `BOOLEAN` | No | Failed level 3 climb |
+| Field | Type | Nullable | Default | Description |
+|-------|------|----------|---------|-------------|
+| `tele_fuel_scored` | `INTEGER` | YES | `0` | Game pieces scored in teleop |
+| `tele_fuel_passed` | `INTEGER` | YES | `0` | Game pieces passed in teleop |
+| `tele_climb_level1` | `BOOLEAN` | YES | `false` | Achieved level 1 climb |
+| `tele_climb_level2` | `BOOLEAN` | YES | `false` | Achieved level 2 climb |
+| `tele_climb_level3` | `BOOLEAN` | YES | `false` | Achieved level 3 climb |
+| `tele_climb_fail1` | `BOOLEAN` | YES | `false` | Failed level 1 climb |
+| `tele_climb_fail2` | `BOOLEAN` | YES | `false` | Failed level 2 climb |
+| `tele_climb_fail3` | `BOOLEAN` | YES | `false` | Failed level 3 climb |
 
 ### Post-Game (Match Reports Only)
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `driver_rating` | `INTEGER` | No | Rating 1-5 (enforced by CHECK) |
-| `was_disabled` | `BOOLEAN` | No | Robot was disabled during match |
-| `was_no_show` | `BOOLEAN` | No | Robot did not show up |
-| `played_defense` | `BOOLEAN` | No | Robot played defense |
-| `had_malfunction` | `BOOLEAN` | No | Robot had a malfunction |
-| `match_comments` | `TEXT` | No | Free-form match notes |
+| Field | Type | Nullable | Default | Description |
+|-------|------|----------|---------|-------------|
+| `driver_rating` | `INTEGER` | YES | — | Rating 1-5 (enforced by CHECK) |
+| `was_disabled` | `BOOLEAN` | YES | `false` | Robot was disabled during match |
+| `was_no_show` | `BOOLEAN` | YES | `false` | Robot did not show up |
+| `played_defense` | `BOOLEAN` | YES | `false` | Robot played defense |
+| `had_malfunction` | `BOOLEAN` | YES | `false` | Robot had a malfunction |
+| `match_comments` | `TEXT` | YES | — | Free-form match notes |
 
 ### Pit Scouting (Pit Reports Only)
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `vision_system` | `TEXT` | No | e.g., `'Limelight 3'`, `'PhotonVision'` |
-| `drivetrain_type` | `TEXT` | No | e.g., `'Swerve'`, `'Tank'`, `'Mecanum'` |
-| `fuel_capacity` | `TEXT` | No | Game piece capacity |
-| `ground_intake` | `BOOLEAN` | No | Can intake from ground |
-| `outpost_intake` | `BOOLEAN` | No | Can intake from outpost/source |
-| `pit_climb_l1` | `BOOLEAN` | No | Can climb level 1 |
-| `pit_climb_l2` | `BOOLEAN` | No | Can climb level 2 |
-| `pit_climb_l3` | `BOOLEAN` | No | Can climb level 3 |
-| `pit_no_climb` | `BOOLEAN` | No | Cannot climb |
-| `can_bump` | `BOOLEAN` | No | Can go over bumps |
-| `can_trench` | `BOOLEAN` | No | Can go under trench |
-| `pit_comments` | `TEXT` | No | Free-form pit notes |
-| `robot_photo_url` | `TEXT` | No | URL to robot photo |
+| Field | Type | Nullable | Default | Description |
+|-------|------|----------|---------|-------------|
+| `vision_system` | `TEXT` | YES | — | e.g., `'Limelight 3'`, `'PhotonVision'` |
+| `drivetrain_type` | `TEXT` | YES | — | e.g., `'Swerve'`, `'Tank'`, `'Mecanum'` |
+| `fuel_capacity` | `TEXT` | YES | — | Game piece capacity |
+| `ground_intake` | `BOOLEAN` | YES | `false` | Can intake from ground |
+| `outpost_intake` | `BOOLEAN` | YES | `false` | Can intake from outpost/source |
+| `pit_climb_l1` | `BOOLEAN` | YES | `false` | Can climb level 1 |
+| `pit_climb_l2` | `BOOLEAN` | YES | `false` | Can climb level 2 |
+| `pit_climb_l3` | `BOOLEAN` | YES | `false` | Can climb level 3 |
+| `pit_no_climb` | `BOOLEAN` | YES | `false` | Cannot climb |
+| `can_bump` | `BOOLEAN` | YES | `false` | Can go over bumps |
+| `can_trench` | `BOOLEAN` | YES | `false` | Can go under trench |
+| `pit_comments` | `TEXT` | YES | — | Free-form pit notes |
+| `robot_photo_url` | `TEXT` | YES | — | URL to robot photo in Supabase storage |
+
+> **Note:** Pit reports also set `driver_rating: 1` as a default value when inserting from the app.
 
 ---
 
-## 3. Data Constraints
+## 3. Table: `profiles`
 
-The database enforces these constraints:
+The `profiles` table stores user profile information. It is **not queried directly** by the frontend — the app uses Supabase Auth's `user_metadata` instead (username, team_number, role). This table is likely managed by a database trigger that runs when a new user signs up.
+
+User metadata stored in Supabase Auth (set during sign-up):
+- `username` — display name
+- `team_number` — FRC team number
+- `role` — user role (default: `'viewer'`)
+
+---
+
+## 4. View: `match_reports`
+
+**Used by:** `TeamData.tsx`, `MatchData.tsx`
+
+This view filters `scouting_reports` to only show match reports, selecting only match-relevant columns.
+
+### SQL Definition (verified)
+
+```sql
+SELECT id, submitter_username, submitted_at, report_type,
+       team_number, regional_code, match_number, starting_position,
+       auto_fuel_scored, auto_fuel_passed, auto_climb_level1, auto_climb_fail,
+       tele_fuel_scored, tele_fuel_passed,
+       tele_climb_level1, tele_climb_level2, tele_climb_level3,
+       tele_climb_fail1, tele_climb_fail2, tele_climb_fail3,
+       driver_rating, was_disabled, was_no_show,
+       played_defense, had_malfunction, match_comments
+FROM scouting_reports
+WHERE report_type = 'match';
+```
+
+### How the app uses it
+
+```typescript
+// TeamData.tsx — get all match reports for a team
+const { data, error } = await supabase
+    .from('match_reports')
+    .select('*')
+    .eq('team_number', Number(team))
+    .eq('regional_code', regional)
+    .order('match_number', { ascending: true });
+```
+
+---
+
+## 5. View: `pit_reports`
+
+**Used by:** `RobotData.tsx`
+
+This view filters `scouting_reports` to only show pit reports, selecting only pit-relevant columns.
+
+### SQL Definition (verified)
+
+```sql
+SELECT id, submitter_username, submitted_at, report_type,
+       team_number, regional_code,
+       vision_system, drivetrain_type, fuel_capacity,
+       ground_intake, outpost_intake,
+       pit_climb_l1, pit_climb_l2, pit_climb_l3, pit_no_climb,
+       can_bump, can_trench, pit_comments, robot_photo_url
+FROM scouting_reports
+WHERE report_type = 'pit';
+```
+
+### How the app uses it
+
+```typescript
+// RobotData.tsx — get pit data for a specific team
+const { data, error } = await supabase
+    .from('pit_reports')
+    .select('*')
+    .eq('team_number', Number(team))
+    .eq('regional_code', regional)
+    .eq('report_type', 'pit')
+    .single();
+```
+
+---
+
+## 6. View: `teams`
+
+**Used by:** `home.tsx`, `Leaderboard.tsx`, `PitScouting.tsx`
+
+This is an **aggregated view** that combines pit scouting data with calculated match statistics. It uses 4 Common Table Expressions (CTEs) internally.
+
+### Important: Only Teams with Pit Data Appear
+
+The `teams` view joins starting from pit data, so **a team will not appear in this view until it has at least one pit report**. The `has_pit_data` field is always `true`.
+
+### How the View Works Internally
+
+| CTE | Purpose |
+|-----|---------|
+| `pit_data` | Gets the **most recent** pit report per team per regional (uses `row_number()` to pick the latest by `submitted_at`) |
+| `match_stats` | Calculates averages, accuracy percentages, and climb success rates from match reports |
+| `event_counts` | Counts occurrences of disabled, no-show, malfunction, and defense events |
+| `base` | Gets distinct team + regional combinations |
+
+The final SELECT joins `pit_data` LEFT JOIN `match_stats` LEFT JOIN `event_counts`.
+
+### Fields
+
+#### Team Identification
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `team_number` | `INTEGER` | FRC team number |
+| `regional_code` | `TEXT` | Event code |
+| `has_pit_data` | `BOOLEAN` | Always `true` (teams without pit data are excluded) |
+
+#### Pit Data (from most recent pit report)
+
+| Field | Type | Source Column | Description |
+|-------|------|---------------|-------------|
+| `vision_system` | `TEXT` | `vision_system` | Vision system type |
+| `drivetrain_type` | `TEXT` | `drivetrain_type` | Drivetrain type |
+| `fuel_capacity` | `TEXT` | `fuel_capacity` | Game piece capacity |
+| `ground_intake` | `BOOLEAN` | `ground_intake` | Can intake from ground |
+| `outpost_intake` | `BOOLEAN` | `outpost_intake` | Can intake from outpost |
+| `can_climb_l1` | `BOOLEAN` | `pit_climb_l1` | **Renamed** from base table |
+| `can_climb_l2` | `BOOLEAN` | `pit_climb_l2` | **Renamed** from base table |
+| `can_climb_l3` | `BOOLEAN` | `pit_climb_l3` | **Renamed** from base table |
+| `pit_no_climb` | `BOOLEAN` | `pit_no_climb` | Cannot climb |
+| `can_bump` | `BOOLEAN` | `can_bump` | Can go over bumps |
+| `can_trench` | `BOOLEAN` | `can_trench` | Can go under trench |
+| `robot_photo_url` | `TEXT` | `robot_photo_url` | Robot photo URL |
+| `pit_comments` | `TEXT` | `pit_comments` | Pit notes |
+
+#### Match Statistics (aggregated from match reports)
+
+| Field | Type | Calculation | Description |
+|-------|------|-------------|-------------|
+| `matches_scouted` | `INTEGER` | `COUNT(*)` | Number of match reports (default 0) |
+| `avg_total_fuel_scored` | `NUMERIC` | `AVG(auto_fuel_scored + tele_fuel_scored)` | Average total fuel scored (default 0.00) |
+| `avg_total_fuel_passed` | `NUMERIC` | `AVG(auto_fuel_passed + tele_fuel_passed)` | Average total fuel passed (default 0.00) |
+| `avg_auto_fuel` | `NUMERIC` | `AVG(auto_fuel_scored + auto_fuel_passed)` | Average auto fuel (scored + passed, default 0.00) |
+| `avg_tele_fuel` | `NUMERIC` | `AVG(tele_fuel_scored + tele_fuel_passed)` | Average tele fuel (scored + passed, default 0.00) |
+| `avg_driver_rating` | `NUMERIC` | `AVG(COALESCE(driver_rating, 3))` | Average driver rating (**defaults to 3 when null**, default 0.00) |
+| `auto_l1_accuracy` | `NUMERIC` | `successes / (successes + failures) * 100` | Auto L1 climb accuracy % (NULL if no attempts) |
+| `tele_l1_accuracy` | `NUMERIC` | same formula | Tele L1 climb accuracy % (NULL if no attempts) |
+| `tele_l2_accuracy` | `NUMERIC` | same formula | Tele L2 climb accuracy % (NULL if no attempts) |
+| `tele_l3_accuracy` | `NUMERIC` | same formula | Tele L3 climb accuracy % (NULL if no attempts) |
+| `climb_success_rate` | `NUMERIC` | all successes / all attempts * 100 | Overall climb success % (NULL if no attempts) |
+
+#### Event Counts (from match reports)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `amtdisabled` | `INTEGER` | Number of matches where robot was disabled (default 0) |
+| `amtnoshow` | `INTEGER` | Number of no-shows (default 0) |
+| `amtmalfunction` | `INTEGER` | Number of malfunctions (default 0) |
+| `amtdefense` | `INTEGER` | Number of matches playing defense (default 0) |
+
+#### Timestamps
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `last_updated` | `TIMESTAMP` | The greater of pit report time or most recent match report time |
+
+### How the app uses it
+
+```typescript
+// home.tsx — get all teams at a regional with their stats
+const { data, error } = await supabase
+    .from('teams')
+    .select('*')
+    .eq('regional_code', regionalCode)
+    .in('team_number', teamNumbers);
+
+// Leaderboard.tsx — rank teams by any stat field
+const { data, error } = await supabase
+    .from('teams')
+    .select('*')
+    .eq('regional_code', regional)
+    .in('team_number', teamNumbers);
+
+// PitScouting.tsx — check which teams exist at a regional
+const { data, error } = await supabase
+    .from('teams')
+    .select('team_number')
+    .eq('regional_code', regional);
+```
+
+---
+
+## 7. Data Constraints
+
+The `scouting_reports` table enforces these constraints (verified from database):
 
 ### CHECK Constraints
 
+| Constraint Name | Rule | Description |
+|-----------------|------|-------------|
+| `chk_report_type` | `report_type IN ('match', 'pit')` | Report type must be match or pit |
+| `chk_driver_rating` | `driver_rating IS NULL OR (driver_rating >= 1 AND driver_rating <= 5)` | Driver rating 1-5 or null |
+| `chk_match_has_match_number` | `report_type <> 'match' OR match_number IS NOT NULL` | Match reports **must** have a match number |
+| `chk_team_number_positive` | `team_number > 0` | Team number must be positive |
+| `regional_code_check` | `regional_code IN ('Demo', '2026caven', '2026caasv')` | **Only these event codes are allowed** |
+| `regional_code_not_empty` | `regional_code <> '' AND TRIM(regional_code) <> ''` | Cannot be empty or whitespace |
+| `submitter_username_not_empty` | `submitter_username <> '' AND submitter_username IS NOT NULL` | Cannot be empty or null |
+
+> **Important for students:** The `regional_code_check` constraint must be updated in the Supabase SQL Editor when you need to add a new event. See the [Adding a New Regional](#adding-a-new-regional) section below.
+
+### Unique Constraints
+
+| Constraint Name | Columns | Description |
+|-----------------|---------|-------------|
+| `scouting_reports_pkey` | `id` | Primary key |
+| `scouting_reports_unique_match` | `regional_code, team_number, match_number, report_type` | Prevents duplicate reports |
+
+### Adding a New Regional
+
+When attending a new event, you must update the `regional_code_check` constraint:
+
 ```sql
--- report_type must be 'pit' or 'match'
-CHECK (report_type IN ('pit', 'match'))
+-- Run this in the Supabase SQL Editor
+-- First, drop the old constraint
+ALTER TABLE scouting_reports DROP CONSTRAINT regional_code_check;
 
--- alliance must be 'red' or 'blue' (or NULL)
-CHECK (alliance IN ('red', 'blue'))
-
--- driver_rating must be 1-5 (or NULL)
-CHECK (driver_rating >= 1 AND driver_rating <= 5)
+-- Then add it back with the new event code included
+ALTER TABLE scouting_reports ADD CONSTRAINT regional_code_check
+  CHECK (regional_code IN ('Demo', '2026caven', '2026caasv', 'NEW_EVENT_CODE'));
 ```
 
-### NOT NULL Constraints
-
-These fields cannot be NULL:
-- `submitter_username`
-- `report_type`
-- `team_number`
-- `regional_code`
-
-### Indexes
-
-The table has indexes for common query patterns:
-
-```sql
--- Fast lookups by team and regional
-CREATE INDEX idx_scouting_team_regional ON scouting_reports(team_number, regional_code);
-
--- Fast filtering by report type
-CREATE INDEX idx_scouting_report_type ON scouting_reports(report_type);
-```
+Replace `'NEW_EVENT_CODE'` with the actual event code (e.g., `'2026casj'`).
 
 ---
 
-## 4. TypeScript Interfaces
+## 8. Indexes
 
-Use these interfaces in your TypeScript code for type safety.
+The table has the following indexes (verified from database):
 
-### Base Report Interface
+| Index Name | Columns | Type | Purpose |
+|------------|---------|------|---------|
+| `scouting_reports_pkey` | `id` | UNIQUE | Primary key |
+| `idx_scouting_team_regional` | `team_number, regional_code` | Regular | Fast team+regional lookups |
+| `idx_scouting_reports_team_regional` | `team_number, regional_code` | Regular | Duplicate of above |
+| `idx_scouting_report_type` | `report_type` | Regular | Fast report type filtering |
+| `idx_scouting_reports_report_type` | `report_type` | Regular | Duplicate of above |
+| `idx_scouting_reports_team_type` | `team_number, regional_code, report_type` | Regular | Three-column composite |
+| `idx_unique_pit_report` | `team_number, regional_code` WHERE `report_type='pit'` | UNIQUE (partial) | **One pit report per team per regional** |
+| `idx_unique_match_report` | `team_number, regional_code, match_number` WHERE `report_type='match'` | UNIQUE (partial) | **One match report per team per match per regional** |
+| `scouting_reports_unique_match` | `regional_code, team_number, match_number, report_type` | UNIQUE | Prevents duplicate reports |
+
+> **Note:** There are some duplicate indexes (`idx_scouting_team_regional` / `idx_scouting_reports_team_regional` and the two `report_type` indexes). These are harmless but could be cleaned up.
+
+---
+
+## 9. TypeScript Interfaces
+
+These are the interfaces used in the actual codebase.
+
+### MatchScoutingReport (for inserting match reports)
+
+**File:** `Frontend/services/scoutingService.ts`
 
 ```typescript
-interface ScoutingReportBase {
-    id?: number;                    // Auto-generated, omit on insert
-    submitter_username: string;     // Required
-    submitted_at?: string;          // Auto-generated, omit on insert
-    report_type: 'pit' | 'match';   // Required
-    team_number: number;            // Required
-    regional_code: string;          // Required
-}
-```
-
-### Match Report Interface
-
-```typescript
-interface MatchScoutingReport extends ScoutingReportBase {
+export interface MatchScoutingReport {
+    // Required
+    submitter_username: string;
+    submitted_id?: string;        // Set automatically from auth user ID
     report_type: 'match';
-
-    // Match identification
+    team_number: number;
+    regional_code: string;
     match_number: number;
-    alliance: 'red' | 'blue';
-    starting_position?: string | null;
 
-    // Autonomous
-    auto_fuel_scored?: number | null;
-    auto_fuel_passed?: number | null;
-    auto_climb_level1?: boolean | null;
-    auto_climb_fail?: boolean | null;
+    // Optional - auto
+    starting_position?: string;
+    auto_fuel_scored?: number;
+    auto_fuel_passed?: number;
+    auto_climb_level1?: boolean;
+    auto_climb_fail?: boolean;
 
-    // Teleop
-    tele_fuel_scored?: number | null;
-    tele_fuel_passed?: number | null;
-    tele_climb_level1?: boolean | null;
-    tele_climb_level2?: boolean | null;
-    tele_climb_level3?: boolean | null;
-    tele_climb_fail1?: boolean | null;
-    tele_climb_fail2?: boolean | null;
-    tele_climb_fail3?: boolean | null;
+    // Optional - tele
+    tele_fuel_scored?: number;
+    tele_fuel_passed?: number;
+    tele_climb_level1?: boolean;
+    tele_climb_level2?: boolean;
+    tele_climb_level3?: boolean;
+    tele_climb_fail1?: boolean;
+    tele_climb_fail2?: boolean;
+    tele_climb_fail3?: boolean;
 
-    // Post-game
-    driver_rating?: number | null;  // 1-5
-    was_disabled?: boolean | null;
-    was_no_show?: boolean | null;
-    played_defense?: boolean | null;
-    had_malfunction?: boolean | null;
-    match_comments?: string | null;
+    // Optional - post game
+    driver_rating?: number;
+    was_disabled?: boolean;
+    was_no_show?: boolean;
+    played_defense?: boolean;
+    had_malfunction?: boolean;
+    match_comments?: string;
 }
 ```
 
-### Pit Report Interface
+### SortFieldParams (matches the `teams` view)
+
+**File:** `Frontend/data/types.ts`
 
 ```typescript
-interface PitScoutingReport extends ScoutingReportBase {
-    report_type: 'pit';
-
-    // Pit scouting fields
+export interface SortFieldParams {
+    team_number: number;
+    nickname?: string;
+    city?: string | null;
+    state_prov?: string | null;
+    country?: string | null;
+    regional_code?: string;
+    has_pit_data?: boolean;
     vision_system?: string | null;
     drivetrain_type?: string | null;
     fuel_capacity?: string | null;
     ground_intake?: boolean | null;
     outpost_intake?: boolean | null;
-    pit_climb_l1?: boolean | null;
-    pit_climb_l2?: boolean | null;
-    pit_climb_l3?: boolean | null;
-    pit_no_climb?: boolean | null;
+    can_climb_l1?: boolean | null;
+    can_climb_l2?: boolean | null;
+    can_climb_l3?: boolean | null;
     can_bump?: boolean | null;
     can_trench?: boolean | null;
-    pit_comments?: string | null;
     robot_photo_url?: string | null;
+    pit_comments?: string | null;
+    matches_scouted: number;
+    avg_total_fuel_scored?: number;
+    avg_total_fuel_passed?: number;
+    avg_auto_fuel?: number;
+    avg_tele_fuel?: number;
+    auto_l1_accuracy?: number | null;
+    tele_l1_accuracy?: number | null;
+    tele_l2_accuracy?: number | null;
+    tele_l3_accuracy?: number | null;
+    avg_driver_rating?: number;
+    last_updated?: string;
 }
 ```
 
-### Union Type for All Reports
+> **Note:** `SortFieldParams` includes `nickname`, `city`, `state_prov`, and `country` fields that are not in the database `teams` view. These are likely populated from TBA (The Blue Alliance) API data on the frontend side.
+
+### ScoutingReport (flat interface for all fields)
+
+**File:** `Frontend/data/schema.tsx`
 
 ```typescript
-type ScoutingReport = MatchScoutingReport | PitScoutingReport;
+export interface ScoutingReport {
+    submitter_username: string;
+    submitted_at: string;
+    report_type: string;
+    team_number: number;
+    regional_code: string;
+    match_number: number;
+    alliance: string;             // ⚠️ Does NOT exist in database
+    starting_position: string;
+    auto_fuel_scored: number;
+    auto_fuel_passed: number;
+    auto_climb_level1: boolean;
+    auto_climb_fail: boolean;
+    tele_fuel_scored: number;
+    tele_fuel_passed: number;
+    tele_climb_level1: boolean;
+    tele_climb_level2: boolean;
+    tele_climb_level3: boolean;
+    tele_climb_fail1: boolean;
+    tele_climb_fail2: boolean;
+    tele_climb_fail3: boolean;
+    driver_rating: number;
+    was_disabled: boolean;
+    was_no_show: boolean;
+    played_defense: boolean;
+    had_malfunction: boolean;
+    match_comments: string;
+    vision_system: string;
+    drivetrain_type: string;
+    fuel_capacity: string;
+    ground_intake: boolean;
+    outpost_intake: boolean;
+    pit_climb_l1: boolean;
+    pit_climb_l2: boolean;
+    pit_climb_l3: boolean;
+    pit_no_climb: boolean;
+    can_bump: boolean;
+    can_trench: boolean;
+    pit_comments: string;
+    robot_photo_url: string;
+}
 ```
+
+> **Known issue:** This interface includes `alliance` which does not exist as a database column. It also marks all fields as required (non-optional), but in the database most fields are nullable with defaults.
 
 ---
 
-## 5. Backend Integration
+## 10. Frontend Integration
 
-### Setting Up the Supabase Client
+The frontend connects **directly to Supabase** — there is no Express backend or API server. All database access happens through the Supabase JavaScript client.
+
+### Supabase Client Setup
+
+**File:** `Frontend/lib/supabase.ts`
 
 ```typescript
-// config/supabase.ts
+import 'react-native-url-polyfill/auto';
 import { createClient } from '@supabase/supabase-js';
-import dotenv from 'dotenv';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-dotenv.config();
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-const supabaseUrl = process.env.SUPABASE_URL!;
-const supabaseKey = process.env.SUPABASE_KEY!;
-
-export const supabase = createClient(supabaseUrl, supabaseKey);
-```
-
-### Inserting a Report
-
-```typescript
-// services/scoutingService.ts
-import { supabase } from '../config/supabase';
-
-export async function insertScoutingReport(report: ScoutingReport) {
-    const { data, error } = await supabase
-        .from('scouting_reports')
-        .insert(report)
-        .select()
-        .single();
-
-    if (error) {
-        throw new Error(`Failed to insert report: ${error.message}`);
-    }
-
-    return data;
-}
-```
-
-### Querying Reports
-
-```typescript
-// Get all reports for a team at a regional
-export async function getTeamReports(teamNumber: number, regionalCode: string) {
-    const { data, error } = await supabase
-        .from('scouting_reports')
-        .select('*')
-        .eq('team_number', teamNumber)
-        .eq('regional_code', regionalCode);
-
-    if (error) {
-        throw new Error(`Failed to fetch reports: ${error.message}`);
-    }
-
-    return data;
-}
-
-// Get all match reports for a regional
-export async function getMatchReports(regionalCode: string) {
-    const { data, error } = await supabase
-        .from('scouting_reports')
-        .select('*')
-        .eq('report_type', 'match')
-        .eq('regional_code', regionalCode)
-        .order('match_number', { ascending: true });
-
-    if (error) {
-        throw new Error(`Failed to fetch match reports: ${error.message}`);
-    }
-
-    return data;
-}
-
-// Get pit scouting report for a specific team
-export async function getPitReport(teamNumber: number, regionalCode: string) {
-    const { data, error } = await supabase
-        .from('scouting_reports')
-        .select('*')
-        .eq('report_type', 'pit')
-        .eq('team_number', teamNumber)
-        .eq('regional_code', regionalCode)
-        .single();
-
-    if (error && error.code !== 'PGRST116') { // PGRST116 = no rows returned
-        throw new Error(`Failed to fetch pit report: ${error.message}`);
-    }
-
-    return data;
-}
-```
-
-### Express Route Example
-
-```typescript
-// routes/scouting.ts
-import express from 'express';
-import { insertScoutingReport, getTeamReports } from '../services/scoutingService';
-
-const router = express.Router();
-
-// POST /api/scouting/report
-router.post('/report', async (req, res) => {
-    try {
-        const report = req.body;
-
-        // Validate required fields
-        if (!report.submitter_username || !report.report_type ||
-            !report.team_number || !report.regional_code) {
-            return res.status(400).json({
-                error: 'Missing required fields'
-            });
-        }
-
-        const result = await insertScoutingReport(report);
-        res.status(201).json(result);
-    } catch (error) {
-        console.error('Error inserting report:', error);
-        res.status(500).json({ error: 'Failed to submit report' });
-    }
+export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
+    auth: {
+        storage: AsyncStorage,
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+    },
 });
-
-// GET /api/scouting/team/:teamNumber/:regionalCode
-router.get('/team/:teamNumber/:regionalCode', async (req, res) => {
-    try {
-        const teamNumber = parseInt(req.params.teamNumber);
-        const regionalCode = req.params.regionalCode;
-
-        const reports = await getTeamReports(teamNumber, regionalCode);
-        res.json(reports);
-    } catch (error) {
-        console.error('Error fetching reports:', error);
-        res.status(500).json({ error: 'Failed to fetch reports' });
-    }
-});
-
-export default router;
 ```
 
----
-
-## 6. Frontend Integration
-
-### Direct Supabase Access (Optional)
-
-If your frontend connects directly to Supabase (using the anon key):
-
-```typescript
-// lib/supabase.ts
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.https://zrgralboiwmbunmsrehz.supabase.co!;
-const supabasePublishableKey = process.env.sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0!;
-
-export const supabase = createClient(supabaseUrl, supabasePublishableKey);
-```
+> **Important:** The Supabase URL and key are stored in a `.env` file (which is git-ignored). Never hardcode credentials. Get the values from the Scouting Team Lead.
 
 ### Submitting a Match Report
 
+**File:** `Frontend/services/scoutingService.ts`
+
+The `submitMatchReport()` function validates required fields, gets the authenticated user's ID, then inserts into the `scouting_reports` **table**:
+
 ```typescript
-async function submitMatchReport(report: MatchScoutingReport): Promise<void> {
-    const { error } = await supabase
-        .from('scouting_reports')
-        .insert(report);
-
-    if (error) {
-        throw new Error(`Submission failed: ${error.message}`);
-    }
-}
-
-// Usage in a component
-const handleSubmit = async () => {
-    const report: MatchScoutingReport = {
-        submitter_username: currentUser.username,
+const { data, error } = await supabase
+    .from('scouting_reports')       // ← INSERT into the TABLE
+    .insert({
+        ...report,
         report_type: 'match',
-        team_number: selectedTeam,
-        regional_code: currentRegional,
-        match_number: matchNumber,
-        alliance: selectedAlliance,
-        auto_fuel_scored: autoScore,
-        tele_fuel_scored: teleScore,
-        driver_rating: driverRating,
-        match_comments: comments,
-        // ... other fields
-    };
-
-    try {
-        await submitMatchReport(report);
-        alert('Report submitted successfully!');
-    } catch (error) {
-        alert('Failed to submit report');
-    }
-};
+        submitted_at: new Date().toISOString(),
+        submitted_id: user.id,      // ← links report to auth user
+    })
+    .select('id, submitted_at, team_number, match_number, regional_code')
+    .single();
 ```
 
 ### Submitting a Pit Report
 
+**File:** `Frontend/app/(login)/(regional)/(Scouting)/PitScouting.tsx`
+
 ```typescript
-async function submitPitReport(report: PitScoutingReport): Promise<void> {
-    const { error } = await supabase
-        .from('scouting_reports')
-        .insert(report);
-
-    if (error) {
-        throw new Error(`Submission failed: ${error.message}`);
-    }
-}
-
-// Usage
-const handlePitSubmit = async () => {
-    const report: PitScoutingReport = {
-        submitter_username: currentUser.username,
+const { error } = await supabase
+    .from('scouting_reports')       // ← INSERT into the TABLE
+    .insert({
+        submitter_username: user?.user_metadata?.username ?? 'test',
+        team_number: team,
+        regional_code: regional,
         report_type: 'pit',
-        team_number: scoutedTeam,
-        regional_code: currentRegional,
-        vision_system: visionSystem,
-        drivetrain_type: drivetrainType,
-        ground_intake: hasGroundIntake,
-        pit_climb_l1: canClimbL1,
-        pit_climb_l2: canClimbL2,
-        pit_comments: notes,
-        // ... other fields
-    };
-
-    try {
-        await submitPitReport(report);
-    } catch (error) {
-        console.error(error);
-    }
-};
+        submitted_at: new Date().toISOString(),
+        submitted_id: user?.id,
+        driver_rating: 1,           // ← default value for pit reports
+        vision_system: vision,
+        drivetrain_type: driveTrain,
+        fuel_capacity: fuelCapacity,
+        ground_intake: ground_intake,
+        outpost_intake: outpost_intake,
+        pit_climb_l1: L1,
+        pit_climb_l2: L2,
+        pit_climb_l3: L3,
+        pit_no_climb: no_climb,
+        can_bump: bump,
+        can_trench: trench,
+        pit_comments: comments,
+        robot_photo_url: imageUrl,
+    })
+    .select()
+    .single();
 ```
 
-### Fetching Data for Display
+### Reading Data (Using Views)
 
 ```typescript
-// Fetch all match data for a team
-async function getTeamMatchHistory(teamNumber: number, regionalCode: string) {
-    const { data, error } = await supabase
-        .from('scouting_reports')
-        .select('*')
-        .eq('report_type', 'match')
-        .eq('team_number', teamNumber)
-        .eq('regional_code', regionalCode)
-        .order('match_number', { ascending: true });
+// Read match data from the match_reports VIEW
+const { data } = await supabase
+    .from('match_reports')
+    .select('*')
+    .eq('team_number', teamNumber)
+    .eq('regional_code', regional)
+    .order('match_number', { ascending: true });
 
-    if (error) throw error;
-    return data as MatchScoutingReport[];
-}
+// Read pit data from the pit_reports VIEW
+const { data } = await supabase
+    .from('pit_reports')
+    .select('*')
+    .eq('team_number', teamNumber)
+    .eq('regional_code', regional)
+    .eq('report_type', 'pit')
+    .single();
 
-// Fetch pit data for a team
-async function getTeamPitData(teamNumber: number, regionalCode: string) {
-    const { data, error } = await supabase
-        .from('scouting_reports')
-        .select('*')
-        .eq('report_type', 'pit')
-        .eq('team_number', teamNumber)
-        .eq('regional_code', regionalCode)
-        .maybeSingle();  // Returns null if no row found
-
-    if (error) throw error;
-    return data as PitScoutingReport | null;
-}
+// Read aggregated team stats from the teams VIEW
+const { data } = await supabase
+    .from('teams')
+    .select('*')
+    .eq('regional_code', regional)
+    .in('team_number', teamNumbers);
 ```
 
 ---
 
-## 7. Common Queries
+## 11. Common Queries
 
-### Get All Teams at a Regional
+### Where Each Screen Gets Its Data
+
+| Screen | Reads From | Writes To | Purpose |
+|--------|-----------|-----------|---------|
+| **Home** | `teams` view | — | Show team list with aggregated stats |
+| **Leaderboard** | `teams` view | — | Rank teams by various stats |
+| **TeamData** | `match_reports` view | — | Show match-by-match data for a team |
+| **MatchData** | `match_reports` view | — | Show detailed match data for a team |
+| **RobotData** | `pit_reports` view | — | Show pit scouting data for a team |
+| **PitScouting** | `teams` view | `scouting_reports` table | List teams + submit pit reports |
+| **Match Scouting** | — | `scouting_reports` table | Submit match reports |
+
+### SQL Examples
+
+#### Get All Teams at a Regional
 
 ```sql
-SELECT DISTINCT team_number
-FROM scouting_reports
-WHERE regional_code = 'CAFR'
+SELECT team_number, matches_scouted, avg_total_fuel_scored
+FROM teams
+WHERE regional_code = '2026caven'
 ORDER BY team_number;
 ```
 
-```typescript
-const { data } = await supabase
-    .from('scouting_reports')
-    .select('team_number')
-    .eq('regional_code', 'CAFR');
-
-const uniqueTeams = [...new Set(data?.map(r => r.team_number))].sort((a, b) => a - b);
-```
-
-### Calculate Average Scores per Team
+#### Calculate Average Scores Manually (the `teams` view does this automatically)
 
 ```sql
 SELECT
@@ -563,23 +686,14 @@ SELECT
     COUNT(*) as matches_scouted
 FROM scouting_reports
 WHERE report_type = 'match'
-  AND regional_code = 'CAFR'
+  AND regional_code = '2026caven'
 GROUP BY team_number
 ORDER BY avg_tele DESC;
 ```
 
-### Get Reports by a Specific Scouter
+#### Check for Duplicate Reports
 
 ```sql
-SELECT * FROM scouting_reports
-WHERE submitter_username = 'john_scout'
-ORDER BY submitted_at DESC;
-```
-
-### Check for Duplicate Reports
-
-```sql
--- Find potential duplicate match reports
 SELECT team_number, match_number, regional_code, COUNT(*)
 FROM scouting_reports
 WHERE report_type = 'match'
@@ -587,251 +701,115 @@ GROUP BY team_number, match_number, regional_code
 HAVING COUNT(*) > 1;
 ```
 
-### Get Teams with Specific Capabilities (from pit scouting)
+#### Get Teams with Specific Capabilities
 
 ```sql
--- Find all teams with swerve drive
 SELECT team_number, vision_system
-FROM scouting_reports
-WHERE report_type = 'pit'
-  AND regional_code = 'CAFR'
+FROM pit_reports
+WHERE regional_code = '2026caven'
   AND drivetrain_type = 'Swerve';
 ```
 
 ---
 
-## 8. Data Validation
-
-### Frontend Validation (Before Submission)
-
-```typescript
-function validateMatchReport(report: Partial<MatchScoutingReport>): string[] {
-    const errors: string[] = [];
-
-    // Required fields
-    if (!report.submitter_username) errors.push('Submitter username is required');
-    if (!report.team_number) errors.push('Team number is required');
-    if (!report.regional_code) errors.push('Regional code is required');
-    if (!report.match_number) errors.push('Match number is required');
-    if (!report.alliance) errors.push('Alliance is required');
-
-    // Value constraints
-    if (report.alliance && !['red', 'blue'].includes(report.alliance)) {
-        errors.push('Alliance must be "red" or "blue"');
-    }
-
-    if (report.driver_rating !== undefined && report.driver_rating !== null) {
-        if (report.driver_rating < 1 || report.driver_rating > 5) {
-            errors.push('Driver rating must be between 1 and 5');
-        }
-    }
-
-    if (report.team_number && (report.team_number < 1 || report.team_number > 99999)) {
-        errors.push('Invalid team number');
-    }
-
-    return errors;
-}
-
-function validatePitReport(report: Partial<PitScoutingReport>): string[] {
-    const errors: string[] = [];
-
-    if (!report.submitter_username) errors.push('Submitter username is required');
-    if (!report.team_number) errors.push('Team number is required');
-    if (!report.regional_code) errors.push('Regional code is required');
-
-    return errors;
-}
-```
-
-### Backend Validation
-
-```typescript
-// middleware/validateReport.ts
-import { Request, Response, NextFunction } from 'express';
-
-export function validateReportMiddleware(req: Request, res: Response, next: NextFunction) {
-    const report = req.body;
-
-    // Check required fields
-    const required = ['submitter_username', 'report_type', 'team_number', 'regional_code'];
-    const missing = required.filter(field => !report[field]);
-
-    if (missing.length > 0) {
-        return res.status(400).json({
-            error: 'Missing required fields',
-            fields: missing
-        });
-    }
-
-    // Validate report_type
-    if (!['pit', 'match'].includes(report.report_type)) {
-        return res.status(400).json({
-            error: 'report_type must be "pit" or "match"'
-        });
-    }
-
-    // Validate match-specific fields
-    if (report.report_type === 'match') {
-        if (!report.match_number) {
-            return res.status(400).json({
-                error: 'match_number is required for match reports'
-            });
-        }
-        if (report.alliance && !['red', 'blue'].includes(report.alliance)) {
-            return res.status(400).json({
-                error: 'alliance must be "red" or "blue"'
-            });
-        }
-    }
-
-    // Validate driver_rating range
-    if (report.driver_rating !== undefined && report.driver_rating !== null) {
-        if (report.driver_rating < 1 || report.driver_rating > 5) {
-            return res.status(400).json({
-                error: 'driver_rating must be between 1 and 5'
-            });
-        }
-    }
-
-    next();
-}
-```
-
----
-
-## 9. Error Handling
+## 12. Error Handling
 
 ### Common Supabase Errors
 
 | Error Code | Meaning | Solution |
 |------------|---------|----------|
 | `PGRST116` | No rows returned | Handle as empty result, not error |
-| `23505` | Unique constraint violation | Record already exists |
-| `23503` | Foreign key violation | Referenced record doesn't exist |
-| `23514` | CHECK constraint violation | Value fails validation (e.g., bad alliance) |
-| `42501` | Permission denied | Check RLS policies |
+| `23505` | Unique constraint violation | Duplicate report — already submitted for this team/match |
+| `23514` | CHECK constraint violation | Invalid value (bad regional code, driver rating out of range, etc.) |
+| `42501` | Permission denied | User not authenticated or RLS policy blocking |
 
-### Error Handling Pattern
+### How the App Handles Errors
+
+The app checks for Row-Level Security (RLS) errors specifically:
 
 ```typescript
-async function safeSupabaseCall<T>(
-    operation: () => Promise<{ data: T | null; error: any }>
-): Promise<T | null> {
-    try {
-        const { data, error } = await operation();
+const errorMsg = error.message?.toLowerCase() || '';
+const isPermissionError = errorMsg.includes('row-level') ||
+                          errorMsg.includes('unauthorized') ||
+                          errorMsg.includes('security policy') ||
+                          errorMsg.includes('table');
 
-        if (error) {
-            // Log for debugging
-            console.error('Supabase error:', error);
-
-            // Handle specific error codes
-            switch (error.code) {
-                case 'PGRST116':
-                    return null; // No rows found is okay
-                case '23514':
-                    throw new Error('Invalid data: constraint violation');
-                case '42501':
-                    throw new Error('Permission denied. Check RLS policies.');
-                default:
-                    throw new Error(error.message);
-            }
-        }
-
-        return data;
-    } catch (err) {
-        console.error('Operation failed:', err);
-        throw err;
-    }
+if (isPermissionError) {
+    // Show: "You do not have the permissions to submit a report"
+} else {
+    // Show: "Submission Error: " + error.message
 }
 ```
 
 ---
 
-## 10. Best Practices
+## 13. Best Practices
 
 ### DO
 
-- **Validate before insert**: Check required fields and constraints on the client before sending to the database
-- **Use TypeScript interfaces**: Keep your types in sync with the database schema
-- **Handle NULL appropriately**: Fields not applicable to a report type should be `null`, not empty strings or zeros
-- **Use indexes**: Query by `team_number` + `regional_code` or `report_type` for best performance
-- **Include context**: Always set `submitter_username` so you can track who submitted what
-- **Use transactions for related operations**: If you need to insert multiple related records, use a transaction
+- **Always INSERT into `scouting_reports`**: This is the only writable table
+- **Always READ from the views**: Use `match_reports`, `pit_reports`, or `teams` for queries
+- **Include `submitted_id`**: Always set this to the authenticated user's ID (`user.id`)
+- **Include `submitted_at`**: Set to `new Date().toISOString()` at submission time
+- **Use environment variables**: Never hardcode Supabase URL or keys
+- **Validate before insert**: Check required fields on the client before sending to the database
+- **Update `regional_code_check`**: When attending a new event, add the event code to the constraint
 
 ### DON'T
 
+- **Don't query `scouting_reports` directly for reading**: Use the views instead
+- **Don't insert into the views**: They are read-only
+- **Don't hardcode credentials**: Use `.env` files with `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - **Don't insert empty strings**: Use `null` instead of `''` for optional text fields
-- **Don't bypass validation**: The database CHECK constraints will reject invalid data anyway
-- **Don't hardcode regional codes**: Use a configuration or environment variable
-- **Don't store sensitive data**: The `scouting_reports` table is for match/pit data only
-- **Don't ignore errors**: Always check and handle the `error` object from Supabase calls
+- **Don't forget `report_type`**: Every insert must specify `'match'` or `'pit'`
+- **Don't use `alliance` field**: It does not exist in the database despite appearing in some interfaces
 
 ### Field Naming Convention
 
-The schema uses `snake_case` for all column names:
+The database uses `snake_case` for all column names. Always use `snake_case` when interacting with the database:
 - `team_number` (not `teamNumber`)
 - `regional_code` (not `regionalCode`)
 - `auto_fuel_scored` (not `autoFuelScored`)
-
-When working with JavaScript/TypeScript, you may want to convert to camelCase in your application code, but always use snake_case when interacting with the database.
-
-### Handling Report Updates
-
-If you need to update an existing report (e.g., correcting a mistake):
-
-```typescript
-async function updateMatchReport(
-    reportId: number,
-    updates: Partial<MatchScoutingReport>
-) {
-    // Remove fields that shouldn't be updated
-    const { id, submitted_at, ...allowedUpdates } = updates;
-
-    const { data, error } = await supabase
-        .from('scouting_reports')
-        .update(allowedUpdates)
-        .eq('id', reportId)
-        .select()
-        .single();
-
-    if (error) throw error;
-    return data;
-}
-```
 
 ---
 
 ## Quick Reference Card
 
 ```
-TABLE: scouting_reports
+TABLES:
+  scouting_reports  ── all scouting data (writes go here)
+  profiles          ── user profiles (managed by auth)
 
-REQUIRED FIELDS (all reports):
-  - submitter_username (TEXT)
-  - report_type ('pit' | 'match')
-  - team_number (INTEGER)
-  - regional_code (TEXT)
+VIEWS (read-only):
+  match_reports  ── filtered to report_type='match'  → TeamData, MatchData
+  pit_reports    ── filtered to report_type='pit'     → RobotData
+  teams          ── aggregated stats + pit data       → Home, Leaderboard
 
-REQUIRED FOR MATCH:
-  - match_number (INTEGER)
+REQUIRED FIELDS (all inserts):
+  submitter_username  (TEXT, cannot be empty)
+  submitted_id        (UUID, from supabase.auth.getUser())
+  submitted_at        (TIMESTAMP, new Date().toISOString())
+  report_type         ('pit' or 'match')
+  team_number         (INTEGER, must be > 0)
+  regional_code       (TEXT, must be in allowed list)
 
-CONSTRAINTS:
-  - alliance: 'red' | 'blue' | NULL
-  - driver_rating: 1-5 | NULL
-  - report_type: 'pit' | 'match'
+ADDITIONAL REQUIRED FOR MATCH:
+  match_number        (INTEGER)
 
-INDEXES:
-  - (team_number, regional_code)
-  - (report_type)
+ALLOWED REGIONAL CODES:
+  'Demo', '2026caven', '2026caasv'
+  (update regional_code_check constraint to add more)
 
-COMMON QUERY PATTERNS:
-  .eq('report_type', 'match')
-  .eq('team_number', 589)
-  .eq('regional_code', 'CAFR')
-  .order('match_number', { ascending: true })
+KEY CONSTRAINTS:
+  One pit report per team per regional (unique index)
+  One match report per team per match per regional (unique index)
+  driver_rating: 1-5 or NULL
+
+COLUMN THAT DOES NOT EXIST:
+  alliance  ← referenced in some TypeScript interfaces but NOT in the database
 ```
 
 ---
 
+*Last verified against live database: February 2026*
 *For setup instructions, see [SUPABASE_INIT.md](./SUPABASE_INIT.md)*
