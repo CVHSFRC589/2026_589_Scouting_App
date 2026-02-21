@@ -7,8 +7,7 @@ import ProgressBar from '../../../../../components/ProgressBar'
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import AppCache from "@/data/cache";
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
-
-
+import { supabase } from '@/lib/supabase';
 
 interface RobotOption {
     value: string;
@@ -117,21 +116,41 @@ useEffect(() => {
 }, [regional]);
 useEffect(() => {
     if (regional === 'Demo' || regional === 'demo') {
-  
-        const demoMatches = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => ({
-            key: `demo_qm${num}`,
-            match_number: num,
-            comp_level: 'qm',
-            alliances: {
-                red: { team_keys: [], score: 0 },
-                blue: { team_keys: [], score: 0 }
+        const loadDemoMatches = async () => {
+            let demoMatches = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => ({
+                key: `demo_qm${num}`,
+                match_number: num,
+                comp_level: 'qm',
+                alliances: {
+                    red: { team_keys: [], score: 0 },
+                    blue: { team_keys: [], score: 0 }
+                }
+            }));
+
+            if (selectedTeam) {
+                const { data: existingReports, error } = await supabase
+                    .from('scouting_reports')
+                    .select('match_number')
+                    .eq('team_number', selectedTeam)
+                    .eq('regional_code', regional);
+
+                if (existingReports && existingReports.length > 0) {
+                    const scoutedMatchNumbers = existingReports.map(r => r.match_number);
+                    demoMatches = demoMatches.filter(match => !scoutedMatchNumbers.includes(match.match_number));
+                }
+
+                if (error) {
+                    console.error('Error fetching existing reports:', error);
+                }
             }
-        }));
-        
-        setTbaMatches(demoMatches);
-        setFilteredMatches(demoMatches);
+
+            setTbaMatches(demoMatches);
+            setFilteredMatches(demoMatches);
+        };
+
+        loadDemoMatches();
     }
-}, [regional]);
+}, [regional, selectedTeam]); // add selectedTeam to dependency array so it re-filters when team changes
 
 useEffect(() => {
     if (regional === 'Demo' || regional === 'demo') {
@@ -145,25 +164,40 @@ useEffect(() => {
     }
 
     const loadTBAMatches = async () => {
-        try {
-            const matches = await tbaService.getEventMatches(regional);
-            
-            const teamKey = `frc${selectedTeam}`;
-            const teamMatches = matches.filter(match => 
-                match.alliances.red.team_keys.includes(teamKey) ||
-                match.alliances.blue.team_keys.includes(teamKey)
-            );
+    try {
+        const matches = await tbaService.getEventMatches(regional);
+        
+        const teamKey = `frc${selectedTeam}`;
+        let teamMatches = matches.filter(match => 
+            match.alliances.red.team_keys.includes(teamKey) ||
+            match.alliances.blue.team_keys.includes(teamKey)
+        );
 
-            teamMatches.sort((a, b) => a.match_number - b.match_number);
-            
-            setTbaMatches(teamMatches);
-            setFilteredMatches(teamMatches);
-        } catch (error) {
-            console.error('Failed to load TBA matches:', error);
-            setTbaMatches([]);
-            setFilteredMatches([]);
+        const { data: existingReports, error } = await supabase
+            .from('scouting_reports')
+            .select('match_number')
+            .eq('team_number', selectedTeam)
+            .eq('regional_code', regional);
+
+        if (existingReports && existingReports.length > 0) {
+            const scoutedMatchNumbers = existingReports.map(r => r.match_number);
+            teamMatches = teamMatches.filter(match => !scoutedMatchNumbers.includes(match.match_number));
         }
-    };
+
+        if (error) {
+            console.error('Error fetching existing reports:', error);
+        }
+
+        teamMatches.sort((a, b) => a.match_number - b.match_number);
+        
+        setTbaMatches(teamMatches);
+        setFilteredMatches(teamMatches);
+    } catch (error) {
+        console.error('Failed to load TBA matches:', error);
+        setTbaMatches([]);
+        setFilteredMatches([]);
+    }
+};
 
     loadTBAMatches();
 }, [regional, selectedTeam]);
