@@ -69,7 +69,7 @@ Then log in to the Expo account that owns this project:
 npx eas login
 ```
 
-You need to log in with the **589scouting** Expo account (or whatever account owns the project). Ask the team lead for the credentials if you don't have them.
+You need to log in with the **bcooke** Expo account (the account that owns the project). Ask Mr. Cooke or the team lead for the credentials if you don't have them.
 
 ### Verify Your Expo Project
 
@@ -80,19 +80,29 @@ cd Frontend
 npx eas whoami
 ```
 
-This should show `589scouting`. If it shows a different account, log out and log in with the correct one.
+This should show `bcooke`. If it shows a different account, log out and log in with the correct one.
 
 Also verify the project ID in `app.json`:
 
 ```json
 "extra": {
   "eas": {
-    "projectId": "f1d2a8dc-5f31-4f8a-84ed-763fecb4a30e"
+    "projectId": "772e3ca8-8051-41f9-bc01-91845f8556ca"
   }
 }
 ```
 
 If this doesn't match, you'll get errors during the build.
+
+### Fix the URL Scheme
+
+Check the `scheme` field in `app.json`. If it still says `"myapp"` (the Expo default placeholder), change it to something unique:
+
+```json
+"scheme": "falkonrobotics-scouting"
+```
+
+This prevents conflicts with other apps that also left the default in place.
 
 ---
 
@@ -152,7 +162,7 @@ Your `eas.json` file tells EAS Build how to build your app and EAS Submit how to
 
 ### Current eas.json
 
-Here is what your `eas.json` currently looks like:
+Here is what your `eas.json` currently looks like (after the iOS App Store setup was completed):
 
 ```json
 {
@@ -177,10 +187,16 @@ Here is what your `eas.json` currently looks like:
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6759428825"
+      }
+    }
   }
 }
 ```
+
+> **Note:** The `submit.production.ios` section was added during the Apple App Store setup. We'll add the Android section next to it.
 
 ### Understanding Each Section
 
@@ -244,6 +260,9 @@ After Mr. Poole creates a service account key (covered in Section 7), your `eas.
       "android": {
         "serviceAccountKeyPath": "./google-service-account.json",
         "track": "internal"
+      },
+      "ios": {
+        "ascAppId": "6759428825"
       }
     }
   }
@@ -257,13 +276,17 @@ After Mr. Poole creates a service account key (covered in Section 7), your `eas.
 | `serviceAccountKeyPath` | `"./google-service-account.json"` | Path to the JSON key file that authenticates EAS Submit with Google Play. Mr. Poole will provide this file. |
 | `track` | `"internal"` | Which release track to upload to. Start with `"internal"` (internal testing). Later you can change to `"production"`. |
 
-### Important: Don't Commit the Service Account Key
+> **Note:** The `ios` section stays alongside the `android` section — both platforms live under `submit.production`.
 
-The `google-service-account.json` file should NOT be committed to git. Add it to `.gitignore`:
+### Important: Don't Commit Sensitive Files
+
+The `google-service-account.json` file and any signing keystores should NOT be committed to git. Add these to `Frontend/.gitignore`:
 
 ```bash
-# In Frontend/.gitignore, add:
+# In Frontend/.gitignore, add these lines:
 google-service-account.json
+*.keystore
+*.jks
 ```
 
 > **Note:** You don't have this file yet. Mr. Poole will create it in Section 7. For now, just make sure the rest of your `eas.json` is correct and move on to building.
@@ -326,14 +349,14 @@ The first time you build for production, EAS may ask you some questions:
 
 **"What would you like your Android application id to be?"**
 - This should auto-detect from your `app.json` `android.package` field
-- Make sure it matches what you chose in `PREPARE_FOR_APP_STORES_GUIDE.md` (e.g., `com.falkonrobotics.scouting`)
+- Make sure it matches what you chose in `PREPARE_FOR_APP_STORES_GUIDE.md` (should be `com.falkonrobotics.scouting.rebuild`)
 
 ### How Long Does It Take?
 
 A production Android build typically takes **10-20 minutes**. Sometimes longer if Expo's build queue is busy (especially on the free plan). You'll see a URL in the terminal that links to the build status page.
 
 ```
-Build submitted! View at: https://expo.dev/accounts/589scouting/projects/.../builds/...
+Build submitted! View at: https://expo.dev/accounts/bcooke/projects/.../builds/...
 ```
 
 You don't need to keep your terminal open — the build runs in the cloud. You can close your laptop and come back later.
@@ -352,7 +375,7 @@ npx eas build:list
 This shows your recent builds and their status (in-progress, finished, errored).
 
 **Option C: Expo Dashboard**
-Go to [expo.dev](https://expo.dev), log in with the 589scouting account, and navigate to the project. You'll see all builds listed there.
+Go to [expo.dev](https://expo.dev), log in with the `bcooke` account, and navigate to the project. You'll see all builds listed there.
 
 ### Downloading the AAB File
 
@@ -418,16 +441,53 @@ Error: Field: icon - must be a .png file
 
 **Fix:** You're still pointing to a GIF file. Go back to `PREPARE_FOR_APP_STORES_GUIDE.md` Section 3 and convert your icon.
 
+#### Error: Stale `android/` or `ios/` Directory in Project
+
+> **This is the #1 build blocker we've hit.** During the iOS App Store upload, a stale `ios/` directory left over from a previous version of the app was checked into git. It contained an outdated `Podfile.lock` that conflicted with current dependencies, causing the build to fail repeatedly — even with `--clear-cache`.
+
+**How to check for this:**
+```bash
+# From the repo root, check if native directories exist
+ls Frontend/android/
+ls Frontend/ios/
+```
+
+If either directory exists **and** you are using Expo managed workflow (no custom native code), these directories should NOT be there. They are generated by EAS Build in the cloud.
+
+**How to fix:**
+```bash
+# Remove the stale directory from git
+git rm -r Frontend/android/
+# or
+git rm -r Frontend/ios/
+
+# Commit the removal
+git add -A
+git commit -m "Remove stale native directory from previous project version"
+```
+
+**How to prevent:** Add these to your root `.gitignore`:
+```
+Frontend/android/
+Frontend/ios/
+```
+
+> **Why `--clear-cache` doesn't help:** The `--clear-cache` flag clears the EAS cloud build cache, but if stale native files are **in your git repo**, EAS uploads them as part of your project and uses them instead of generating fresh ones. The fix is to remove the files from git.
+
 #### Error: Gradle build failure
 
 If you see a long Java/Gradle stack trace, look for the actual error message (usually near the end). Common causes:
 - A native dependency is incompatible with your React Native version
 - A dependency requires a higher Android SDK version than configured
 - Memory issues during compilation
+- A stale `android/` directory is checked into git (see above)
 
 For Gradle failures, try:
 ```bash
-# Clear the build cache and retry
+# First check for stale native directories (see above)
+ls Frontend/android/
+
+# If no stale directories, clear the build cache and retry
 npx eas build --platform android --profile production --clear-cache
 ```
 
@@ -848,6 +908,9 @@ google-service-account.json
     "android": {
       "serviceAccountKeyPath": "./google-service-account.json",
       "track": "internal"
+    },
+    "ios": {
+      "ascAppId": "6759428825"
     }
   }
 }
@@ -1038,6 +1101,9 @@ npx eas build --platform android --profile production
     "android": {
       "serviceAccountKeyPath": "./google-service-account.json",
       "track": "production"
+    },
+    "ios": {
+      "ascAppId": "6759428825"
     }
   }
 }
@@ -1344,8 +1410,11 @@ Use this checklist to track your progress through the entire guide.
 
 ### Part 1: Student Steps
 - [ ] All prerequisites from `PREPARE_FOR_APP_STORES_GUIDE.md` completed
-- [ ] Logged in to EAS CLI as `589scouting`
-- [ ] Project ID in `app.json` matches Expo project
+- [ ] Logged in to EAS CLI as `bcooke`
+- [ ] Project ID in `app.json` is `772e3ca8-8051-41f9-bc01-91845f8556ca`
+- [ ] URL scheme in `app.json` changed from `"myapp"` to something unique
+- [ ] No stale `android/` or `ios/` directories in the project (check `Frontend/android/` and `Frontend/ios/`)
+- [ ] `*.keystore`, `*.jks`, and `google-service-account.json` added to `.gitignore`
 - [ ] Understand AAB vs APK and why Google requires AAB
 - [ ] `eas.json` production profile has `autoIncrement: true`
 - [ ] `eas.json` submit section is ready (will add service account key later)
