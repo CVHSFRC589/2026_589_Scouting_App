@@ -33,6 +33,7 @@ interface Team {
   avg_total_fuel_passed: number;
   avg_auto_fuel: number;
   avg_tele_fuel: number;
+  climb_success_rate: number;
   auto_l1_accuracy: number | null;
   tele_l1_accuracy: number | null;
   tele_l2_accuracy: number | null;
@@ -58,10 +59,11 @@ const Leaderboard = () => {
 
   const [items] = useState<{ label: string; value: keyof Team | 'opr' | 'dpr' | 'rank' }[]>([
     { label: "Ranking", value: "rank" },
-    { label: "Total Tele Fuel", value: "avg_auto_fuel" },
-    { label: "Total Auto Fuel", value: "avg_tele_fuel" },
-    { label: "Total Fuel Scored", value: "avg_total_fuel_scored" },
-    { label: "Total Fuel Passed", value: "avg_total_fuel_passed" },
+    { label: "Average Tele Fuel", value: "avg_tele_fuel" },
+    { label: "Average Auto Fuel", value: "avg_auto_fuel" },
+    { label: "Average Fuel Scored", value: "avg_total_fuel_scored" },
+    { label: "Average Fuel Passed", value: "avg_total_fuel_passed" },
+    { label: "Climb Accuracy", value: "climb_success_rate" },
     { label: "Offensive Power Rating", value: "opr" },
     { label: "Defensive Power Rating", value: "dpr" },
   ]);
@@ -207,6 +209,7 @@ const Leaderboard = () => {
           avg_total_fuel_passed: scoutData?.avg_total_fuel_passed || 0,
           avg_auto_fuel: scoutData?.avg_auto_fuel || 0,
           avg_tele_fuel: scoutData?.avg_tele_fuel || 0,
+          climb_success_rate: scoutData?.climb_success_rate || 0,
           auto_l1_accuracy: scoutData?.auto_l1_accuracy || null,
           tele_l1_accuracy: scoutData?.tele_l1_accuracy || null,
           tele_l2_accuracy: scoutData?.tele_l2_accuracy || null,
