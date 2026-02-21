@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { View, ScrollView, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image, Pressable } from "react-native";
+import { View, ScrollView, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image, Pressable, Dimensions } from "react-native";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
@@ -79,6 +79,7 @@ const TeamData = () => {
   const [regional, setRegional] = useState<string>('');
   const [teamNickname, setTeamNickname] = useState<string>('');
 
+  const screenWidth = Dimensions.get('window').width;
   
   const fetchTeamNickname = useCallback(async (teamNum: number) => {
     try {
@@ -91,7 +92,6 @@ const TeamData = () => {
   }, []); 
   
   const [activeLegend, setActiveLegend] = useState<boolean[]>([true, true, true, true, true, true]);
-  // const screenWidth = Dimensions.get('window').width;
 
   const [fontLoaded] = useFonts({
     Koulen: require("../../../../../assets/fonts/Koulen-Regular.ttf"),
@@ -127,11 +127,6 @@ const TeamData = () => {
           match.match_comments && match.match_comments.trim() !== ''
         );
         setTeamComments(withComments);
-        
-        
-        console.log('Total matches:', data.length);
-        console.log('Matches with comments:', withComments.length);
-        console.log('Comment data:', withComments);
       } else {
         setError('No match data found for this team');
         setTeamStats(null);
@@ -267,7 +262,11 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     const barSpacing = 20;
     const chartHeight = 300;
     const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
-    const barsWidth = matchReports.length * (barWidth + barSpacing);
+    
+    const availableWidth = screenWidth - chartPadding.left - chartPadding.right - 50;    const calculatedBarsWidth = matchReports.length * (barWidth + barSpacing);
+    const barsWidth = Math.max(calculatedBarsWidth, availableWidth);
+
+    const needsScroll = matchReports.length > 4;
 
     
     const maxValue = Math.max(
@@ -299,6 +298,335 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
     }
     return null;
   };
+
+  const ChartContent = () => (
+    <View
+      style={{
+        width: barsWidth + chartPadding.right,
+        height: chartHeight + iconHeight,
+        position: "relative",
+      }}
+    >
+      
+      <Svg
+        width={barsWidth + chartPadding.right}
+        height={chartHeight + iconHeight}
+        style={{ position: "absolute", top: 0, left: 0 }}
+      >
+        
+        {[0, 1, 2, 3, 4, 5].map(i => {
+          const y =
+            chartPadding.top +
+            (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
+
+          return (
+            
+            <Line
+              key={i}
+              x1={0}
+              y1={y}
+              x2={barsWidth + chartPadding.right}
+              y2={y}
+              stroke="#e0e0e0"
+              strokeWidth="1"
+            />
+          );
+        })}
+        
+
+        {matchReports.map((match, index) => {
+          const x = index * (barWidth + barSpacing);
+          
+          
+          const autoScored = match.auto_fuel_scored || 0;
+          const teleScored = match.tele_fuel_scored || 0;
+          const autoPassed = match.auto_fuel_passed || 0;
+          const telePassed = match.tele_fuel_passed || 0;
+
+          let currentY = chartHeight - chartPadding.bottom;
+          const bars: JSX.Element[] = [];
+          
+          const plotHeight = chartHeight - chartPadding.top - chartPadding.bottom;
+
+          
+          if (activeLegend[0] && teleScored > 0) {
+            const height = (teleScored / yAxisMax) * plotHeight;
+
+            currentY -= height;
+
+            const isTopSegment = (!activeLegend[1] || autoScored === 0) && 
+                                (!activeLegend[2] || telePassed === 0) &&
+                                (!activeLegend[3] || autoPassed === 0);
+
+            if (isTopSegment) {
+              
+              const roundRadius = Math.min(8, height * 0.5);
+              const capHeight = roundRadius * 2;
+              
+              bars.push(
+                <React.Fragment key={`tele-scored-${index}`}>
+                  <Rect
+                    x={x}
+                    y={currentY + roundRadius}
+                    width={barWidth}
+                    height={Math.max(0, height - roundRadius)}
+                    fill={legend[0].color}
+                  />
+                  <Rect
+                    x={x}
+                    y={currentY}
+                    width={barWidth}
+                    height={capHeight}
+                    fill={legend[0].color}
+                    rx={roundRadius}
+                    ry={roundRadius}
+                  />
+                </React.Fragment>
+              );
+            } else {
+              bars.push(
+                <Rect
+                  key={`tele-scored-${index}`}
+                  x={x}
+                  y={currentY}
+                  width={barWidth}
+                  height={height}
+                  fill={legend[0].color}
+                />
+              );
+            }
+          }
+
+          
+          if (activeLegend[1] && autoScored > 0) {
+            const height = (autoScored / yAxisMax) * plotHeight;
+
+            currentY -= height;
+
+            const isTopSegment = (!activeLegend[2] || telePassed === 0) &&
+                                (!activeLegend[3] || autoPassed === 0);
+
+            if (isTopSegment) {
+              
+              const roundRadius = Math.min(8, height * 0.5);
+              const capHeight = roundRadius * 2;
+              
+              bars.push(
+                <React.Fragment key={`auto-scored-${index}`}>
+                  <Rect
+                    x={x}
+                    y={currentY + roundRadius}
+                    width={barWidth}
+                    height={Math.max(0, height - roundRadius)}
+                    fill={legend[1].color}
+                  />
+                  <Rect
+                    x={x}
+                    y={currentY}
+                    width={barWidth}
+                    height={capHeight}
+                    fill={legend[1].color}
+                    rx={roundRadius}
+                    ry={roundRadius}
+                  />
+                </React.Fragment>
+              );
+            } else {
+              bars.push(
+                <Rect
+                  key={`auto-scored-${index}`}
+                  x={x}
+                  y={currentY}
+                  width={barWidth}
+                  height={height}
+                  fill={legend[1].color}
+                />
+              );
+            }
+          }
+
+          
+          if (activeLegend[2] && telePassed > 0) {
+            const height = (telePassed / yAxisMax) * plotHeight;
+
+            currentY -= height;
+
+            const isTopSegment = (!activeLegend[3] || autoPassed === 0);
+
+            if (isTopSegment) {
+              
+              const roundRadius = Math.min(8, height * 0.5);
+              const capHeight = roundRadius * 2;
+              
+              bars.push(
+                <React.Fragment key={`tele-passed-${index}`}>
+                  <Rect
+                    x={x}
+                    y={currentY + roundRadius}
+                    width={barWidth}
+                    height={Math.max(0, height - roundRadius)}
+                    fill={legend[2].color}
+                  />
+                  <Rect
+                    x={x}
+                    y={currentY}
+                    width={barWidth}
+                    height={capHeight}
+                    fill={legend[2].color}
+                    rx={roundRadius}
+                    ry={roundRadius}
+                  />
+                </React.Fragment>
+              );
+            } else {
+              bars.push(
+                <Rect
+                  key={`tele-passed-${index}`}
+                  x={x}
+                  y={currentY}
+                  width={barWidth}
+                  height={height}
+                  fill={legend[2].color}
+                />
+              );
+            }
+          }
+
+          
+          if (activeLegend[3] && autoPassed > 0) {
+            const height = (autoPassed / yAxisMax) * plotHeight;
+
+            
+            const roundRadius = Math.min(8, height * 0.5);
+            const capHeight = roundRadius * 2;
+            
+            bars.push(
+              <React.Fragment key={`auto-passed-${index}`}>
+                <Rect
+                  x={x}
+                  y={currentY - height + roundRadius}
+                  width={barWidth}
+                  height={Math.max(0, height - roundRadius)}
+                  fill={legend[3].color}
+                />
+                <Rect
+                  x={x}
+                  y={currentY - height}
+                  width={barWidth}
+                  height={capHeight}
+                  fill={legend[3].color}
+                  rx={roundRadius}
+                  ry={roundRadius}
+                />
+              </React.Fragment>
+            );
+            
+            currentY -= height;
+          }
+
+          return (
+            <React.Fragment key={index}>
+              {bars}
+              <SvgText
+                x={x + barWidth / 2}
+                y={chartHeight - chartPadding.bottom + 20}
+                fontSize="12"
+                fill="#000"
+                textAnchor="middle"
+              >
+                {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
+              </SvgText>
+            </React.Fragment>
+          );
+        })}
+      </Svg>
+
+      {matchReports.map((match, index) => {
+        const climb = getHighestClimb(match);
+        if (!climb) return null;
+        
+        const shouldShow = climb.success ? activeLegend[4] : activeLegend[5];
+        if (!shouldShow) return null;
+
+        const x = index * (barWidth + barSpacing);
+        const iconSize = 45;
+        
+        
+        const autoScored = match.auto_fuel_scored || 0;
+        const teleScored = match.tele_fuel_scored || 0;
+        const autoPassed = match.auto_fuel_passed || 0;
+        const telePassed = match.tele_fuel_passed || 0;
+        
+        let barHeight = 0;
+        if (activeLegend[0]) {
+          barHeight += (teleScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+        }
+        if (activeLegend[1]) {
+          barHeight += (autoScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+        }
+        if (activeLegend[2]) {
+          barHeight += (telePassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+        }
+        if (activeLegend[3]) {
+          barHeight += (autoPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+        }
+        
+        
+        const barTop = iconHeight + chartPadding.top + (chartHeight - chartPadding.top - chartPadding.bottom) - barHeight;
+        const iconTop = barTop - iconSize - (iconHeight * 1.25);
+        
+        const getClimbImage = () => {
+          if (climb.success) {
+            if (climb.level === 1) return require("@/assets/images/successL1.png");
+            if (climb.level === 2) return require("@/assets/images/successL2.png");
+            if (climb.level === 3) return require("@/assets/images/successL3.png");
+          } else {
+            if (climb.level === 1) return require("@/assets/images/failedL1.png");
+            if (climb.level === 2) return require("@/assets/images/failedL2.png");
+            if (climb.level === 3) return require("@/assets/images/failedL3.png");
+          }
+        };
+
+        return (
+          <Image
+            key={`climb-${index}`}
+            source={getClimbImage()}
+            style={{
+              position: 'absolute',
+              left: x + (barWidth - iconSize) / 2,
+              top: iconTop,
+              width: iconSize,
+              height: iconSize,
+            }}
+            resizeMode="contain"
+          />
+        );
+      })}
+
+      {matchReports.map((match, index) => {
+        const x = index * (barWidth + barSpacing);
+
+        return (
+          <Pressable
+            key={`press-${index}`}
+            onPress={() => {
+              console.log("BAR PRESSED → team:", team, "match:", match.match_number);
+              router.push(
+                `../MatchData?team=${team}&matchNumber=${match.match_number}`
+              );
+            }}
+            style={{
+              position: "absolute",
+              left: x,
+              top: 0,
+              width: barWidth,
+              height: chartHeight + iconHeight,
+            }}
+          />
+        );
+      })}
+    </View>
+  );
   
   return (
     <View style={{ flexDirection: 'row' }}>
@@ -326,337 +654,15 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         </Svg>
       </View>
 
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-  <View
-    style={{
-      width: barsWidth + chartPadding.right,
-      height: chartHeight + iconHeight,
-      position: "relative",
-    }}
-  >
-    
-    <Svg
-      width={barsWidth + chartPadding.right}
-      height={chartHeight + iconHeight}
-      style={{ position: "absolute", top: 0, left: 0 }}
-    >
-      
-      {[0, 1, 2, 3, 4, 5].map(i => {
-        const y =
-          chartPadding.top +
-          (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
-
-        return (
-          
-          <Line
-            key={i}
-            x1={0}
-            y1={y}
-            x2={barsWidth + chartPadding.right}
-            y2={y}
-            stroke="#e0e0e0"
-            strokeWidth="1"
-          />
-        );
-      })}
-      
-
-      {matchReports.map((match, index) => {
-        const x = index * (barWidth + barSpacing);
-        
-        
-        const autoScored = match.auto_fuel_scored || 0;
-        const teleScored = match.tele_fuel_scored || 0;
-        const autoPassed = match.auto_fuel_passed || 0;
-        const telePassed = match.tele_fuel_passed || 0;
-
-        let currentY = chartHeight - chartPadding.bottom;
-        const bars: JSX.Element[] = [];
-        
-        const plotHeight = chartHeight - chartPadding.top - chartPadding.bottom;
-
-        
-        if (activeLegend[0] && teleScored > 0) {
-          const height = (teleScored / yAxisMax) * plotHeight;
-
-          currentY -= height;
-
-          const isTopSegment = (!activeLegend[1] || autoScored === 0) && 
-                              (!activeLegend[2] || telePassed === 0) &&
-                              (!activeLegend[3] || autoPassed === 0);
-
-          if (isTopSegment) {
-            
-            const roundRadius = Math.min(8, height * 0.5);
-            const capHeight = roundRadius * 2;
-            
-            bars.push(
-              <React.Fragment key={`tele-scored-${index}`}>
-                <Rect
-                  x={x}
-                  y={currentY + roundRadius}
-                  width={barWidth}
-                  height={Math.max(0, height - roundRadius)}
-                  fill={legend[0].color}
-                />
-                <Rect
-                  x={x}
-                  y={currentY}
-                  width={barWidth}
-                  height={capHeight}
-                  fill={legend[0].color}
-                  rx={roundRadius}
-                  ry={roundRadius}
-                />
-              </React.Fragment>
-            );
-          } else {
-            bars.push(
-              <Rect
-                key={`tele-scored-${index}`}
-                x={x}
-                y={currentY}
-                width={barWidth}
-                height={height}
-                fill={legend[0].color}
-              />
-            );
-          }
-        }
-
-        
-        if (activeLegend[1] && autoScored > 0) {
-          const height = (autoScored / yAxisMax) * plotHeight;
-
-          currentY -= height;
-
-          const isTopSegment = (!activeLegend[2] || telePassed === 0) &&
-                              (!activeLegend[3] || autoPassed === 0);
-
-          if (isTopSegment) {
-            
-            const roundRadius = Math.min(8, height * 0.5);
-            const capHeight = roundRadius * 2;
-            
-            bars.push(
-              <React.Fragment key={`auto-scored-${index}`}>
-                <Rect
-                  x={x}
-                  y={currentY + roundRadius}
-                  width={barWidth}
-                  height={Math.max(0, height - roundRadius)}
-                  fill={legend[1].color}
-                />
-                <Rect
-                  x={x}
-                  y={currentY}
-                  width={barWidth}
-                  height={capHeight}
-                  fill={legend[1].color}
-                  rx={roundRadius}
-                  ry={roundRadius}
-                />
-              </React.Fragment>
-            );
-          } else {
-            bars.push(
-              <Rect
-                key={`auto-scored-${index}`}
-                x={x}
-                y={currentY}
-                width={barWidth}
-                height={height}
-                fill={legend[1].color}
-              />
-            );
-          }
-        }
-
-        
-        if (activeLegend[2] && telePassed > 0) {
-          const height = (telePassed / yAxisMax) * plotHeight;
-
-          currentY -= height;
-
-          const isTopSegment = (!activeLegend[3] || autoPassed === 0);
-
-          if (isTopSegment) {
-            
-            const roundRadius = Math.min(8, height * 0.5);
-            const capHeight = roundRadius * 2;
-            
-            bars.push(
-              <React.Fragment key={`tele-passed-${index}`}>
-                <Rect
-                  x={x}
-                  y={currentY + roundRadius}
-                  width={barWidth}
-                  height={Math.max(0, height - roundRadius)}
-                  fill={legend[2].color}
-                />
-                <Rect
-                  x={x}
-                  y={currentY}
-                  width={barWidth}
-                  height={capHeight}
-                  fill={legend[2].color}
-                  rx={roundRadius}
-                  ry={roundRadius}
-                />
-              </React.Fragment>
-            );
-          } else {
-            bars.push(
-              <Rect
-                key={`tele-passed-${index}`}
-                x={x}
-                y={currentY}
-                width={barWidth}
-                height={height}
-                fill={legend[2].color}
-              />
-            );
-          }
-        }
-
-        
-        if (activeLegend[3] && autoPassed > 0) {
-          const height = (autoPassed / yAxisMax) * plotHeight;
-
-          
-          const roundRadius = Math.min(8, height * 0.5);
-          const capHeight = roundRadius * 2;
-          
-          bars.push(
-            <React.Fragment key={`auto-passed-${index}`}>
-              <Rect
-                x={x}
-                y={currentY - height + roundRadius}
-                width={barWidth}
-                height={Math.max(0, height - roundRadius)}
-                fill={legend[3].color}
-              />
-              <Rect
-                x={x}
-                y={currentY - height}
-                width={barWidth}
-                height={capHeight}
-                fill={legend[3].color}
-                rx={roundRadius}
-                ry={roundRadius}
-              />
-            </React.Fragment>
-          );
-          
-          currentY -= height;
-        }
-
-        return (
-          <React.Fragment key={index}>
-            {bars}
-            <SvgText
-              x={x + barWidth / 2}
-              y={chartHeight - chartPadding.bottom + 20}
-              fontSize="12"
-              fill="#000"
-              textAnchor="middle"
-            >
-              {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
-            </SvgText>
-          </React.Fragment>
-        );
-      })}
-</Svg>
-
-    {matchReports.map((match, index) => {
-      const climb = getHighestClimb(match);
-      if (!climb) return null;
-      
-      const shouldShow = climb.success ? activeLegend[4] : activeLegend[5];
-      if (!shouldShow) return null;
-
-      const x = index * (barWidth + barSpacing);
-      const iconSize = 45;
-      
-      
-      const autoScored = match.auto_fuel_scored || 0;
-      const teleScored = match.tele_fuel_scored || 0;
-      const autoPassed = match.auto_fuel_passed || 0;
-      const telePassed = match.tele_fuel_passed || 0;
-      
-      let barHeight = 0;
-      if (activeLegend[0]) {
-        barHeight += (teleScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-      }
-      if (activeLegend[1]) {
-        barHeight += (autoScored / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-      }
-      if (activeLegend[2]) {
-        barHeight += (telePassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-      }
-      if (activeLegend[3]) {
-        barHeight += (autoPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-      }
-      
-      
-      const barTop = iconHeight + chartPadding.top + (chartHeight - chartPadding.top - chartPadding.bottom) - barHeight;
-      const iconTop = barTop - iconSize - (iconHeight * 1.25);
-      
-      const getClimbImage = () => {
-        if (climb.success) {
-          if (climb.level === 1) return require("@/assets/images/successL1.png");
-          if (climb.level === 2) return require("@/assets/images/successL2.png");
-          if (climb.level === 3) return require("@/assets/images/successL3.png");
-        } else {
-          if (climb.level === 1) return require("@/assets/images/failedL1.png");
-          if (climb.level === 2) return require("@/assets/images/failedL2.png");
-          if (climb.level === 3) return require("@/assets/images/failedL3.png");
-        }
-      };
-
-      return (
-        <Image
-          key={`climb-${index}`}
-          source={getClimbImage()}
-          style={{
-            position: 'absolute',
-            left: x + (barWidth - iconSize) / 2,
-            top: iconTop,
-            width: iconSize,
-            height: iconSize,
-          }}
-          resizeMode="contain"
-        />
-      );
-    })}
-
-    {matchReports.map((match, index) => {
-  const x = index * (barWidth + barSpacing);
-
-  return (
-    <Pressable
-      key={`press-${index}`}
-      onPress={() => {
-        console.log("BAR PRESSED → team:", team, "match:", match.match_number);
-        router.push(
-          `../MatchData?team=${team}&matchNumber=${match.match_number}`
-        );
-      }}
-      style={{
-        position: "absolute",
-        left: x,
-        top: 0,
-        width: barWidth,
-        height: chartHeight + iconHeight,
-      }}
-    />
-  );
-})}
-
-  </View>
-</ScrollView>
-
+      {needsScroll ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <ChartContent />
+        </ScrollView>
+      ) : (
+        <View style={{ marginRight: 20 }}>
+          <ChartContent />
+        </View>
+      )}
     </View>
   );
 };
@@ -1130,10 +1136,94 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                 const barSpacing = 20;
                 const chartHeight = 200;
                 const chartPadding = { top: 20, right: 20, bottom: 20, left: 40 };
-                const barsWidth = matchReports.length * (barWidth + barSpacing);
+                
+                const availableWidth = screenWidth - chartPadding.left - chartPadding.right - 50;                const calculatedBarsWidth = matchReports.length * (barWidth + barSpacing);
+                const barsWidth = Math.max(calculatedBarsWidth, availableWidth);
+
+                const needsScroll = matchReports.length > 4;
 
                 
                 const yAxisMax = 5;
+
+                const ChartContent = () => (
+                  <View style={styles.chartContainer}>
+                    <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
+                      
+                      {[0, 1, 2, 3, 4, 5].map(i => {
+                        const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
+                        
+                        return (
+                          <Line
+                            key={i}
+                            x1={0}
+                            y1={y}
+                            x2={barsWidth + chartPadding.right}
+                            y2={y}
+                            stroke="#e0e0e0"
+                            strokeWidth="1"
+                          />
+                        );
+                      })}
+
+
+                      {matchReports.map((match, index) => {
+                        const x = index * (barWidth + barSpacing);
+                        const rating = match.driver_rating || 0;
+                        const height = (rating / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
+                        const currentY = chartHeight - chartPadding.bottom - height;
+
+                        return (
+                          <React.Fragment key={index}>
+                          {rating > 0 && (
+                            <>
+                            
+                              <Rect
+                                x={x}
+                                y={currentY + 8}
+                                width={barWidth}
+                                height={height - 8}
+                                fill={
+                                  rating === 5 ? "#041347" :
+                                  rating === 4 ? "#053f86ff" :
+                                  rating === 3 ? "#0071BC" :
+                                  rating === 2 ? "#3494d5ff" :
+                                  "#4FB2F4"
+                                }
+                              />
+                              
+                              <Rect
+                                x={x}
+                                y={currentY}
+                                width={barWidth}
+                                height={16}
+                                fill={
+                                  rating === 5 ? "#041347" :
+                                  rating === 4 ? "#053f86ff" :
+                                  rating === 3 ? "#0071BC" :
+                                  rating === 2 ? "#3494d5ff" :
+                                  "#4FB2F4"
+                                }
+                                rx={8}
+                                ry={8}
+                              />
+                            </>
+                          )}
+                          
+                            <SvgText
+                              x={x + barWidth / 2}
+                              y={chartHeight - chartPadding.bottom + 20}
+                              fontSize="12"
+                              fill="#000"
+                              textAnchor="middle"
+                            >
+                              {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
+                            </SvgText>
+                          </React.Fragment>
+                        );
+                      })}
+                    </Svg>
+                  </View>
+                );
 
                 return (
                   <View style={{ flexDirection: 'row' }}>
@@ -1160,86 +1250,15 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                       </Svg>
                     </View>
 
-
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                      <View style={styles.chartContainer}>
-                        <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
-                          
-                          {[0, 1, 2, 3, 4, 5].map(i => {
-                            const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);
-                            
-                            return (
-                              <Line
-                                key={i}
-                                x1={0}
-                                y1={y}
-                                x2={barsWidth + chartPadding.right}
-                                y2={y}
-                                stroke="#e0e0e0"
-                                strokeWidth="1"
-                              />
-                            );
-                          })}
-
-
-                          {matchReports.map((match, index) => {
-                            const x = index * (barWidth + barSpacing);
-                            const rating = match.driver_rating || 0;
-                            const height = (rating / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
-                            const currentY = chartHeight - chartPadding.bottom - height;
-
-                            return (
-                              <React.Fragment key={index}>
-                              {rating > 0 && (
-                                <>
-                                
-                                  <Rect
-                                    x={x}
-                                    y={currentY + 8}
-                                    width={barWidth}
-                                    height={height - 8}
-                                    fill={
-                                      rating === 5 ? "#041347" :
-                                      rating === 4 ? "#053f86ff" :
-                                      rating === 3 ? "#0071BC" :
-                                      rating === 2 ? "#3494d5ff" :
-                                      "#4FB2F4"
-                                    }
-                                  />
-                                  
-                                  <Rect
-                                    x={x}
-                                    y={currentY}
-                                    width={barWidth}
-                                    height={16}
-                                    fill={
-                                      rating === 5 ? "#041347" :
-                                      rating === 4 ? "#053f86ff" :
-                                      rating === 3 ? "#0071BC" :
-                                      rating === 2 ? "#3494d5ff" :
-                                      "#4FB2F4"
-                                    }
-                                    rx={8}
-                                    ry={8}
-                                  />
-                                </>
-                              )}
-                              
-                                <SvgText
-                                  x={x + barWidth / 2}
-                                  y={chartHeight - chartPadding.bottom + 20}
-                                  fontSize="12"
-                                  fill="#000"
-                                  textAnchor="middle"
-                                >
-                                  {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
-                                </SvgText>
-                              </React.Fragment>
-                            );
-                          })}
-                        </Svg>
+                    {needsScroll ? (
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                        <ChartContent />
+                      </ScrollView>
+                    ) : (
+                      <View style={{ marginRight: 20 }}>
+                        <ChartContent />
                       </View>
-                    </ScrollView>
+                    )}
                   </View>
                 );
               };
