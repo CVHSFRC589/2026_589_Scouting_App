@@ -2,7 +2,7 @@
   "expo": {
     "sdkVersion": "54.0.0",
     "name": "589 REBUILT Scouting App",
-    "slug": "589 REBUILT Scouting App",
+    "slug": "589REBUILTScoutingApp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -16,9 +16,10 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.frc589.scoutingapp",
+      "bundleIdentifier": "com.falkonrobotics.scouting.rebuild",
       "infoPlist": {
-        "NSCameraUsageDescription": "We need access to your camera to take pictures."
+        "NSCameraUsageDescription": "We need access to your camera to take pictures.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -26,7 +27,7 @@
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.frc589.scoutingapp"
+      "package": "com.falkonrobotics.scouting.rebuild"
     },
     "web": {
       "bundler": "metro",
@@ -45,9 +46,9 @@
         "origin": false
       },
       "eas": {
-        "projectId": "f1d2a8dc-5f31-4f8a-84ed-763fecb4a30e"
+        "projectId": "772e3ca8-8051-41f9-bc01-91845f8556ca"
       }
     },
-    "owner": "589scouting"
+    "owner": "bcooke"
   }
 }
