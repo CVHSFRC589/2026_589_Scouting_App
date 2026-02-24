@@ -50,7 +50,7 @@ const Pregame = () => {
     useEffect(() => {
         const getRegional = async () => {
             const cache = await AppCache.getData();
-            console.log("Pregame - Regional from cache:", cache?.regional);
+            // console.log("Pregame - Regional from cache:", cache?.regional);
             setRegional(cache?.regional || '');
         };
         getRegional();
@@ -408,10 +408,10 @@ async function nextButton(
     setScoutingReport: any,
     router: any
 ) {
-    console.log("Selected Team: " + team_num);
-    console.log("Selected Match: " + match_number);
-    console.log("Selected Regional: " + regional);
-    console.log("Starting Position: " + auto_starting_position);
+    // console.log("Selected Team: " + team_num);
+    // console.log("Selected Match: " + match_number);
+    // console.log("Selected Regional: " + regional);
+    // console.log("Starting Position: " + auto_starting_position);
 
     if (!skipValidation && (team_num == null || match_number == null || auto_starting_position == null)) {
         return "Please fill out all fields";

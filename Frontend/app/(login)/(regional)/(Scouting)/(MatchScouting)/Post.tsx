@@ -19,7 +19,7 @@ const Post = () => {
 
   useEffect(() => {
 
-    console.log('Post-Game Parameters:', params);
+    // console.log('Post-Game Parameters:', params);
   }, [params]);
 
 
@@ -60,10 +60,10 @@ const Post = () => {
 const handleSubmit = async () => {
     if (isSubmitting) return;
 
-    console.log('🔍 DEBUG - Full user object:', user);
-    console.log('🔍 DEBUG - user.user_metadata:', user?.user_metadata);
-    console.log('🔍 DEBUG - user.username:', user?.user_metadata?.username);
-    console.log('🔍 DEBUG - user.email:', user?.email);
+    // console.log('🔍 DEBUG - Full user object:', user);
+    // console.log('🔍 DEBUG - user.user_metadata:', user?.user_metadata);
+    // console.log('🔍 DEBUG - user.username:', user?.user_metadata?.username);
+    // console.log('🔍 DEBUG - user.email:', user?.email);
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -74,7 +74,7 @@ const handleSubmit = async () => {
         || user?.email?.split('@')[0] 
         || '';
 
-      console.log('📝 Using username:', username);
+      // console.log('📝 Using username:', username);
 
       if (!username) {
         throw new Error('Could not determine username from user object');
@@ -92,13 +92,13 @@ const handleSubmit = async () => {
         submitter_username: username
       };
 
-      console.log('📤 Submitting report with username:', username);
+      // console.log('📤 Submitting report with username:', username);
 
       const result = await submitMatchReport(finalReport);
 
       setReceipt(result);
       setShowReceipt(true);
-      console.log('Submission successful! Receipt: ', result);
+      // console.log('Submission successful! Receipt: ', result);
 
     } catch(error: any) {
       console.error('Submission failed: ', error);

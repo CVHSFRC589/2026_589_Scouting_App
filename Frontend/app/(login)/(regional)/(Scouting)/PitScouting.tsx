@@ -64,7 +64,7 @@ const PitScouting = () => {
         const getPermission = async () => {
             const { status } = await ImagePicker.requestCameraPermissionsAsync();
             if (status !== 'granted') {
-                console.log('Camera permission denied');
+                // console.log('Camera permission denied');
             }
         };
         getPermission();
@@ -73,8 +73,8 @@ const PitScouting = () => {
     useEffect(() => {
         const getRegional = async () => {
             let cache = await AppCache.getData();
-            console.log("Full cache data:", JSON.stringify(cache));
-            console.log("Regional value:", cache?.regional);
+            // console.log("Full cache data:", JSON.stringify(cache));
+            // console.log("Regional value:", cache?.regional);
             setRegional(cache?.regional || '');
         };
         getRegional();
@@ -171,7 +171,7 @@ const PitScouting = () => {
 
             if (!result.canceled && result.assets && result.assets.length > 0) {
                 setPhoto(result.assets[0].uri);
-                console.log("Picture taken:", result.assets[0].uri);
+                // console.log("Picture taken:", result.assets[0].uri);
             }
         } catch (error) {
             console.error('Error opening camera:', error);
@@ -211,7 +211,7 @@ const PitScouting = () => {
                 .from('Pit Scouting Robot Images')
                 .getPublicUrl(fileName);
 
-            console.log('Image uploaded successfully:', urlData.publicUrl);
+            // console.log('Image uploaded successfully:', urlData.publicUrl);
             return urlData.publicUrl;
         } catch (error) {
             console.error('Failed to upload image:', error);

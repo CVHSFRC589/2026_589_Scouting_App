@@ -98,7 +98,7 @@ export const tbaService = {
         try {
             return await tbaFetch<TBARankings>(`/event/${eventKey}/rankings`);
         } catch (error) {
-            console.log('Rankings not available yet for', eventKey);
+            // console.log('Rankings not available yet for', eventKey);
             return null;
         }
     },
@@ -106,7 +106,7 @@ export const tbaService = {
         try {
             return await tbaFetch<TBAOPRs>(`/event/${eventKey}/oprs`);
         } catch (error) {
-            console.log('OPR data not available yet for', eventKey);
+            // console.log('OPR data not available yet for', eventKey);
             return null;
         }
     },

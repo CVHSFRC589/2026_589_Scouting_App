@@ -124,7 +124,7 @@ const Leaderboard = () => {
             team.team_name ||
             team.name ||
             `Team ${team.team_number}`;
-          console.log(`Team ${team.team_number} nickname resolved to: "${nickname}"`);
+          // console.log(`Team ${team.team_number} nickname resolved to: "${nickname}"`);
           return {
             ...team,
             nickname,
@@ -137,7 +137,7 @@ const Leaderboard = () => {
       }
       // ── END DEMO MODE ──────────────────────────────────────────────────────
 
-      console.log('Fetching TBA data for event:', regional);
+      // console.log('Fetching TBA data for event:', regional);
       
       const [tbaTeams, rankings, oprs] = await Promise.all([
         tbaService.getEventTeams(regional).catch(err => {
@@ -145,17 +145,17 @@ const Leaderboard = () => {
           throw err;
         }),
         tbaService.getEventRankings(regional).catch(err => {
-          console.log('Rankings not available:', err.message);
+          // console.log('Rankings not available:', err.message);
           return null;
         }),
         tbaService.getEventOPRs(regional).catch(err => {
-          console.log('OPRs not available:', err.message);
+          // console.log('OPRs not available:', err.message);
           return null;
         }),
       ]);
 
       if (!tbaTeams || tbaTeams.length === 0) {
-        console.log('No teams returned from TBA');
+        // console.log('No teams returned from TBA');
         setErrorMessage(`No teams found for event ${regional}. The event may not exist yet in The Blue Alliance.`);
         setTeams([]);
         setTbaRankings(null);
@@ -178,7 +178,7 @@ const Leaderboard = () => {
       if (scoutError) {
         console.error('Error loading scouting data:', scoutError);
       } else {
-        console.log('Scouting data loaded for teams:', scoutingData?.length);
+        // console.log('Scouting data loaded for teams:', scoutingData?.length);
       }
 
       const mergedTeams: Team[] = tbaTeams.map(tbaTeam => {
@@ -219,7 +219,7 @@ const Leaderboard = () => {
         };
       });
 
-      console.log('Merged teams:', mergedTeams.length);
+      // console.log('Merged teams:', mergedTeams.length);
       setTeams(mergedTeams);
     } catch (err: any) {
       console.error('Unexpected error loading teams:', err);
@@ -233,10 +233,10 @@ const Leaderboard = () => {
     try {
       const cache = await AppCache.getData();
       if (cache?.regional) {
-        console.log('Loaded regional from cache:', cache.regional);
+        // console.log('Loaded regional from cache:', cache.regional);
         setRegionalCode(cache.regional);
       } else {
-        console.log('No regional in cache, loading all teams');
+        // console.log('No regional in cache, loading all teams');
         loadTeams('');
       }
     } catch (error) {
@@ -251,7 +251,7 @@ const Leaderboard = () => {
 
   useEffect(() => {
     if (regionalCode) {
-      console.log('Regional code changed to:', regionalCode);
+      // console.log('Regional code changed to:', regionalCode);
       loadTeams(regionalCode);
     }
   }, [regionalCode, loadTeams]);

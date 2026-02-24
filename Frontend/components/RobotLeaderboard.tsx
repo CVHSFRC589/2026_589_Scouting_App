@@ -57,7 +57,7 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
 
   // If not meant to be shown, return null
   if (!showLeaderboard) {
-    console.log('LeaderboardView: Not showing (showLeaderboard is false)');
+    // console.log('LeaderboardView: Not showing (showLeaderboard is false)');
     return null;
   }
 

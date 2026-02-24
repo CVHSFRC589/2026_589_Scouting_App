@@ -80,7 +80,7 @@ const MatchData = () => {
   const fetchAllMatches = useCallback(async (teamNum: number, regionalCode: string) => {
     try {
       setLoading(true);
-      console.log('Fetching matches for team:', teamNum, 'Regional:', regionalCode);
+      // console.log('Fetching matches for team:', teamNum, 'Regional:', regionalCode);
       
       const { data, error } = await supabase
         .from('match_reports')
@@ -89,7 +89,7 @@ const MatchData = () => {
         .eq('regional_code', regional)
         .order('match_number', { ascending: true });
 
-      console.log('Supabase response:', { data, error });
+      // console.log('Supabase response:', { data, error });
 
       if (error) {
         console.error('Error fetching matches:', error);

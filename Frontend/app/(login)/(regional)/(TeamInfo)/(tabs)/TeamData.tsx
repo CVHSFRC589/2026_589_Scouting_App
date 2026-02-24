@@ -610,7 +610,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
           <Pressable
             key={`press-${index}`}
             onPress={() => {
-              console.log("BAR PRESSED → team:", team, "match:", match.match_number);
+              // console.log("BAR PRESSED → team:", team, "match:", match.match_number);
               router.push(
                 `../MatchData?team=${team}&matchNumber=${match.match_number}`
               );

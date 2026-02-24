@@ -34,3 +34,8 @@ expo-env.d.ts
 .env
 .env.local
 .env.*.local
+
+# Google Play Store credentials and signing keys
+google-service-account.json
+*.keystore
+*.jks
