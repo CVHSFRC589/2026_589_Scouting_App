@@ -37,5 +37,6 @@ expo-env.d.ts
 
 # Google Play Store credentials and signing keys
 google-service-account.json
+falkon-robotics-play-console-*.json
 *.keystore
 *.jks
