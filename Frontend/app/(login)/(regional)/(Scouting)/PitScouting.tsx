@@ -101,7 +101,8 @@ const PitScouting = () => {
                 
                 const { data: existingTeams, error } = await supabase.from('teams')
                     .select('team_number')
-                    .eq('regional_code', regional);
+                    .eq('regional_code', regional)
+                    .eq('has_pit_data', true);
 
                     
                 if (existingTeams && existingTeams.length > 0) {
