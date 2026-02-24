@@ -1,0 +1,147 @@
+============================================================
+GOOGLE PLAY STORE LISTING - FALKON SCOUTING
+Copy/paste this information into the Google Play Console
+============================================================
+
+------------------------------------------------------------
+APP DETAILS
+------------------------------------------------------------
+
+App Name: Falkon Scouting
+
+Short Description (80 character limit - currently 73 characters):
+FRC competition scouting app for FIRST Robotics Team 589 Falkon Robotics
+
+Full Description:
+Falkon Scouting is a competition scouting app built by FRC Team 589
+(Falkon Robotics) for use at FIRST Robotics Competition events.
+
+WHAT IT DOES
+- Scout robot performance during qualification matches
+- Record autonomous, teleoperated, and endgame data
+- Collect pit scouting data (drivetrain, intake, climb capabilities)
+- View team leaderboards and rankings
+- Access match data from The Blue Alliance
+- Compare team statistics for alliance selection
+
+WHO IT'S FOR
+This app is designed for FRC team members who scout at competitions.
+It connects to a shared database so all scouts' observations are
+combined into team-level statistics.
+
+FEATURES
+- Multi-step match scouting workflow (Pregame, Auto, Tele, Post)
+- Pit scouting with photo capture
+- Real-time leaderboard with sortable rankings
+- Integration with The Blue Alliance for official match data
+- Team comparison and match projection tools
+
+Built with React Native and Expo by the students of CVHS FRC Team 589.
+
+------------------------------------------------------------
+CONTENT RATING (IARC QUESTIONNAIRE)
+------------------------------------------------------------
+
+Category: Utility, Productivity, Communication, or Other
+
+Sexual content?                                    No
+Violence?                                          No
+References to drugs/alcohol/tobacco?               No
+Crude language?                                    No
+Users interact or exchange information?             No
+Shares user's location?                            No
+Users can purchase digital goods?                   No
+Contains ads?                                      No
+
+Expected rating: Everyone or Everyone 10+
+
+------------------------------------------------------------
+TARGET AUDIENCE
+------------------------------------------------------------
+
+Target age groups: 13-15, 16-17, 18 and over
+  (Do NOT select any age group under 13)
+
+Does the app appeal to children?  No
+
+------------------------------------------------------------
+PRIVACY POLICY
+------------------------------------------------------------
+
+URL to enter in Play Console:
+  https://www.termsfeed.com/live/89a1e279-9ee7-4bad-bf83-92638c64170d
+
+------------------------------------------------------------
+DATA SAFETY SECTION
+------------------------------------------------------------
+
+Does your app collect or share required user data types?  Yes
+
+Data Type          Collected?  Shared?  Purpose                    Optional?
+Email address      Yes         No       Account management/auth    Required
+Name/Username      Yes         No       App functionality          Required
+Photos             Yes         No       App functionality (pit)    Optional
+App interactions   Yes         No       App functionality          Required
+
+Is data encrypted in transit?                Yes (Supabase uses HTTPS)
+Can users request data deletion?             Yes (via Supabase admin)
+
+------------------------------------------------------------
+APP CATEGORY AND CONTACT DETAILS
+------------------------------------------------------------
+
+App category:    Sports (or Tools)
+Email address:   [Mr. Poole's school email - displayed publicly on listing]
+Website:         https://589falkonroboticsscouting.com (optional)
+Phone number:    (skip)
+
+------------------------------------------------------------
+GOVERNMENT APP?       No
+FINANCIAL FEATURES?   No to everything
+------------------------------------------------------------
+
+------------------------------------------------------------
+INTERNAL TESTING RELEASE NOTES
+------------------------------------------------------------
+
+First internal testing release of Falkon Scouting.
+
+What's included:
+- Match scouting (Auto, Tele, Post-game)
+- Pit scouting with photo capture
+- Leaderboard and team rankings
+- The Blue Alliance integration
+
+------------------------------------------------------------
+PRODUCTION RELEASE NOTES (for later)
+------------------------------------------------------------
+
+Falkon Scouting v1.0.0
+
+Built by FRC Team 589 (Falkon Robotics) for competition scouting.
+
+Features:
+- Match scouting with Auto, Tele, and Post-game phases
+- Pit scouting with photo capture
+- Real-time leaderboard with sortable rankings
+- Integration with The Blue Alliance for official match data
+- Team comparison tools for alliance selection
+
+------------------------------------------------------------
+TECHNICAL REFERENCE
+------------------------------------------------------------
+
+Android Package Name:  com.falkonrobotics.scouting.rebuild
+App Version:           1.0.0
+Expo Project ID:       772e3ca8-8051-41f9-bc01-91845f8556ca
+Expo Account:          bcooke
+
+------------------------------------------------------------
+ASSETS CHECKLIST
+------------------------------------------------------------
+
+[x] App icon (1024x1024 PNG) - Frontend/assets/images/icon.png
+[x] Adaptive icon foreground (1024x1024 PNG) - Frontend/assets/images/adaptive-icon-foreground.png
+[x] Feature graphic (1024x500 PNG) - Frontend/assets/images/feature-graphic.png
+[x] Screenshots (3 available) - Screenshots/ folder
+[x] AAB build file - downloaded from Expo, shared via Google Drive
