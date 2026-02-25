@@ -214,23 +214,25 @@ useEffect(() => {
     setFilteredTeams(robots);
 }, [tbaTeams, regional]);
 
-
-
     const handleTeamSearch = (query: string) => {
-    setSearchQuery(query);
-    
-    const allRobots: RobotOption[] = [
-        ...tbaTeams.map(team => ({
+        setSearchQuery(query);
+
+        const allRobots: RobotOption[] = tbaTeams.map(team => ({
             value: team.team_number.toString(),
             label: `Team ${team.team_number} - ${team.nickname || 'Unknown'}`
-        })),
-        ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
-    ];
-    
-    if (query.trim() === '') {
-        setFilteredTeams(allRobots);
+        }));
+
+        if(query.trim() === '') {
+            setFilteredTeams(allRobots);
+        } else {
+            const filtered = allRobots.filter((option) =>
+                option.label.toLowerCase().includes(query.toLowerCase()) ||
+                option.value.includes(query)
+            );
+            setFilteredTeams(filtered);
+        }
     }
-};
+// };
 
 
         // const handleMatchSelect = (match: number | null) => {
