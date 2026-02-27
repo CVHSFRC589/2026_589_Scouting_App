@@ -353,7 +353,9 @@ const Tele = () => {
                                     Fail3: prev.Fail3 === 1 ? 0 : 1,
                                     Level1: 0,
                                     Level2: 0,
-                                    Level3: 0
+                                    Level3: 0,
+                                    Fail1: 0,
+                                    Fail2: 0,
                                 }));
                             }}
                         >
@@ -399,7 +401,9 @@ const Tele = () => {
                                     Fail2: prev.Fail2 === 1 ? 0 : 1,
                                     Level1: 0,
                                     Level2: 0,
-                                    Level3: 0
+                                    Level3: 0,
+                                    Fail1: 0,
+                                    Fail3: 0,
                                 }));
                             }}
                         >
@@ -445,7 +449,9 @@ const Tele = () => {
                                     Fail1: prev.Fail1 === 1 ? 0 : 1,
                                     Level1: 0,
                                     Level2: 0,
-                                    Level3: 0
+                                    Level3: 0,
+                                    Fail2: 0,
+                                    Fail3: 0,
                                 }));
                             }}
                         >
