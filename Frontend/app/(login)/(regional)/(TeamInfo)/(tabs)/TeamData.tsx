@@ -7,6 +7,10 @@ import { supabase } from "@/lib/supabase";
 import Svg, { Rect, Text as SvgText, Line } from 'react-native-svg';
 import AppCache from "@/data/cache";
 import { tbaService } from "@/data/tbaService"; 
+import { match } from "assert/strict";
+
+
+
 
 interface MatchReport {
   id: number;
@@ -78,8 +82,9 @@ const TeamData = () => {
   const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
   const [regional, setRegional] = useState<string>('');
   const [teamNickname, setTeamNickname] = useState<string>('');
-
   const screenWidth = Dimensions.get('window').width;
+  const [allianceTeamNumbers, setAllianceTeamNumbers] = useState<number[]>([]); //from tba
+  const [matchAllianceScores, setMatchAllianceScores] = useState<Record<number, number>>({}); //from tba to get the totalscore of one alliance side
   
   const fetchTeamNickname = useCallback(async (teamNum: number) => {
     try {
@@ -176,7 +181,49 @@ const TeamData = () => {
       setTeamStats(null);
     }
   };
+  
 
+  
+  const [allMatchReports, setAllMatchReports] = useState<MatchReport[]>([]);
+  useEffect(() => {
+  const fetchAllMatchReports = async () => { //gets the data from every match report for every team on the same alliance side 
+    const { data, error } = await supabase
+      .from('match_reports')
+      .select('*')
+      .eq('report_type', 'match')
+      .eq('regional_code', regional);
+
+    if (error) console.error(error);
+    else setAllMatchReports(data || []);
+  };
+
+  fetchAllMatchReports();
+}, [regional]);
+
+useEffect(() => {
+  const fetchAlliance = async () => {
+    if (!regional || !team) return;
+    const matches = await tbaService.getEventMatches(regional);
+    const teamKey = `frc${team}`;
+    const newAllianceTeams: number[] = [];
+    const newScores: Record<number, number> = {};
+
+    matchReports.forEach(matchReport => {
+      const tbaMatch = matches.find(
+        m => m.comp_level === 'qm' && m.match_number === matchReport.match_number
+      );
+      if (!tbaMatch) return;
+      const alliance = tbaMatch.alliances.red.team_keys.includes(teamKey) ? 'red' : 'blue';
+      const teams = tbaMatch.alliances[alliance].team_keys.map(k => parseInt(k.replace('frc', '')));
+      newAllianceTeams.push(...teams);
+      newScores[matchReport.match_number] = tbaMatch.alliances[alliance].score;
+    });
+
+    setAllianceTeamNumbers([...new Set(newAllianceTeams)]);
+    setMatchAllianceScores(newScores);
+  };
+  fetchAlliance();
+}, [regional, team, matchReports]);
   
   const computeClimbStats = (reports: MatchReport[]) => {
     const totalMatches = reports.length || 1;
@@ -491,7 +538,6 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
               );
             }
           }
-
           
           if (activeLegend[3] && autoPassed > 0) {
             const height = (autoPassed / yAxisMax) * plotHeight;
@@ -524,6 +570,22 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
             currentY -= height;
           }
 
+
+          const totalScore = allMatchReports //our apps totalscore
+            .filter(report => 
+              report.match_number === match.match_number && 
+              allianceTeamNumbers.includes(report.team_number)
+            )
+            .reduce((sum, report) => {
+              const fuel = (report.auto_fuel_scored || 0) + (report.tele_fuel_scored || 0);
+              const autoClimb = report.auto_climb_level1 ? 15 : 0;
+              const teleClimb1 = report.tele_climb_level1 ? 10 : 0;
+              const teleClimb2 = report.tele_climb_level2 ? 20 : 0;
+              const teleClimb3 = report.tele_climb_level3 ? 30 : 0;
+              return sum + fuel + autoClimb + teleClimb1 + teleClimb2 + teleClimb3;
+          }, 0);
+          const relScore = (matchAllianceScores[match.match_number] ?? 0) - totalScore;
+          
           return (
             <React.Fragment key={index}>
               {bars}
@@ -535,6 +597,15 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                 textAnchor="middle"
               >
                 {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
+              </SvgText>
+              <SvgText
+                  x={x + barWidth / 2}
+                  y={chartHeight - chartPadding.bottom + 34}
+                  fontSize="11"
+                  fill="#999"
+                  textAnchor="middle"
+                >
+                  {`${relScore}`}
               </SvgText>
             </React.Fragment>
           );
@@ -675,8 +746,6 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         {teamNickname && (
           <Text style={styles.matchesPlayed}>{teamNickname}</Text>
         )}
-        
-
         {loading && (
           <View style={styles.centerContainer}>
             <ActivityIndicator size="large" color="#0071BC" />
@@ -1218,6 +1287,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                             >
                               {match.match_number >= 10 ? `Q ${match.match_number}` : `Q ${match.match_number}`}
                             </SvgText>
+                           
                           </React.Fragment>
                         );
                       })}
@@ -1275,7 +1345,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                   <View key={match.id} style={styles.commentCard}>
                     <Text style={styles.commentHeader}>
                       Match {match.match_number}
-                    </Text>
+                    </Text> 
                     <Text style={styles.commentText}>
                       {match.match_comments}
                     </Text>
