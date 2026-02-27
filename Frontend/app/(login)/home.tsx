@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, ScrollView, Image, Text, Pressable, StyleSheet, ActivityIndicator, Modal, TouchableOpacity, FlatList, SafeAreaView } from "react-native";
+import { View, ScrollView, Image, Text, Pressable, StyleSheet, ActivityIndicator, Modal, TouchableOpacity, FlatList } from "react-native";
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
@@ -491,6 +492,7 @@ const tbaTeamData = await Promise.all(
         )}
 
         {/* Logout Section */}
+        <View style={styles.rowContainer}>
         <Pressable
           style={styles.logoutContainer}
           onPress={async () => {
@@ -514,16 +516,17 @@ const tbaTeamData = await Promise.all(
             setNotifyModalVisible(true);
           }}
         >
-          <Text style={styles.notifyButtonText}>Notify Scouts</Text>
+          <Text style={styles.notifyButtonText}>Notify Scouters</Text>
         </Pressable>
       )}
+      </View>
 
       <Modal
         visible={notifyModalVisible}
         animationType="slide"
         onRequestClose={() => setNotifyModalVisible(false)}
       >
-        <SafeAreaView style={styles.modalContainer}>
+        <SafeAreaProvider style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Notify Scouts</Text>
             <TouchableOpacity onPress={() => setNotifyModalVisible(false)}>
@@ -560,7 +563,7 @@ const tbaTeamData = await Promise.all(
               )}
             />
           )}
-        </SafeAreaView>
+        </SafeAreaProvider>
       </Modal>   
       </View> 
     </ScrollView>
@@ -575,6 +578,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "flex-start",
     padding: 25,
+  },
+  rowContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   loadingContainer: {
     height: 300,
@@ -916,9 +923,10 @@ modalHeader: {
   flexDirection: 'row',
   justifyContent: 'space-between',
   alignItems: 'center',
+  paddingTop: '12%',
   padding: 20,
   borderBottomWidth: 1,
-  borderBottomColor: '#ddd',
+  borderBottomColor: '#BDBDBD',
   backgroundColor: '#fff',
 },
 modalTitle: {
