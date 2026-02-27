@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import type { Session, User } from '@supabase/supabase-js'
+import * as Notifications from 'expo-notifications';
+import * as Device from 'expo-device';
 
 interface AuthContextType {
   session: Session | null
@@ -10,6 +12,30 @@ interface AuthContextType {
   signUp: (email: string, password: string, username: string, teamNumber: number) => Promise<{ error: any }>
   signOut: () => Promise<void>
 }
+export const registerPushToken = async (userId: string, username: string) => {
+  if (!Device.isDevice) return; // won't work in simulator
+
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+  let finalStatus = existingStatus;
+
+  if (existingStatus !== 'granted') {
+    const { status } = await Notifications.requestPermissionsAsync();
+    finalStatus = status;
+  }
+
+  if (finalStatus !== 'granted') return;
+
+  const tokenData = await Notifications.getExpoPushTokenAsync({
+    projectId: process.env.EXPO_PUBLIC_PROJECT_ID!,
+  });
+
+  await supabase.from('push_tokens').upsert({
+    user_id: userId,
+    username,
+    token: tokenData.data,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'user_id' });
+};
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
@@ -27,11 +53,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
 
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
-        (_event, session) => {
-          setSession(session)
-          setUser(session?.user ?? null)
+      (_event, session) => {
+        setSession(session)
+        setUser(session?.user ?? null)
+
+        if (_event === 'SIGNED_IN' && session?.user) {
+          registerPushToken(
+            session.user.id,
+            session.user.user_metadata?.username ?? 'unknown'
+          );
         }
-      )
+      }
+    )
 
       return () => {
         subscription.unsubscribe()

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, ScrollView, Image, Text, Pressable, StyleSheet, ActivityIndicator } from "react-native";
+import { View, ScrollView, Image, Text, Pressable, StyleSheet, ActivityIndicator, Modal, TouchableOpacity, FlatList, SafeAreaView } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
@@ -18,10 +18,15 @@ interface Team {
   avg_driver_rating: number;
   climb_success_rate: number;
 }
+interface ScoutUser {
+  user_id: string;
+  username: string;
+  token: string;
+}
 
 const Home = () => {
   const router = useRouter();
-  const { signOut} = useAuth() as { signOut: () => Promise<void>; session: any };
+  const { signOut, user } = useAuth() as { signOut: () => Promise<void>; user: any; session: any };
   
   // Navigation lock to prevent race conditions
   const [isNavigating, setIsNavigating] = useState(false);
@@ -41,6 +46,54 @@ const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [regionalCode, setRegionalCode] = useState<string>("");
+  const [notifyModalVisible, setNotifyModalVisible] = useState(false);
+  const [scoutUsers, setScoutUsers] = useState<ScoutUser[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [sendingTo, setSendingTo] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<Set<string>>(new Set());
+
+  const isMentor = user?.app_metadata?.role === 'mentor';
+
+  const loadScoutUsers = async () => {
+    setLoadingUsers(true);
+    const { data, error } = await supabase
+      .from('push_tokens')
+      .select('user_id, username, token')
+      .neq('user_id', user?.id);
+    if (!error && data) setScoutUsers(data);
+    setLoadingUsers(false);
+  };
+
+  const sendNotification = async (scout: ScoutUser) => {
+  setSendingTo(scout.user_id);
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    
+    const url = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/smart-task`;
+    console.log('Calling URL:', url);
+    console.log('Invoking function for:', scout.username, scout.token);
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY}`,
+        'apikey': process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
+      },
+      body: JSON.stringify({ token: scout.token, username: scout.username }),
+      
+    });
+    console.log('Anon key:', process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.slice(0, 20));
+
+    const result = await response.json();
+    console.log('Result:', result);
+    setSentTo(prev => new Set(prev).add(scout.user_id));
+  } catch (err) {
+    console.error('Failed to send notification:', err);
+  } finally {
+    setSendingTo(null);
+  }
+};
 
   // Load regional code from cache
   useEffect(() => {
@@ -75,7 +128,6 @@ const Home = () => {
       // console.log('Home - No regional code yet, skipping fetch');
       return;
     }
-    
     const getTopThreeTeams = async () => {
       try {
         setIsLoading(true);
@@ -452,7 +504,65 @@ const tbaTeamData = await Promise.all(
           />
           <Text style={styles.text2}> Logout</Text>
         </Pressable>
-      </View>
+      
+      {isMentor && (
+        <Pressable
+          style={styles.notifyButton}
+          onPress={() => {
+            loadScoutUsers();
+            setSentTo(new Set());
+            setNotifyModalVisible(true);
+          }}
+        >
+          <Text style={styles.notifyButtonText}>Notify Scouts</Text>
+        </Pressable>
+      )}
+
+      <Modal
+        visible={notifyModalVisible}
+        animationType="slide"
+        onRequestClose={() => setNotifyModalVisible(false)}
+      >
+        <SafeAreaView style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Notify Scouts</Text>
+            <TouchableOpacity onPress={() => setNotifyModalVisible(false)}>
+              <Text style={styles.modalClose}>✕</Text>
+            </TouchableOpacity>
+          </View>
+
+          {loadingUsers ? (
+            <ActivityIndicator size="large" color="#0071BC" style={{ marginTop: 40 }} />
+          ) : scoutUsers.length === 0 ? (
+            <Text style={styles.modalEmpty}>No scouts have notifications enabled.</Text>
+          ) : (
+            <FlatList
+              data={scoutUsers}
+              keyExtractor={(item) => item.user_id}
+              contentContainerStyle={{ padding: 20 }}
+              renderItem={({ item }) => (
+                <View style={styles.userRow}>
+                  <Text style={styles.usernameText}>{item.username}</Text>
+                  <TouchableOpacity
+                    style={[styles.remindButton, sentTo.has(item.user_id) && styles.remindButtonSent]}
+                    onPress={() => sendNotification(item)}
+                    disabled={sendingTo === item.user_id || sentTo.has(item.user_id)}
+                  >
+                    {sendingTo === item.user_id ? (
+                      <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                      <Text style={styles.remindButtonText}>
+                        {sentTo.has(item.user_id) ? '✓ Sent' : 'Remind'}
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              )}
+            />
+          )}
+        </SafeAreaView>
+      </Modal>   
+      </View> 
     </ScrollView>
   );
 };
@@ -786,6 +896,81 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     marginTop: -20,
   },
+  notifyButton: {
+  backgroundColor: '#BCBCBC',
+  borderRadius: 10,
+  paddingVertical: 12,
+  paddingHorizontal: 20,
+  alignSelf: 'flex-end',
+},
+notifyButtonText: {
+  fontFamily: 'InterBold',
+  fontSize: 15,
+  color: '#fff',
+},
+modalContainer: {
+  flex: 1,
+  backgroundColor: '#f5f5f5',
+},
+modalHeader: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  padding: 20,
+  borderBottomWidth: 1,
+  borderBottomColor: '#ddd',
+  backgroundColor: '#fff',
+},
+modalTitle: {
+  fontFamily: 'InterBold',
+  fontSize: 22,
+  color: '#0071BC',
+},
+modalClose: {
+  fontSize: 20,
+  color: '#666',
+  padding: 4,
+},
+modalEmpty: {
+  fontFamily: 'Inter',
+  fontSize: 16,
+  color: '#666',
+  textAlign: 'center',
+  marginTop: 40,
+},
+userRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  backgroundColor: '#fff',
+  borderRadius: 10,
+  padding: 15,
+  marginBottom: 10,
+  borderWidth: 1,
+  borderColor: '#eee',
+},
+usernameText: {
+  fontFamily: 'InterBold',
+  fontSize: 16,
+  color: '#000',
+  flex: 1,
+},
+remindButton: {
+  backgroundColor: '#0071BC',
+  borderRadius: 8,
+  paddingVertical: 8,
+  paddingHorizontal: 16,
+  minWidth: 80,
+  alignItems: 'center',
+},
+remindButtonSent: {
+  backgroundColor: '#4CAF50',
+},
+remindButtonText: {
+  fontFamily: 'InterBold',
+  fontSize: 14,
+  color: '#fff',
+},
 });
 
 export default Home;
