@@ -2,6 +2,7 @@ import { useGlobalSearchParams, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
 import React, { useState, useRef } from "react";
 import { View, Text, Pressable, StyleSheet, Image,ScrollView, Animated } from "react-native";
+import * as Haptics from 'expo-haptics';
 import ProgressBar from '../../../../../components/ProgressBar'
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 
@@ -72,6 +73,10 @@ const Tele = () => {
         ]).start();
     };
 
+    const bubblyPop = () => {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    };
+
 
     return (
         <ScrollView>
@@ -104,6 +109,7 @@ const Tele = () => {
                         >
                             <Pressable
                                 onPress={() => {
+                                    bubblyPop();
                                     animateButtonPress(fuelScoredMinus1, counts.FuelScored === 0);
                                     incrementCount('FuelScored', -1)
                                 }}
@@ -126,6 +132,7 @@ const Tele = () => {
                         >
                             <Pressable
                                 onPress={() => {
+                                    bubblyPop();
                                     animateButtonPress(fuelScoredPlus1, false);
                                     new Date(Date.now())
                                     incrementCount('FuelScored', 1)
@@ -155,6 +162,7 @@ const Tele = () => {
                         >
                             <Pressable
                                 onPress={() => {
+                                    bubblyPop();
                                     animateButtonPress(fuelScoredMinus5, counts.FuelScored === 0);
                                     incrementCount('FuelScored', -5)
                                 }}
@@ -177,6 +185,7 @@ const Tele = () => {
                         >
                             <Pressable
                                 onPress={() => {
+                                    bubblyPop();
                                     animateButtonPress(fuelScoredPlus5, false);
                                     new Date(Date.now())
                                     incrementCount('FuelScored', 5)
@@ -208,6 +217,7 @@ const Tele = () => {
                         >
                             <Pressable
                                 onPress={() => {
+                                    bubblyPop();
                                     animateButtonPress(fuelPassedMinus1, counts.FuelPassed === 0);
                                     incrementCount('FuelPassed', -1)
                                 }}
@@ -230,6 +240,7 @@ const Tele = () => {
                         >
                             <Pressable
                                 onPress={() => {
+                                    bubblyPop();
                                     animateButtonPress(fuelPassedPlus1, false);
                                     new Date(Date.now())
                                     incrementCount('FuelPassed', 1)
@@ -259,6 +270,7 @@ const Tele = () => {
                         >
                             <Pressable
                                 onPress={() => {
+                                    bubblyPop();
                                     animateButtonPress(fuelPassedMinus5, counts.FuelPassed === 0);
                                     incrementCount('FuelPassed', -5)
                                 }}
@@ -281,6 +293,7 @@ const Tele = () => {
                         >
                             <Pressable
                                 onPress={() => {
+                                    bubblyPop();
                                     animateButtonPress(fuelPassedPlus5, false);
                                     new Date(Date.now())
                                     incrementCount('FuelPassed', 5)

@@ -85,7 +85,7 @@ const Pregame = () => {
         setFilteredMatches(tbaMatches);
     } else {
         const filtered = tbaMatches.filter((match) =>
-            match.match_number.toString().includes(query)
+            String(match.match_number ?? '').includes(query)
         );
         setFilteredMatches(filtered);
     }
@@ -205,8 +205,8 @@ useEffect(() => {
 useEffect(() => {
     const robots: RobotOption[] = [
         ...tbaTeams.map(team => ({
-            value: team.team_number.toString(),
-            label: `Team ${team.team_number} - ${team.nickname || 'Unknown'}`
+            value: String(team.team_number ?? ''),
+            label: `Team ${team.team_number ?? ''} - ${team.nickname || 'Unknown'}`
         })),
 
         ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
@@ -218,8 +218,8 @@ useEffect(() => {
         setSearchQuery(query);
 
         const allRobots: RobotOption[] = tbaTeams.map(team => ({
-            value: team.team_number.toString(),
-            label: `Team ${team.team_number} - ${team.nickname || 'Unknown'}`
+            value: String(team.team_number ?? ''),
+            label: `Team ${team.team_number ?? ''} - ${team.nickname || 'Unknown'}`
         }));
 
         if(query.trim() === '') {
