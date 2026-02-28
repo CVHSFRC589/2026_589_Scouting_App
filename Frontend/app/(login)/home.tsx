@@ -123,14 +123,14 @@ const Home = () => {
         } else {
           // AUTO-FIX: Set to Aerospace Valley if no cache
           // console.log('Home - No regional code in cache, setting to Aerospace Valley');
-          await AppCache.updateRegional('2026caasv');
-          setRegionalCode('2026caasv');
+          await AppCache.updateRegional('Demo');
+          setRegionalCode('Demo');
         }
       } catch (err) {
         console.error('Home - Error loading regional code:', err);
         // FALLBACK: Set to Aerospace Valley on error
         // console.log('Home - Error occurred, defaulting to Aerospace Valley');
-        setRegionalCode('2026caasv');
+        setRegionalCode('Demo');
       }
     };
     
