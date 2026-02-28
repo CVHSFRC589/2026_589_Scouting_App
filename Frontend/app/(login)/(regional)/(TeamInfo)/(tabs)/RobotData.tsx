@@ -62,8 +62,9 @@ const RobotData = () => {
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [commentError, setCommentError] = useState<string | null>(null);
 
-  const isDriver = user?.app_metadata?.role === 'driver';
-
+  const roles: string[] = user?.app_metadata?.roles ?? [];
+  const isDriver = roles.includes('driver');
+  
   const fetchTeamNickname = async (teamNum: number) => {
     try {
       const teamData = await tbaService.getTeam(teamNum);

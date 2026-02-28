@@ -53,8 +53,9 @@ const Home = () => {
   const [sendingTo, setSendingTo] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
 
-  const isMentor = user?.app_metadata?.role === 'mentor';
-
+  const roles: string[] = user?.app_metadata?.roles ?? [];
+  const isMentor = roles.includes('mentor');
+  
   const loadScoutUsers = async () => {
     setLoadingUsers(true);
     const { data, error } = await supabase
