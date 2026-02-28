@@ -29,15 +29,11 @@ const Home = () => {
   const router = useRouter();
   const { signOut, user } = useAuth() as { signOut: () => Promise<void>; user: any; session: any };
 
-  // Role detection — check both metadata locations
-  const rawRole: string = user?.app_metadata?.role || user?.user_metadata?.role || '';
-  const userRole = typeof rawRole === 'string' ? rawRole.toLowerCase() : '';
-  const isMentor = userRole === 'mentor';
-  const isViewer = userRole === 'viewer';
+  const roles: string[] = user?.app_metadata?.roles ?? [];
+  const isMentor = roles.includes('mentor');
+  const isViewer = roles.includes('viewer');
 
-  // Navigation lock to prevent race conditions
   const [isNavigating, setIsNavigating] = useState(false);
-  // Viewer warning modal state
   const [viewerWarningVisible, setViewerWarningVisible] = useState(false);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
 
@@ -48,7 +44,6 @@ const Home = () => {
     setTimeout(() => setIsNavigating(false), 1000);
   };
 
-  /** If the user is a viewer, show a modal warning first; otherwise navigate immediately. */
   const navigateWithViewerCheck = (path: string) => {
     if (isViewer) {
       setPendingPath(path);
@@ -72,14 +67,24 @@ const Home = () => {
   const [sendingTo, setSendingTo] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
   const loadScoutUsers = async () => {
-    setLoadingUsers(true);
-    const { data, error } = await supabase
+  setLoadingUsers(true);
+  const { data, error } = await supabase
+    .rpc('get_users_by_role', { role_name: 'scout' });
+
+  if (!error && data) {
+    const userIds = data.map((u: any) => u.user_id);
+    const { data: tokens, error: tokenError } = await supabase
       .from('push_tokens')
       .select('user_id, username, token')
+      .in('user_id', userIds)
       .neq('user_id', user?.id);
-    if (!error && data) setScoutUsers(data);
-    setLoadingUsers(false);
-  };
+
+    if (!tokenError && tokens) setScoutUsers(tokens);
+  } else {
+    console.error('Error loading scout users:', error);
+  }
+  setLoadingUsers(false);
+};
 
   const sendNotification = async (scout: ScoutUser) => {
   setSendingTo(scout.user_id);
@@ -106,26 +111,19 @@ const Home = () => {
   }
 };
 
-  // Load regional code from cache
   useEffect(() => {
     const loadRegionalCode = async () => {
       try {
         const cache = await AppCache.getData();
-        // console.log('Home - Cache data:', cache);
         
         if (cache?.regional) {
           setRegionalCode(cache.regional);
-          // console.log('Home - Using cached regional:', cache.regional);
         } else {
-          // AUTO-FIX: Set to Aerospace Valley if no cache
-          // console.log('Home - No regional code in cache, setting to Aerospace Valley');
           await AppCache.updateRegional('Demo');
           setRegionalCode('Demo');
         }
       } catch (err) {
         console.error('Home - Error loading regional code:', err);
-        // FALLBACK: Set to Aerospace Valley on error
-        // console.log('Home - Error occurred, defaulting to Aerospace Valley');
         setRegionalCode('Demo');
       }
     };
@@ -133,24 +131,16 @@ const Home = () => {
     loadRegionalCode();
   }, []);
 
-  // Fetch top 3 teams when regional code changes
   useEffect(() => {
     if (!regionalCode) {
-      // console.log('Home - No regional code yet, skipping fetch');
       return;
     }
     const getTopThreeTeams = async () => {
       try {
         setIsLoading(true);
         setError(null);
-        
-        // console.log('Home - Fetching top 3 teams for regional:', regionalCode);
-        
-        // Check if this is the Demo regional
         if (regionalCode === 'Demo') {
-          // console.log('Home - Demo mode: fetching from Supabase only');
           
-          // Fetch teams directly from Supabase for Demo
           const { data: demoTeams, error: demoError } = await supabase
             .from('teams')
             .select('*')
@@ -165,17 +155,11 @@ const Home = () => {
           if (!demoTeams || demoTeams.length === 0) {
             throw new Error("No Demo teams found in Supabase");
           }
-          
-          // console.log('Home - Demo teams loaded:', demoTeams.length);
-          // console.log('Home - First Demo team raw data:', demoTeams[0]);
-          
-         // Map Supabase data to Team interface
-        // Fetch real nicknames from TBA for each team
-const tbaTeamData = await Promise.all(
-  demoTeams.map(team =>
-    tbaService.getTeam(team.team_number).catch(() => null)
-  )
-);
+    const tbaTeamData = await Promise.all(
+      demoTeams.map(team =>
+        tbaService.getTeam(team.team_number).catch(() => null)
+      )
+    );
 
             const teams: Team[] = demoTeams.map((team, i) => {
               const tbaTeam = tbaTeamData[i];
@@ -193,44 +177,26 @@ const tbaTeamData = await Promise.all(
                 climb_success_rate: team.climb_success_rate || 0,
               };
             });
-          // console.log('Home - Mapped Demo teams:', teams.map(t => ({ num: t.team_number, nickname: t.nickname })));
-          
-          // For Demo, sort by team number
           const sortedTeams = teams.sort((a, b) => a.team_number - b.team_number);
           
-          // Set top 3
           if (sortedTeams.length >= 1) {
             setFirstPlaceTeam(sortedTeams[0]);
-            // console.log('Home - First place:', sortedTeams[0].team_number, sortedTeams[0].nickname);
           }
           if (sortedTeams.length >= 2) {
             setSecondPlaceTeam(sortedTeams[1]);
-            // console.log('Home - Second place:', sortedTeams[1].team_number, sortedTeams[1].nickname);
           }
           if (sortedTeams.length >= 3) {
             setThirdPlaceTeam(sortedTeams[2]);
-            // console.log('Home - Third place:', sortedTeams[2].team_number, sortedTeams[2].nickname);
           }
           
-          // console.log('Home - Demo Top 3 set successfully');
-          
           setIsLoading(false);
-          return; // Exit early for Demo
         }
-        
-        // Normal flow: Use TBA for real regionals (Ventura, Aerospace Valley)
-        // console.log('Home - TBA mode for regional:', regionalCode);
-        
-        // Fetch teams from TBA
         const tbaTeams = await tbaService.getEventTeams(regionalCode);
         
-        if (!tbaTeams || tbaTeams.length === 0) {
+        if (!tbaTeams || tbaTeams.length === 0 || !(regionalCode === 'Demo')) {
           throw new Error("No teams found for this regional in TBA");
         }
         
-        // console.log('Home - TBA Teams loaded:', tbaTeams.length);
-        
-        // Fetch scouting data from Supabase
         const teamNumbers = tbaTeams.map(t => t.team_number);
         const { data: scoutingData, error: scoutError } = await supabase
           .from('teams')
@@ -240,16 +206,13 @@ const tbaTeamData = await Promise.all(
         
         if (scoutError) {
           console.error('Home - Supabase error:', scoutError);
-        } else {
-          // console.log('Home - Scouting data loaded:', scoutingData?.length || 0);
         }
         
-        // Merge TBA teams with Supabase data
         const teams: Team[] = tbaTeams.map(tbaTeam => {
           const scoutData = scoutingData?.find(s => s.team_number === tbaTeam.team_number);
           return {
             team_number: tbaTeam.team_number,
-            nickname: tbaTeam.nickname || 'Unknown Team', // Get nickname from TBA
+            nickname: tbaTeam.nickname || 'Unknown Team',
             regional_code: regionalCode,
             has_pit_data: scoutData?.has_pit_data || false,
             robot_photo_url: scoutData?.robot_photo_url || null,
@@ -261,14 +224,11 @@ const tbaTeamData = await Promise.all(
           };
         });
         
-        // Fetch TBA rankings to sort properly
         let sortedTeams = teams;
         try {
           const tbaRankings = await tbaService.getEventRankings(regionalCode);
-          // console.log('Home - TBA rankings loaded:', tbaRankings?.rankings?.length || 0);
           
           if (tbaRankings && tbaRankings.rankings) {
-            // Sort by TBA ranking
             sortedTeams = [...teams].sort((a, b) => {
               const aRanking = tbaRankings.rankings.find(r => r.team_key === `frc${a.team_number}`);
               const bRanking = tbaRankings.rankings.find(r => r.team_key === `frc${b.team_number}`);
@@ -281,27 +241,18 @@ const tbaTeamData = await Promise.all(
               return a.team_number - b.team_number;
             });
           } else {
-            // console.log('Home - No rankings available, sorting by team number');
             sortedTeams = [...teams].sort((a, b) => a.team_number - b.team_number);
           }
         } catch {
-          // console.log('Home - TBA rankings fetch failed, sorting by team number:', tbaErr);
-          // Fallback: sort by team number
           sortedTeams = [...teams].sort((a, b) => a.team_number - b.team_number);
         }
         
-        // Set top 3
         if (sortedTeams.length >= 1) setFirstPlaceTeam(sortedTeams[0]);
         if (sortedTeams.length >= 2) setSecondPlaceTeam(sortedTeams[1]);
         if (sortedTeams.length >= 3) setThirdPlaceTeam(sortedTeams[2]);
         
-        // console.log('Home - Top 3 set:',
-        //   sortedTeams[0]?.team_number,
-        //   sortedTeams[1]?.team_number,
-        //   sortedTeams[2]?.team_number
-        // );
-        
       } catch (err) {
+        if(!(regionalCode === 'Demo'))
         console.error('Home - Error fetching top teams:', err);
         setError(err instanceof Error ? err.message : "Unknown error");
       } finally {
