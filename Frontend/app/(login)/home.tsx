@@ -75,17 +75,23 @@ const Home = () => {
     const userIds = data.map((u: any) => u.user_id);
     const { data: tokens, error: tokenError } = await supabase
       .from('push_tokens')
-      .select('user_id, username, token')
+      .select('user_id, token')
       .in('user_id', userIds)
       .neq('user_id', user?.id);
 
-    if (!tokenError && tokens) setScoutUsers(tokens);
+    if (!tokenError && tokens) {
+      const merged: ScoutUser[] = tokens.map((t: any) => ({
+        user_id: t.user_id,
+        token: t.token,
+        username: data.find((u: any) => u.user_id === t.user_id)?.username ?? 'unknown',
+      }));
+      setScoutUsers(merged);
+    }
   } else {
     console.error('Error loading scout users:', error);
   }
   setLoadingUsers(false);
 };
-
   const sendNotification = async (scout: ScoutUser) => {
   setSendingTo(scout.user_id);
   try {    
@@ -101,8 +107,10 @@ const Home = () => {
       body: JSON.stringify({ token: scout.token, username: scout.username }),
       
     });
-
+    console.log(response.status, response.statusText);
+    console.log(scout.username, scout.token);
     const result = await response.json();
+    console.log('Full Expo result:', JSON.stringify(result));
     setSentTo(prev => new Set(prev).add(scout.user_id));
   } catch (err) {
     console.error('Failed to send notification:', err);

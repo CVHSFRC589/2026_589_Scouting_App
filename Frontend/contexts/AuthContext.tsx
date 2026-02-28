@@ -12,29 +12,43 @@ interface AuthContextType {
   signUp: (email: string, password: string, username: string, teamNumber: number) => Promise<{ error: any }>
   signOut: () => Promise<void>
 }
-export const registerPushToken = async (userId: string, username: string) => {
-  if (!Device.isDevice) return; // won't work in simulator
+export const registerPushToken = async (userId: string) => {
+  console.log('registerPushToken called, isDevice:', Device.isDevice);
+  
+  if (!Device.isDevice) return;
 
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
   let finalStatus = existingStatus;
+  console.log('Permission status:', existingStatus);
 
   if (existingStatus !== 'granted') {
     const { status } = await Notifications.requestPermissionsAsync();
     finalStatus = status;
   }
 
-  if (finalStatus !== 'granted') return;
+  if (finalStatus !== 'granted') {
+    console.log('Permission denied');
+    return;
+  }
 
-  const tokenData = await Notifications.getExpoPushTokenAsync({
-    projectId: process.env.EXPO_PUBLIC_PROJECT_ID!,
-  });
+  try {
+    const tokenData = await Notifications.getExpoPushTokenAsync({
+      projectId: process.env.EXPO_PUBLIC_PROJECT_ID!,
+    });
+    console.log('Token generated:', tokenData.data);
 
-  await supabase.from('push_tokens').upsert({
-    user_id: userId,
-    username,
-    token: tokenData.data,
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'user_id' });
+    const { error } = await supabase.from('push_tokens').upsert({
+      user_id: userId,
+      username: (await supabase.from('profiles').select('username').eq('id', userId).single()).data?.username ?? 'unknown',
+      token: tokenData.data,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+
+    if (error) console.log('Supabase upsert error:', error);
+    else console.log('Token saved successfully');
+  } catch (err) {
+    console.error('getExpoPushTokenAsync failed:', err);
+  }
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -45,7 +59,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true)
 
  useEffect(() => {
-  // Restore persisted session on app launch
       supabase.auth.getSession().then(({ data: { session } }) => {
         setSession(session)
         setUser(session?.user ?? null)
@@ -53,18 +66,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
 
       const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session)
-        setUser(session?.user ?? null)
+        (_event, session) => {
+          setSession(session)
+          setUser(session?.user ?? null)
 
-        if (_event === 'SIGNED_IN' && session?.user) {
-          registerPushToken(
-            session.user.id,
-            session.user.user_metadata?.username ?? 'unknown'
-          );
+          console.log('Auth event:', _event, session?.user?.email);
+
+          if (_event === 'SIGNED_IN' && session?.user) {
+            console.log('Registering push token for:', session.user.email);
+            registerPushToken(session.user.id);
+          }
         }
-      }
-    )
+      )
 
       return () => {
         subscription.unsubscribe()
@@ -87,7 +100,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         data: {
           username: username,
           team_number: teamNumber,
-          role: 'viewer',
         },
       },
     })
