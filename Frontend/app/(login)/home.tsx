@@ -85,8 +85,6 @@ const Home = () => {
   setSendingTo(scout.user_id);
   try {    
     const url = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/smart-task`;
-    console.log('Calling URL:', url);
-    console.log('Invoking function for:', scout.username, scout.token);
     
     const response = await fetch(url, {
       method: 'POST',
@@ -98,10 +96,8 @@ const Home = () => {
       body: JSON.stringify({ token: scout.token, username: scout.username }),
       
     });
-    console.log('Anon key:', process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.slice(0, 20));
 
     const result = await response.json();
-    console.log('Result:', result);
     setSentTo(prev => new Set(prev).add(scout.user_id));
   } catch (err) {
     console.error('Failed to send notification:', err);
