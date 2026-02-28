@@ -147,15 +147,21 @@ const RobotData = () => {
     setCommentError(null);
 
     try {
-      const { error } = await supabase
-        .from('robot_comments')
-        .insert({
-          team_number: Number(team),
-          regional_code: regional,
-          comment: newComment.trim(),
-          submitter_username: user?.user_metadata?.username ?? 'unknown',
-          submitted_at: new Date().toISOString(),
-        });
+      const { data: profile } = await supabase
+  .from('profiles')
+  .select('username')
+  .eq('id', user?.id)
+  .single();
+
+const { error } = await supabase
+    .from('robot_comments')
+    .insert({
+      team_number: Number(team),
+      regional_code: regional,
+      comment: newComment.trim(),
+      submitter_username: profile?.username ?? 'unknown',
+      submitted_at: new Date().toISOString(),
+    });
 
       if (error) {
         console.error('Error submitting comment:', error);
