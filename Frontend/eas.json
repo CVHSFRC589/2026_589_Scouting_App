@@ -23,7 +23,8 @@
     "production": {
       "android": {
         "serviceAccountKeyPath": "./falkon-robotics-play-console-5c72ba6903b0.json",
-        "track": "internal"
+        "track": "internal",
+        "releaseStatus": "draft"
       },
       "ios": {
         "ascAppId": "6759428825"
