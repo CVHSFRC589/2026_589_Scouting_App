@@ -68,9 +68,7 @@ const Home = () => {
 
   const sendNotification = async (scout: ScoutUser) => {
   setSendingTo(scout.user_id);
-  try {
-    const { data: { session } } = await supabase.auth.getSession();
-    
+  try {    
     const url = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/smart-task`;
     console.log('Calling URL:', url);
     console.log('Invoking function for:', scout.username, scout.token);

@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import Svg, { Rect, Text as SvgText, Line } from 'react-native-svg';
 import AppCache from "@/data/cache";
 import { tbaService } from "@/data/tbaService"; 
-import { match } from "assert/strict";
+// import { match } from "assert/strict";
 
 
 
@@ -584,8 +584,11 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
               const teleClimb3 = report.tele_climb_level3 ? 30 : 0;
               return sum + fuel + autoClimb + teleClimb1 + teleClimb2 + teleClimb3;
           }, 0);
-          const relScore = (matchAllianceScores[match.match_number] ?? 0) - totalScore;
-          
+          const allianceScore = matchAllianceScores[match.match_number] ?? 0;
+          const relScore = totalScore > allianceScore
+            ? allianceScore / totalScore
+            : totalScore / allianceScore;
+
           return (
             <React.Fragment key={index}>
               {bars}
