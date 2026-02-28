@@ -9,6 +9,11 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/react": "~19.1.10",
+    "eslint": "^4.1.1",
+    "eslint-config-expo": "^5.1.3",
     "typescript": "~5.9.2"
+  },
+  "scripts": {
+    "lint": "expo lint"
   }
 }

@@ -6,6 +6,18 @@ import * as SplashScreen from 'expo-splash-screen';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 
+import * as Notifications from 'expo-notifications';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
+
 SplashScreen.preventAutoHideAsync();
 
 const RootLayout = () => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, ScrollView, Image, Text, Pressable, StyleSheet, ActivityIndicator } from "react-native";
+import { View, ScrollView, Image, Text, Pressable, StyleSheet, ActivityIndicator, Modal, TouchableOpacity, FlatList } from "react-native";
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
@@ -18,19 +19,43 @@ interface Team {
   avg_driver_rating: number;
   climb_success_rate: number;
 }
+interface ScoutUser {
+  user_id: string;
+  username: string;
+  token: string;
+}
 
 const Home = () => {
   const router = useRouter();
-  const { signOut} = useAuth() as { signOut: () => Promise<void>; session: any };
-  
+  const { signOut, user } = useAuth() as { signOut: () => Promise<void>; user: any; session: any };
+
+  // Role detection — check both metadata locations
+  const rawRole: string = user?.app_metadata?.role || user?.user_metadata?.role || '';
+  const userRole = typeof rawRole === 'string' ? rawRole.toLowerCase() : '';
+  const isMentor = userRole === 'mentor';
+  const isViewer = userRole === 'viewer';
+
   // Navigation lock to prevent race conditions
   const [isNavigating, setIsNavigating] = useState(false);
+  // Viewer warning modal state
+  const [viewerWarningVisible, setViewerWarningVisible] = useState(false);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
 
   const navigate = (path: string) => {
     if (isNavigating) return;
     setIsNavigating(true);
     router.push(path as any);
     setTimeout(() => setIsNavigating(false), 1000);
+  };
+
+  /** If the user is a viewer, show a modal warning first; otherwise navigate immediately. */
+  const navigateWithViewerCheck = (path: string) => {
+    if (isViewer) {
+      setPendingPath(path);
+      setViewerWarningVisible(true);
+    } else {
+      navigate(path);
+    }
   };
 
   // Team data states
@@ -41,6 +66,45 @@ const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [regionalCode, setRegionalCode] = useState<string>("");
+  const [notifyModalVisible, setNotifyModalVisible] = useState(false);
+  const [scoutUsers, setScoutUsers] = useState<ScoutUser[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [sendingTo, setSendingTo] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<Set<string>>(new Set());
+  const loadScoutUsers = async () => {
+    setLoadingUsers(true);
+    const { data, error } = await supabase
+      .from('push_tokens')
+      .select('user_id, username, token')
+      .neq('user_id', user?.id);
+    if (!error && data) setScoutUsers(data);
+    setLoadingUsers(false);
+  };
+
+  const sendNotification = async (scout: ScoutUser) => {
+  setSendingTo(scout.user_id);
+  try {    
+    const url = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/smart-task`;
+    
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY}`,
+        'apikey': process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
+      },
+      body: JSON.stringify({ token: scout.token, username: scout.username }),
+      
+    });
+
+    const result = await response.json();
+    setSentTo(prev => new Set(prev).add(scout.user_id));
+  } catch (err) {
+    console.error('Failed to send notification:', err);
+  } finally {
+    setSendingTo(null);
+  }
+};
 
   // Load regional code from cache
   useEffect(() => {
@@ -55,14 +119,14 @@ const Home = () => {
         } else {
           // AUTO-FIX: Set to Aerospace Valley if no cache
           // console.log('Home - No regional code in cache, setting to Aerospace Valley');
-          await AppCache.updateRegional('2026caasv');
-          setRegionalCode('2026caasv');
+          await AppCache.updateRegional('Demo');
+          setRegionalCode('Demo');
         }
       } catch (err) {
         console.error('Home - Error loading regional code:', err);
         // FALLBACK: Set to Aerospace Valley on error
         // console.log('Home - Error occurred, defaulting to Aerospace Valley');
-        setRegionalCode('2026caasv');
+        setRegionalCode('Demo');
       }
     };
     
@@ -75,7 +139,6 @@ const Home = () => {
       // console.log('Home - No regional code yet, skipping fetch');
       return;
     }
-    
     const getTopThreeTeams = async () => {
       try {
         setIsLoading(true);
@@ -320,7 +383,7 @@ const tbaTeamData = await Promise.all(
         <View style={styles.group}>
           <Pressable
             style={styles.button}
-            onPress={() => navigate("../(login)/(regional)/(Scouting)/PitScouting")}>
+            onPress={() => navigateWithViewerCheck("../(login)/(regional)/(Scouting)/PitScouting")}>
             <Text style={styles.text}>Pit</Text>
             <Image
               source={require("../../assets/images/pit icon 4x.png")}
@@ -330,7 +393,7 @@ const tbaTeamData = await Promise.all(
   
           <Pressable
             style={styles.button}
-            onPress={() => navigate("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
+            onPress={() => navigateWithViewerCheck("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
             <Text style={styles.text}>Match</Text>
             <Image
               source={require("../../assets/images/petrol 4x.png")}
@@ -439,6 +502,7 @@ const tbaTeamData = await Promise.all(
         )}
 
         {/* Logout Section */}
+        <View style={styles.rowContainer}>
         <Pressable
           style={styles.logoutContainer}
           onPress={async () => {
@@ -452,7 +516,101 @@ const tbaTeamData = await Promise.all(
           />
           <Text style={styles.text2}> Logout</Text>
         </Pressable>
+      
+      {isMentor && (
+        <Pressable
+          style={styles.notifyButton}
+          onPress={() => {
+            loadScoutUsers();
+            setSentTo(new Set());
+            setNotifyModalVisible(true);
+          }}
+        >
+          <Text style={styles.notifyButtonText}>Notify Scouters</Text>
+        </Pressable>
+      )}
       </View>
+
+      <Modal
+        visible={notifyModalVisible}
+        animationType="slide"
+        onRequestClose={() => setNotifyModalVisible(false)}
+      >
+        <SafeAreaProvider style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Notify Scouts</Text>
+            <TouchableOpacity onPress={() => setNotifyModalVisible(false)}>
+              <Text style={styles.modalClose}>✕</Text>
+            </TouchableOpacity>
+          </View>
+
+          {loadingUsers ? (
+            <ActivityIndicator size="large" color="#0071BC" style={{ marginTop: 40 }} />
+          ) : scoutUsers.length === 0 ? (
+            <Text style={styles.modalEmpty}>No scouts have notifications enabled.</Text>
+          ) : (
+            <FlatList
+              data={scoutUsers}
+              keyExtractor={(item) => item.user_id}
+              contentContainerStyle={{ padding: 20 }}
+              renderItem={({ item }) => (
+                <View style={styles.userRow}>
+                  <Text style={styles.usernameText}>{item.username}</Text>
+                  <TouchableOpacity
+                    style={[styles.remindButton, sentTo.has(item.user_id) && styles.remindButtonSent]}
+                    onPress={() => sendNotification(item)}
+                    disabled={sendingTo === item.user_id || sentTo.has(item.user_id)}
+                  >
+                    {sendingTo === item.user_id ? (
+                      <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                      <Text style={styles.remindButtonText}>
+                        {sentTo.has(item.user_id) ? '✓ Sent' : 'Remind'}
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              )}
+            />
+          )}
+        </SafeAreaProvider>
+      </Modal>
+
+      {/* Viewer Warning Modal */}
+      <Modal
+        visible={viewerWarningVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setViewerWarningVisible(false)}
+      >
+        <View style={styles.viewerOverlay}>
+          <View style={styles.viewerCard}>
+            <Text style={styles.viewerTitle}>⚠️  VIEW ONLY</Text>
+            <Text style={styles.viewerMessage}>
+              You do not have permission to submit scouting reports. You can still proceed, but please note that you cannot submit.
+            </Text>
+            <View style={styles.viewerButtons}>
+              <TouchableOpacity
+                style={styles.viewerBtnOk}
+                onPress={() => {
+                  setViewerWarningVisible(false);
+                  if (pendingPath) navigate(pendingPath);
+                }}
+              >
+                <Text style={styles.viewerBtnText}>Continue</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.viewerBtnCancel}
+                onPress={() => setViewerWarningVisible(false)}
+              >
+                <Text style={styles.viewerBtnText}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      </View> 
     </ScrollView>
   );
 };
@@ -465,6 +623,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "flex-start",
     padding: 25,
+  },
+  rowContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   loadingContainer: {
     height: 300,
@@ -786,6 +948,138 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     marginTop: -20,
   },
+  notifyButton: {
+  backgroundColor: '#BCBCBC',
+  borderRadius: 10,
+  paddingVertical: 12,
+  paddingHorizontal: 20,
+  alignSelf: 'flex-end',
+},
+notifyButtonText: {
+  fontFamily: 'InterBold',
+  fontSize: 15,
+  color: '#fff',
+},
+modalContainer: {
+  flex: 1,
+  backgroundColor: '#f5f5f5',
+},
+modalHeader: {
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  paddingTop: '12%',
+  padding: 20,
+  borderBottomWidth: 1,
+  borderBottomColor: '#BDBDBD',
+  backgroundColor: '#fff',
+},
+modalTitle: {
+  fontFamily: 'InterBold',
+  fontSize: 22,
+  color: '#0071BC',
+},
+modalClose: {
+  fontSize: 20,
+  color: '#666',
+  padding: 4,
+},
+modalEmpty: {
+  fontFamily: 'Inter',
+  fontSize: 16,
+  color: '#666',
+  textAlign: 'center',
+  marginTop: 40,
+},
+userRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  backgroundColor: '#fff',
+  borderRadius: 10,
+  padding: 15,
+  marginBottom: 10,
+  borderWidth: 1,
+  borderColor: '#eee',
+},
+usernameText: {
+  fontFamily: 'InterBold',
+  fontSize: 16,
+  color: '#000',
+  flex: 1,
+},
+remindButton: {
+  backgroundColor: '#0071BC',
+  borderRadius: 8,
+  paddingVertical: 8,
+  paddingHorizontal: 16,
+  minWidth: 80,
+  alignItems: 'center',
+},
+remindButtonSent: {
+  backgroundColor: '#4CAF50',
+},
+remindButtonText: {
+  fontFamily: 'InterBold',
+  fontSize: 14,
+  color: '#fff',
+},
+viewerOverlay: {
+  flex: 1,
+  backgroundColor: 'rgba(0,0,0,0.55)',
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+viewerCard: {
+  width: '85%',
+  backgroundColor: '#fff',
+  borderRadius: 16,
+  padding: 28,
+  alignItems: 'center',
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.3,
+  shadowRadius: 10,
+  elevation: 12,
+},
+viewerTitle: {
+  fontFamily: 'InterBold',
+  fontSize: 22,
+  color: '#CE2029',
+  marginBottom: 14,
+},
+viewerMessage: {
+  fontFamily: 'Inter',
+  fontSize: 16,
+  color: '#333',
+  textAlign: 'center',
+  lineHeight: 24,
+  marginBottom: 24,
+},
+viewerButtons: {
+  flexDirection: 'row',
+  gap: 12,
+  width: '100%',
+},
+viewerBtnOk: {
+  flex: 1,
+  backgroundColor: '#0071BC',
+  borderRadius: 10,
+  paddingVertical: 14,
+  alignItems: 'center',
+},
+viewerBtnCancel: {
+  flex: 1,
+  backgroundColor: '#999',
+  borderRadius: 10,
+  paddingVertical: 14,
+  alignItems: 'center',
+},
+viewerBtnText: {
+  fontFamily: 'InterBold',
+  fontSize: 16,
+  color: '#fff',
+},
 });
 
 export default Home;
