@@ -16,7 +16,7 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.falkonrobotics.scouting.rebuild",
+      "bundleIdentifier": "com.falkonrobotics.scouting.rebuilt",
       "infoPlist": {
         "NSCameraUsageDescription": "We need access to your camera to take pictures.",
         "ITSAppUsesNonExemptEncryption": false
@@ -27,7 +27,7 @@
         "foregroundImage": "./assets/images/adaptive-icon-foreground.png",
         "backgroundColor": "#0071BC"
       },
-      "package": "com.falkonrobotics.scouting.rebuild"
+      "package": "com.falkonrobotics.scouting.rebuilt"
     },
     "web": {
       "bundler": "metro",
