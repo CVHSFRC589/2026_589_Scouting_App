@@ -28,15 +28,34 @@ interface ScoutUser {
 const Home = () => {
   const router = useRouter();
   const { signOut, user } = useAuth() as { signOut: () => Promise<void>; user: any; session: any };
-  
+
+  // Role detection — check both metadata locations
+  const rawRole: string = user?.app_metadata?.role || user?.user_metadata?.role || '';
+  const userRole = typeof rawRole === 'string' ? rawRole.toLowerCase() : '';
+  const isMentor = userRole === 'mentor';
+  const isViewer = userRole === 'viewer';
+
   // Navigation lock to prevent race conditions
   const [isNavigating, setIsNavigating] = useState(false);
+  // Viewer warning modal state
+  const [viewerWarningVisible, setViewerWarningVisible] = useState(false);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
 
   const navigate = (path: string) => {
     if (isNavigating) return;
     setIsNavigating(true);
     router.push(path as any);
     setTimeout(() => setIsNavigating(false), 1000);
+  };
+
+  /** If the user is a viewer, show a modal warning first; otherwise navigate immediately. */
+  const navigateWithViewerCheck = (path: string) => {
+    if (isViewer) {
+      setPendingPath(path);
+      setViewerWarningVisible(true);
+    } else {
+      navigate(path);
+    }
   };
 
   // Team data states
@@ -372,7 +391,7 @@ const tbaTeamData = await Promise.all(
         <View style={styles.group}>
           <Pressable
             style={styles.button}
-            onPress={() => navigate("../(login)/(regional)/(Scouting)/PitScouting")}>
+            onPress={() => navigateWithViewerCheck("../(login)/(regional)/(Scouting)/PitScouting")}>
             <Text style={styles.text}>Pit</Text>
             <Image
               source={require("../../assets/images/pit icon 4x.png")}
@@ -382,7 +401,7 @@ const tbaTeamData = await Promise.all(
   
           <Pressable
             style={styles.button}
-            onPress={() => navigate("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
+            onPress={() => navigateWithViewerCheck("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
             <Text style={styles.text}>Match</Text>
             <Image
               source={require("../../assets/images/petrol 4x.png")}
@@ -563,7 +582,42 @@ const tbaTeamData = await Promise.all(
             />
           )}
         </SafeAreaProvider>
-      </Modal>   
+      </Modal>
+
+      {/* Viewer Warning Modal */}
+      <Modal
+        visible={viewerWarningVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setViewerWarningVisible(false)}
+      >
+        <View style={styles.viewerOverlay}>
+          <View style={styles.viewerCard}>
+            <Text style={styles.viewerTitle}>⚠️  VIEW ONLY</Text>
+            <Text style={styles.viewerMessage}>
+              You do not have permission to submit scouting reports. You can still proceed, but please note that you cannot submit.
+            </Text>
+            <View style={styles.viewerButtons}>
+              <TouchableOpacity
+                style={styles.viewerBtnOk}
+                onPress={() => {
+                  setViewerWarningVisible(false);
+                  if (pendingPath) navigate(pendingPath);
+                }}
+              >
+                <Text style={styles.viewerBtnText}>Continue</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.viewerBtnCancel}
+                onPress={() => setViewerWarningVisible(false)}
+              >
+                <Text style={styles.viewerBtnText}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       </View> 
     </ScrollView>
   );
@@ -976,6 +1030,62 @@ remindButtonSent: {
 remindButtonText: {
   fontFamily: 'InterBold',
   fontSize: 14,
+  color: '#fff',
+},
+viewerOverlay: {
+  flex: 1,
+  backgroundColor: 'rgba(0,0,0,0.55)',
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+viewerCard: {
+  width: '85%',
+  backgroundColor: '#fff',
+  borderRadius: 16,
+  padding: 28,
+  alignItems: 'center',
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.3,
+  shadowRadius: 10,
+  elevation: 12,
+},
+viewerTitle: {
+  fontFamily: 'InterBold',
+  fontSize: 22,
+  color: '#CE2029',
+  marginBottom: 14,
+},
+viewerMessage: {
+  fontFamily: 'Inter',
+  fontSize: 16,
+  color: '#333',
+  textAlign: 'center',
+  lineHeight: 24,
+  marginBottom: 24,
+},
+viewerButtons: {
+  flexDirection: 'row',
+  gap: 12,
+  width: '100%',
+},
+viewerBtnOk: {
+  flex: 1,
+  backgroundColor: '#0071BC',
+  borderRadius: 10,
+  paddingVertical: 14,
+  alignItems: 'center',
+},
+viewerBtnCancel: {
+  flex: 1,
+  backgroundColor: '#999',
+  borderRadius: 10,
+  paddingVertical: 14,
+  alignItems: 'center',
+},
+viewerBtnText: {
+  fontFamily: 'InterBold',
+  fontSize: 16,
   color: '#fff',
 },
 });
