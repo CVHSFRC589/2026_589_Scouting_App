@@ -138,34 +138,8 @@ const RobotData = () => {
   }, [team, regional]);
 
   const handleSubmitComment = async () => {
-  if (!newComment.trim()) {
-    setCommentError('Please enter a comment.');
-    return;
-  }
-
-  setIsSubmittingComment(true);
-  setCommentError(null);
-
-  try {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('username')
-      .eq('id', user?.id)
-      .single();
-
-    const { error } = await supabase
-      .from('robot_comments')
-      .insert({
-        team_number: Number(team),
-        regional_code: regional,
-        comment: newComment.trim(),
-        submitter_username: profile?.username ?? 'unknown',
-        submitted_at: new Date().toISOString(),
-      });
-
-    if (error) {
-      console.error('Error submitting comment:', error);
-      setCommentError('Failed to submit comment. Please try again.');
+    if (!newComment.trim()) {
+      setCommentError('Please enter a comment.');
       return;
     }
 
