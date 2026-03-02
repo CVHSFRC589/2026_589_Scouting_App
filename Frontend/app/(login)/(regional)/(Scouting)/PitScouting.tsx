@@ -82,48 +82,46 @@ const PitScouting = () => {
 
     
     useEffect(() => {
-        if (!regional) return;
+  if (!regional) return;
 
-        const loadTBATeams = async () => {
-            try {
-                let teams: TBATeamSimple[];
-                
-                teams = await tbaService.getTeamsInYear(2025);
-                const team589: TBATeamSimple = { team_number: 589, nickname: 'Falkon Robotics', key: 'frc589', city: 'La Crescenta', state_prov: 'California', country: 'USA' };
-                if (!teams.some(team => team.team_number === 589)) {
-                    teams = [...teams, team589];
-                } else {
-                    teams = await tbaService.getEventTeams(regional);
-                }
-                
+  const loadTBATeams = async () => {
+    try {
+      let teams: TBATeamSimple[];
 
+      if (regional === 'Demo' || regional === 'Test') {
+        teams = await tbaService.getTeamsInYear(2025);
+        const team589: TBATeamSimple = { team_number: 589, nickname: 'Falkon Robotics', key: 'frc589', city: 'La Crescenta', state_prov: 'California', country: 'USA' };
+        if (!teams.some(t => t.team_number === 589)) {
+          teams = [...teams, team589];
+        }
+      } else {
+        teams = await tbaService.getEventTeams(regional);
+      }
 
-                
-                const { data: existingTeams, error } = await supabase.from('teams')
-                    .select('team_number')
-                    .eq('regional_code', regional)
-                    .eq('has_pit_data', true);
+      const { data: existingTeams, error } = await supabase
+        .from('teams')
+        .select('team_number')
+        .eq('regional_code', regional)
+        .eq('has_pit_data', true);
 
-                    
-                if (existingTeams && existingTeams.length > 0) {
-                    const existingTeamNumbers = existingTeams.map(team => team.team_number);
-                    teams = teams.filter(team => !existingTeamNumbers.includes(team.team_number));
-                }
+      if (error) {
+        console.error('Error fetching existing teams from scouting_reports:', error);
+      }
 
-                if (error) {
-                    console.error('Error fetching existing teams from scouting_reports:', error);
-                }
-                
-                setTbaTeams(teams);
-            } catch (error) {
-                console.error('Failed to load TBA teams:', error);
-                setTbaTeams([]);
-            }
-        };
+      if (existingTeams && existingTeams.length > 0) {
+        const existingTeamNumbers = existingTeams.map(team => team.team_number);
+        teams = teams.filter(team => !existingTeamNumbers.includes(team.team_number));
+      }
 
-        loadTBATeams();
-    }, [regional]);
+      setTbaTeams(teams);
+    } catch (error) {
+      console.error('Failed to load TBA teams:', error);
+      setTbaTeams([]);
+    }
+  };
 
+  loadTBATeams();
+}, [regional]);
     
     useEffect(() => {
         const robots: RobotOption[] = tbaTeams.map(team => ({
@@ -438,10 +436,15 @@ const PitScouting = () => {
                                 if (photo) {
                                     imageUrl = await uploadImageToSupabase(photo, team);
                                 }
+                                const { data: profile } = await supabase
+                                .from('profiles')
+                                .select('username')
+                                .eq('id', user?.id)
+                                .single();
 
                                 
                                 const reportData = {
-                                    submitter_username: user?.user_metadata?.username ?? 'test',
+                                    submitter_username: profile?.username ?? 'unknown',
                                     team_number: team,
                                     regional_code: regional,
                                     vision_system: vision,
@@ -468,8 +471,6 @@ const PitScouting = () => {
                                     ...reportData,
                                 }));
 
-                                
-                            const { supabase } = await import("@/lib/supabase");
                             const { error } = await supabase
                                 .from('scouting_reports')
                                 .insert({
