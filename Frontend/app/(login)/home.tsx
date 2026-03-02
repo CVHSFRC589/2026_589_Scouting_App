@@ -201,7 +201,7 @@ const Home = () => {
         }
         const tbaTeams = await tbaService.getEventTeams(regionalCode);
         
-        if (!tbaTeams || tbaTeams.length === 0 || !(regionalCode === 'Demo')) {
+        if (!tbaTeams || tbaTeams.length === 0 || (regionalCode === 'Demo')) {
           throw new Error("No teams found for this regional in TBA");
         }
         

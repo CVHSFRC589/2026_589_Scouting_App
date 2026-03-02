@@ -584,10 +584,15 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
               const teleClimb3 = report.tele_climb_level3 ? 30 : 0;
               return sum + fuel + autoClimb + teleClimb1 + teleClimb2 + teleClimb3;
           }, 0);
-          const allianceScore = matchAllianceScores[match.match_number] ?? 0;
-          const relScore = totalScore > allianceScore
-            ? allianceScore / totalScore
-            : totalScore / allianceScore;
+          const allianceScore = matchAllianceScores[match.match_number] ?? null;
+
+          const relScore = (() => {
+            if (allianceScore === null || (totalScore === 0 && allianceScore === 0)) return null;
+            const ratio = totalScore > allianceScore
+              ? allianceScore / totalScore
+              : totalScore / allianceScore;
+            return Math.round(ratio * 100);
+          })();
 
           return (
             <React.Fragment key={index}>
@@ -608,7 +613,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
                   fill="#999"
                   textAnchor="middle"
                 >
-                  {`${relScore}`}
+                  {relScore !== null ? `${relScore}%` : 'N/A'}
               </SvgText>
             </React.Fragment>
           );
