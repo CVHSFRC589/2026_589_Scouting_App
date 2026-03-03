@@ -29,7 +29,7 @@ const Login: React.FC = () => {
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
-    const secondOptions: string[] = ['Ventura', 'Aerospace', 'Demo'];
+    const secondOptions: string[] = ['Ventura', 'Aerospace', 'San Francisco', 'East Bay', 'Demo'];
     const [regional, setRegional] = useState<string>('')
 
     // State for password mismatch tracking
@@ -65,6 +65,12 @@ const Login: React.FC = () => {
         }
         else if (value === "Ventura") {
             setRegional('2026caven')  
+        }
+        else if (value === "San Francisco") {
+            setRegional('2026casnf')
+        }
+        else if (value === "East Bay") {
+            setRegional('2026caetb')
         }
         setSecondDropdownVisible(false);
         setSelectedValue(null);
