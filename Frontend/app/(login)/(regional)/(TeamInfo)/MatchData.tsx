@@ -64,9 +64,6 @@ const MatchData = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [regional, setRegional] = useState<string>('');
 
-  // const driverRating = currentMatch?.driver_rating || 0;
-  // const ratings: (1 | 2 | 3 | 4 | 5)[] = [1, 2, 3, 4, 5];
-
   useEffect(() => {
   const loadRegional = async () => {
     const cache = await AppCache.getData();
@@ -80,7 +77,6 @@ const MatchData = () => {
   const fetchAllMatches = useCallback(async (teamNum: number, regionalCode: string) => {
     try {
       setLoading(true);
-      // console.log('Fetching matches for team:', teamNum, 'Regional:', regionalCode);
       
       const { data, error } = await supabase
         .from('match_reports')
@@ -88,8 +84,6 @@ const MatchData = () => {
         .eq('team_number', teamNum)
         .eq('regional_code', regional)
         .order('match_number', { ascending: true });
-
-      // console.log('Supabase response:', { data, error });
 
       if (error) {
         console.error('Error fetching matches:', error);
@@ -111,7 +105,6 @@ const MatchData = () => {
       setAllMatches(data);
       setMatchReports(data);
       
-      
       const commentsData = data.filter(match => 
         match.match_comments && match.match_comments.trim() !== ''
       );
@@ -131,14 +124,6 @@ const MatchData = () => {
       setLoading(false);
     }
   }, [regional, params.matchNumber]);
-//     const computeQuickTagStats = (reports: MatchReport[]) => {
-//     const disabledCount = reports.filter(r => r.was_disabled).length;
-//     const noShowCount = reports.filter(r => r.was_no_show).length;
-//     const defenseCount = reports.filter(r => r.played_defense).length;
-//     const malfunctionCount = reports.filter(r => r.had_malfunction).length;
-
-//   return {disabledCount, noShowCount, defenseCount, malfunctionCount};
-// }
 
   useEffect(() => {
   const teamNum = params.team ? Number(params.team) : 0;
@@ -234,7 +219,6 @@ const FuelBarChart = () => {
     const isTopSegment = autoScored === 0 && telePassed === 0 && autoPassed === 0;
 
     if (isTopSegment) {
-      
       const roundRadius = Math.min(8, height * 0.5);
       const capHeight = roundRadius * 2;
       
@@ -258,7 +242,6 @@ const FuelBarChart = () => {
     const isTopSegment = telePassed === 0 && autoPassed === 0;
 
     if (isTopSegment) {
-      
       const roundRadius = Math.min(8, height * 0.5);
       const capHeight = roundRadius * 2;
       
@@ -281,7 +264,6 @@ const FuelBarChart = () => {
     const isTopSegment = autoPassed === 0;
 
     if (isTopSegment) {
-      
       const roundRadius = Math.min(8, height * 0.5);
       const capHeight = roundRadius * 2;
       
@@ -301,7 +283,6 @@ const FuelBarChart = () => {
   
   if (autoPassed > 0) {
     const height = (autoPassed / yAxisMax) * plotHeight;
-    
     
     const roundRadius = Math.min(8, height * 0.5);
     const capHeight = roundRadius * 2;
@@ -491,6 +472,25 @@ const FuelBarChart = () => {
           >
             <Text style={styles.positionButtonText}>Depot</Text>
           </Pressable>
+        </View>
+
+        <Text style={styles.subtitle}>Driver Rating</Text>
+        <View style={styles.line}></View>
+        <View style={styles.driverRatingRow}>
+          {[1, 2, 3, 4, 5].map((rating) => (
+            <Pressable
+              key={rating}
+              disabled
+              style={[
+                styles.driverRatingButton,
+                currentMatch?.driver_rating === rating
+                  ? styles.driverRatingButtonActive
+                  : styles.driverRatingButtonInactive,
+              ]}
+            >
+              <Text style={styles.driverRatingButtonText}>{rating}</Text>
+            </Pressable>
+          ))}
         </View>
 
             <Text style={styles.subtitle}>Quick Tags</Text>
@@ -743,7 +743,6 @@ const styles = StyleSheet.create({
   l1AutoButtonRow: {
     flexDirection: "row",
     gap: 10,
-    marginTop: 8,
   },
   l1AutoButton: {
     flex: 1,
@@ -757,8 +756,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 10,
-    marginTop: 8,
   },
+  driverRatingButtonInactive: {
+  backgroundColor: "#0071BC",
+},
   positionButton: {
     flex: 1,
     backgroundColor: "#0071BC",
@@ -777,6 +778,27 @@ const styles = StyleSheet.create({
     fontFamily: "InterBold",
     color: "#FFF",
     fontSize: 14,
+  },
+  driverRatingRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 8,
+    marginBottom: 10,
+  },
+  driverRatingButton: {
+    flex: 1,
+    height: 40,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 8,
+  },
+  driverRatingButtonActive: {
+    backgroundColor: "#041347",
+  },
+  driverRatingButtonText: {
+    fontFamily: "InterBold",
+    fontSize: 16,
+    color: "#FFF",
   },
   ratingRow: {
     flexDirection: "row",
