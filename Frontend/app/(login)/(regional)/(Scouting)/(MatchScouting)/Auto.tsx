@@ -1,6 +1,6 @@
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { View, Text, Pressable, StyleSheet, ScrollView, Animated } from "react-native";
 import * as Haptics from 'expo-haptics';
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
@@ -13,7 +13,6 @@ import ProgressBar from '../../../../../components/ProgressBar'
 const Auto = () => {
     const router = useRouter();
     const { user } = useAuth();
-    const {setScoutingReport } = useScoutingReport();
     const {team} = useGlobalSearchParams<{ team:string } > ();
     const {regional: regional_code} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
@@ -27,12 +26,24 @@ const Auto = () => {
     const fuelPassedPlus1 = useRef(new Animated.Value(0)).current;
     const fuelPassedPlus5 = useRef(new Animated.Value(0)).current;
 
-    const [counts, setCounts] = useState<{ [key: string]: number }>({
-        FuelScored: 0,
-        FuelPassed: 0,
-        Level: 0,
-        Fail: 0
-    });
+    const { scoutingReport, setScoutingReport } = useScoutingReport();
+    
+            const [counts, setCounts] = useState<{ [key: string]: number }>({
+            FuelScored: scoutingReport.auto_fuel_scored ?? 0,
+            FuelPassed: scoutingReport.auto_fuel_passed ?? 0,
+            Level1: scoutingReport.auto_climb_level1 ? 1 : 0,
+            Fail1: scoutingReport.auto_climb_fail1 ? 1 : 0, 
+            });
+            
+            useEffect(() => {
+                setScoutingReport(prev => ({
+                    ...prev,
+                    auto_fuel_scored: counts.FuelScored,
+                    auto_fuel_passed: counts.FuelPassed,
+                    auto_climb_level1: counts.Level1 > 0,
+                    auto_climb_fail1: counts.Fail1 > 0,
+                }));
+                }, [counts, setScoutingReport]);
 
 
 

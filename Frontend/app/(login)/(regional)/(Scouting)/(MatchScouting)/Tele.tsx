@@ -1,6 +1,6 @@
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { View, Text, Pressable, StyleSheet, Image,ScrollView, Animated } from "react-native";
 import * as Haptics from 'expo-haptics';
 import ProgressBar from '../../../../../components/ProgressBar'
@@ -15,7 +15,6 @@ const Tele = () => {
 
     const {regional} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
-    const {setScoutingReport } = useScoutingReport();
    
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
@@ -26,17 +25,33 @@ const Tele = () => {
     const fuelPassedPlus1 = useRef(new Animated.Value(0)).current;
     const fuelPassedPlus5 = useRef(new Animated.Value(0)).current;
 
+    const { scoutingReport, setScoutingReport } = useScoutingReport();
 
-    const [counts, setCounts] = useState<{ [key: string]: number }>({
-        FuelScored: 0,
-        FuelPassed: 0,
-        Level1: 0,
-        Level2: 0,
-        Level3: 0,
-        Fail1: 0,
-        Fail2:0,
-        Fail3:0,
-    });
+        const [counts, setCounts] = useState<{ [key: string]: number }>({
+        FuelScored: scoutingReport.tele_fuel_scored ?? 0,
+        FuelPassed: scoutingReport.tele_fuel_passed ?? 0,
+        Level1: scoutingReport.tele_climb_level1 ? 1 : 0,
+        Level2: scoutingReport.tele_climb_level2 ? 1 : 0,
+        Level3: scoutingReport.tele_climb_level3 ? 1 : 0,
+        Fail1: scoutingReport.tele_climb_fail1 ? 1 : 0, 
+        Fail2: scoutingReport.tele_climb_fail2 ? 1 : 0,
+        Fail3: scoutingReport.tele_climb_fail3 ? 1 : 0,
+        });
+        
+        useEffect(() => {
+            setScoutingReport(prev => ({
+                ...prev,
+                tele_fuel_scored: counts.FuelScored,
+                tele_fuel_passed: counts.FuelPassed,
+                tele_climb_level1: counts.Level1 > 0,
+                tele_climb_level2: counts.Level2 > 0,
+                tele_climb_level3: counts.Level3 > 0,
+                tele_climb_fail1: counts.Fail1 > 0,
+                tele_climb_fail2: counts.Fail2 > 0,
+                tele_climb_fail3: counts.Fail3 > 0,
+            }));
+            }, [counts, setScoutingReport]);
+
 
 
 
