@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
 import React, { useEffect, useState } from "react";
@@ -8,6 +9,11 @@ import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import AppCache from "@/data/cache";
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from '@/lib/supabase';
+
+type Data = {
+    key: string,
+    value: number,
+}
 
 interface RobotOption {
     value: string;
@@ -66,12 +72,47 @@ const Pregame = () => {
     const [isMatchDropdownVisible, setMatchDropdownVisible] = useState(false);
     const [matchSearchQuery, setMatchSearchQuery] = useState<string>('');
     const [filteredMatches, setFilteredMatches] = useState<any[]>([]);
-
-
-   
+ 
     const [auto_starting_position, setAutoStartingPosition] = useState<number | null>(null);
+
+    const [tM, setTM] = useState<number>(-1);
+    const [mN, setMN] = useState<number>(-1);
+    const [sTP, setSTP] = useState<number>(-1);
+    const [data, setData] = useState<Data[]>([]);
     const { setScoutingReport } = useScoutingReport();
     const [showError, setShowError] = useState(false);
+
+    const loadStreage = async () => {
+        try {
+            console.log("hi!");
+            const tM1 = await AsyncStorage.getItem('tM');
+            const mN1 = await AsyncStorage.getItem('mN');
+            const sTP1 = await AsyncStorage.getItem('sTP');
+            if(tM1) {
+                setTM(Number(JSON.parse(tM1)));
+            }
+            if(mN1) {
+                setMN(Number(JSON.parse(mN1)));
+            }
+            if(sTP1) {
+                setSTP(Number(JSON.parse(sTP1)));
+            }
+        } catch(error) {
+            console.log(error);
+        }
+    }
+
+    useEffect(() => {
+        loadStreage();
+    })
+
+    useEffect(() => {
+        setData([
+            {key: 'tM', value: tM},
+            {key: 'mN', value: mN},
+            {key: 'sTP', value: sTP},
+        ]);
+    }, [tM, mN, sTP])
 
     const handleTeamSelect = (value: number) => {
         setSelectedTeam(value);
@@ -243,7 +284,7 @@ useEffect(() => {
     return (
         <ScrollView>
         <View style={styles.container}>
-            <BackButton buttonName="Home Page" />
+            <BackButton buttonName="Home Page" datas={data} isHome="!true" />
             <ProgressBar currentStep="Pre" />
             <Text style={styles.title}>Pregame</Text>
             <Text style={styles.Smallsubtitle}>Team</Text>
@@ -354,7 +395,9 @@ useEffect(() => {
                         styles.positionButton,
                         auto_starting_position === 0 && styles.selectedPositionButton
                     ]}
-                    onPress={() => setAutoStartingPosition(auto_starting_position === 0 ? null : 0)}
+                    onPress={() => {
+                        setAutoStartingPosition(auto_starting_position === 0 ? null : 0)
+                    }}
                 >
                     <Text style={styles.positionButtonText}>Outpost</Text>
                 </Pressable>
@@ -364,7 +407,9 @@ useEffect(() => {
                         styles.positionButton,
                         auto_starting_position === 50 && styles.selectedPositionButton
                     ]}
-                    onPress={() => setAutoStartingPosition(auto_starting_position === 50 ? null : 50)}
+                    onPress={() => {
+                        setAutoStartingPosition(auto_starting_position === 50 ? null : 50)
+                    }}
                 >
                     <Text style={styles.positionButtonText}>Tower</Text>
                 </Pressable>
@@ -374,7 +419,9 @@ useEffect(() => {
                         styles.positionButton,
                         auto_starting_position === 100 && styles.selectedPositionButton
                     ]}
-                    onPress={() => setAutoStartingPosition(auto_starting_position === 100 ? null : 100)}
+                    onPress={() => {
+                        setAutoStartingPosition(auto_starting_position === 100 ? null : 100)
+                    }}
                 >
                     <Text style={styles.positionButtonText}>Depot</Text>
                 </Pressable>
@@ -383,7 +430,7 @@ useEffect(() => {
 
             <View style={styles.buttonContainer}>
                 <Pressable style={styles.button} onPress={async () => {
-                    const error = await nextButton(selectedTeam, selectedMatch, auto_starting_position, regional, false, setScoutingReport, router);
+                    const error = await nextButton(selectedTeam, tM, selectedMatch, mN, auto_starting_position, sTP, regional, false, setScoutingReport, router);
                     if (error) setShowError(true);
                 }}>
                     <Text style={styles.buttonText}>Next</Text>
@@ -403,8 +450,11 @@ useEffect(() => {
 
 async function nextButton(
     team_num: number | null,
+    tM: number,
     match_number: number | null,
+    mN: number,
     auto_starting_position: number | null,
+    sTP: number,
     regional: string,
     skipValidation: boolean = false,
     setScoutingReport: any,
@@ -428,7 +478,35 @@ async function nextButton(
     if (auto_starting_position === 0) startingPositionStr = 'outpost';
     else if (auto_starting_position === 50) startingPositionStr = 'tower';
     else if (auto_starting_position === 100) startingPositionStr = 'depot';
-
+    // console.log(tM);
+    // console.log(mN);
+    // console.log(sTP);
+    if(!(team_num === tM && match_number === mN && auto_starting_position === sTP))
+    {
+        try {
+            const keys = await AsyncStorage.getAllKeys();
+            for(const a of keys)
+            {
+                if(!(a === 'sb-zrgralboiwmbunmsrehz-auth-token' || a === 'app_cache_data'))
+                    await AsyncStorage.removeItem(a);
+            }
+        } catch(error) {
+            console.log(error);
+        }
+        const teamNum = JSON.stringify(team_num);
+        const matchNum = JSON.stringify(match_number);
+        const autoStartPos = JSON.stringify(auto_starting_position);
+        // console.log(teamNum);
+        // console.log(matchNum);
+        // console.log(autoStartPos);
+        try {
+            await AsyncStorage.setItem('tM', teamNum);
+            await AsyncStorage.setItem('mN', matchNum);
+            await AsyncStorage.setItem('sTP', autoStartPos);
+        } catch(error) {
+            console.log(error);
+        }
+    }
     setScoutingReport((prev: any) => ({
         ...prev,
         team_number: finalTeamNum,

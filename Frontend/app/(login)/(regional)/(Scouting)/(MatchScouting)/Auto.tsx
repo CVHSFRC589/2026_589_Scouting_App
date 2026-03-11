@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import BackButton from '../../../../backButton';
 import React, { useState, useRef, useEffect } from "react";
@@ -8,7 +9,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import ProgressBar from '../../../../../components/ProgressBar'
 
 
-
+type Data = {
+    key: string,
+    value: number,
+}
 
 const Auto = () => {
     const router = useRouter();
@@ -17,6 +21,11 @@ const Auto = () => {
     const {regional: regional_code} = useGlobalSearchParams<{ regional:string } > ();
     const {match} = useGlobalSearchParams<{ match:string } > ();
    
+    const [aFS, setAFS] = useState<number>(0);
+    const [aFP, setAFP] = useState<number>(0);
+    const [aL1, setAL1] = useState<number>(0);
+    const [aF1, setAF1] = useState<number>(0);
+    const [data, setData] = useState<Data[]>([]);
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
     const fuelPassedMinus1 = useRef(new Animated.Value(0)).current;
@@ -28,39 +37,89 @@ const Auto = () => {
 
     const { scoutingReport, setScoutingReport } = useScoutingReport();
     
-            const [counts, setCounts] = useState<{ [key: string]: number }>({
-            FuelScored: scoutingReport.auto_fuel_scored ?? 0,
-            FuelPassed: scoutingReport.auto_fuel_passed ?? 0,
-            Level1: scoutingReport.auto_climb_level1 ? 1 : 0,
-            Fail1: scoutingReport.auto_climb_fail1 ? 1 : 0, 
-            });
-            
-            useEffect(() => {
-                setScoutingReport(prev => ({
-                    ...prev,
-                    auto_fuel_scored: counts.FuelScored,
-                    auto_fuel_passed: counts.FuelPassed,
-                    auto_climb_level1: counts.Level1 > 0,
-                    auto_climb_fail1: counts.Fail1 > 0,
-                }));
-                }, [counts, setScoutingReport]);
+    const [counts, setCounts] = useState<{ [key: string]: number }>({
+    // FuelScored: scoutingReport.auto_fuel_scored ?? 0,
+    // FuelPassed: scoutingReport.auto_fuel_passed ?? 0,
+    // Level1: scoutingReport.auto_climb_level1 ? 1 : 0,
+    // Fail1: scoutingReport.auto_climb_fail1 ? 1 : 0, 
+    });
+    
+    // useEffect(() => {
+    //     setScoutingReport(prev => ({
+    //         ...prev,
+    //         auto_fuel_scored: counts.FuelScored,
+    //         auto_fuel_passed: counts.FuelPassed,
+    //         auto_climb_level1: counts.Level1 > 0,
+    //         auto_climb_fail1: counts.Fail1 > 0,
+    //     }));
+    //     }, [counts, setScoutingReport]);
 
 
 
+    const saveStreage = async (key: string, value: number) => {
+        const saveDatasString = JSON.stringify(value);
+        try {
+            await AsyncStorage.setItem(key, saveDatasString);
+        }
+        catch(error) {
+            console.log(error);
+        }
+    }
+
+    const loadStreage = async () => {
+        try {
+            const aFS1 = await AsyncStorage.getItem('aFS');
+            const aFP1 = await AsyncStorage.getItem('aFP');
+            const aL11 = await AsyncStorage.getItem('aL1');
+            const aF11 = await AsyncStorage.getItem('aF1');
+            if(aFS1)
+                setAFS((Number(JSON.parse(aFS1))) ?? 0);
+            if(aFP1)
+                setAFP((Number(JSON.parse(aFP1))) ?? 0);
+            if(aL11)
+                setAL1((Number(JSON.parse(aL11))) ?? 0);
+            if(aF11)
+                setAF1((Number(JSON.parse(aF11))) ?? 0);
+        } catch(error) {
+            console.log(error);
+        }
+    }
 
     const incrementCount = (key: string, amount: number) => {
         setCounts((prev) => {
             let newValue = prev[key] + amount;
-           
             if (newValue < 0) {
                 newValue = 0;
             }
-       
+            if(key === 'FuelScored')
+                data[0].value = newValue;
+            else if(key === 'FuelPassed')
+                data[1].value = newValue;
             return { ...prev, [key]: newValue };
         });
     };
 
-
+    useEffect(() => {
+        loadStreage();
+    }, [])
+    useEffect(() => {
+        setCounts({
+            FuelScored: aFS,
+            FuelPassed: aFP,
+            Level1: aL1,
+            Fail1: aF1,
+        });
+        // console.log(aFS);
+        // console.log(aFP);
+        // console.log(aL1);
+        // console.log(aF1);
+        setData([
+            {key: 'aFS', value: aFS}, //0
+            {key: 'aFP', value: aFP}, //1
+            {key: 'aL1', value: aL1}, //2
+            {key: 'aF1', value: aF1}, //3
+            ]);
+    }, [aFS, aFP, aL1, aF1])
    
 
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
@@ -88,7 +147,7 @@ const Auto = () => {
     return (
         <ScrollView>
         <View style={styles.container}>
-            <BackButton buttonName="Home Page" />
+            <BackButton buttonName="Home Page" datas={data} isHome="!true" />
             <ProgressBar currentStep="Auto" />
 
 
@@ -310,11 +369,11 @@ const Auto = () => {
                         counts.Level1 === 1 && styles.selectedClimbButton
                     ]}
                     onPress={() => {
-                        setCounts(prev => ({
-                            ...prev,
-                            Level1: prev.Level1 === 1 ? 0 : 1,
-                            Fail: 0 
-                        }));
+                        setCounts((prev) => {
+                            data[2].value = prev.Level1 === 1 ? 0 : 1
+                            data[3].value = 0;
+                            return {...prev,Level1: prev.Level1 === 1 ? 0 : 1, Fail1: 0}
+                        });
                     }}
                 >
                     <Text style={[
@@ -326,19 +385,19 @@ const Auto = () => {
                 <Pressable
                     style={[
                         styles.climbButton,
-                        counts.Fail === 1 && styles.selectedClimbButton
+                        counts.Fail1 === 1 && styles.selectedClimbButton
                     ]}
                     onPress={() => {
-                        setCounts(prev => ({
-                            ...prev,
-                            Fail: prev.Fail === 1 ? 0 : 1,
-                            Level1: 0 
-                        }));
+                        setCounts((prev) => {
+                            data[2].value = 0;
+                            data[3].value = prev.Fail1 === 1 ? 0 : 1;
+                            return{...prev, Fail1: prev.Fail1 === 1 ? 0 : 1, Level1: 0 }
+                        });
                     }}
                 >
                     <Text style={[
                         styles.climbButtonText,
-                        counts.Fail === 1 && styles.selectedClimbButtonText
+                        counts.Fail1 === 1 && styles.selectedClimbButtonText
                     ]}>Fail</Text>
                 </Pressable>
             </View>
@@ -355,7 +414,7 @@ const Auto = () => {
                         auto_fuel_scored: counts.FuelScored,
                         auto_fuel_passed: counts.FuelPassed,
                         auto_climb_level1: counts.Level1 > 0,
-                        auto_climb_fail: counts.Fail > 0,
+                        auto_climb_fail: counts.Fail1 > 0,
                         team_number: Number(team),
                         match_number: Number(match),
                         regional_code: regional_code,
@@ -371,6 +430,8 @@ const Auto = () => {
                             match: match,
                         }
                     });
+                    for(const dt of data)
+                        saveStreage(dt.key, dt.value);
 
                 }}
             >

@@ -1,5 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {router, useLocalSearchParams} from "expo-router";
-import BackButton from "../../../../backButton";
+import BackButton2 from "../../../../backButton2";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, Pressable, TextInput, Dimensions, ScrollView, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import SuccessModal from '../../../../../components/SuccessModal';
@@ -7,6 +8,11 @@ import ProgressBar from '../../../../../components/ProgressBar'
 import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import { useAuth } from '@/contexts/AuthContext';
+
+type Data = {
+    key: string,
+    value: number,
+}
 
 const Post = () => {
   const { user } = useAuth();
@@ -17,10 +23,10 @@ const Post = () => {
   }>();
 
 
-  useEffect(() => {
+  // useEffect(() => {
 
-    // console.log('Post-Game Parameters:', params);
-  }, [params]);
+  //   // console.log('Post-Game Parameters:', params);
+  // }, [params]);
 
 
   const [text, setText] = useState('');
@@ -47,6 +53,7 @@ const Post = () => {
     const targetPosition = ratingIndex * tickSpacing;
     pan.setValue(targetPosition);
     setDriverRating(rating);
+    setDR(rating);
   };
  
 
@@ -55,12 +62,100 @@ const Post = () => {
   const [defense, set_defense] = useState<boolean>(false);
   const [malfunction, set_malfunction] = useState<boolean>(false);
   const {scoutingReport} = useScoutingReport();
+  
+  const [dR, setDR] = useState<number>(3);
+  const [cm, setCM] = useState('');
+  //1を真とし、0を偽とする
+  const [dis, setDis] = useState<number>(0);
+  const [nS, setNS] = useState<number>(0);
+  const [mal, setMal] = useState<number>(0);
+  const [def, setDef] = useState<number>(0);
+  const [data, setData] = useState<Data[]>([]);
 
+  const saveStreage = async (key: string, value: number) => {
+    const saveDataStrings = JSON.stringify(value);
+    try {
+      await AsyncStorage.setItem(key, saveDataStrings);
+    } catch(error) {
+      console.log(error);
+    }
+  }
 
-const handleSubmit = async () => {
+  const handleUselessData= async () => {
+    try {
+        const keys = await AsyncStorage.getAllKeys();
+        for(const a of keys)
+        {
+            if(!(a === 'sb-zrgralboiwmbunmsrehz-auth-token' || a === 'app_cache_data'))
+                await AsyncStorage.removeItem(a);
+        }
+    } catch(error) {
+        console.log(error);
+        }
+  }
+
+  const loadStreage = async () => {
+    try {
+      const cm1 = await AsyncStorage.getItem('cm');
+      const dR1 = await AsyncStorage.getItem('dr');
+      const dis1 = await AsyncStorage.getItem('dis');
+      const nS1 = await AsyncStorage.getItem('nS');
+      const mal1 = await AsyncStorage.getItem('mal');
+      const def1 = await AsyncStorage.getItem('def');
+      if(cm1)
+        setCM(cm1);
+      if(dR1)
+        setDR((Number(JSON.parse(dR1))) ?? 3);
+      if(dis1)
+        setDis((Number(JSON.parse(dis1))) ?? 1);
+      if(nS1)
+        setNS((Number(JSON.parse(nS1))) ?? 1);
+      if(mal1)
+        setMal((Number(JSON.parse(mal1))) ?? 1);
+      if(def1)
+        setDef((Number(JSON.parse(def1))) ?? 1);
+    }
+    catch(error) {
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    loadStreage();
+  }, [])
+
+  useEffect(() => {
+    setData([
+      {key: 'dr', value: dR},   //0
+      {key: 'dis', value: dis}, //1
+      {key: 'nS', value: nS},   //2
+      {key: 'mal', value: mal}, //3
+      {key: 'def', value: def}, //4
+    ])
+  }, [cm, dR, dis, nS, def, mal])
+
+  useEffect(() => {
+    set_disabled(dis == 1);
+  }, [dis])
+
+  useEffect(() => {
+    set_noshow(nS == 1);
+  }, [nS])
+
+  useEffect(() => {
+    set_defense(def == 1);
+  }, [def])
+
+  useEffect(() => {
+    set_malfunction(mal == 1);
+  }, [mal])
+  useEffect(() => {
+    setText(cm);
+    setDriverRating(dR); 
+  }, [data])
+  const handleSubmit = async () => {
     if (isSubmitting) return;
 
-    // console.log('🔍 DEBUG - Full user object:', user);
     // console.log('🔍 DEBUG - user.user_metadata:', user?.user_metadata);
     // console.log('🔍 DEBUG - user.username:', user?.user_metadata?.username);
     // console.log('🔍 DEBUG - user.email:', user?.email);
@@ -129,7 +224,7 @@ const handleSubmit = async () => {
     >
     <ScrollView>
     <View style={styles.container}>
-      <BackButton buttonName="Home Page" />
+      <BackButton2 buttonName="Home Page" datas={data} isHome="!true" comment={cm}/>
       <ProgressBar currentStep="Post" />
       <Text style={styles.title}>Post Game</Text>
       <Text style={styles.subtitle}>Driver Rating</Text>
@@ -139,11 +234,14 @@ const handleSubmit = async () => {
           {ratings.map((rating) => (
             <Pressable
               key={rating}
-              onPress={() => handleRatingPress(rating)}
+              onPress={() => {
+                handleRatingPress(rating);
+              }}
               style={[
                 styles.ratingButton,
                 driverRating === rating && styles.ratingButtonActive
               ]}
+
             >
               <Text style={[
                 styles.ratingButtonText,
@@ -163,13 +261,25 @@ const handleSubmit = async () => {
       <View style={styles.quickTagsContainer}>
           <View style={styles.column}>
             <Pressable
-              onPress={() => set_disabled(!disabled)}
+              onPress={() => {
+                set_disabled(!disabled);
+                if(disabled)
+                  setDis(0);
+                else
+                  setDis(1);
+              }}
               style={[styles.quickTagBox, disabled && styles.pressed]}
             >
               <Text style={styles.quickTagText}>Disabled</Text>
             </Pressable>
             <Pressable
-              onPress={() => set_noshow(!noshow)}
+              onPress={() => {
+                set_noshow(!noshow);
+                if(noshow)
+                  setNS(0);
+                else
+                  setNS(1);
+              }}
               style={[styles.quickTagBox, noshow && styles.pressed]}
             >
               <Text style={styles.quickTagText}>No Show</Text>
@@ -177,13 +287,25 @@ const handleSubmit = async () => {
             </View>
             <View style={styles.column}>
             <Pressable
-              onPress={() => set_malfunction(!malfunction)}
+              onPress={() => {
+                set_malfunction(!malfunction);
+                if(malfunction)
+                  setMal(0);
+                else
+                  setMal(1);
+              }}
               style={[styles.quickTagBox, malfunction && styles.pressed]}
             >
               <Text style={styles.quickTagText}>Malfunction</Text>
             </Pressable>
             <Pressable
-              onPress={() => set_defense(!defense)}
+              onPress={() => {
+                set_defense(!defense);
+                if(defense)
+                  setDef(0);
+                else
+                  setDef(1);
+              }}
               style={[styles.quickTagBox, defense && styles.pressed]}
             >
               <Text style={styles.quickTagText}>Defense</Text>
@@ -200,14 +322,20 @@ const handleSubmit = async () => {
         style={styles.dropdownButton}
         placeholder="Enter Comments"
         value={text}
-        onChangeText={setText}
+        onChangeText={(value) => {
+          setText(value);
+          setCM(value);
+        }}
       />
 
       <TouchableOpacity
         style={[
           styles.buttonSubmit
         ]}
-        onPress={handleSubmit}
+        onPress={() => {
+          handleSubmit();
+          handleUselessData();
+        }}
         disabled={isSubmitting}
       >
         {isSubmitting ? (
