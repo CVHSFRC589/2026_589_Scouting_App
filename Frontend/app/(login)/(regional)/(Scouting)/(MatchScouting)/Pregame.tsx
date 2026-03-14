@@ -84,7 +84,6 @@ const Pregame = () => {
 
     const loadStreage = async () => {
         try {
-            console.log("hi!");
             const tM1 = await AsyncStorage.getItem('tM');
             const mN1 = await AsyncStorage.getItem('mN');
             const sTP1 = await AsyncStorage.getItem('sTP');
@@ -135,23 +134,24 @@ useEffect(() => {
     if (!regional) return;
 
     const loadTBATeams = async () => {
-        try {
-            let teams: TBATeamSimple[];
-            
-            teams = await tbaService.getTeamsInYear(2025);
-            const team589: TBATeamSimple = { team_number: 589, nickname: 'Falkon Robotics', key: 'frc589', city: 'La Crescenta', state_prov: 'California', country: 'USA' };
-            if (!teams.some(team => team.team_number === 589)) {
-                teams = [...teams, team589];
-            } else {
-                teams = await tbaService.getEventTeams(regional);
-            }
-            
-            setTbaTeams(teams);
-        } catch (error) {
-            console.error('Failed to load TBA teams:', error);
-            setTbaTeams([]);
+    try {
+        let teams = await tbaService.getEventTeams(regional); // ← Fetch event teams directly
+
+        const team589: TBATeamSimple = { 
+            team_number: 589, nickname: 'Falkon Robotics', key: 'frc589', 
+            city: 'La Crescenta', state_prov: 'California', country: 'USA' 
+        };
+
+        if (!teams.some(team => team.team_number === 589)) {
+            teams = [...teams, team589];
         }
-    };
+
+        setTbaTeams(teams);
+    } catch (error) {
+        console.error('Failed to load TBA teams:', error);
+        setTbaTeams([]);
+    }
+};
 
     loadTBATeams();
 }, [regional]);
