@@ -8,10 +8,10 @@ type Data = {
     value: number,
 }
 type backButtonProps = {
-    //providing image source isn't working, and its unnecessary since we only want one image for the back button. 
+    //providing image source isn't working, and its unnecessary since we only want one image for the back button.
     buttonName: string;
-    datas: Data[];
-    isHome: string
+    datas?: Data[];
+    isHome?: string
   };
   
 const saveStreage = async (key: string, value: number) => {
@@ -31,13 +31,9 @@ return (
             style={styles.backButton}
             onPress={() => {
                 router.back()
-                if(props.isHome === "!true")
+                if(props.isHome === "!true" && props.datas)
                     for(const dt of props.datas)
                         saveStreage(dt.key, dt.value);
-                else
-                {
-                    
-                }
             }}
             >
             <Image style = {styles.backButtonIcon} source={require('./../assets/images/back_arrow.png')} />
