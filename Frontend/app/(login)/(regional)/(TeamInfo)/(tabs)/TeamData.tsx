@@ -757,7 +757,7 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
         {loading && (
           <View style={styles.centerContainer}>
             <ActivityIndicator size="large" color="#0071BC" />
-            <Text style={styles.text}>Loading match data...</Text>
+            <Text style={styles.text}>Loading team data...</Text>
           </View>
         )}
         

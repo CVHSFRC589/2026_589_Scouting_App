@@ -588,6 +588,7 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
         justifyContent: 'center',
         alignItems: 'center',
+        marginBottom: 50,
     },
     quickTagBox: {
         width: '80%',

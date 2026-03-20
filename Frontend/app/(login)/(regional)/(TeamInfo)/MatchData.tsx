@@ -411,7 +411,7 @@ const FuelBarChart = () => {
         </View>
 
         <View style={styles.l1AutoContainer}>
-          <Text style={styles.subtitle}>Auto</Text>
+          <Text style={styles.subtitle}>Auto L1</Text>
            <View style={styles.line}></View>
           <View style={styles.l1AutoButtonRow}>
             <Pressable

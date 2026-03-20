@@ -108,8 +108,8 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
   }
 
   const statsList = [
-    { label: 'Total Fuel Scored', value: stats.avg_total_fuel_scored, type: 'number' },
-    { label: 'Total Fuel Passed', value: stats.avg_total_fuel_passed, type: 'number' },
+    { label: 'Avg Fuel Scored', value: stats.avg_total_fuel_scored, type: 'number' },
+    { label: 'Avg Fuel Passed', value: stats.avg_total_fuel_passed, type: 'number' },
     { label: 'Auto L1 Accuracy', value: stats.auto_l1_accuracy, type: 'accuracy' },
     { label: 'Tele L1 Accuracy', value: stats.tele_l1_accuracy, type: 'accuracy' },
     { label: 'Tele L2 Accuracy', value: stats.tele_l2_accuracy, type: 'accuracy' },
@@ -210,6 +210,7 @@ const styles = StyleSheet.create({
     gap: 8,
     flex: 1,
     overflow: 'hidden',
+
   },
   teamAvatar: {
     width: 40,
@@ -294,6 +295,7 @@ const styles = StyleSheet.create({
     color: '#0071bc',
     fontFamily: 'InterBold',
     paddingRight: "5%",
+    marginLeft: 8,
   },
   
 });
