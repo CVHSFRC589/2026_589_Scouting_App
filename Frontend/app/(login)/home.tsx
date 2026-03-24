@@ -80,9 +80,13 @@ const Home = () => {
   const [sendingTo, setSendingTo] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
   const [relScoreModalVisible, setRelScoreModalVisible] = useState(false);
-  const [rankedScouters, setRankedScouters] = useState<ScouterRelScore[]>([]);
   const [matchRelScores, setMatchRelScores] = useState<ScouterMatchRelScore[]>([]);
   const [loadingRelScores, setLoadingRelScores] = useState(false);
+  const [scoutTeamNumber, setScoutTeamNumber] = useState<number | null>(null);
+  const [regionalWarningVisible, setRegionalWarningVisible] = useState(false);
+  const [regionalWarningMessage, setRegionalWarningMessage] = useState('');
+
+const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv'];
 
   const loadScoutUsers = async () => {
     setLoadingUsers(true);
@@ -136,6 +140,32 @@ const Home = () => {
       setSendingTo(null);
     }
   };
+
+  const checkRegionalAccess = (path: string) => {
+    const is589Scout = scoutTeamNumber === 589;
+    console.log('Checking regional access - Team:', scoutTeamNumber, 'Regional:', regionalCode, 'Path:', path);
+    const isInternal = INTERNAL_REGIONALS.includes(regionalCode);
+
+    if (is589Scout && !isInternal) {
+        setRegionalWarningMessage(
+            "You are currently in an external regional. You will not be able to submit reports."
+        );
+        setRegionalWarningVisible(true);
+        setPendingPath(path);
+        return;
+    }
+
+    if (!is589Scout && isInternal) {
+        setRegionalWarningMessage(
+            "You are a public scouter in an event 589 is attending. If you'd like to submit reports here, request access from 589."
+        );
+        setRegionalWarningVisible(true);
+        setPendingPath(path);
+        return;
+    }
+
+    navigateWithViewerCheck(path);
+};
 
   const loadRelScores = async () => {
     setLoadingRelScores(true);
@@ -274,25 +304,29 @@ const Home = () => {
     }
   };
 
-  useEffect(() => {
+ useEffect(() => {
     const loadRegionalCode = async () => {
-      try {
-        const cache = await AppCache.getData();
+        try {
+            const cache = await AppCache.getData();
 
-        if (cache?.regional) {
-          setRegionalCode(cache.regional);
-        } else {
-          await AppCache.updateRegional('Demo');
-          setRegionalCode('Demo');
+            if (cache?.regional) {
+                setRegionalCode(cache.regional);
+            } else {
+                await AppCache.updateRegional('Demo');
+                setRegionalCode('Demo');
+            }
+            const teamNum = user?.user_metadata?.team_number;
+            setScoutTeamNumber(teamNum ? Number(teamNum) : null);
+            console.log("Scout Team Number:", teamNum);
+
+        } catch (err) {
+            console.error('Home - Error loading regional code:', err);
+            setRegionalCode('Demo');
         }
-      } catch (err) {
-        console.error('Home - Error loading regional code:', err);
-        setRegionalCode('Demo');
-      }
     };
 
     loadRegionalCode();
-  }, []);
+}, []);
 
   useEffect(() => {
     if (!regionalCode) {
@@ -488,7 +522,7 @@ const Home = () => {
         <View style={styles.group}>
           <Pressable
             style={styles.button}
-            onPress={() => navigateWithViewerCheck("../(login)/(regional)/(Scouting)/PitScouting")}>
+            onPress={() => checkRegionalAccess("../(login)/(regional)/(Scouting)/PitScouting")}>
             <Text style={styles.text}>Pit</Text>
             <Image
               source={require("../../assets/images/pit icon 4x.png")}
@@ -498,7 +532,7 @@ const Home = () => {
 
           <Pressable
             style={styles.button}
-            onPress={() => navigateWithViewerCheck("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
+            onPress={() => checkRegionalAccess("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
             <Text style={styles.text}>Match</Text>
             <Image
               source={require("../../assets/images/petrol 4x.png")}
@@ -743,7 +777,7 @@ const Home = () => {
         >
           <View style={styles.viewerOverlay}>
             <View style={styles.viewerCard}>
-              <Text style={styles.viewerTitle}>⚠️  VIEW ONLY</Text>
+              <Text style={styles.viewerTitle}>⚠️ VIEW ONLY</Text>
               <Text style={styles.viewerMessage}>
                 You do not have permission to submit scouting reports. You can still proceed, but please note that you cannot submit.
               </Text>
@@ -767,6 +801,36 @@ const Home = () => {
             </View>
           </View>
         </Modal>
+        <Modal
+          visible={regionalWarningVisible}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setRegionalWarningVisible(false)}
+      >
+          <View style={styles.viewerOverlay}>
+              <View style={styles.viewerCard}>
+                  <Text style={styles.viewerTitle}>⚠️ VIEW ONLY</Text>
+                  <Text style={styles.viewerMessage}>{regionalWarningMessage}</Text>
+                  <View style={styles.viewerButtons}>
+                      <TouchableOpacity
+                          style={styles.viewerBtnOk}
+                          onPress={() => {
+                              setRegionalWarningVisible(false);
+                              if (pendingPath) navigateWithViewerCheck(pendingPath);
+                          }}
+                      >
+                          <Text style={styles.viewerBtnText}>Continue Anyway</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                          style={styles.viewerBtnCancel}
+                          onPress={() => setRegionalWarningVisible(false)}
+                      >
+                          <Text style={styles.viewerBtnText}>Cancel</Text>
+                      </TouchableOpacity>
+                  </View>
+              </View>
+          </View>
+      </Modal>
 
       </View>
     </ScrollView>
@@ -1281,11 +1345,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   viewerBtnOk: {
-    flex: 1,
     backgroundColor: '#0071BC',
     borderRadius: 10,
-    paddingVertical: 14,
+    padding: 14,
     alignItems: 'center',
+
   },
   viewerBtnCancel: {
     flex: 1,
