@@ -349,17 +349,16 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   const ChartContent = () => (
     <View
       style={{
-        width: barsWidth + chartPadding.right,
-        height: chartHeight + iconHeight,
-        position: "relative",
+      width: barsWidth + chartPadding.right,
+      height: chartHeight + 60, // fixed space for icons above bars
+      position: "relative",
       }}
     >
       
-      <Svg
-        width={barsWidth + chartPadding.right}
-        height={chartHeight + iconHeight}
-        style={{ position: "absolute", top: 0, left: 0 }}
-      >
+     <Svg
+      width={barsWidth + chartPadding.right}
+      height={chartHeight + 60}
+          >
         
         {[0, 1, 2, 3, 4, 5].map(i => {
           const y =
@@ -539,36 +538,35 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
             }
           }
           
-          if (activeLegend[3] && autoPassed > 0) {
-            const height = (autoPassed / yAxisMax) * plotHeight;
+            if (activeLegend[3] && autoPassed > 0) {
+              const height = (autoPassed / yAxisMax) * plotHeight;
 
-            
-            const roundRadius = Math.min(8, height * 0.5);
-            const capHeight = roundRadius * 2;
-            
-            bars.push(
-              <React.Fragment key={`auto-passed-${index}`}>
-                <Rect
-                  x={x}
-                  y={currentY - height + roundRadius}
-                  width={barWidth}
-                  height={Math.max(0, height - roundRadius)}
-                  fill={legend[3].color}
-                />
-                <Rect
-                  x={x}
-                  y={currentY - height}
-                  width={barWidth}
-                  height={capHeight}
-                  fill={legend[3].color}
-                  rx={roundRadius}
-                  ry={roundRadius}
-                />
-              </React.Fragment>
-            );
-            
-            currentY -= height;
-          }
+              currentY -= height;  // ← decrement FIRST, like all other segments
+
+              const roundRadius = Math.min(8, height * 0.5);
+              const capHeight = roundRadius * 2;
+              
+              bars.push(
+                <React.Fragment key={`auto-passed-${index}`}>
+                  <Rect
+                    x={x}
+                    y={currentY + roundRadius}
+                    width={barWidth}
+                    height={Math.max(0, height - roundRadius)}
+                    fill={legend[3].color}
+                  />
+                  <Rect
+                    x={x}
+                    y={currentY}
+                    width={barWidth}
+                    height={capHeight}
+                    fill={legend[3].color}
+                    rx={roundRadius}
+                    ry={roundRadius}
+                  />
+                </React.Fragment>
+              );
+            }
 
 
           const totalScore = allMatchReports //our apps totalscore
@@ -650,9 +648,8 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
           barHeight += (autoPassed / yAxisMax) * (chartHeight - chartPadding.top - chartPadding.bottom);
         }
         
-        
-        const barTop = iconHeight + chartPadding.top + (chartHeight - chartPadding.top - chartPadding.bottom) - barHeight;
-        const iconTop = barTop - iconSize - (iconHeight * 1.25);
+       const barTop = chartPadding.top + (chartHeight - chartPadding.top - chartPadding.bottom) - barHeight;
+      const iconTop = barTop - iconSize + 10; 
         
         const getClimbImage = () => {
           if (climb.success) {
@@ -710,8 +707,8 @@ matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) / match
   return (
     <View style={{ flexDirection: 'row' }}>
       
-      <View style={{ width: chartPadding.left, height: chartHeight + iconHeight }}>
-        <Svg width={chartPadding.left} height={chartHeight + iconHeight}>
+      <View style={{ width: chartPadding.left, height: chartHeight + 60 }}>
+         <Svg width={chartPadding.left} height={chartHeight + 60}>
           {[0, 1, 2, 3, 4, 5].map(i => {
             const value = yAxisMax - (i * yAxisStep);
             const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom) / 5);

@@ -107,13 +107,17 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
     );
   }
 
-  const statsList = [
-    { label: 'Avg Fuel Scored', value: stats.avg_total_fuel_scored, type: 'number' },
-    { label: 'Avg Fuel Passed', value: stats.avg_total_fuel_passed, type: 'number' },
-    { label: 'Auto L1 Accuracy', value: stats.auto_l1_accuracy, type: 'accuracy' },
-    { label: 'Tele L1 Accuracy', value: stats.tele_l1_accuracy, type: 'accuracy' },
-    { label: 'Tele L2 Accuracy', value: stats.tele_l2_accuracy, type: 'accuracy' },
-    { label: 'Tele L3 Accuracy', value: stats.tele_l3_accuracy, type: 'accuracy' },
+ const teleClimbAccuracies = [stats.tele_l1_accuracy, stats.tele_l2_accuracy, stats.tele_l3_accuracy]
+  .filter((v): v is number => v !== null && v !== undefined);
+const avgTeleClimbAccuracy = teleClimbAccuracies.length > 0
+  ? teleClimbAccuracies.reduce((sum, v) => sum + v, 0) / teleClimbAccuracies.length
+  : null;
+
+const statsList = [
+  { label: 'Avg Fuel Scored', value: stats.avg_total_fuel_scored, type: 'number' },
+  { label: 'Avg Fuel Passed', value: stats.avg_total_fuel_passed, type: 'number' },
+  { label: 'Auto L1 Accuracy', value: stats.auto_l1_accuracy, type: 'accuracy' },
+  { label: 'Tele Climb Accuracy', value: avgTeleClimbAccuracy, type: 'accuracy' },
 ];
 
   return (
