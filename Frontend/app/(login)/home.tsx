@@ -622,8 +622,8 @@ useEffect(() => {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
     >
-    <ScrollView
-            contentContainerStyle={[styles.scrollContainer, { paddingBottom: 300 }]}
+        <ScrollView
+            contentContainerStyle={styles.scrollContainer}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
         >
@@ -842,7 +842,10 @@ useEffect(() => {
                               return (
                                   <View key={teamKey} style={styles.teamStatCard}>
                                   {/* Team number + avatar + name row */}
-                                  <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                                   <Pressable
+                                    onPress={() => navigate(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${num}`)}
+                                    style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}
+                                  >
                                       <View style={{flex: 1}}>
                                           <Text style={[styles.teamStatNumber, { color: alliance === 'blue' ? '#1964D3' : '#BF1414' }]}>
                                               {num}
@@ -861,7 +864,7 @@ useEffect(() => {
                                           resizeMode="contain"
                                           onError={() => setAvatarErrors(prev => ({ ...prev, [teamKey]: true }))}
                                       />
-                                  </View>
+                                    </Pressable>
                                   <Text style={styles.teamStatLine}>
                                       <Text style={{ color: '#949494' }}>Avg Scored: </Text>
                                       <Text>{stats?.scored != null ? stats.scored.toFixed(1) : 'N/A'}</Text>
@@ -1091,6 +1094,7 @@ useEffect(() => {
 const styles = StyleSheet.create({
   scrollContainer: {
     flexGrow: 1,
+    paddingBottom: 20,
   },
   container: {
     flex: 1,
