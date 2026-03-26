@@ -920,7 +920,7 @@ useEffect(() => {
                   setNotifyModalVisible(true);
                 }}
               >
-                <Text style={styles.notifyButtonText}>Notify Scouters</Text>
+                <Text style={styles.notifyButtonText}>Notifications</Text>
               </Pressable>
               <Pressable
                 style={styles.relScoreButton}
@@ -929,7 +929,7 @@ useEffect(() => {
                   setRelScoreModalVisible(true);
                 }}
               >
-                <Text style={styles.notifyButtonText}>Reliability Scores</Text>
+                <Text style={styles.notifyButtonText}>Reliability</Text>
               </Pressable>
             </View>
           )}
@@ -1105,7 +1105,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginTop: 20,
+    marginTop: 10,
   },
   upcomingContainer: {
     width: '100%',
@@ -1173,7 +1173,7 @@ teamStatName: {
       borderWidth: 1,
       borderColor: '#ccc',
       borderRadius: 8,
-      backgroundColor: '#fff',
+      backgroundColor: '#ffffff',
       marginBottom: 10,
   },
   upcomingDropdownOption: {
@@ -1471,7 +1471,6 @@ teamStatName: {
   logoutContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 20,
   },
   rankingImageSize: {
     width: '100%',
@@ -1518,27 +1517,25 @@ teamStatName: {
     marginTop: -20,
   },
   notifyButton: {
-    backgroundColor: '#BCBCBC',
-    borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    backgroundColor: '#4FB2F4',
+    borderRadius: 12,
+    padding: 12,
     alignSelf: 'flex-end',
   },
   notifyButtonText: {
     fontFamily: 'InterBold',
-    fontSize: 15,
+    fontSize: 13,
     color: '#fff',
   },
   mentorButtonsColumn: {
-    flexDirection: 'column',
+    flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 10,
   },
   relScoreButton: {
     backgroundColor: '#0071BC',
     borderRadius: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    padding: 12,
     alignSelf: 'flex-end',
   },
   modalContainer: {
