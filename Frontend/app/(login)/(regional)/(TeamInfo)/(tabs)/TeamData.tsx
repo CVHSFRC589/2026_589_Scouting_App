@@ -1623,7 +1623,7 @@ const styles = StyleSheet.create({
   legendContainer: {
   flexDirection: "column",
   marginBottom: 15,
-  marginTop: -10,
+  marginTop: '-15%',
   gap: 10,
 },
 legendRow: {
