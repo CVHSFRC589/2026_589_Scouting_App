@@ -1,11 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { View, ScrollView, Image, Text, Pressable, StyleSheet, ActivityIndicator, Modal, TouchableOpacity, FlatList } from "react-native";
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  View,
+  ScrollView,
+  Image,
+  Text,
+  Pressable,
+  StyleSheet,
+  ActivityIndicator,
+  Modal,
+  TouchableOpacity,
+  FlatList,
+} from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
-import { supabase } from '@/lib/supabase';
-import { tbaService} from '@/data/tbaService';
+import { supabase } from "@/lib/supabase";
+import { tbaService } from "@/data/tbaService";
 
 interface Team {
   team_number: number;
@@ -19,6 +30,7 @@ interface Team {
   avg_driver_rating: number;
   climb_success_rate: number;
 }
+
 interface ScoutUser {
   user_id: string;
   username: string;
@@ -40,11 +52,15 @@ interface ScouterMatchRelScore {
 
 const Home = () => {
   const router = useRouter();
-  const { signOut, user } = useAuth() as { signOut: () => Promise<void>; user: any; session: any };
+  const { signOut, user } = useAuth() as {
+    signOut: () => Promise<void>;
+    user: any;
+    session: any;
+  };
 
   const roles: string[] = user?.app_metadata?.roles ?? [];
-  const isMentor = roles.includes('mentor');
-  const isViewer = roles.includes('viewer');
+  const isMentor = roles.includes("mentor");
+  const isViewer = roles.includes("viewer");
 
   const [isNavigating, setIsNavigating] = useState(false);
   const [viewerWarningVisible, setViewerWarningVisible] = useState(false);
@@ -66,7 +82,6 @@ const Home = () => {
     }
   };
 
-  // Team data states
   const [firstPlaceTeam, setFirstPlaceTeam] = useState<Team | null>(null);
   const [secondPlaceTeam, setSecondPlaceTeam] = useState<Team | null>(null);
   const [thirdPlaceTeam, setThirdPlaceTeam] = useState<Team | null>(null);
@@ -86,27 +101,29 @@ const Home = () => {
 
   const loadScoutUsers = async () => {
     setLoadingUsers(true);
-    const { data, error } = await supabase
-      .rpc('get_users_by_role', { role_name: 'scout' });
+    const { data, error } = await supabase.rpc("get_users_by_role", {
+      role_name: "scout",
+    });
 
     if (!error && data) {
       const userIds = data.map((u: any) => u.user_id);
       const { data: tokens, error: tokenError } = await supabase
-        .from('push_tokens')
-        .select('user_id, token')
-        .in('user_id', userIds)
-        .neq('user_id', user?.id);
+        .from("push_tokens")
+        .select("user_id, token")
+        .in("user_id", userIds)
+        .neq("user_id", user?.id);
 
       if (!tokenError && tokens) {
         const merged: ScoutUser[] = tokens.map((t: any) => ({
           user_id: t.user_id,
           token: t.token,
-          username: data.find((u: any) => u.user_id === t.user_id)?.username ?? 'unknown',
+          username:
+            data.find((u: any) => u.user_id === t.user_id)?.username ?? "unknown",
         }));
         setScoutUsers(merged);
       }
     } else {
-      console.error('Error loading scout users:', error);
+      console.error("Error loading scout users:", error);
     }
     setLoadingUsers(false);
   };
@@ -115,23 +132,21 @@ const Home = () => {
     setSendingTo(scout.user_id);
     try {
       const url = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/smart-task`;
-
       const response = await fetch(url, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY}`,
-          'apikey': process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY}`,
+          apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
         },
         body: JSON.stringify({ token: scout.token, username: scout.username }),
       });
       console.log(response.status, response.statusText);
-      console.log(scout.username, scout.token);
       const result = await response.json();
-      console.log('Full Expo result:', JSON.stringify(result));
-      setSentTo(prev => new Set(prev).add(scout.user_id));
+      console.log("Full Expo result:", JSON.stringify(result));
+      setSentTo((prev) => new Set(prev).add(scout.user_id));
     } catch (err) {
-      console.error('Failed to send notification:', err);
+      console.error("Failed to send notification:", err);
     } finally {
       setSendingTo(null);
     }
@@ -140,98 +155,178 @@ const Home = () => {
   const loadRelScores = async () => {
     setLoadingRelScores(true);
     try {
-      // Get scout users
-      const { data: scoutData, error: scoutError } = await supabase
-        .rpc('get_users_by_role', { role_name: 'scout' });
+      const { data: scoutData, error: scoutError } = await supabase.rpc(
+        "get_users_by_role",
+        { role_name: "scout" }
+      );
 
       if (scoutError || !scoutData) {
-        console.error('Error loading scout users:', scoutError);
+        console.error("Error loading scout users:", scoutError);
         setMatchRelScores([]);
         return;
       }
-
-      console.log('✓ Scout users found:', scoutData.length, scoutData.map((u: any) => u.username));
 
       const scoutUsernames = scoutData.map((u: any) => u.username);
 
       const currentRegional = regionalCode || (await AppCache.getData())?.regional;
       if (!currentRegional) {
-        console.error('No regional code available');
+        console.error("No regional code available");
         setMatchRelScores([]);
         return;
       }
 
-      // Get match reports for scout users in this regional
-      const { data: matchReports, error } = await supabase
-        .from('match_reports')
-        .select('*')
-        .eq('regional_code', currentRegional)
-        .in('submitter_username', scoutUsernames)
-        .order('match_number', { ascending: true });
+      const { data: allMatchReports, error: allReportsError } = await supabase
+        .from("match_reports")
+        .select("*")
+        .eq("regional_code", currentRegional);
 
-      if (error || !matchReports) {
-        console.error('Error loading match reports:', error);
+      if (allReportsError || !allMatchReports) {
+        console.error("Error loading all match reports:", allReportsError);
         setMatchRelScores([]);
         return;
       }
 
-      console.log('✓ Match reports found:', matchReports.length);
+      const scoutReports = allMatchReports.filter((r: any) =>
+        scoutUsernames.includes(r.submitter_username)
+      );
 
       let tbaMatches: any[] = [];
+      let eventOPRs: Record<string, number> = {};
+
       try {
-        tbaMatches = await tbaService.getEventMatches(currentRegional);
-        console.log('✓ TBA matches found:', tbaMatches.length);
+        const [matches, oprData] = await Promise.all([
+          tbaService.getEventMatches(currentRegional),
+          tbaService.getEventOPRs(currentRegional),
+        ]);
+
+        tbaMatches = matches;
+        eventOPRs = oprData?.oprs || {};
       } catch (err) {
-        console.error('Error fetching TBA matches:', err);
+        console.error("Error fetching TBA matches / OPRs:", err);
       }
 
-      const matchAlliances: Record<number, number> = {};
+      const matchAllianceInfo: Record<
+        number,
+        { teamNumbers: number[] }[]
+      > = {};
 
-      for (const match of tbaMatches) {
-        const redScore = match.alliances?.red?.score ?? 0;
-        const blueScore = match.alliances?.blue?.score ?? 0;
-        matchAlliances[match.match_number] = Math.max(redScore, blueScore);
+      for (const tbaMatch of tbaMatches) {
+        if (tbaMatch.comp_level !== "qm") continue;
+        const matchNum = tbaMatch.match_number;
+
+        const redTeams = tbaMatch.alliances.red.team_keys.map((k: string) =>
+          parseInt(k.replace("frc", ""))
+        );
+        const blueTeams = tbaMatch.alliances.blue.team_keys.map((k: string) =>
+          parseInt(k.replace("frc", ""))
+        );
+
+        matchAllianceInfo[matchNum] = [
+          { teamNumbers: redTeams },
+          { teamNumbers: blueTeams },
+        ];
       }
+
+      const computeReportScore = (report: any) => {
+        const fuel =
+          (report.auto_fuel_scored || 0) + (report.tele_fuel_scored || 0);
+        const autoClimb = report.auto_climb_level1 ? 15 : 0;
+        const teleClimb1 = report.tele_climb_level1 ? 10 : 0;
+        const teleClimb2 = report.tele_climb_level2 ? 20 : 0;
+        const teleClimb3 = report.tele_climb_level3 ? 30 : 0;
+        return fuel + autoClimb + teleClimb1 + teleClimb2 + teleClimb3;
+      };
 
       const validScores: ScouterMatchRelScore[] = [];
       const naScores: ScouterMatchRelScore[] = [];
 
-      for (const report of matchReports) {
-        const teamScore = (report.auto_fuel_scored || 0) +
-                         (report.tele_fuel_scored || 0) +
-                         (report.auto_climb_level1 ? 15 : 0) +
-                         (report.tele_climb_level1 ? 10 : 0) +
-                         (report.tele_climb_level2 ? 20 : 0) +
-                         (report.tele_climb_level3 ? 30 : 0);
+      for (const report of scoutReports) {
+        const alliances = matchAllianceInfo[report.match_number];
 
-        const allianceScore = matchAlliances[report.match_number] ?? null;
-
-        let relScore: number | null = null;
-        if (allianceScore !== null && !(teamScore === 0 && allianceScore === 0)) {
-          const ratio = teamScore > allianceScore
-            ? allianceScore / teamScore
-            : teamScore / allianceScore;
-          relScore = Math.round(ratio * 100);
+        if (!alliances) {
+          naScores.push({
+            username: report.submitter_username,
+            relScore: null,
+            matchNumber: report.match_number,
+            teamNumber: report.team_number,
+          });
+          continue;
         }
 
-        const scoreEntry = {
+        const alliance = alliances.find((a) =>
+          a.teamNumbers.includes(report.team_number)
+        );
+
+        if (!alliance) {
+          naScores.push({
+            username: report.submitter_username,
+            relScore: null,
+            matchNumber: report.match_number,
+            teamNumber: report.team_number,
+          });
+          continue;
+        }
+
+        const scouterAllianceTotal = allMatchReports
+          .filter(
+            (r: any) =>
+              r.match_number === report.match_number &&
+              alliance.teamNumbers.includes(r.team_number)
+          )
+          .reduce((sum: number, r: any) => sum + computeReportScore(r), 0);
+
+        const oprAllianceTotal = alliance.teamNumbers.reduce(
+          (sum: number, teamNum: number) => {
+            return sum + (eventOPRs[`frc${teamNum}`] || 0);
+          },
+          0
+        );
+
+        console.log(
+          `Match ${report.match_number} | Team ${report.team_number} | Scout: ${report.submitter_username}`,
+          `| Scouter Alliance Total: ${scouterAllianceTotal}`,
+          `| OPR Alliance Total: ${oprAllianceTotal}`
+        );
+
+        if (scouterAllianceTotal === 0 && oprAllianceTotal === 0) {
+          validScores.push({
+            username: report.submitter_username,
+            relScore: 100,
+            matchNumber: report.match_number,
+            teamNumber: report.team_number,
+          });
+          continue;
+        }
+
+        if (scouterAllianceTotal === 0 || oprAllianceTotal === 0) {
+          naScores.push({
+            username: report.submitter_username,
+            relScore: null,
+            matchNumber: report.match_number,
+            teamNumber: report.team_number,
+          });
+          continue;
+        }
+
+        const relScore = Math.round(
+          Math.min(
+            oprAllianceTotal / scouterAllianceTotal,
+            scouterAllianceTotal / oprAllianceTotal
+          ) * 100
+        );
+
+        validScores.push({
           username: report.submitter_username,
           relScore,
           matchNumber: report.match_number,
           teamNumber: report.team_number,
-        };
-
-        if (relScore !== null) {
-          validScores.push(scoreEntry);
-        } else {
-          naScores.push(scoreEntry);
-        }
+        });
       }
 
-      console.log('✓ Calculated scores - Valid:', validScores.length, 'N/A:', naScores.length);
-
-      // Group by username and compute averages
-      const userMap: Record<string, { total: number; count: number; naCount: number }> = {};
+      const userMap: Record<
+        string,
+        { total: number; count: number; naCount: number }
+      > = {};
 
       for (const entry of validScores) {
         if (!userMap[entry.username]) {
@@ -248,26 +343,27 @@ const Home = () => {
         userMap[entry.username].naCount += 1;
       }
 
-      // aggregated: matchNumber = scored count, teamNumber = N/A count
-      const aggregated: ScouterMatchRelScore[] = Object.entries(userMap).map(([username, stats]) => ({
-        username,
-        relScore: stats.count > 0 ? Math.round(stats.total / stats.count) : null,
-        matchNumber: stats.count,
-        teamNumber: stats.naCount,
-      }));
+      const aggregated: ScouterMatchRelScore[] = Object.entries(userMap).map(
+        ([username, stats]) => ({
+          username,
+          relScore: stats.count > 0 ? Math.round(stats.total / stats.count) : null,
+          matchNumber: stats.count,
+          teamNumber: stats.naCount,
+        })
+      );
 
-      // Sort: scored users by avg desc, N/A-only users at bottom
       aggregated.sort((a, b) => {
-        if (a.relScore !== null && b.relScore !== null) return b.relScore - a.relScore;
+        if (a.relScore !== null && b.relScore !== null) {
+          return b.relScore - a.relScore;
+        }
         if (a.relScore !== null) return -1;
         if (b.relScore !== null) return 1;
         return 0;
       });
 
-      console.log('✓ Final aggregated scouters:', aggregated.length);
       setMatchRelScores(aggregated);
     } catch (err) {
-      console.error('Error calculating rel scores:', err);
+      console.error("Error calculating rel scores:", err);
       setMatchRelScores([]);
     } finally {
       setLoadingRelScores(false);
@@ -278,59 +374,59 @@ const Home = () => {
     const loadRegionalCode = async () => {
       try {
         const cache = await AppCache.getData();
-
         if (cache?.regional) {
           setRegionalCode(cache.regional);
         } else {
-          await AppCache.updateRegional('Demo');
-          setRegionalCode('Demo');
+          await AppCache.updateRegional("Demo");
+          setRegionalCode("Demo");
         }
       } catch (err) {
-        console.error('Home - Error loading regional code:', err);
-        setRegionalCode('Demo');
+        console.error("Home - Error loading regional code:", err);
+        setRegionalCode("Demo");
       }
     };
-
     loadRegionalCode();
   }, []);
 
   useEffect(() => {
-    if (!regionalCode) {
-      return;
-    }
+    if (!regionalCode) return;
+
     const getTopThreeTeams = async () => {
       try {
         setIsLoading(true);
         setError(null);
-        if (regionalCode === 'Demo') {
 
+        if (regionalCode === "Demo") {
           const { data: demoTeams, error: demoError } = await supabase
-            .from('teams')
-            .select('*')
-            .eq('regional_code', 'Demo')
-            .order('team_number', { ascending: true });
+            .from("teams")
+            .select("*")
+            .eq("regional_code", "Demo")
+            .order("team_number", { ascending: true });
 
           if (demoError) {
-            console.error('Home - Supabase error:', demoError);
             throw new Error(`Failed to fetch Demo teams: ${demoError.message}`);
           }
-
           if (!demoTeams || demoTeams.length === 0) {
             throw new Error("No Demo teams found in Supabase");
           }
 
           const tbaTeamData = await Promise.all(
-            demoTeams.map(team =>
+            demoTeams.map((team: any) =>
               tbaService.getTeam(team.team_number).catch(() => null)
             )
           );
 
-          const teams: Team[] = demoTeams.map((team, i) => {
+          const teams: Team[] = demoTeams.map((team: any, i: number) => {
             const tbaTeam = tbaTeamData[i];
-            const nickname = tbaTeam?.nickname || team.nickname || team.team_name || team.name || `Team ${team.team_number}`;
+            const nickname =
+              tbaTeam?.nickname ||
+              team.nickname ||
+              team.team_name ||
+              team.name ||
+              `Team ${team.team_number}`;
             return {
               team_number: team.team_number,
-              nickname: nickname,
+              nickname,
               regional_code: team.regional_code,
               has_pit_data: team.has_pit_data || false,
               robot_photo_url: team.robot_photo_url || null,
@@ -343,36 +439,34 @@ const Home = () => {
           });
 
           const sortedTeams = teams.sort((a, b) => a.team_number - b.team_number);
-
           if (sortedTeams.length >= 1) setFirstPlaceTeam(sortedTeams[0]);
           if (sortedTeams.length >= 2) setSecondPlaceTeam(sortedTeams[1]);
           if (sortedTeams.length >= 3) setThirdPlaceTeam(sortedTeams[2]);
-
           setIsLoading(false);
+          return;
         }
 
         const tbaTeams = await tbaService.getEventTeams(regionalCode);
-
-        if (!tbaTeams || tbaTeams.length === 0 || (regionalCode === 'Demo')) {
+        if (!tbaTeams || tbaTeams.length === 0) {
           throw new Error("No teams found for this regional in TBA");
         }
 
-        const teamNumbers = tbaTeams.map(t => t.team_number);
+        const teamNumbers = tbaTeams.map((t: any) => t.team_number);
         const { data: scoutingData, error: scoutError } = await supabase
-          .from('teams')
-          .select('*')
-          .eq('regional_code', regionalCode)
-          .in('team_number', teamNumbers);
+          .from("teams")
+          .select("*")
+          .eq("regional_code", regionalCode)
+          .in("team_number", teamNumbers);
 
-        if (scoutError) {
-          console.error('Home - Supabase error:', scoutError);
-        }
+        if (scoutError) console.error("Home - Supabase error:", scoutError);
 
-        const teams: Team[] = tbaTeams.map(tbaTeam => {
-          const scoutData = scoutingData?.find(s => s.team_number === tbaTeam.team_number);
+        const teams: Team[] = tbaTeams.map((tbaTeam: any) => {
+          const scoutData = scoutingData?.find(
+            (s: any) => s.team_number === tbaTeam.team_number
+          );
           return {
             team_number: tbaTeam.team_number,
-            nickname: tbaTeam.nickname || 'Unknown Team',
+            nickname: tbaTeam.nickname || "Unknown Team",
             regional_code: regionalCode,
             has_pit_data: scoutData?.has_pit_data || false,
             robot_photo_url: scoutData?.robot_photo_url || null,
@@ -387,12 +481,14 @@ const Home = () => {
         let sortedTeams = teams;
         try {
           const tbaRankings = await tbaService.getEventRankings(regionalCode);
-
           if (tbaRankings && tbaRankings.rankings) {
             sortedTeams = [...teams].sort((a, b) => {
-              const aRanking = tbaRankings.rankings.find(r => r.team_key === `frc${a.team_number}`);
-              const bRanking = tbaRankings.rankings.find(r => r.team_key === `frc${b.team_number}`);
-
+              const aRanking = tbaRankings.rankings.find(
+                (r: any) => r.team_key === `frc${a.team_number}`
+              );
+              const bRanking = tbaRankings.rankings.find(
+                (r: any) => r.team_key === `frc${b.team_number}`
+              );
               if (aRanking && bRanking) return aRanking.rank - bRanking.rank;
               if (aRanking) return -1;
               if (bRanking) return 1;
@@ -408,10 +504,10 @@ const Home = () => {
         if (sortedTeams.length >= 1) setFirstPlaceTeam(sortedTeams[0]);
         if (sortedTeams.length >= 2) setSecondPlaceTeam(sortedTeams[1]);
         if (sortedTeams.length >= 3) setThirdPlaceTeam(sortedTeams[2]);
-
       } catch (err) {
-        if (!(regionalCode === 'Demo'))
-          console.error('Home - Error fetching top teams:', err);
+        if (regionalCode !== "Demo") {
+          console.error("Home - Error fetching top teams:", err);
+        }
         setError(err instanceof Error ? err.message : "Unknown error");
       } finally {
         setIsLoading(false);
@@ -421,7 +517,6 @@ const Home = () => {
     getTopThreeTeams();
   }, [regionalCode]);
 
-  // TeamImage component with error handling
   const TeamImage = ({ team, rank }: { team: Team | null; rank: number }) => {
     const [imageError, setImageError] = useState(false);
 
@@ -437,19 +532,7 @@ const Home = () => {
       );
     }
 
-    if (regionalCode === 'Demo') {
-      const tbaAvatarUrl = `https://www.thebluealliance.com/avatar/2026/frc${team.team_number}.png`;
-      return (
-        <Image
-          source={{ uri: tbaAvatarUrl }}
-          style={styles.teamPhoto}
-          resizeMode="contain"
-          onError={() => setImageError(true)}
-        />
-      );
-    }
-
-    if (team.robot_photo_url) {
+    if (team.robot_photo_url && regionalCode !== "Demo") {
       return (
         <Image
           source={{ uri: team.robot_photo_url }}
@@ -488,7 +571,12 @@ const Home = () => {
         <View style={styles.group}>
           <Pressable
             style={styles.button}
-            onPress={() => navigateWithViewerCheck("../(login)/(regional)/(Scouting)/PitScouting")}>
+            onPress={() =>
+              navigateWithViewerCheck(
+                "../(login)/(regional)/(Scouting)/PitScouting"
+              )
+            }
+          >
             <Text style={styles.text}>Pit</Text>
             <Image
               source={require("../../assets/images/pit icon 4x.png")}
@@ -498,7 +586,12 @@ const Home = () => {
 
           <Pressable
             style={styles.button}
-            onPress={() => navigateWithViewerCheck("../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame")}>
+            onPress={() =>
+              navigateWithViewerCheck(
+                "../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame"
+              )
+            }
+          >
             <Text style={styles.text}>Match</Text>
             <Image
               source={require("../../assets/images/petrol 4x.png")}
@@ -509,7 +602,9 @@ const Home = () => {
 
         <View style={styles.rankingContainer}>
           <Text style={styles.Rankingsubtitle}>Ranking</Text>
-          <Pressable onPress={() => navigate("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
+          <Pressable
+            onPress={() => navigate("../(login)/(regional)/(TeamInfo)/Leaderboard")}
+          >
             <Image
               source={require("../../assets/images/back 4x.png")}
               style={styles.rankingImage}
@@ -521,10 +616,14 @@ const Home = () => {
           <View style={styles.group}>
             <View style={styles.bigButton}>
               <View style={styles.barContainer}>
-                {/* Second Place */}
                 <Pressable
                   style={styles.barWrapper}
-                  onPress={() => navigate(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${secondPlaceTeam.team_number}`)}>
+                  onPress={() =>
+                    navigate(
+                      `../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${secondPlaceTeam.team_number}`
+                    )
+                  }
+                >
                   <View style={styles.photoContainer}>
                     <TeamImage team={secondPlaceTeam} rank={2} />
                   </View>
@@ -537,16 +636,24 @@ const Home = () => {
                       />
                     </View>
                     <Text style={styles.barText2nd}>{secondPlaceTeam.team_number}</Text>
-                    <Text style={styles.teamNames} numberOfLines={2} ellipsizeMode="tail">
+                    <Text
+                      style={styles.teamNames}
+                      numberOfLines={2}
+                      ellipsizeMode="tail"
+                    >
                       {secondPlaceTeam.nickname}
                     </Text>
                   </View>
                 </Pressable>
 
-                {/* First Place */}
                 <Pressable
                   style={styles.barWrapper}
-                  onPress={() => navigate(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${firstPlaceTeam.team_number}`)}>
+                  onPress={() =>
+                    navigate(
+                      `../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${firstPlaceTeam.team_number}`
+                    )
+                  }
+                >
                   <View style={styles.photoContainer}>
                     <TeamImage team={firstPlaceTeam} rank={1} />
                   </View>
@@ -559,16 +666,24 @@ const Home = () => {
                       />
                     </View>
                     <Text style={styles.barText1st}>{firstPlaceTeam.team_number}</Text>
-                    <Text style={styles.teamNames} numberOfLines={2} ellipsizeMode="tail">
+                    <Text
+                      style={styles.teamNames}
+                      numberOfLines={2}
+                      ellipsizeMode="tail"
+                    >
                       {firstPlaceTeam.nickname}
                     </Text>
                   </View>
                 </Pressable>
 
-                {/* Third Place */}
                 <Pressable
                   style={styles.barWrapper}
-                  onPress={() => navigate(`../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${thirdPlaceTeam.team_number}`)}>
+                  onPress={() =>
+                    navigate(
+                      `../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${thirdPlaceTeam.team_number}`
+                    )
+                  }
+                >
                   <View style={styles.photoContainer}>
                     <TeamImage team={thirdPlaceTeam} rank={3} />
                   </View>
@@ -581,7 +696,11 @@ const Home = () => {
                       />
                     </View>
                     <Text style={styles.barText3rd}>{thirdPlaceTeam.team_number}</Text>
-                    <Text style={styles.teamNames} numberOfLines={2} ellipsizeMode="tail">
+                    <Text
+                      style={styles.teamNames}
+                      numberOfLines={2}
+                      ellipsizeMode="tail"
+                    >
                       {thirdPlaceTeam.nickname}
                     </Text>
                   </View>
@@ -596,7 +715,9 @@ const Home = () => {
           </View>
         ) : (
           <View style={styles.container2}>
-            <Pressable onPress={() => navigate("../(login)/(regional)/(TeamInfo)/Leaderboard")}>
+            <Pressable
+              onPress={() => navigate("../(login)/(regional)/(TeamInfo)/Leaderboard")}
+            >
               <Image
                 source={require("../../assets/images/ranking image.png")}
                 style={styles.rankingImageSize}
@@ -606,7 +727,6 @@ const Home = () => {
           </View>
         )}
 
-        {/* Logout Section */}
         <View style={styles.rowContainer}>
           <Pressable
             style={styles.logoutContainer}
@@ -614,7 +734,8 @@ const Home = () => {
               await signOut();
               AppCache.clearData();
               router.replace("/");
-            }}>
+            }}
+          >
             <Image
               source={require("../../assets/images/logout 4x.png")}
               style={styles.buttonImage3}
@@ -663,7 +784,9 @@ const Home = () => {
             {loadingUsers ? (
               <ActivityIndicator size="large" color="#0071BC" style={{ marginTop: 40 }} />
             ) : scoutUsers.length === 0 ? (
-              <Text style={styles.modalEmpty}>No scouts have notifications enabled.</Text>
+              <Text style={styles.modalEmpty}>
+                No scouts have notifications enabled.
+              </Text>
             ) : (
               <FlatList
                 data={scoutUsers}
@@ -673,7 +796,10 @@ const Home = () => {
                   <View style={styles.userRow}>
                     <Text style={styles.usernameText}>{item.username}</Text>
                     <TouchableOpacity
-                      style={[styles.remindButton, sentTo.has(item.user_id) && styles.remindButtonSent]}
+                      style={[
+                        styles.remindButton,
+                        sentTo.has(item.user_id) && styles.remindButtonSent,
+                      ]}
                       onPress={() => sendNotification(item)}
                       disabled={sendingTo === item.user_id || sentTo.has(item.user_id)}
                     >
@@ -681,7 +807,7 @@ const Home = () => {
                         <ActivityIndicator size="small" color="#fff" />
                       ) : (
                         <Text style={styles.remindButtonText}>
-                          {sentTo.has(item.user_id) ? '✓ Sent' : 'Remind'}
+                          {sentTo.has(item.user_id) ? "✓ Sent" : "Remind"}
                         </Text>
                       )}
                     </TouchableOpacity>
@@ -715,7 +841,12 @@ const Home = () => {
                 keyExtractor={(item, index) => `${item.username}-${index}`}
                 contentContainerStyle={{ padding: 20 }}
                 renderItem={({ item, index }) => (
-                  <View style={[styles.scouterRankRow, item.relScore === null && styles.scouterRankRowNA]}>
+                  <View
+                    style={[
+                      styles.scouterRankRow,
+                      item.relScore === null && styles.scouterRankRowNA,
+                    ]}
+                  >
                     <View style={styles.scouterRankInfo}>
                       <Text style={styles.scouterRankBadge}>#{index + 1}</Text>
                       <View>
@@ -725,9 +856,16 @@ const Home = () => {
                         </Text>
                       </View>
                     </View>
-                    <Text style={[styles.scouterRelScore, item.relScore === null && styles.scouterRelScoreNA]}>
-                      {item.relScore !== null ? `${item.relScore}%` : 'N/A'}
-                    </Text>
+                    <View style={{ alignItems: "center" }}>
+                      <Text
+                        style={[
+                          styles.scouterRelScore,
+                          item.relScore === null && styles.scouterRelScoreNA,
+                        ]}
+                      >
+                        {item.relScore !== null ? `${item.relScore}%` : "N/A"}
+                      </Text>
+                    </View>
                   </View>
                 )}
               />
@@ -743,9 +881,10 @@ const Home = () => {
         >
           <View style={styles.viewerOverlay}>
             <View style={styles.viewerCard}>
-              <Text style={styles.viewerTitle}>⚠️  VIEW ONLY</Text>
+              <Text style={styles.viewerTitle}>⚠️ VIEW ONLY</Text>
               <Text style={styles.viewerMessage}>
-                You do not have permission to submit scouting reports. You can still proceed, but please note that you cannot submit.
+                You do not have permission to submit scouting reports. You can
+                still proceed, but please note that you cannot submit.
               </Text>
               <View style={styles.viewerButtons}>
                 <TouchableOpacity
@@ -767,7 +906,6 @@ const Home = () => {
             </View>
           </View>
         </Modal>
-
       </View>
     </ScrollView>
   );
@@ -939,7 +1077,7 @@ const styles = StyleSheet.create({
     color: "#333",
   },
   bar1st: {
-    width: '85%',
+    width: "85%",
     height: 200,
     backgroundColor: "#FFD454",
     borderTopLeftRadius: 5,
@@ -950,7 +1088,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   bar2nd: {
-    width: '85%',
+    width: "85%",
     height: 150,
     backgroundColor: "#D9D9D9",
     borderTopLeftRadius: 5,
@@ -961,7 +1099,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   bar3rd: {
-    width: '85%',
+    width: "85%",
     height: 130,
     backgroundColor: "#C6753C",
     borderTopLeftRadius: 5,
@@ -1065,10 +1203,10 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   rankingImageSize: {
-    width: '100%',
+    width: "100%",
     height: undefined,
     aspectRatio: 1,
-    resizeMode: 'contain',
+    resizeMode: "contain",
   },
   container2: {
     flex: 1,
@@ -1080,7 +1218,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "space-between",
     marginTop: -20,
-    rowGap: '1%',
+    rowGap: "1%",
     marginBottom: -10,
   },
   bar2TextContainer: {
@@ -1088,7 +1226,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "space-between",
     marginTop: -20,
-    rowGap: '1%',
+    rowGap: "1%",
     marginBottom: -10,
   },
   bar3TextContainer: {
@@ -1096,7 +1234,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "space-between",
     marginTop: -20,
-    rowGap: '1%',
+    rowGap: "1%",
     marginBottom: -10,
   },
   teamNames: {
@@ -1109,195 +1247,195 @@ const styles = StyleSheet.create({
     marginTop: -20,
   },
   notifyButton: {
-    backgroundColor: '#BCBCBC',
+    backgroundColor: "#BCBCBC",
     borderRadius: 10,
     paddingVertical: 12,
     paddingHorizontal: 20,
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
   },
   notifyButtonText: {
-    fontFamily: 'InterBold',
+    fontFamily: "InterBold",
     fontSize: 15,
-    color: '#fff',
+    color: "#fff",
   },
   mentorButtonsColumn: {
-    flexDirection: 'column',
-    alignItems: 'flex-end',
+    flexDirection: "column",
+    alignItems: "flex-end",
     gap: 10,
   },
   relScoreButton: {
-    backgroundColor: '#0071BC',
+    backgroundColor: "#0071BC",
     borderRadius: 10,
     paddingVertical: 12,
     paddingHorizontal: 20,
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: "#f5f5f5",
   },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: '12%',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingTop: "12%",
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#BDBDBD',
-    backgroundColor: '#fff',
+    borderBottomColor: "#BDBDBD",
+    backgroundColor: "#fff",
   },
   modalTitle: {
-    fontFamily: 'InterBold',
+    fontFamily: "InterBold",
     fontSize: 22,
-    color: '#0071BC',
+    color: "#0071BC",
   },
   modalClose: {
     fontSize: 20,
-    color: '#666',
+    color: "#666",
     padding: 4,
   },
   modalEmpty: {
-    fontFamily: 'Inter',
+    fontFamily: "Inter",
     fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
+    color: "#666",
+    textAlign: "center",
     marginTop: 40,
   },
   userRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#fff",
     borderRadius: 10,
     padding: 15,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: "#eee",
   },
   usernameText: {
-    fontFamily: 'InterBold',
+    fontFamily: "InterBold",
     fontSize: 16,
-    color: '#000',
+    color: "#000",
     flex: 1,
   },
   remindButton: {
-    backgroundColor: '#0071BC',
+    backgroundColor: "#0071BC",
     borderRadius: 8,
     paddingVertical: 8,
     paddingHorizontal: 16,
     minWidth: 80,
-    alignItems: 'center',
+    alignItems: "center",
   },
   remindButtonSent: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: "#4CAF50",
   },
   remindButtonText: {
-    fontFamily: 'InterBold',
+    fontFamily: "InterBold",
     fontSize: 14,
-    color: '#fff',
+    color: "#fff",
   },
   scouterRankRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#fff",
     borderRadius: 10,
     padding: 15,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#0071BC',
+    borderColor: "#0071BC",
   },
   scouterRankRowNA: {
-    borderColor: '#ccc',
+    borderColor: "#ccc",
   },
   scouterRankInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     flex: 1,
   },
   scouterRankBadge: {
-    fontFamily: 'Koulen',
+    fontFamily: "Koulen",
     fontSize: 16,
-    color: '#0071BC',
+    color: "#0071BC",
     marginRight: 15,
     minWidth: 30,
   },
   scouterUsername: {
-    fontFamily: 'InterBold',
+    fontFamily: "InterBold",
     fontSize: 16,
-    color: '#000',
+    color: "#000",
   },
   scouterReports: {
-    fontFamily: 'Inter',
+    fontFamily: "Inter",
     fontSize: 12,
-    color: '#999',
+    color: "#999",
     marginTop: 2,
   },
   scouterRelScore: {
-    fontFamily: 'Koulen',
+    fontFamily: "Koulen",
     fontSize: 20,
-    color: '#0071BC',
+    color: "#0071BC",
     marginLeft: 15,
   },
   scouterRelScoreNA: {
-    color: '#999',
+    color: "#999",
     fontSize: 16,
   },
   viewerOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0,0,0,0.55)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   viewerCard: {
-    width: '85%',
-    backgroundColor: '#fff',
+    width: "85%",
+    backgroundColor: "#fff",
     borderRadius: 16,
     padding: 28,
-    alignItems: 'center',
-    shadowColor: '#000',
+    alignItems: "center",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 12,
   },
   viewerTitle: {
-    fontFamily: 'InterBold',
+    fontFamily: "InterBold",
     fontSize: 22,
-    color: '#CE2029',
+    color: "#CE2029",
     marginBottom: 14,
   },
   viewerMessage: {
-    fontFamily: 'Inter',
+    fontFamily: "Inter",
     fontSize: 16,
-    color: '#333',
-    textAlign: 'center',
+    color: "#333",
+    textAlign: "center",
     lineHeight: 24,
     marginBottom: 24,
   },
   viewerButtons: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 12,
-    width: '100%',
+    width: "100%",
   },
   viewerBtnOk: {
     flex: 1,
-    backgroundColor: '#0071BC',
+    backgroundColor: "#0071BC",
     borderRadius: 10,
     paddingVertical: 14,
-    alignItems: 'center',
+    alignItems: "center",
   },
   viewerBtnCancel: {
     flex: 1,
-    backgroundColor: '#999',
+    backgroundColor: "#999",
     borderRadius: 10,
     paddingVertical: 14,
-    alignItems: 'center',
+    alignItems: "center",
   },
   viewerBtnText: {
-    fontFamily: 'InterBold',
+    fontFamily: "InterBold",
     fontSize: 16,
-    color: '#fff',
+    color: "#fff",
   },
 });
 
