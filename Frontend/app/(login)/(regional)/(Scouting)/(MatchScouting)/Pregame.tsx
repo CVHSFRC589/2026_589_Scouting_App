@@ -431,7 +431,7 @@ useEffect(() => {
 
             <View style={styles.buttonContainer}>
                 <Pressable style={styles.button} onPress={async () => {
-                    const error = await nextButton(selectedTeam, tM, selectedMatch, mN, auto_starting_position, sTP, regional, false, setScoutingReport, router);
+                    const error = await nextButton(selectedTeam, tM, selectedMatch, mN, auto_starting_position, sTP, regional, false, setScoutingReport, router, scoutTeamNumber);
                     if (error) setShowError(true);
                 }}>
                     <Text style={styles.buttonText}>Next</Text>
