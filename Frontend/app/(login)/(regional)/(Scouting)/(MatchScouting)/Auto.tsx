@@ -35,7 +35,7 @@ const Auto = () => {
     const fuelPassedPlus1 = useRef(new Animated.Value(0)).current;
     const fuelPassedPlus5 = useRef(new Animated.Value(0)).current;
 
-    const { scoutingReport, setScoutingReport } = useScoutingReport();
+    const { setScoutingReport } = useScoutingReport();
     
     const [counts, setCounts] = useState<{ [key: string]: number }>({
     // FuelScored: scoutingReport.auto_fuel_scored ?? 0,
