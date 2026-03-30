@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {router, useLocalSearchParams} from "expo-router";
+import {router} from "expo-router";
 import BackButton2 from "../../../../backButton2";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, Pressable, TextInput, Dimensions, ScrollView, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
@@ -16,11 +16,6 @@ type Data = {
 
 const Post = () => {
   const { user } = useAuth();
-  const params = useLocalSearchParams<{
-    team_num: string;
-    match_number: string;
-    regional: string;
-  }>();
 
 
   // useEffect(() => {
@@ -71,15 +66,6 @@ const Post = () => {
   const [mal, setMal] = useState<number>(0);
   const [def, setDef] = useState<number>(0);
   const [data, setData] = useState<Data[]>([]);
-
-  const saveStreage = async (key: string, value: number) => {
-    const saveDataStrings = JSON.stringify(value);
-    try {
-      await AsyncStorage.setItem(key, saveDataStrings);
-    } catch(error) {
-      console.log(error);
-    }
-  }
 
   const handleUselessData= async () => {
     try {
@@ -135,24 +121,24 @@ const Post = () => {
   }, [cm, dR, dis, nS, def, mal])
 
   useEffect(() => {
-    set_disabled(dis == 1);
+    set_disabled(dis === 1);
   }, [dis])
 
   useEffect(() => {
-    set_noshow(nS == 1);
+    set_noshow(nS === 1);
   }, [nS])
 
   useEffect(() => {
-    set_defense(def == 1);
+    set_defense(def === 1);
   }, [def])
 
   useEffect(() => {
-    set_malfunction(mal == 1);
+    set_malfunction(mal === 1);
   }, [mal])
   useEffect(() => {
     setText(cm);
     setDriverRating(dR); 
-  }, [data])
+  }, [data, cm, dR])
   const handleSubmit = async () => {
     if (isSubmitting) return;
 

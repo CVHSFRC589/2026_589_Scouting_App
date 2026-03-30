@@ -52,12 +52,13 @@ const Pregame = () => {
     const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
 
     const [regional, setRegional] = useState<string>('');
+    const [scoutTeamNumber, setScoutTeamNumber] = useState<number | null>(null);
 
     useEffect(() => {
         const getRegional = async () => {
             const cache = await AppCache.getData();
-            // console.log("Pregame - Regional from cache:", cache?.regional);
             setRegional(cache?.regional || '');
+            setScoutTeamNumber(cache?.teamNumber ?? null);
         };
         getRegional();
     }, []);
@@ -430,7 +431,7 @@ useEffect(() => {
 
             <View style={styles.buttonContainer}>
                 <Pressable style={styles.button} onPress={async () => {
-                    const error = await nextButton(selectedTeam, tM, selectedMatch, mN, auto_starting_position, sTP, regional, false, setScoutingReport, router);
+                    const error = await nextButton(selectedTeam, tM, selectedMatch, mN, auto_starting_position, sTP, regional, false, setScoutingReport, router, scoutTeamNumber);
                     if (error) setShowError(true);
                 }}>
                     <Text style={styles.buttonText}>Next</Text>
@@ -458,8 +459,20 @@ async function nextButton(
     regional: string,
     skipValidation: boolean = false,
     setScoutingReport: any,
-    router: any
+    router: any,
+    scoutTeamNumber: number | null,
 ) {
+    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv'];
+    const is589Scout = scoutTeamNumber === 589;
+    const isInternal = INTERNAL_REGIONALS.includes(regional);
+
+    if (is589Scout && !isInternal) {
+        return "589 scouts can only submit to internal regionals.";
+    }
+    if (!is589Scout && isInternal) {
+        return "Public scouts cannot submit to 589 regionals.";
+    }
+
     // console.log("Selected Team: " + team_num);
     // console.log("Selected Match: " + match_number);
     // console.log("Selected Regional: " + regional);

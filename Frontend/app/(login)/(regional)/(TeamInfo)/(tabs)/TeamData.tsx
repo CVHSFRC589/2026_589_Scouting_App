@@ -400,23 +400,24 @@ const TeamData = () => {
       return null;
     };
 
-    const ChartContent = () => (
-      <View
-        style={{
-          width: barsWidth + chartPadding.right,
-          height: chartHeight + iconHeight,
-          position: "relative",
-        }}
-      >
-        <Svg
-          width={barsWidth + chartPadding.right}
-          height={chartHeight + iconHeight}
-          style={{ position: "absolute", top: 0, left: 0 }}
-        >
-          {[0, 1, 2, 3, 4, 5].map((i) => {
-            const y =
-              chartPadding.top +
-              (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
+  const ChartContent = () => (
+    <View
+      style={{
+      width: barsWidth + chartPadding.right,
+      height: chartHeight + 60, // fixed space for icons above bars
+      position: "relative",
+      }}
+    >
+      
+     <Svg
+      width={barsWidth + chartPadding.right}
+      height={chartHeight + 60}
+          >
+        
+        {[0, 1, 2, 3, 4, 5].map(i => {
+          const y =
+            chartPadding.top +
+            (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
 
             return (
               <Line
@@ -543,6 +544,74 @@ const TeamData = () => {
 
               const isTopSegment = !activeLegend[3] || autoPassed === 0;
 
+            if (isTopSegment) {
+              
+              const roundRadius = Math.min(8, height * 0.5);
+              const capHeight = roundRadius * 2;
+              
+              bars.push(
+                <React.Fragment key={`tele-passed-${index}`}>
+                  <Rect
+                    x={x}
+                    y={currentY + roundRadius}
+                    width={barWidth}
+                    height={Math.max(0, height - roundRadius)}
+                    fill={legend[2].color}
+                  />
+                  <Rect
+                    x={x}
+                    y={currentY}
+                    width={barWidth}
+                    height={capHeight}
+                    fill={legend[2].color}
+                    rx={roundRadius}
+                    ry={roundRadius}
+                  />
+                </React.Fragment>
+              );
+            } else {
+              bars.push(
+                <Rect
+                  key={`tele-passed-${index}`}
+                  x={x}
+                  y={currentY}
+                  width={barWidth}
+                  height={height}
+                  fill={legend[2].color}
+                />
+              );
+            }
+          }
+          
+            if (activeLegend[3] && autoPassed > 0) {
+              const height = (autoPassed / yAxisMax) * plotHeight;
+
+              currentY -= height;  // ← decrement FIRST, like all other segments
+
+              const roundRadius = Math.min(8, height * 0.5);
+              const capHeight = roundRadius * 2;
+              
+              bars.push(
+                <React.Fragment key={`auto-passed-${index}`}>
+                  <Rect
+                    x={x}
+                    y={currentY + roundRadius}
+                    width={barWidth}
+                    height={Math.max(0, height - roundRadius)}
+                    fill={legend[3].color}
+                  />
+                  <Rect
+                    x={x}
+                    y={currentY}
+                    width={barWidth}
+                    height={capHeight}
+                    fill={legend[3].color}
+                    rx={roundRadius}
+                    ry={roundRadius}
+                  />
+                </React.Fragment>
+              );
+            }
               if (isTopSegment) {
                 const roundRadius = Math.min(8, height * 0.5);
                 const capHeight = roundRadius * 2;
@@ -806,9 +875,9 @@ const TeamData = () => {
     return (
       <View style={{ flexDirection: "row" }}>
         <View 
-          style={{ width: chartPadding.left, height: chartHeight + iconHeight }}
+          style={{ width: chartPadding.left, height: chartHeight + 60 }}
         >
-          <Svg width={chartPadding.left} height={chartHeight + iconHeight}>
+           <Svg width={chartPadding.left} height={chartHeight + 60}>
             {[0, 1, 2, 3, 4, 5].map((i) => {
               const value = yAxisMax - i * yAxisStep;
               const y =
@@ -854,7 +923,7 @@ const TeamData = () => {
         {loading && (
           <View style={styles.centerContainer}>
             <ActivityIndicator size="large" color="#0071BC" />
-            <Text style={styles.text}>Loading match data...</Text>
+            <Text style={styles.text}>Loading team data...</Text>
           </View>
         )}
 
@@ -1799,7 +1868,7 @@ const styles = StyleSheet.create({
   legendContainer: {
     flexDirection: "column",
     marginBottom: 15,
-    marginTop: -10,
+    marginTop: '-15%',
     gap: 10,
   },
   legendRow: {

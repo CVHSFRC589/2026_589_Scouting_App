@@ -5,6 +5,7 @@ import { useFonts } from 'expo-font';
 import React, { useState, useEffect } from 'react';
 import AppCache from "@/data/cache";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/lib/supabase";
 
 
 const Login: React.FC = () => {
@@ -219,14 +220,12 @@ const Login: React.FC = () => {
                             onPress={async () => {
                                 setAuthError(null);
 
-                                // Validate competition is selected (only for login)
                                 if (!isSignUp && !regional) {
                                     setAuthError('Please select a competition first.');
                                     return;
                                 }
 
                                 if (isSignUp) {
-                                    // Check password match before signing up
                                     if (passwordMismatch) {
                                         setAuthError('Passwords do not match.');
                                         return;
@@ -251,8 +250,10 @@ const Login: React.FC = () => {
                                     if (error) {
                                         setAuthError(error.message);
                                     } else {
-                                        await AppCache.updateRegional(regional);
-                                        // If successful, the session useEffect will redirect
+                                        const { data: { user: signedInUser } } = await supabase.auth.getUser();
+                                        const teamNum = signedInUser?.user_metadata?.team_number;
+                                        
+                                        await AppCache.saveData(Number(teamNum) || 0, regional);
                                     }
                                 }
                             }}

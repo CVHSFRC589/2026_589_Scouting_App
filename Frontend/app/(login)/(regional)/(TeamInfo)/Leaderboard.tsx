@@ -342,7 +342,6 @@ const Leaderboard = () => {
           <TextInput
             style={inputStyles.inputInContainer}
             placeholder="Search Team"
-            keyboardType="numeric"
             onChangeText={handleSearch}
             maxLength={5}
             value={searchQuery}

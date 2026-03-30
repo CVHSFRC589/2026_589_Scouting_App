@@ -303,7 +303,7 @@ const FuelBarChart = () => {
             const value = yAxisMax - i * yAxisStep;
             const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
             return (
-              <SvgText key={i} x={chartPadding.left - 20} y={y + 5} fontSize="12" fill="#000" textAnchor="end">
+              <SvgText key={i} x={chartPadding.left - 15} y={y + 5} fontSize="12" fill="#000" textAnchor="end">
                 {Math.round(value)}
               </SvgText>
             );
@@ -411,7 +411,7 @@ const FuelBarChart = () => {
         </View>
 
         <View style={styles.l1AutoContainer}>
-          <Text style={styles.subtitle}>Auto</Text>
+          <Text style={styles.subtitle}>Auto L1</Text>
            <View style={styles.line}></View>
           <View style={styles.l1AutoButtonRow}>
             <Pressable

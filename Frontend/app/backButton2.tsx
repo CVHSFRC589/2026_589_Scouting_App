@@ -63,7 +63,7 @@ backButton: {
     width: 20,
     height: 20,
     marginBottom: 15,
-    marginTop: 25,
+    marginTop: 45,
 },
 backButtonIcon: {
     width: 20,
