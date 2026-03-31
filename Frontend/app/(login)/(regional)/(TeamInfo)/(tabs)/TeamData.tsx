@@ -362,7 +362,6 @@ const TeamData = () => {
       screenWidth - chartPadding.left - chartPadding.right - 50;
     const calculatedBarsWidth = matchReports.length * (barWidth + barSpacing);
     const barsWidth = Math.max(calculatedBarsWidth, availableWidth);
-
     const needsScroll = matchReports.length > 4;
 
     const maxValue = Math.max(
@@ -392,6 +391,17 @@ const TeamData = () => {
         return { level: 1, success: match.tele_climb_level1 };
       }
       return null;
+    };
+
+    const computeReportScore = (report: MatchReport) => {
+      const fuel =
+        (report.auto_fuel_scored || 0) + (report.tele_fuel_scored || 0);
+      const autoClimb = report.auto_climb_level1 ? 15 : 0;
+      const teleClimb1 = report.tele_climb_level1 ? 10 : 0;
+      const teleClimb2 = report.tele_climb_level2 ? 20 : 0;
+      const teleClimb3 = report.tele_climb_level3 ? 30 : 0;
+
+      return fuel + autoClimb + teleClimb1 + teleClimb2 + teleClimb3;
     };
 
     const ChartContent = () => (
@@ -607,75 +617,48 @@ const TeamData = () => {
             const allianceTeamsForMatch =
               allianceTeamsByMatch[match.match_number] || [];
 
-            const computeReportScore = (report: MatchReport) => {
-              const fuel =
-                (report.auto_fuel_scored || 0) + (report.tele_fuel_scored || 0);
-              const autoClimb = report.auto_climb_level1 ? 15 : 0;
-              const teleClimb1 = report.tele_climb_level1 ? 10 : 0;
-              const teleClimb2 = report.tele_climb_level2 ? 20 : 0;
-              const teleClimb3 = report.tele_climb_level3 ? 30 : 0;
+            const scouterAllianceTotal = allMatchReports
+              .filter(
+                (report) =>
+                  report.match_number === match.match_number &&
+                  allianceTeamsForMatch.includes(report.team_number)
+              )
+              .reduce((sum, report) => sum + computeReportScore(report), 0);
 
-              return fuel + autoClimb + teleClimb1 + teleClimb2 + teleClimb3;
-            };
-
-            const getScouterScoreForTeam = (teamNumber: number) => {
-              return allMatchReports
-                .filter(
-                  (report) =>
-                    report.match_number === match.match_number &&
-                    report.team_number === teamNumber
-                )
-                .reduce((sum, report) => sum + computeReportScore(report), 0);
-            };
-
-            const teamScouterScores = allianceTeamsForMatch.map((teamNumber) => ({
-              teamNumber,
-              scouterScore: getScouterScoreForTeam(teamNumber),
-              opr: eventOPRs[`frc${teamNumber}`] || 0,
-            }));
-
-            const allianceScouterTotal = teamScouterScores.reduce(
-              (sum, teamData) => sum + teamData.scouterScore,
+            const allianceOPRTotal = allianceTeamsForMatch.reduce(
+              (sum, teamNumber) => sum + (eventOPRs[`frc${teamNumber}`] || 0),
               0
             );
 
-            const allianceOPRTotal = teamScouterScores.reduce(
-              (sum, teamData) => sum + teamData.opr,
-              0
-            );
-
-            const selectedTeamData = teamScouterScores.find(
-              (teamData) => teamData.teamNumber === Number(team)
-            );
+            const teamScouterScore = computeReportScore(match);
+            const teamOPR = eventOPRs[`frc${match.team_number}`] || 0;
 
             let relScore: number | null = null;
 
-            if (selectedTeamData) {
-              const { scouterScore: teamScouterScore, opr: teamOPR } = selectedTeamData;
+            if (
+              scouterAllianceTotal === 0 &&
+              allianceOPRTotal === 0 &&
+              teamScouterScore === 0 &&
+              teamOPR === 0
+            ) {
+              relScore = 100;
+            } else if (
+              scouterAllianceTotal > 0 &&
+              allianceOPRTotal > 0 &&
+              teamScouterScore > 0 &&
+              teamOPR > 0
+            ) {
+              const allianceMultiplier = allianceOPRTotal / scouterAllianceTotal;
 
-              if (
-                allianceScouterTotal === 0 &&
-                allianceOPRTotal === 0 &&
-                teamScouterScore === 0 &&
-                teamOPR === 0
-              ) {
-                relScore = 100;
-              } else if (
-                allianceScouterTotal > 0 &&
-                allianceOPRTotal > 0 &&
-                teamScouterScore > 0 &&
-                teamOPR > 0
-              ) {
-                const allianceMultiplier = allianceOPRTotal / allianceScouterTotal;
-                const adjustedTeamScore = teamScouterScore * allianceMultiplier;
+              // Reliability-only comparison. This does NOT overwrite any score.
+              const expectedTeamFromScout = teamScouterScore * allianceMultiplier;
 
-                relScore = Math.round(
-                  Math.min(
-                    adjustedTeamScore / teamOPR,
-                    teamOPR / adjustedTeamScore
-                  ) * 100
-                );
-              }
+              relScore = Math.round(
+                Math.min(
+                  expectedTeamFromScout / teamOPR,
+                  teamOPR / expectedTeamFromScout
+                ) * 100
+              );
             }
 
             return (
@@ -1360,8 +1343,11 @@ const TeamData = () => {
                         const rating = match.driver_rating || 0;
                         const height =
                           (rating / yAxisMax) *
-                          (chartHeight - chartPadding.top - chartPadding.bottom);
-                        const currentY = chartHeight - chartPadding.bottom - height;
+                          (chartHeight -
+                            chartPadding.top -
+                            chartPadding.bottom);
+                        const currentY =
+                          chartHeight - chartPadding.bottom - height;
 
                         return (
                           <React.Fragment key={index}>
@@ -1475,7 +1461,9 @@ const TeamData = () => {
               {teamComments.length > 0 ? (
                 teamComments.map((match) => (
                   <View key={match.id} style={styles.commentCard}>
-                    <Text style={styles.commentHeader}>Match {match.match_number}</Text>
+                    <Text style={styles.commentHeader}>
+                      Match {match.match_number}
+                    </Text>
                     <Text style={styles.commentText}>{match.match_comments}</Text>
                     <Text style={styles.commentSubmitter}>
                       - {match.submitter_username},{" "}
@@ -1745,7 +1733,7 @@ const styles = StyleSheet.create({
   legendContainer: {
     flexDirection: "column",
     marginBottom: 15,
-    marginTop: -10,
+    marginTop: -80,
     gap: 10,
   },
   legendRow: {

@@ -105,7 +105,9 @@ const Home = () => {
     setTimeout(() => setIsNavigating(false), 1000);
   };
 
-  const navigateWithViewerCheck = (path: string) => {
+  const navigateWithViewerCheck = (path: string | null) => {
+    if (!path) return;
+
     if (isViewer) {
       setPendingPath(path);
       setViewerWarningVisible(true);
@@ -261,7 +263,6 @@ const Home = () => {
         if (tbaMatch.comp_level !== "qm") continue;
 
         const matchNum = tbaMatch.match_number;
-
         const redTeams = tbaMatch.alliances.red.team_keys.map((k: string) =>
           parseInt(k.replace("frc", ""))
         );
@@ -325,13 +326,13 @@ const Home = () => {
           .reduce((sum: number, r: any) => sum + computeReportScore(r), 0);
 
         const allianceOPRTotal = alliance.teamNumbers.reduce(
-          (sum: number, teamNum: number) => sum + (eventOPRs[`frc${teamNum}`] || 0),
+          (sum, teamNum) =>
+            sum + Math.max(0, eventOPRs[`frc${teamNum}`] || 0),
           0
         );
 
         const teamScouterScore = computeReportScore(report);
-        const teamOPR = eventOPRs[`frc${report.team_number}`] || 0;
-
+        const teamOPR = Math.max(0, eventOPRs[`frc${report.team_number}`] || 0);
         if (
           scouterAllianceTotal === 0 &&
           allianceOPRTotal === 0 &&
@@ -363,12 +364,14 @@ const Home = () => {
         }
 
         const allianceMultiplier = allianceOPRTotal / scouterAllianceTotal;
-        const adjustedTeamScore = teamScouterScore * allianceMultiplier;
+
+        // Reliability-only comparison. This does NOT overwrite any score.
+        const expectedTeamFromScout = teamScouterScore * allianceMultiplier;
 
         const relScore = Math.round(
           Math.min(
-            adjustedTeamScore / teamOPR,
-            teamOPR / adjustedTeamScore
+            expectedTeamFromScout / teamOPR,
+            teamOPR / expectedTeamFromScout
           ) * 100
         );
 
@@ -380,7 +383,10 @@ const Home = () => {
         });
       }
 
-      const userMap: Record<string, { total: number; count: number; naCount: number }> = {};
+      const userMap: Record<
+        string,
+        { total: number; count: number; naCount: number }
+      > = {};
 
       for (const entry of validScores) {
         if (!userMap[entry.username]) {
@@ -1079,6 +1085,8 @@ const Home = () => {
             </View>
           )}
 
+
+
           <View style={styles.rowContainer}>
             <Pressable
               style={styles.logoutContainer}
@@ -1252,7 +1260,7 @@ const Home = () => {
                     style={styles.viewerBtnOk}
                     onPress={() => {
                       setViewerWarningVisible(false);
-                      if (pendingPath) navigate(pendingPath);
+                      if (pendingPath) navigateWithViewerCheck(pendingPath);
                     }}
                   >
                     <Text style={styles.viewerBtnText}>Continue</Text>
@@ -1318,7 +1326,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginTop: 10,
+    marginTop: 50,
   },
   upcomingContainer: {
     width: "100%",
@@ -1355,7 +1363,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   teamStatName: {
-    fontFamily: "Inter",
+    fontFamily: "InterBold",
     fontSize: 12,
     color: "#000",
     marginTop: "-5%",
@@ -1374,7 +1382,7 @@ const styles = StyleSheet.create({
   upcomingDropdownText: {
     flex: 1,
     fontSize: 14,
-    fontFamily: "Inter",
+    fontFamily: "InterBold",
     height: "100%",
   },
   dropdownArrowSmall: {
@@ -1401,7 +1409,7 @@ const styles = StyleSheet.create({
   },
   optionSubText: {
     fontSize: 15,
-    fontFamily: "Inter",
+    fontFamily: "InterBold",
     marginTop: 2,
   },
   blueAllianceText: {
@@ -1418,7 +1426,7 @@ const styles = StyleSheet.create({
     marginBottom: "-5%",
   },
   teamStatLine: {
-    fontFamily: "Inter",
+    fontFamily: "InterBold",
     fontSize: 14,
     color: "#333",
   },
@@ -1441,7 +1449,7 @@ const styles = StyleSheet.create({
   },
   demoText: {
     color: "#999",
-    fontFamily: "Inter",
+    fontFamily: "InterBold",
     marginBottom: 10,
   },
   errorText: {
@@ -1713,7 +1721,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   teamNames: {
-    fontFamily: "Inter",
+    fontFamily: "InterBold",
     fontSize: 11,
     color: "#fff",
     textAlign: "center",
@@ -1733,6 +1741,7 @@ const styles = StyleSheet.create({
     fontFamily: "InterBold",
     fontSize: 13,
     color: "#fff",
+    textAlign: "center",
   },
   mentorButtonsColumn: {
     flexDirection: "row",
@@ -1742,7 +1751,7 @@ const styles = StyleSheet.create({
   relScoreButton: {
     backgroundColor: "#0071BC",
     borderRadius: 10,
-    padding: 12,
+    //padding: 15,
     alignSelf: "flex-end",
     paddingVertical: 12,
     paddingHorizontal: 20,
@@ -1772,7 +1781,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   modalEmpty: {
-    fontFamily: "Inter",
+    fontFamily: "InterBold",
     fontSize: 16,
     color: "#666",
     textAlign: "center",
@@ -1843,7 +1852,7 @@ const styles = StyleSheet.create({
     color: "#000",
   },
   scouterReports: {
-    fontFamily: "Inter",
+    fontFamily: "InterBold",
     fontSize: 12,
     color: "#999",
     marginTop: 2,
@@ -1883,7 +1892,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   viewerMessage: {
-    fontFamily: "Inter",
+    fontFamily: "InterBold",
     fontSize: 16,
     color: "#333",
     textAlign: "center",
