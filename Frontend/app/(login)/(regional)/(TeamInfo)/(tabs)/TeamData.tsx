@@ -127,11 +127,13 @@ const TeamData = () => {
           acc + (match.auto_fuel_scored || 0) + (match.tele_fuel_scored || 0),
         0
       );
+
       const totalFuelPassed = reports.reduce(
         (acc, match) =>
           acc + (match.auto_fuel_passed || 0) + (match.tele_fuel_passed || 0),
         0
       );
+
       const avgFuelScored = totalFuelScored / reports.length;
       const avgFuelPassed = totalFuelPassed / reports.length;
 
@@ -302,15 +304,9 @@ const TeamData = () => {
   };
 
   const computeStartingPositionStats = (reports: MatchReport[]) => {
-    const outpostCount = reports.filter(
-      (r) => r.starting_position === "outpost"
-    ).length;
-    const towerCount = reports.filter(
-      (r) => r.starting_position === "tower"
-    ).length;
-    const depotCount = reports.filter(
-      (r) => r.starting_position === "depot"
-    ).length;
+    const outpostCount = reports.filter((r) => r.starting_position === "outpost").length;
+    const towerCount = reports.filter((r) => r.starting_position === "tower").length;
+    const depotCount = reports.filter((r) => r.starting_position === "depot").length;
 
     return { outpostCount, towerCount, depotCount };
   };
@@ -326,10 +322,8 @@ const TeamData = () => {
 
   const avgDriverRating =
     matchReports.length > 0
-      ? matchReports.reduce(
-          (sum, match) => sum + (match.driver_rating || 0),
-          0
-        ) / matchReports.length
+      ? matchReports.reduce((sum, match) => sum + (match.driver_rating || 0), 0) /
+        matchReports.length
       : 0;
 
   const toggleLegend = (index: number) => {
@@ -400,24 +394,23 @@ const TeamData = () => {
       return null;
     };
 
-  const ChartContent = () => (
-    <View
-      style={{
-      width: barsWidth + chartPadding.right,
-      height: chartHeight + 60, // fixed space for icons above bars
-      position: "relative",
-      }}
-    >
-      
-     <Svg
-      width={barsWidth + chartPadding.right}
-      height={chartHeight + 60}
-          >
-        
-        {[0, 1, 2, 3, 4, 5].map(i => {
-          const y =
-            chartPadding.top +
-            (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
+    const ChartContent = () => (
+      <View
+        style={{
+          width: barsWidth + chartPadding.right,
+          height: chartHeight + iconHeight,
+          position: "relative",
+        }}
+      >
+        <Svg
+          width={barsWidth + chartPadding.right}
+          height={chartHeight + iconHeight}
+          style={{ position: "absolute", top: 0, left: 0 }}
+        >
+          {[0, 1, 2, 3, 4, 5].map((i) => {
+            const y =
+              chartPadding.top +
+              (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
 
             return (
               <Line
@@ -544,74 +537,6 @@ const TeamData = () => {
 
               const isTopSegment = !activeLegend[3] || autoPassed === 0;
 
-            if (isTopSegment) {
-              
-              const roundRadius = Math.min(8, height * 0.5);
-              const capHeight = roundRadius * 2;
-              
-              bars.push(
-                <React.Fragment key={`tele-passed-${index}`}>
-                  <Rect
-                    x={x}
-                    y={currentY + roundRadius}
-                    width={barWidth}
-                    height={Math.max(0, height - roundRadius)}
-                    fill={legend[2].color}
-                  />
-                  <Rect
-                    x={x}
-                    y={currentY}
-                    width={barWidth}
-                    height={capHeight}
-                    fill={legend[2].color}
-                    rx={roundRadius}
-                    ry={roundRadius}
-                  />
-                </React.Fragment>
-              );
-            } else {
-              bars.push(
-                <Rect
-                  key={`tele-passed-${index}`}
-                  x={x}
-                  y={currentY}
-                  width={barWidth}
-                  height={height}
-                  fill={legend[2].color}
-                />
-              );
-            }
-          }
-          
-            if (activeLegend[3] && autoPassed > 0) {
-              const height = (autoPassed / yAxisMax) * plotHeight;
-
-              currentY -= height;  // ← decrement FIRST, like all other segments
-
-              const roundRadius = Math.min(8, height * 0.5);
-              const capHeight = roundRadius * 2;
-              
-              bars.push(
-                <React.Fragment key={`auto-passed-${index}`}>
-                  <Rect
-                    x={x}
-                    y={currentY + roundRadius}
-                    width={barWidth}
-                    height={Math.max(0, height - roundRadius)}
-                    fill={legend[3].color}
-                  />
-                  <Rect
-                    x={x}
-                    y={currentY}
-                    width={barWidth}
-                    height={capHeight}
-                    fill={legend[3].color}
-                    rx={roundRadius}
-                    ry={roundRadius}
-                  />
-                </React.Fragment>
-              );
-            }
               if (isTopSegment) {
                 const roundRadius = Math.min(8, height * 0.5);
                 const capHeight = roundRadius * 2;
@@ -682,6 +607,17 @@ const TeamData = () => {
             const allianceTeamsForMatch =
               allianceTeamsByMatch[match.match_number] || [];
 
+            const computeReportScore = (report: MatchReport) => {
+              const fuel =
+                (report.auto_fuel_scored || 0) + (report.tele_fuel_scored || 0);
+              const autoClimb = report.auto_climb_level1 ? 15 : 0;
+              const teleClimb1 = report.tele_climb_level1 ? 10 : 0;
+              const teleClimb2 = report.tele_climb_level2 ? 20 : 0;
+              const teleClimb3 = report.tele_climb_level3 ? 30 : 0;
+
+              return fuel + autoClimb + teleClimb1 + teleClimb2 + teleClimb3;
+            };
+
             const getScouterScoreForTeam = (teamNumber: number) => {
               return allMatchReports
                 .filter(
@@ -689,25 +625,7 @@ const TeamData = () => {
                     report.match_number === match.match_number &&
                     report.team_number === teamNumber
                 )
-                .reduce((sum, report) => {
-                  const fuel =
-                    (report.auto_fuel_scored || 0) +
-                    (report.tele_fuel_scored || 0);
-
-                  const autoClimb = report.auto_climb_level1 ? 15 : 0;
-                  const teleClimb1 = report.tele_climb_level1 ? 10 : 0;
-                  const teleClimb2 = report.tele_climb_level2 ? 20 : 0;
-                  const teleClimb3 = report.tele_climb_level3 ? 30 : 0;
-
-                  return (
-                    sum +
-                    fuel +
-                    autoClimb +
-                    teleClimb1 +
-                    teleClimb2 +
-                    teleClimb3
-                  );
-                }, 0);
+                .reduce((sum, report) => sum + computeReportScore(report), 0);
             };
 
             const teamScouterScores = allianceTeamsForMatch.map((teamNumber) => ({
@@ -726,15 +644,39 @@ const TeamData = () => {
               0
             );
 
-            const relScore =
-                allianceScouterTotal > 0 && allianceOPRTotal > 0
-                  ? Math.round(
-                      Math.min(
-                        allianceOPRTotal / allianceScouterTotal,
-                        allianceScouterTotal / allianceOPRTotal
-                      ) * 100
-                    )
-                  : null;
+            const selectedTeamData = teamScouterScores.find(
+              (teamData) => teamData.teamNumber === Number(team)
+            );
+
+            let relScore: number | null = null;
+
+            if (selectedTeamData) {
+              const { scouterScore: teamScouterScore, opr: teamOPR } = selectedTeamData;
+
+              if (
+                allianceScouterTotal === 0 &&
+                allianceOPRTotal === 0 &&
+                teamScouterScore === 0 &&
+                teamOPR === 0
+              ) {
+                relScore = 100;
+              } else if (
+                allianceScouterTotal > 0 &&
+                allianceOPRTotal > 0 &&
+                teamScouterScore > 0 &&
+                teamOPR > 0
+              ) {
+                const allianceMultiplier = allianceOPRTotal / allianceScouterTotal;
+                const adjustedTeamScore = teamScouterScore * allianceMultiplier;
+
+                relScore = Math.round(
+                  Math.min(
+                    adjustedTeamScore / teamOPR,
+                    teamOPR / adjustedTeamScore
+                  ) * 100
+                );
+              }
+            }
 
             return (
               <React.Fragment key={index}>
@@ -808,25 +750,13 @@ const TeamData = () => {
 
           const getClimbImage = () => {
             if (climb.success) {
-              if (climb.level === 1) {
-                return require("@/assets/images/successL1.png");
-              }
-              if (climb.level === 2) {
-                return require("@/assets/images/successL2.png");
-              }
-              if (climb.level === 3) {
-                return require("@/assets/images/successL3.png");
-              }
+              if (climb.level === 1) return require("@/assets/images/successL1.png");
+              if (climb.level === 2) return require("@/assets/images/successL2.png");
+              if (climb.level === 3) return require("@/assets/images/successL3.png");
             } else {
-              if (climb.level === 1) {
-                return require("@/assets/images/failedL1.png");
-              }
-              if (climb.level === 2) {
-                return require("@/assets/images/failedL2.png");
-              }
-              if (climb.level === 3) {
-                return require("@/assets/images/failedL3.png");
-              }
+              if (climb.level === 1) return require("@/assets/images/failedL1.png");
+              if (climb.level === 2) return require("@/assets/images/failedL2.png");
+              if (climb.level === 3) return require("@/assets/images/failedL3.png");
             }
 
             return require("@/assets/images/failedL1.png");
@@ -874,10 +804,10 @@ const TeamData = () => {
 
     return (
       <View style={{ flexDirection: "row" }}>
-        <View 
-          style={{ width: chartPadding.left, height: chartHeight + 60 }}
+        <View
+          style={{ width: chartPadding.left, height: chartHeight + iconHeight }}
         >
-           <Svg width={chartPadding.left} height={chartHeight + 60}>
+          <Svg width={chartPadding.left} height={chartHeight + iconHeight}>
             {[0, 1, 2, 3, 4, 5].map((i) => {
               const value = yAxisMax - i * yAxisStep;
               const y =
@@ -893,7 +823,7 @@ const TeamData = () => {
                   fill="#000"
                   textAnchor="end"
                 >
-                  {Math.round(value)};.
+                  {Math.round(value)}
                 </SvgText>
               );
             })}
@@ -923,7 +853,7 @@ const TeamData = () => {
         {loading && (
           <View style={styles.centerContainer}>
             <ActivityIndicator size="large" color="#0071BC" />
-            <Text style={styles.text}>Loading team data...</Text>
+            <Text style={styles.text}>Loading match data...</Text>
           </View>
         )}
 
@@ -1154,9 +1084,7 @@ const TeamData = () => {
                     <View style={styles.climbStatRow}>
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
-                          {stats.accuracy.l3 !== null
-                            ? `${stats.accuracy.l3}%`
-                            : "N/A"}
+                          {stats.accuracy.l3 !== null ? `${stats.accuracy.l3}%` : "N/A"}
                         </Text>
                       </View>
                       <View style={styles.climbDivider} />
@@ -1170,9 +1098,7 @@ const TeamData = () => {
                     <View style={styles.climbStatRow}>
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
-                          {stats.accuracy.l2 !== null
-                            ? `${stats.accuracy.l2}%`
-                            : "N/A"}
+                          {stats.accuracy.l2 !== null ? `${stats.accuracy.l2}%` : "N/A"}
                         </Text>
                       </View>
                       <View style={styles.climbDivider} />
@@ -1186,9 +1112,7 @@ const TeamData = () => {
                     <View style={styles.climbStatRow}>
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
-                          {stats.accuracy.l1 !== null
-                            ? `${stats.accuracy.l1}%`
-                            : "N/A"}
+                          {stats.accuracy.l1 !== null ? `${stats.accuracy.l1}%` : "N/A"}
                         </Text>
                       </View>
                       <View style={styles.climbDividerShort} />
@@ -1206,119 +1130,87 @@ const TeamData = () => {
             <Text style={styles.subtitle}>Starting Position</Text>
             <View style={styles.line} />
             {(() => {
-              const startingPosition =
-                computeStartingPositionStats(matchReports);
+              const startingPosition = computeStartingPositionStats(matchReports);
+
               return (
-                <>
-                  <View style={styles.buttonRow}>
-                    {(() => {
-                      const positions = [
-                        {
-                          name: "Outpost",
-                          count: startingPosition.outpostCount,
-                        },
-                        { name: "Tower", count: startingPosition.towerCount },
-                        { name: "Depot", count: startingPosition.depotCount },
-                      ];
+                <View style={styles.buttonRow}>
+                  {(() => {
+                    const positions = [
+                      { name: "Outpost", count: startingPosition.outpostCount },
+                      { name: "Tower", count: startingPosition.towerCount },
+                      { name: "Depot", count: startingPosition.depotCount },
+                    ];
 
-                      const sorted = [...positions].sort(
-                        (a, b) => b.count - a.count
-                      );
+                    const sorted = [...positions].sort((a, b) => b.count - a.count);
+                    const uniqueCounts = [...new Set(sorted.map((p) => p.count))];
 
-                      const uniqueCounts = [
-                        ...new Set(sorted.map((p) => p.count)),
-                      ];
-                      const isThreeWayTie = uniqueCounts.length === 1;
-                      const isTopTwoTie =
-                        uniqueCounts.length === 2 &&
-                        sorted.filter((p) => p.count === sorted[0].count)
-                          .length === 2;
-                      const isBottomTwoTie =
-                        uniqueCounts.length === 2 &&
-                        sorted.filter((p) => p.count === sorted[2].count)
-                          .length === 2;
+                    const isThreeWayTie = uniqueCounts.length === 1;
+                    const isTopTwoTie =
+                      uniqueCounts.length === 2 &&
+                      sorted.filter((p) => p.count === sorted[0].count).length === 2;
+                    const isBottomTwoTie =
+                      uniqueCounts.length === 2 &&
+                      sorted.filter((p) => p.count === sorted[2].count).length === 2;
 
-                      const getButtonStyle = (name: string) => {
-                        if (isThreeWayTie) {
-                          if (sorted[0].count === 0) {
-                            return styles.positionButtonGray;
-                          }
-                          return styles.positionButtonDarkBlue;
-                        }
+                    const getButtonStyle = (name: string) => {
+                      if (isThreeWayTie) {
+                        if (sorted[0].count === 0) return styles.positionButtonGray;
+                        return styles.positionButtonDarkBlue;
+                      }
 
-                        if (isTopTwoTie) {
-                          if (sorted[1].count === 0) {
-                            if (name === sorted[0].name) {
-                              return styles.positionButtonDarkBlue;
-                            }
-                            if (name === sorted[1].name) {
-                              return styles.positionButtonDarkBlue;
-                            }
-                            return styles.positionButtonGray;
-                          }
-                          if (
-                            name === sorted[0].name ||
-                            name === sorted[1].name
-                          ) {
-                            return styles.positionButtonDarkBlue;
-                          }
-                          return styles.positionButton;
-                        }
-
-                        if (isBottomTwoTie) {
-                          if (sorted[1].count === 0) {
-                            if (name === sorted[0].name) {
-                              return styles.positionButtonDarkBlue;
-                            }
-                            return styles.positionButtonGray;
-                          }
-                          if (name === sorted[0].name) {
-                            return styles.positionButtonDarkBlue;
-                          }
-                          return styles.positionButton;
-                        }
-
-                        if (sorted[2].count === 0) {
-                          if (name === sorted[0].name) {
-                            return styles.positionButtonNavyBlue;
-                          }
-                          if (name === sorted[1].name) {
-                            return styles.positionButtonDarkBlue;
-                          }
+                      if (isTopTwoTie) {
+                        if (sorted[1].count === 0) {
+                          if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                          if (name === sorted[1].name) return styles.positionButtonDarkBlue;
                           return styles.positionButtonGray;
                         }
-
-                        if (name === sorted[0].name) {
-                          return styles.positionButtonNavyBlue;
-                        }
-                        if (name === sorted[1].name) {
+                        if (name === sorted[0].name || name === sorted[1].name) {
                           return styles.positionButtonDarkBlue;
                         }
                         return styles.positionButton;
-                      };
+                      }
 
-                      return (
-                        <>
-                          <View style={getButtonStyle("Outpost")}>
-                            <Text style={styles.positionButtonText}>
-                              Outpost: {startingPosition.outpostCount}
-                            </Text>
-                          </View>
-                          <View style={getButtonStyle("Tower")}>
-                            <Text style={styles.positionButtonText}>
-                              Tower: {startingPosition.towerCount}
-                            </Text>
-                          </View>
-                          <View style={getButtonStyle("Depot")}>
-                            <Text style={styles.positionButtonText}>
-                              Depot: {startingPosition.depotCount}
-                            </Text>
-                          </View>
-                        </>
-                      );
-                    })()}
-                  </View>
-                </>
+                      if (isBottomTwoTie) {
+                        if (sorted[1].count === 0) {
+                          if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                          return styles.positionButtonGray;
+                        }
+                        if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                        return styles.positionButton;
+                      }
+
+                      if (sorted[2].count === 0) {
+                        if (name === sorted[0].name) return styles.positionButtonNavyBlue;
+                        if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                        return styles.positionButtonGray;
+                      }
+
+                      if (name === sorted[0].name) return styles.positionButtonNavyBlue;
+                      if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      return styles.positionButton;
+                    };
+
+                    return (
+                      <>
+                        <View style={getButtonStyle("Outpost")}>
+                          <Text style={styles.positionButtonText}>
+                            Outpost: {startingPosition.outpostCount}
+                          </Text>
+                        </View>
+                        <View style={getButtonStyle("Tower")}>
+                          <Text style={styles.positionButtonText}>
+                            Tower: {startingPosition.towerCount}
+                          </Text>
+                        </View>
+                        <View style={getButtonStyle("Depot")}>
+                          <Text style={styles.positionButtonText}>
+                            Depot: {startingPosition.depotCount}
+                          </Text>
+                        </View>
+                      </>
+                    );
+                  })()}
+                </View>
               );
             })()}
 
@@ -1350,17 +1242,9 @@ const TeamData = () => {
               const getTagStyle = (name: string) => {
                 const tag = tags.find((t) => t.name === name);
 
-                if (tag && tag.count === 0) {
-                  return styles.quickTagBoxGray;
-                }
-
-                if (allZero) {
-                  return styles.quickTagBoxGray;
-                }
-
-                if (isAllTie) {
-                  return styles.quickTagBox;
-                }
+                if (tag && tag.count === 0) return styles.quickTagBoxGray;
+                if (allZero) return styles.quickTagBoxGray;
+                if (isAllTie) return styles.quickTagBox;
 
                 if (isTopThreeTie) {
                   if (sorted.slice(0, 3).some((t) => t.name === name)) {
@@ -1370,9 +1254,7 @@ const TeamData = () => {
                 }
 
                 if (isBottomThreeTie) {
-                  if (name === sorted[0].name) {
-                    return styles.quickTagBoxDarkBlue;
-                  }
+                  if (name === sorted[0].name) return styles.quickTagBoxDarkBlue;
                   return styles.quickTagBox;
                 }
 
@@ -1478,11 +1360,8 @@ const TeamData = () => {
                         const rating = match.driver_rating || 0;
                         const height =
                           (rating / yAxisMax) *
-                          (chartHeight -
-                            chartPadding.top -
-                            chartPadding.bottom);
-                        const currentY =
-                          chartHeight - chartPadding.bottom - height;
+                          (chartHeight - chartPadding.top - chartPadding.bottom);
+                        const currentY = chartHeight - chartPadding.bottom - height;
 
                         return (
                           <React.Fragment key={index}>
@@ -1596,9 +1475,7 @@ const TeamData = () => {
               {teamComments.length > 0 ? (
                 teamComments.map((match) => (
                   <View key={match.id} style={styles.commentCard}>
-                    <Text style={styles.commentHeader}>
-                      Match {match.match_number}
-                    </Text>
+                    <Text style={styles.commentHeader}>Match {match.match_number}</Text>
                     <Text style={styles.commentText}>{match.match_comments}</Text>
                     <Text style={styles.commentSubmitter}>
                       - {match.submitter_username},{" "}
@@ -1868,7 +1745,7 @@ const styles = StyleSheet.create({
   legendContainer: {
     flexDirection: "column",
     marginBottom: 15,
-    marginTop: '-15%',
+    marginTop: -10,
     gap: 10,
   },
   legendRow: {
