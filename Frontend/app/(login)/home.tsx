@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   View,
   ScrollView,
@@ -430,7 +430,7 @@ const Home = () => {
     }
   };
 
-  const loadUpcomingMatches = async () => {
+  const loadUpcomingMatches = useCallback(async () => {
     if (!regionalCode || regionalCode === "Demo") return;
 
     setLoadingUpcoming(true);
@@ -464,7 +464,7 @@ const Home = () => {
     } finally {
       setLoadingUpcoming(false);
     }
-  };
+  }, [regionalCode]);
 
   const getMatchLabel = (match: any) => {
     if (match.comp_level === "qm") return `Qualification ${match.match_number}`;
@@ -564,7 +564,7 @@ const Home = () => {
     if (regionalCode && regionalCode !== "Demo") {
       loadUpcomingMatches();
     }
-  }, [regionalCode]);
+  }, [regionalCode, loadUpcomingMatches]);
 
   useEffect(() => {
     if (!regionalCode) return;
@@ -1484,7 +1484,7 @@ const styles = StyleSheet.create({
     fontSize: 30,
     textAlign: "left",
     marginTop: 20,
-    marginBottom: 0,
+    marginBottom: 5,
     color: "#0071BC",
   },
   text: {
@@ -1495,7 +1495,7 @@ const styles = StyleSheet.create({
   },
   text2: {
     fontFamily: "Koulen",
-    fontSize: 25,
+    fontSize: 23,
     textAlign: "left",
     color: "#949494",
   },
@@ -1735,7 +1735,7 @@ const styles = StyleSheet.create({
     padding: 12,
     alignSelf: "flex-end",
     paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
   },
   notifyButtonText: {
     fontFamily: "InterBold",
