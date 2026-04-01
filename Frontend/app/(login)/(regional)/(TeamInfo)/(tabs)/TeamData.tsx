@@ -626,40 +626,42 @@ const TeamData = () => {
               .reduce((sum, report) => sum + computeReportScore(report), 0);
 
             const allianceOPRTotal = allianceTeamsForMatch.reduce(
-              (sum, teamNumber) => sum + (eventOPRs[`frc${teamNumber}`] || 0),
-              0
-            );
+  (sum, teamNumber) => {
+    const raw = eventOPRs[`frc${teamNumber}`] ?? 0;
+    return sum + Math.max(0, raw);
+  },
+  0
+);
 
             const teamScouterScore = computeReportScore(match);
-            const teamOPR = eventOPRs[`frc${match.team_number}`] || 0;
+            const rawTeamOPR = eventOPRs[`frc${match.team_number}`] ?? 0;
+            const teamOPR = Math.max(0, rawTeamOPR);
 
-            let relScore: number | null = null;
+          let relScore: number | null = null;
 
-            if (
-              scouterAllianceTotal === 0 &&
-              allianceOPRTotal === 0 &&
-              teamScouterScore === 0 &&
-              teamOPR === 0
-            ) {
-              relScore = 100;
-            } else if (
-              scouterAllianceTotal > 0 &&
-              allianceOPRTotal > 0 &&
-              teamScouterScore > 0 &&
-              teamOPR > 0
-            ) {
-              const allianceMultiplier = allianceOPRTotal / scouterAllianceTotal;
+if (allianceTeamsForMatch.length === 0) {
+  relScore = 0;
+} else if (allianceOPRTotal === 0 && scouterAllianceTotal === 0) {
+  relScore = 100;
+} else if (scouterAllianceTotal === 0) {
+  relScore = teamScouterScore === 0 ? 100 : 0;
+} else if (allianceOPRTotal === 0) {
+  relScore = 0;
+} else {
+  const allianceMultiplier = allianceOPRTotal / scouterAllianceTotal;
+  const expectedTeamFromScout = teamScouterScore * allianceMultiplier;
 
-              // Reliability-only comparison. This does NOT overwrite any score.
-              const expectedTeamFromScout = teamScouterScore * allianceMultiplier;
-
-              relScore = Math.round(
-                Math.min(
-                  expectedTeamFromScout / teamOPR,
-                  teamOPR / expectedTeamFromScout
-                ) * 100
-              );
-            }
+  if (expectedTeamFromScout <= 0 || teamOPR <= 0) {
+    relScore = expectedTeamFromScout === 0 && teamOPR === 0 ? 100 : 0;
+  } else {
+    relScore = Math.round(
+      Math.min(
+        expectedTeamFromScout / teamOPR,
+        teamOPR / expectedTeamFromScout
+      ) * 100
+    );
+  }
+}
 
             return (
               <React.Fragment key={index}>
@@ -1733,7 +1735,7 @@ const styles = StyleSheet.create({
   legendContainer: {
     flexDirection: "column",
     marginBottom: 15,
-    marginTop: -80,
+    marginTop: 0,
     gap: 10,
   },
   legendRow: {
