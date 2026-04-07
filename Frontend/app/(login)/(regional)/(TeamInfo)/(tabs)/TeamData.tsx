@@ -1462,24 +1462,24 @@ if (allianceTeamsForMatch.length === 0) {
               <Text style={styles.subtitle}>Comments</Text>
               <View style={styles.line} />
 
-              {teamComments.length > 0 ? (
-                teamComments.map((match) => (
-                  <View key={match.id} style={styles.commentCard}>
-                    <Text style={styles.commentHeader}>
-                      Match {match.match_number}
-                    </Text>
-                    <Text style={styles.commentText}>{match.match_comments}</Text>
-                    <Text style={styles.commentSubmitter}>
-                      - {match.submitter_username},{" "}
-                      {new Date(match.submitted_at).toLocaleDateString()}
-                    </Text>
-                  </View>
-                ))
-              ) : (
+            {teamComments.map((match) => (
+              <TouchableOpacity
+                key={match.id}
+                onPress={() => router.push(`../MatchData?team=${team}&matchNumber=${match.match_number}`)}
+                activeOpacity={0.7}
+              >
                 <View style={styles.commentCard}>
-                  <Text style={styles.commentText}>No comments available</Text>
+                  <Text style={styles.commentHeader}>
+                    Match {match.match_number}
+                  </Text>
+                  <Text style={styles.commentText}>{match.match_comments}</Text>
+                  <Text style={styles.commentSubmitter}>
+                    - {match.submitter_username},{" "}
+                    {new Date(match.submitted_at).toLocaleDateString()}
+                  </Text>
                 </View>
-              )}
+              </TouchableOpacity>
+            ))}
             </View>
           </>
         )}

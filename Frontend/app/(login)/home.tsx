@@ -1327,11 +1327,11 @@ const styles = StyleSheet.create({
     padding: 25,
   },
   rowContainer: {
-  flexDirection: "row",
-  justifyContent: "space-between",
-  alignItems: "flex-start",
-  marginTop: 40,
-},
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginTop: 50,
+  },
   upcomingContainer: {
     width: "100%",
     marginBottom: "-10%",
