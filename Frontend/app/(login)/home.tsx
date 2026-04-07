@@ -718,9 +718,11 @@ const Home = () => {
     }
 
     if (team.robot_photo_url && regionalCode !== "Demo") {
+      const photoUrls = team.robot_photo_url.split(',').map(url => url.trim()).filter(url => url);
+      const firstPhotoUrl = photoUrls[0];
       return (
         <Image
-          source={{ uri: team.robot_photo_url }}
+          source={{ uri: firstPhotoUrl }}
           style={styles.teamPhoto}
           resizeMode="cover"
           onError={() => setImageError(true)}

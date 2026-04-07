@@ -383,15 +383,19 @@ const { error } = await supabase
           )}
         </View>
 
-        {/* Robot Photo */}
+        {/* Robot Photos */}
         {pitReport.robot_photo_url && (
           <View style={{ marginTop: 20, marginBottom: 20 }}>
-            <Text style={styles.Commenttext}>Robot Photo</Text>
-            <View style={styles.photoWrapper}>
-              <Image
-                source={{ uri: pitReport.robot_photo_url }}
-                style={styles.photoImage}
-              />
+            <Text style={styles.Commenttext}>Robot Photos</Text>
+            <View style={styles.photosGrid}>
+              {pitReport.robot_photo_url.split(',').filter(url => url.trim()).map((photoUrl, index) => (
+                <View key={index} style={styles.photoGridItem}>
+                  <Image
+                    source={{ uri: photoUrl.trim() }}
+                    style={styles.gridPhotoImage}
+                  />
+                </View>
+              ))}
             </View>
           </View>
         )}
@@ -547,6 +551,25 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     resizeMode: 'cover',
+  },
+  photosGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    paddingVertical: 5,
+  },
+  photoGridItem: {
+    width: '31%',
+    aspectRatio: 1,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#f0f0f0',
+  },
+  gridPhotoImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+    borderRadius: 10,
   },
   textComment: {
     fontFamily: 'Inter',
