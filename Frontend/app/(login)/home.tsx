@@ -15,7 +15,7 @@ import {
   Platform,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
 import { supabase } from "@/lib/supabase";
@@ -97,6 +97,7 @@ const Home = () => {
   const [loadingUpcomingStats, setLoadingUpcomingStats] = useState(false);
   const [eventTeamMap, setEventTeamMap] = useState<Record<string, { nickname: string }>>({});
   const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
+  const { regionalCode: paramRegionalCode } = useLocalSearchParams<{ regionalCode?: string }>();
 
   const navigate = (path: string) => {
     if (isNavigating) return;
@@ -538,27 +539,28 @@ const Home = () => {
   };
 
   useEffect(() => {
-    const loadRegionalCode = async () => {
-      try {
+  const loadRegionalCode = async () => {
+    try {
+      if (paramRegionalCode && paramRegionalCode !== 'undefined') {
+        setRegionalCode(paramRegionalCode);
+      } else {
         const cache = await AppCache.getData();
-
         if (cache?.regional) {
           setRegionalCode(cache.regional);
         } else {
           await AppCache.updateRegional("Demo");
           setRegionalCode("Demo");
         }
-
-        const teamNum = user?.user_metadata?.team_number;
-        setScoutTeamNumber(teamNum ? Number(teamNum) : null);
-      } catch (err) {
-        console.error("Home - Error loading regional code:", err);
-        setRegionalCode("Demo");
       }
-    };
-
-    loadRegionalCode();
-  }, [user]);
+      const teamNum = user?.user_metadata?.team_number;
+      setScoutTeamNumber(teamNum ? Number(teamNum) : null);
+    } catch (err) {
+      console.error("Home - Error loading regional code:", err);
+      setRegionalCode("Demo");
+    }
+  };
+  loadRegionalCode();
+}, [user, paramRegionalCode]);
 
   useEffect(() => {
     if (regionalCode && regionalCode !== "Demo") {
@@ -1708,6 +1710,7 @@ const styles = StyleSheet.create({
   logoutContainer: {
     flexDirection: "row",
     alignItems: "center",
+    marginTop: '1.5%',
   },
   rankingImageSize: {
     width: "100%",
@@ -1730,13 +1733,14 @@ const styles = StyleSheet.create({
     marginTop: -20,
   },
   notifyButton: {
-    backgroundColor: "#4FB2F4",
-    borderRadius: 12,
-    padding: 12,
-    alignSelf: "flex-end",
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-  },
+  backgroundColor: "#4FB2F4",
+  borderRadius: 12,
+  padding: 12,
+  alignSelf: "flex-end",
+  paddingVertical: 10,
+  paddingHorizontal: 16,
+  marginTop: '8%',
+},
   notifyButtonText: {
     fontFamily: "InterBold",
     fontSize: 13,
@@ -1744,17 +1748,18 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   mentorButtonsColumn: {
-  flexDirection: "column",  
+  flexDirection: "row",  
   alignItems: "flex-end",
-  gap: 10,
+  gap: 8,
+  marginTop: '-3%',
 },
   relScoreButton: {
     backgroundColor: "#0071BC",
     borderRadius: 10,
     //padding: 15,
     alignSelf: "flex-end",
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
   },
   modalContainer: {
     flex: 1,

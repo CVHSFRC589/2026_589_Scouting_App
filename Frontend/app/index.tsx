@@ -30,7 +30,7 @@ const Login: React.FC = () => {
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
-    const secondOptions: string[] = [ 'Socal Championships','Ventura', 'Aerospace', 'San Francisco', 'Demo'];
+    const secondOptions: string[] = [ 'Socal Championship','Ventura', 'Aerospace', 'Demo'];
     const [regional, setRegional] = useState<string>('')
 
     // State for password mismatch tracking
@@ -60,13 +60,13 @@ const Login: React.FC = () => {
     "Aerospace": "2026caasv",
     "Ventura": "2026caven",
     "San Francisco": "2026casnf",
-    "Socal Championships": "2026cascmp",
+    "Socal Championship": "2026cascmp",
     };
 
 
     const handleSecondSelect = async (value: string): Promise<void> => {
         setSelectedSecondValue(value);
-        if (value === "Socal Championships") {
+        if (value === "Socal Championship") {
         setRegional('2026cascmp')
         }
         else if (value === "Aerospace") {
@@ -265,8 +265,7 @@ const Login: React.FC = () => {
                                         const teamNum = signedInUser?.user_metadata?.team_number;
                                     
                                         await AppCache.saveData(Number(teamNum) || 0, regional);
-                                        const test = await AppCache.getData();
-                                        console.log("Saved cache:", test);
+                                        router.replace({ pathname: "/(login)/home", params: { regionalCode: regional } });
                                     }
                                 }
                             }}

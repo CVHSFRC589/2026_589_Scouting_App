@@ -376,8 +376,8 @@ const TeamData = () => {
       1
     );
 
-    const iconHeight = maxValue * 0.2;
-    const yAxisMax = Math.ceil((maxValue + iconHeight) / 10) * 10;
+    const iconHeight = 60; 
+    const yAxisMax = Math.ceil((maxValue + iconHeight) / 10) * 10; 
     const yAxisStep = yAxisMax / 5;
 
     const getHighestClimb = (match: MatchReport) => {
@@ -849,7 +849,9 @@ if (allianceTeamsForMatch.length === 0) {
             <Text style={styles.subtitle}>Overall</Text>
             <View style={styles.line} />
 
-            <CustomBarChart />
+            <View style={{ height: 415, overflow: 'hidden', marginBottom: '-30%' }}>
+              <CustomBarChart />
+            </View>
 
             <View style={styles.legendContainer}>
               <View style={styles.legendRow}>
@@ -1756,7 +1758,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   legendText: {
-    fontSize: 18,
+    fontSize: 16,
     color: "#000",
     fontFamily: "InterBold",
     flex: 1,
