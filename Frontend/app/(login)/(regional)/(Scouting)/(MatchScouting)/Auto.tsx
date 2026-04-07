@@ -37,31 +37,12 @@ const Auto = () => {
 
     const { setScoutingReport } = useScoutingReport();
     
-    const [counts, setCounts] = useState<{ [key: string]: number }>({
-    // FuelScored: scoutingReport.auto_fuel_scored ?? 0,
-    // FuelPassed: scoutingReport.auto_fuel_passed ?? 0,
-    // Level1: scoutingReport.auto_climb_level1 ? 1 : 0,
-    // Fail1: scoutingReport.auto_climb_fail1 ? 1 : 0, 
-    });
-    
-    // useEffect(() => {
-    //     setScoutingReport(prev => ({
-    //         ...prev,
-    //         auto_fuel_scored: counts.FuelScored,
-    //         auto_fuel_passed: counts.FuelPassed,
-    //         auto_climb_level1: counts.Level1 > 0,
-    //         auto_climb_fail1: counts.Fail1 > 0,
-    //     }));
-    //     }, [counts, setScoutingReport]);
+    const [counts, setCounts] = useState<{ [key: string]: number }>({});
 
-
-
-    const saveStreage = async (key: string, value: number) => {
-        const saveDatasString = JSON.stringify(value);
+    const saveStorage = async (key: string, value: number) => {
         try {
-            await AsyncStorage.setItem(key, saveDatasString);
-        }
-        catch(error) {
+            await AsyncStorage.setItem(key, JSON.stringify(value));
+        } catch(error) {
             console.log(error);
         }
     }
@@ -72,14 +53,10 @@ const Auto = () => {
             const aFP1 = await AsyncStorage.getItem('aFP');
             const aL11 = await AsyncStorage.getItem('aL1');
             const aF11 = await AsyncStorage.getItem('aF1');
-            if(aFS1)
-                setAFS((Number(JSON.parse(aFS1))) ?? 0);
-            if(aFP1)
-                setAFP((Number(JSON.parse(aFP1))) ?? 0);
-            if(aL11)
-                setAL1((Number(JSON.parse(aL11))) ?? 0);
-            if(aF11)
-                setAF1((Number(JSON.parse(aF11))) ?? 0);
+            if(aFS1) setAFS((Number(JSON.parse(aFS1))) ?? 0);
+            if(aFP1) setAFP((Number(JSON.parse(aFP1))) ?? 0);
+            if(aL11) setAL1((Number(JSON.parse(aL11))) ?? 0);
+            if(aF11) setAF1((Number(JSON.parse(aF11))) ?? 0);
         } catch(error) {
             console.log(error);
         }
@@ -87,14 +64,11 @@ const Auto = () => {
 
     const incrementCount = (key: string, amount: number) => {
         setCounts((prev) => {
-            let newValue = prev[key] + amount;
-            if (newValue < 0) {
-                newValue = 0;
-            }
-            if(key === 'FuelScored')
-                data[0].value = newValue;
-            else if(key === 'FuelPassed')
-                data[1].value = newValue;
+            let newValue = (prev[key] ?? 0) + amount;
+            if (newValue < 0) newValue = 0;
+            // Save immediately
+            if (key === 'FuelScored') saveStorage('aFS', newValue);
+            else if (key === 'FuelPassed') saveStorage('aFP', newValue);
             return { ...prev, [key]: newValue };
         });
     };
@@ -102,6 +76,7 @@ const Auto = () => {
     useEffect(() => {
         loadStreage();
     }, [])
+
     useEffect(() => {
         setCounts({
             FuelScored: aFS,
@@ -109,33 +84,19 @@ const Auto = () => {
             Level1: aL1,
             Fail1: aF1,
         });
-        // console.log(aFS);
-        // console.log(aFP);
-        // console.log(aL1);
-        // console.log(aF1);
         setData([
-            {key: 'aFS', value: aFS}, //0
-            {key: 'aFP', value: aFP}, //1
-            {key: 'aL1', value: aL1}, //2
-            {key: 'aF1', value: aF1}, //3
-            ]);
+            {key: 'aFS', value: aFS},
+            {key: 'aFP', value: aFP},
+            {key: 'aL1', value: aL1},
+            {key: 'aF1', value: aF1},
+        ]);
     }, [aFS, aFP, aL1, aF1])
    
-
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
         if (isDisabled) return;
-        
         Animated.sequence([
-            Animated.timing(animatedValue, {
-                toValue: 1,
-                duration: 150,
-                useNativeDriver: false,
-            }),
-            Animated.timing(animatedValue, {
-                toValue: 0,
-                duration: 150,
-                useNativeDriver: false,
-            }),
+            Animated.timing(animatedValue, { toValue: 1, duration: 150, useNativeDriver: false }),
+            Animated.timing(animatedValue, { toValue: 0, duration: 150, useNativeDriver: false }),
         ]).start();
     };
 
@@ -143,20 +104,16 @@ const Auto = () => {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     };
 
-
     return (
         <ScrollView>
         <View style={styles.container}>
             <BackButton buttonName="Home Page" datas={data} isHome="!true" />
             <ProgressBar currentStep="Auto" />
 
-
             <Text style={styles.title}>Autonomous</Text>
-
 
             <Text style={styles.subtitle}>Fuel Scored</Text>
             <View style={styles.line}></View>
-
 
             <View style={styles.vertGroup}>
                 <View style={styles.sectionGroup}>
@@ -164,25 +121,22 @@ const Auto = () => {
                         <Animated.View
                             style={[
                                 styles.countButton,
-                                typeof counts.FuelScored === 'number' && counts.FuelScored === 0
-                                    ? { backgroundColor: '#ccc' }
-                                    : { backgroundColor: '#4fb2f4' },
+                                counts.FuelScored === 0 ? { backgroundColor: '#ccc' } : { backgroundColor: '#4fb2f4' },
                                 { transform: [{ scale: fuelScoredMinus1.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }
                             ]}
                         >
                             <Pressable
                                 onPress={() => {
-                                        const isDisabled = counts.FuelScored === 0;
-                                        if (!isDisabled) bubblyPop();
-                                        animateButtonPress(fuelScoredMinus1, isDisabled);
-                                        incrementCount('FuelScored', -1)
-                                    }}
+                                    const isDisabled = counts.FuelScored === 0;
+                                    if (!isDisabled) bubblyPop();
+                                    animateButtonPress(fuelScoredMinus1, isDisabled);
+                                    incrementCount('FuelScored', -1);
+                                }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
                             >
                                 <Text style={[styles.buttonText, counts.FuelScored === 0 && { color: '#888' }]}>-1</Text>
                             </Pressable>
                         </Animated.View>
-
 
                         <Animated.View
                             style={[
@@ -193,11 +147,10 @@ const Auto = () => {
                         >
                             <Pressable
                                 onPress={() => {
-                                        bubblyPop();
-                                        animateButtonPress(fuelScoredPlus1, false);
-                                        new Date(Date.now())
-                                        incrementCount('FuelScored', 1)
-                                    }}
+                                    bubblyPop();
+                                    animateButtonPress(fuelScoredPlus1, false);
+                                    incrementCount('FuelScored', 1);
+                                }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
                             >
                                 <Text style={styles.buttonText}>+1</Text>
@@ -205,33 +158,28 @@ const Auto = () => {
                         </Animated.View>
                     </View>
 
-
-                    <Text style={styles.centerNumberText}>{counts.FuelScored}</Text>
-
+                    <Text style={styles.centerNumberText}>{counts.FuelScored ?? 0}</Text>
 
                     <View style={styles.buttonRow}>
                         <Animated.View
                             style={[
                                 styles.countButton,
-                                typeof counts.FuelScored === 'number' && counts.FuelScored === 0
-                                    ? { backgroundColor: '#ccc' }
-                                    : { backgroundColor: '#4fb2f4' },
+                                counts.FuelScored === 0 ? { backgroundColor: '#ccc' } : { backgroundColor: '#4fb2f4' },
                                 { transform: [{ scale: fuelScoredMinus5.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }
                             ]}
                         >
                             <Pressable
                                 onPress={() => {
-                                        const isDisabled = counts.FuelScored === 0;
-                                        if (!isDisabled) bubblyPop();
-                                        animateButtonPress(fuelScoredMinus5, isDisabled);
-                                        incrementCount('FuelScored', -5)
-                                    }}
+                                    const isDisabled = counts.FuelScored === 0;
+                                    if (!isDisabled) bubblyPop();
+                                    animateButtonPress(fuelScoredMinus5, isDisabled);
+                                    incrementCount('FuelScored', -5);
+                                }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
                             >
                                 <Text style={[styles.buttonText, counts.FuelScored === 0 && { color: '#888' }]}>-5</Text>
                             </Pressable>
                         </Animated.View>
-
 
                         <Animated.View
                             style={[
@@ -242,11 +190,10 @@ const Auto = () => {
                         >
                             <Pressable
                                 onPress={() => {
-                                        bubblyPop();
-                                        animateButtonPress(fuelScoredPlus5, false);
-                                        new Date(Date.now())
-                                        incrementCount('FuelScored', 5)
-                                    }}
+                                    bubblyPop();
+                                    animateButtonPress(fuelScoredPlus5, false);
+                                    incrementCount('FuelScored', 5);
+                                }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
                             >
                                 <Text style={styles.buttonText}>+5</Text>
@@ -255,35 +202,30 @@ const Auto = () => {
                     </View>
                 </View>
 
-
                 <Text style={styles.subtitle}>Fuel Passed</Text>
                 <View style={styles.line}></View>
-                   
 
                 <View style={styles.sectionGroup}>
                     <View style={styles.buttonRow}>
                         <Animated.View
                             style={[
                                 styles.countButton,
-                                typeof counts.FuelPassed === 'number' && counts.FuelPassed === 0
-                                    ? { backgroundColor: '#ccc' }
-                                    : { backgroundColor: '#4fb2f4' },
+                                counts.FuelPassed === 0 ? { backgroundColor: '#ccc' } : { backgroundColor: '#4fb2f4' },
                                 { transform: [{ scale: fuelPassedMinus1.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }
                             ]}
                         >
                             <Pressable
                                 onPress={() => {
-                                        const isDisabled = counts.FuelPassed === 0;
-                                        if (!isDisabled) bubblyPop();
-                                        animateButtonPress(fuelPassedMinus1, isDisabled);
-                                        incrementCount('FuelPassed', -1)
-                                    }}
+                                    const isDisabled = counts.FuelPassed === 0;
+                                    if (!isDisabled) bubblyPop();
+                                    animateButtonPress(fuelPassedMinus1, isDisabled);
+                                    incrementCount('FuelPassed', -1);
+                                }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
                             >
                                 <Text style={[styles.buttonText, counts.FuelPassed === 0 && { color: '#888' }]}>-1</Text>
                             </Pressable>
                         </Animated.View>
-
 
                         <Animated.View
                             style={[
@@ -294,11 +236,10 @@ const Auto = () => {
                         >
                             <Pressable
                                 onPress={() => {
-                                        bubblyPop();
-                                        animateButtonPress(fuelPassedPlus1, false);
-                                        new Date(Date.now())
-                                        incrementCount('FuelPassed', 1)
-                                    }}
+                                    bubblyPop();
+                                    animateButtonPress(fuelPassedPlus1, false);
+                                    incrementCount('FuelPassed', 1);
+                                }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
                             >
                                 <Text style={styles.buttonText}>+1</Text>
@@ -306,33 +247,28 @@ const Auto = () => {
                         </Animated.View>
                     </View>
 
-
-                    <Text style={styles.centerNumberText}>{counts.FuelPassed}</Text>
-
+                    <Text style={styles.centerNumberText}>{counts.FuelPassed ?? 0}</Text>
 
                     <View style={styles.buttonRow}>
                         <Animated.View
                             style={[
                                 styles.countButton,
-                                typeof counts.FuelPassed === 'number' && counts.FuelPassed === 0
-                                    ? { backgroundColor: '#ccc' }
-                                    : { backgroundColor: '#4fb2f4' },
+                                counts.FuelPassed === 0 ? { backgroundColor: '#ccc' } : { backgroundColor: '#4fb2f4' },
                                 { transform: [{ scale: fuelPassedMinus5.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }
                             ]}
                         >
                             <Pressable
                                 onPress={() => {
-                                        const isDisabled = counts.FuelPassed === 0;
-                                        if (!isDisabled) bubblyPop();
-                                        animateButtonPress(fuelPassedMinus5, isDisabled);
-                                        incrementCount('FuelPassed', -5)
-                                    }}
+                                    const isDisabled = counts.FuelPassed === 0;
+                                    if (!isDisabled) bubblyPop();
+                                    animateButtonPress(fuelPassedMinus5, isDisabled);
+                                    incrementCount('FuelPassed', -5);
+                                }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
                             >
                                 <Text style={[styles.buttonText, counts.FuelPassed === 0 && { color: '#888' }]}>-5</Text>
                             </Pressable>
                         </Animated.View>
-
 
                         <Animated.View
                             style={[
@@ -343,11 +279,10 @@ const Auto = () => {
                         >
                             <Pressable
                                 onPress={() => {
-                                        bubblyPop();
-                                        animateButtonPress(fuelPassedPlus5, false);
-                                        new Date(Date.now())
-                                        incrementCount('FuelPassed', 5)
-                                    }}
+                                    bubblyPop();
+                                    animateButtonPress(fuelPassedPlus5, false);
+                                    incrementCount('FuelPassed', 5);
+                                }}
                                 style={{ width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' }}
                             >
                                 <Text style={styles.buttonText}>+5</Text>
@@ -356,8 +291,6 @@ const Auto = () => {
                     </View>
                 </View>
             </View>
-
-
 
             <Text style={styles.subtitle}>Climb</Text>
             <View style={styles.line}></View>
@@ -369,17 +302,13 @@ const Auto = () => {
                         counts.Level1 === 1 && styles.selectedClimbButton
                     ]}
                     onPress={() => {
-                        setCounts((prev) => {
-                            data[2].value = prev.Level1 === 1 ? 0 : 1
-                            data[3].value = 0;
-                            return {...prev,Level1: prev.Level1 === 1 ? 0 : 1, Fail1: 0}
-                        });
+                        const newLevel1 = counts.Level1 === 1 ? 0 : 1;
+                        setCounts(prev => ({ ...prev, Level1: newLevel1, Fail1: 0 }));
+                        saveStorage('aL1', newLevel1);
+                        saveStorage('aF1', 0);
                     }}
                 >
-                    <Text style={[
-                        styles.climbButtonText,
-                        counts.Level1 === 1 && styles.selectedClimbButtonText
-                    ]}>Level 1</Text>
+                    <Text style={[styles.climbButtonText, counts.Level1 === 1 && styles.selectedClimbButtonText]}>Level 1</Text>
                 </Pressable>
                
                 <Pressable
@@ -388,25 +317,19 @@ const Auto = () => {
                         counts.Fail1 === 1 && styles.selectedClimbButton
                     ]}
                     onPress={() => {
-                        setCounts((prev) => {
-                            data[2].value = 0;
-                            data[3].value = prev.Fail1 === 1 ? 0 : 1;
-                            return{...prev, Fail1: prev.Fail1 === 1 ? 0 : 1, Level1: 0 }
-                        });
+                        const newFail1 = counts.Fail1 === 1 ? 0 : 1;
+                        setCounts(prev => ({ ...prev, Fail1: newFail1, Level1: 0 }));
+                        saveStorage('aF1', newFail1);
+                        saveStorage('aL1', 0);
                     }}
                 >
-                    <Text style={[
-                        styles.climbButtonText,
-                        counts.Fail1 === 1 && styles.selectedClimbButtonText
-                    ]}>Fail</Text>
+                    <Text style={[styles.climbButtonText, counts.Fail1 === 1 && styles.selectedClimbButtonText]}>Fail</Text>
                 </Pressable>
             </View>
-
 
             <Pressable
                 style={styles.buttonSubmit}
                 onPress={async () => {
-                  
                     setScoutingReport(prev => ({
                         ...prev,
                         submitter_username: user?.user_metadata?.username ?? '',
@@ -430,18 +353,11 @@ const Auto = () => {
                             match: match,
                         }
                     });
-                    for(const dt of data)
-                        saveStreage(dt.key, dt.value);
-
                 }}
             >
                 <Text style={styles.climbCountButtonText}>Next</Text>
             </Pressable>
-
-
         </View>
-
-
         </ScrollView>
     );
 };
@@ -459,36 +375,26 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
         width: '100%',
     },
-
-
     climbHorGroup: {
         flexDirection: 'row',
         alignItems: 'flex-start',
         justifyContent: 'space-between',
     },
-
-
     vertGroup: {
         width: '100%',
         marginBottom: 40,
     },
-
-
     sectionGroup: {
         width: '100%',
         gap: 10,
         alignItems: 'center',
     },
-
-
     centerNumberText: {
         fontFamily: 'InterBold',
         fontSize: 50,
         color: '#000',
         marginVertical: -40,
     },
-
-
     buttonRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -496,14 +402,10 @@ const styles = StyleSheet.create({
         width: '100%',
         marginBottom: "5%",
     },
-
-
     climbVertGroup: {
         width: '50%',
         justifyContent: 'center',
     },
-
-
     climbButGroup: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -548,8 +450,6 @@ const styles = StyleSheet.create({
         fontSize: 40,
         color: '#000',
     },
-
-
     climbCountButton: {
         width: 40,
         height: 40,
@@ -563,22 +463,17 @@ const styles = StyleSheet.create({
         fontSize: 15,
         color: '#fff',
     },
-   
     climbNumberText: {
         fontFamily: 'InterBold',
         fontSize: 25,
         color: '#000',
     },
-
-
     climbSubtitle: {
         fontFamily: 'InterBold',
         fontSize: 20,
         color: '#000',
         justifyContent: 'center',
     },
-
-
     buttonSubmit: {
         width: 200,
         height: 40,
@@ -599,15 +494,15 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         alignSelf: 'center',
         marginTop: 20,
-      },
-      quickTagText: {
+    },
+    quickTagText: {
         fontFamily: "InterBold",
         fontSize: 14,
         color: "#F5FAFA",
-      },
-      pressed: {
+    },
+    pressed: {
         backgroundColor: "#041347",
-      },
+    },
     climbButtonRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -640,6 +535,5 @@ const styles = StyleSheet.create({
         color: '#fff',
     },
 });
-
 
 export default Auto;

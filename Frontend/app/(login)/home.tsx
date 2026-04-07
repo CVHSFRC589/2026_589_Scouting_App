@@ -59,7 +59,7 @@ const Home = () => {
   const isMentor = roles.includes("mentor");
   const isViewer = roles.includes("viewer");
 
-  const INTERNAL_REGIONALS = ["Demo", "2026caven", "2026caasv"];
+  const INTERNAL_REGIONALS = ["2026cascmp","Demo", "2026caven", "2026caasv"];
 
   const [isNavigating, setIsNavigating] = useState(false);
   const [viewerWarningVisible, setViewerWarningVisible] = useState(false);
@@ -1315,11 +1315,11 @@ const styles = StyleSheet.create({
     padding: 25,
   },
   rowContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginTop: 10,
-  },
+  flexDirection: "row",
+  justifyContent: "space-between",
+  alignItems: "flex-start",
+  marginTop: 40,
+},
   upcomingContainer: {
     width: "100%",
     marginBottom: "-10%",
@@ -1722,23 +1722,24 @@ const styles = StyleSheet.create({
     marginTop: -20,
   },
   notifyButton: {
-    backgroundColor: "#4FB2F4",
-    borderRadius: 12,
-    padding: 12,
-    alignSelf: "flex-end",
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-  },
+  backgroundColor: "#4FB2F4",
+  borderRadius: 12,
+  padding: 12,
+  alignSelf: "flex-end",
+  paddingVertical: 12,
+  paddingHorizontal: 20,
+  marginTop: '8%',
+},
   notifyButtonText: {
     fontFamily: "InterBold",
     fontSize: 13,
     color: "#fff",
   },
   mentorButtonsColumn: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    gap: 10,
-  },
+  flexDirection: "column",  
+  alignItems: "flex-end",
+  gap: 10,
+},
   relScoreButton: {
     backgroundColor: "#0071BC",
     borderRadius: 10,

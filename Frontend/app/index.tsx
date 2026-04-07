@@ -30,7 +30,7 @@ const Login: React.FC = () => {
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
-    const secondOptions: string[] = ['Ventura', 'Aerospace', 'San Francisco', 'East Bay', 'Demo'];
+    const secondOptions: string[] = [ 'Socal Championships','Ventura', 'Aerospace', 'San Francisco', 'Demo'];
     const [regional, setRegional] = useState<string>('')
 
     // State for password mismatch tracking
@@ -55,11 +55,19 @@ const Login: React.FC = () => {
         setSecondDropdownVisible(!isSecondDropdownVisible);
         setSearchSecondQuery('');
     };
+    const regionalMap: Record<string, string> = {
+    "Demo": "Demo",
+    "Aerospace": "2026caasv",
+    "Ventura": "2026caven",
+    "San Francisco": "2026casnf",
+    "Socal Championships": "2026cascmp",
+    };
+
 
     const handleSecondSelect = async (value: string): Promise<void> => {
         setSelectedSecondValue(value);
-        if (value === "Demo") {
-            setRegional('Demo')
+        if (value === "Socal Championships") {
+        setRegional('2026cascmp')
         }
         else if (value === "Aerospace") {
             setRegional('2026caasv')
@@ -73,6 +81,10 @@ const Login: React.FC = () => {
         else if (value === "East Bay") {
             setRegional('2026caetb')
         }
+        else if (value === "Demo") {
+            setRegional('Demo')
+        }
+
         setSecondDropdownVisible(false);
         setSelectedValue(null);
     };
@@ -95,7 +107,6 @@ const Login: React.FC = () => {
         <TouchableWithoutFeedback onPress={handleOutsidePress}>
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                // keyboardVerticalOffset={100}
                 style={{ flex: 1 , backgroundColor: 'transparent'}}
             >
                 <ScrollView
@@ -252,8 +263,10 @@ const Login: React.FC = () => {
                                     } else {
                                         const { data: { user: signedInUser } } = await supabase.auth.getUser();
                                         const teamNum = signedInUser?.user_metadata?.team_number;
-                                        
+                                    
                                         await AppCache.saveData(Number(teamNum) || 0, regional);
+                                        const test = await AppCache.getData();
+                                        console.log("Saved cache:", test);
                                     }
                                 }
                             }}
@@ -302,7 +315,6 @@ const styles = StyleSheet.create({
     container3: {
         flexGrow: 1,
         justifyContent: 'center',
-        // alignItems: 'center',
     },
     title: {
         fontFamily: 'Koulen',
@@ -416,7 +428,6 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: '#ff0000',
     },
-    // Style for mismatch text
     mismatchText: {
         color: '#ff0000',
         fontSize: 12,

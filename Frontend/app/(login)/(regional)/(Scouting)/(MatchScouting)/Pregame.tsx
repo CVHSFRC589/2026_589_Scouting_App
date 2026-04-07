@@ -21,36 +21,17 @@ interface RobotOption {
 }
 
 const fakeTeams: RobotOption[] = [
-    {
-        value: '589',
-        label: 'Team 589 (Dev)'
-    },
-    {
-        value: '1',
-        label: 'Scoring, L1'
-    },
-    {
-        value: '2',
-        label: 'Passing, L2'
-    },
-    {
-        value: '3',
-        label: 'Scoring & Passing, L3'
-    },
-    {
-        value: '4',
-        label: 'Scoring & Passing, L1 & L2 & L3'
-    },
-    {
-        value: '5',
-        label: 'None'
-    },
+    { value: '589', label: 'Team 589 (Dev)' },
+    { value: '1', label: 'Scoring, L1' },
+    { value: '2', label: 'Passing, L2' },
+    { value: '3', label: 'Scoring & Passing, L3' },
+    { value: '4', label: 'Scoring & Passing, L1 & L2 & L3' },
+    { value: '5', label: 'None' },
 ];
 
 const Pregame = () => {
     const router = useRouter();
     const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
-
     const [regional, setRegional] = useState<string>('');
     const [scoutTeamNumber, setScoutTeamNumber] = useState<number | null>(null);
 
@@ -73,9 +54,7 @@ const Pregame = () => {
     const [isMatchDropdownVisible, setMatchDropdownVisible] = useState(false);
     const [matchSearchQuery, setMatchSearchQuery] = useState<string>('');
     const [filteredMatches, setFilteredMatches] = useState<any[]>([]);
- 
     const [auto_starting_position, setAutoStartingPosition] = useState<number | null>(null);
-
     const [tM, setTM] = useState<number>(-1);
     const [mN, setMN] = useState<number>(-1);
     const [sTP, setSTP] = useState<number>(-1);
@@ -88,23 +67,13 @@ const Pregame = () => {
             const tM1 = await AsyncStorage.getItem('tM');
             const mN1 = await AsyncStorage.getItem('mN');
             const sTP1 = await AsyncStorage.getItem('sTP');
-            if(tM1) {
-                setTM(Number(JSON.parse(tM1)));
-            }
-            if(mN1) {
-                setMN(Number(JSON.parse(mN1)));
-            }
-            if(sTP1) {
-                setSTP(Number(JSON.parse(sTP1)));
-            }
-        } catch(error) {
-            console.log(error);
-        }
+            if(tM1) setTM(Number(JSON.parse(tM1)));
+            if(mN1) setMN(Number(JSON.parse(mN1)));
+            if(sTP1) setSTP(Number(JSON.parse(sTP1)));
+        } catch(error) { console.log(error); }
     }
 
-    useEffect(() => {
-        loadStreage();
-    })
+    useEffect(() => { loadStreage(); })
 
     useEffect(() => {
         setData([
@@ -119,57 +88,89 @@ const Pregame = () => {
         setSearchQuery('');
         setDropdownVisible(false);
     };
+
     const handleMatchSearch = (query: string) => {
-    setMatchSearchQuery(query);
-    
-    if (query.trim() === '') {
-        setFilteredMatches(tbaMatches);
-    } else {
-        const filtered = tbaMatches.filter((match) =>
-            String(match.match_number ?? '').includes(query)
-        );
-        setFilteredMatches(filtered);
-    }
-};
-useEffect(() => {
-    if (!regional) return;
+        setMatchSearchQuery(query);
+        if (query.trim() === '') {
+            setFilteredMatches(tbaMatches);
+        } else {
+            const filtered = tbaMatches.filter((match) =>
+                String(match.match_number ?? '').includes(query)
+            );
+            setFilteredMatches(filtered);
+        }
+    };
 
-    const loadTBATeams = async () => {
-    try {
-        let teams = await tbaService.getEventTeams(regional); // ← Fetch event teams directly
-
-        const team589: TBATeamSimple = { 
-            team_number: 589, nickname: 'Falkon Robotics', key: 'frc589', 
-            city: 'La Crescenta', state_prov: 'California', country: 'USA' 
+    useEffect(() => {
+        if (!regional) return;
+        const loadTBATeams = async () => {
+            try {
+                let teams = await tbaService.getEventTeams(regional);
+                const team589: TBATeamSimple = { 
+                    team_number: 589, nickname: 'Falkon Robotics', key: 'frc589', 
+                    city: 'La Crescenta', state_prov: 'California', country: 'USA' 
+                };
+                if (!teams.some(team => team.team_number === 589)) teams = [...teams, team589];
+                setTbaTeams(teams);
+            } catch (error) {
+                console.error('Failed to load TBA teams:', error);
+                setTbaTeams([]);
+            }
         };
+        loadTBATeams();
+    }, [regional]);
 
-        if (!teams.some(team => team.team_number === 589)) {
-            teams = [...teams, team589];
+    useEffect(() => {
+        if (regional === 'Demo' || regional === 'demo') {
+            const loadDemoMatches = async () => {
+                let demoMatches = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => ({
+                    key: `demo_qm${num}`,
+                    match_number: num,
+                    comp_level: 'qm',
+                    alliances: {
+                        red: { team_keys: [], score: 0 },
+                        blue: { team_keys: [], score: 0 }
+                    }
+                }));
+
+                if (selectedTeam) {
+                    const { data: existingReports, error } = await supabase
+                        .from('scouting_reports')
+                        .select('match_number')
+                        .eq('team_number', selectedTeam)
+                        .eq('regional_code', regional);
+
+                    if (existingReports && existingReports.length > 0) {
+                        const scoutedMatchNumbers = existingReports.map(r => r.match_number);
+                        demoMatches = demoMatches.filter(match => !scoutedMatchNumbers.includes(match.match_number));
+                    }
+                    if (error) console.error('Error fetching existing reports:', error);
+                }
+
+                setTbaMatches(demoMatches);
+                setFilteredMatches(demoMatches);
+            };
+            loadDemoMatches();
+        }
+    }, [regional, selectedTeam]);
+
+    useEffect(() => {
+        if (regional === 'Demo' || regional === 'demo') return;
+        if (!regional || !selectedTeam) {
+            setTbaMatches([]);
+            setFilteredMatches([]);
+            return;
         }
 
-        setTbaTeams(teams);
-    } catch (error) {
-        console.error('Failed to load TBA teams:', error);
-        setTbaTeams([]);
-    }
-};
+        const loadTBAMatches = async () => {
+            try {
+                const matches = await tbaService.getEventMatches(regional);
+                const teamKey = `frc${selectedTeam}`;
+                let teamMatches = matches.filter(match => 
+                    match.alliances.red.team_keys.includes(teamKey) ||
+                    match.alliances.blue.team_keys.includes(teamKey)
+                );
 
-    loadTBATeams();
-}, [regional]);
-useEffect(() => {
-    if (regional === 'Demo' || regional === 'demo') {
-        const loadDemoMatches = async () => {
-            let demoMatches = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => ({
-                key: `demo_qm${num}`,
-                match_number: num,
-                comp_level: 'qm',
-                alliances: {
-                    red: { team_keys: [], score: 0 },
-                    blue: { team_keys: [], score: 0 }
-                }
-            }));
-
-            if (selectedTeam) {
                 const { data: existingReports, error } = await supabase
                     .from('scouting_reports')
                     .select('match_number')
@@ -178,92 +179,39 @@ useEffect(() => {
 
                 if (existingReports && existingReports.length > 0) {
                     const scoutedMatchNumbers = existingReports.map(r => r.match_number);
-                    demoMatches = demoMatches.filter(match => !scoutedMatchNumbers.includes(match.match_number));
+                    teamMatches = teamMatches.filter(match => !scoutedMatchNumbers.includes(match.match_number));
                 }
+                if (error) console.error('Error fetching existing reports:', error);
 
-                if (error) {
-                    console.error('Error fetching existing reports:', error);
-                }
+                teamMatches.sort((a, b) => a.match_number - b.match_number);
+                setTbaMatches(teamMatches);
+                setFilteredMatches(teamMatches);
+            } catch (error) {
+                console.error('Failed to load TBA matches:', error);
+                setTbaMatches([]);
+                setFilteredMatches([]);
             }
-
-            setTbaMatches(demoMatches);
-            setFilteredMatches(demoMatches);
         };
+        loadTBAMatches();
+    }, [regional, selectedTeam]);
 
-        loadDemoMatches();
-    }
-}, [regional, selectedTeam]); // add selectedTeam to dependency array so it re-filters when team changes
-
-useEffect(() => {
-    if (regional === 'Demo' || regional === 'demo') {
-        return;
-    }
-
-    if (!regional || !selectedTeam) {
-        setTbaMatches([]);
-        setFilteredMatches([]);
-        return;
-    }
-
-    const loadTBAMatches = async () => {
-    try {
-        const matches = await tbaService.getEventMatches(regional);
-        
-        const teamKey = `frc${selectedTeam}`;
-        let teamMatches = matches.filter(match => 
-            match.alliances.red.team_keys.includes(teamKey) ||
-            match.alliances.blue.team_keys.includes(teamKey)
-        );
-
-        const { data: existingReports, error } = await supabase
-            .from('scouting_reports')
-            .select('match_number')
-            .eq('team_number', selectedTeam)
-            .eq('regional_code', regional);
-
-        if (existingReports && existingReports.length > 0) {
-            const scoutedMatchNumbers = existingReports.map(r => r.match_number);
-            teamMatches = teamMatches.filter(match => !scoutedMatchNumbers.includes(match.match_number));
-        }
-
-        if (error) {
-            console.error('Error fetching existing reports:', error);
-        }
-
-        teamMatches.sort((a, b) => a.match_number - b.match_number);
-        
-        setTbaMatches(teamMatches);
-        setFilteredMatches(teamMatches);
-    } catch (error) {
-        console.error('Failed to load TBA matches:', error);
-        setTbaMatches([]);
-        setFilteredMatches([]);
-    }
-};
-
-    loadTBAMatches();
-}, [regional, selectedTeam]);
-
-useEffect(() => {
-    const robots: RobotOption[] = [
-        ...tbaTeams.map(team => ({
-            value: String(team.team_number ?? ''),
-            label: `Team ${team.team_number ?? ''} - ${team.nickname || 'Unknown'}`
-        })),
-
-        ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
-    ];
-    setFilteredTeams(robots);
-}, [tbaTeams, regional]);
+    useEffect(() => {
+        const robots: RobotOption[] = [
+            ...tbaTeams.map(team => ({
+                value: String(team.team_number ?? ''),
+                label: `Team ${team.team_number ?? ''} - ${team.nickname || 'Unknown'}`
+            })),
+            ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
+        ];
+        setFilteredTeams(robots);
+    }, [tbaTeams, regional]);
 
     const handleTeamSearch = (query: string) => {
         setSearchQuery(query);
-
         const allRobots: RobotOption[] = tbaTeams.map(team => ({
             value: String(team.team_number ?? ''),
             label: `Team ${team.team_number ?? ''} - ${team.nickname || 'Unknown'}`
         }));
-
         if(query.trim() === '') {
             setFilteredTeams(allRobots);
         } else {
@@ -274,13 +222,6 @@ useEffect(() => {
             setFilteredTeams(filtered);
         }
     }
-// };
-
-
-        // const handleMatchSelect = (match: number | null) => {
-        //     setSelectedMatch(match);
-        //     // rest of your logic
-        // };
 
     return (
         <ScrollView>
@@ -300,9 +241,7 @@ useEffect(() => {
                     onFocus={() => setDropdownVisible(true)}
                 />
                 <TouchableOpacity onPress={() => setDropdownVisible(!isDropdownVisible)}>
-                    <Text style={styles.dropdownArrow}>
-                        {isDropdownVisible ? '∧' : '∨'}
-                    </Text>
+                    <Text style={styles.dropdownArrow}>{isDropdownVisible ? '∧' : '∨'}</Text>
                 </TouchableOpacity>
             </View>
 
@@ -318,7 +257,6 @@ useEffect(() => {
                                 >
                                     <View style={styles.row}>
                                         <Text style={styles.optionText}>{item.label}</Text>
-                                      
                                         <Image
                                             source={
                                                 imageErrors[item.value]
@@ -327,9 +265,7 @@ useEffect(() => {
                                             }
                                             style={styles.teamAvatar}
                                             resizeMode="contain"
-                                            onError={() => {
-                                                setImageErrors(prev => ({ ...prev, [item.value]: true }));
-                                            }}
+                                            onError={() => setImageErrors(prev => ({ ...prev, [item.value]: true }))}
                                         />
                                     </View>
                                 </TouchableOpacity>
@@ -340,7 +276,6 @@ useEffect(() => {
                     </ScrollView>
                 </View>
             )}
-           
 
             <Text style={styles.Smallsubtitle}>Match</Text>
 
@@ -355,9 +290,7 @@ useEffect(() => {
                     keyboardType="numeric"
                 />
                 <TouchableOpacity onPress={() => setMatchDropdownVisible(!isMatchDropdownVisible)}>
-                    <Text style={styles.dropdownArrow}>
-                        {isMatchDropdownVisible ? '∧' : '∨'}
-                    </Text>
+                    <Text style={styles.dropdownArrow}>{isMatchDropdownVisible ? '∧' : '∨'}</Text>
                 </TouchableOpacity>
             </View>
 
@@ -375,9 +308,7 @@ useEffect(() => {
                                         setMatchDropdownVisible(false);
                                     }}
                                 >
-                                    <Text style={styles.optionText}>
-                                        Match {match.match_number}
-                                    </Text>
+                                    <Text style={styles.optionText}>Match {match.match_number}</Text>
                                 </TouchableOpacity>
                             ))
                         ) : (
@@ -392,42 +323,24 @@ useEffect(() => {
             <Text style={styles.Smallsubtitle}>Starting Position</Text>
             <View style={styles.buttonRow}>
                 <Pressable
-                    style={[
-                        styles.positionButton,
-                        auto_starting_position === 0 && styles.selectedPositionButton
-                    ]}
-                    onPress={() => {
-                        setAutoStartingPosition(auto_starting_position === 0 ? null : 0)
-                    }}
+                    style={[styles.positionButton, auto_starting_position === 0 && styles.selectedPositionButton]}
+                    onPress={() => setAutoStartingPosition(auto_starting_position === 0 ? null : 0)}
                 >
                     <Text style={styles.positionButtonText}>Outpost</Text>
                 </Pressable>
-               
                 <Pressable
-                    style={[
-                        styles.positionButton,
-                        auto_starting_position === 50 && styles.selectedPositionButton
-                    ]}
-                    onPress={() => {
-                        setAutoStartingPosition(auto_starting_position === 50 ? null : 50)
-                    }}
+                    style={[styles.positionButton, auto_starting_position === 50 && styles.selectedPositionButton]}
+                    onPress={() => setAutoStartingPosition(auto_starting_position === 50 ? null : 50)}
                 >
                     <Text style={styles.positionButtonText}>Tower</Text>
                 </Pressable>
-               
                 <Pressable
-                    style={[
-                        styles.positionButton,
-                        auto_starting_position === 100 && styles.selectedPositionButton
-                    ]}
-                    onPress={() => {
-                        setAutoStartingPosition(auto_starting_position === 100 ? null : 100)
-                    }}
+                    style={[styles.positionButton, auto_starting_position === 100 && styles.selectedPositionButton]}
+                    onPress={() => setAutoStartingPosition(auto_starting_position === 100 ? null : 100)}
                 >
                     <Text style={styles.positionButtonText}>Depot</Text>
                 </Pressable>
             </View>
-
 
             <View style={styles.buttonContainer}>
                 <Pressable style={styles.button} onPress={async () => {
@@ -462,21 +375,13 @@ async function nextButton(
     router: any,
     scoutTeamNumber: number | null,
 ) {
-    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv'];
+    // ✅ 2026cacmp added for California States
+    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp'];
     const is589Scout = scoutTeamNumber === 589;
     const isInternal = INTERNAL_REGIONALS.includes(regional);
 
-    if (is589Scout && !isInternal) {
-        return "589 scouts can only submit to internal regionals.";
-    }
-    if (!is589Scout && isInternal) {
-        return "Public scouts cannot submit to 589 regionals.";
-    }
-
-    // console.log("Selected Team: " + team_num);
-    // console.log("Selected Match: " + match_number);
-    // console.log("Selected Regional: " + regional);
-    // console.log("Starting Position: " + auto_starting_position);
+    if (is589Scout && !isInternal) return "589 scouts can only submit to internal regionals.";
+    if (!is589Scout && isInternal) return "Public scouts cannot submit to 589 regionals.";
 
     if (!skipValidation && (team_num == null || match_number == null || auto_starting_position == null)) {
         return "Please fill out all fields";
@@ -484,42 +389,27 @@ async function nextButton(
 
     const finalTeamNum = team_num ?? 589;
     const finalMatchNum = match_number ?? 1;
-    // const finalStartingPos = auto_starting_position ?? 0;
 
- 
     let startingPositionStr = '';
     if (auto_starting_position === 0) startingPositionStr = 'outpost';
     else if (auto_starting_position === 50) startingPositionStr = 'tower';
     else if (auto_starting_position === 100) startingPositionStr = 'depot';
-    // console.log(tM);
-    // console.log(mN);
-    // console.log(sTP);
-    if(!(team_num === tM && match_number === mN && auto_starting_position === sTP))
-    {
+
+    if(!(team_num === tM && match_number === mN && auto_starting_position === sTP)) {
         try {
             const keys = await AsyncStorage.getAllKeys();
-            for(const a of keys)
-            {
+            for(const a of keys) {
                 if(!(a === 'sb-zrgralboiwmbunmsrehz-auth-token' || a === 'app_cache_data'))
                     await AsyncStorage.removeItem(a);
             }
-        } catch(error) {
-            console.log(error);
-        }
-        const teamNum = JSON.stringify(team_num);
-        const matchNum = JSON.stringify(match_number);
-        const autoStartPos = JSON.stringify(auto_starting_position);
-        // console.log(teamNum);
-        // console.log(matchNum);
-        // console.log(autoStartPos);
+        } catch(error) { console.log(error); }
         try {
-            await AsyncStorage.setItem('tM', teamNum);
-            await AsyncStorage.setItem('mN', matchNum);
-            await AsyncStorage.setItem('sTP', autoStartPos);
-        } catch(error) {
-            console.log(error);
-        }
+            await AsyncStorage.setItem('tM', JSON.stringify(team_num));
+            await AsyncStorage.setItem('mN', JSON.stringify(match_number));
+            await AsyncStorage.setItem('sTP', JSON.stringify(auto_starting_position));
+        } catch(error) { console.log(error); }
     }
+
     setScoutingReport((prev: any) => ({
         ...prev,
         team_number: finalTeamNum,
@@ -534,165 +424,30 @@ async function nextButton(
 
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        justifyContent: 'flex-start',
-        padding: 25,
-    },
-    group: {
-        flexDirection: 'row',
-    },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-    title: {
-        fontFamily: 'Koulen',
-        fontSize: 40,
-        textAlign: 'left',
-    },
-    Smallsubtitle: {
-        fontFamily: 'InterBold',
-        fontSize: 16,
-        textAlign: 'left',
-        color: '#0071BC',
-        marginTop: 10,
-    },
-    text: {
-        fontFamily: "InterBold",
-        fontSize: 16,
-        textAlign: "center",
-        color: "#0071BC",
-    },
-    dropdownButton: {
-        height: 45,
-        width: '100%',
-        justifyContent: 'center',
-        borderWidth: 2,
-        borderColor: '#BDBDBD',
-        borderRadius: 10,
-        paddingHorizontal: 10,
-        backgroundColor: '#fff',
-    },
-    searchableDropdown: {
-        height: 45,
-        width: '100%',
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 2,
-        borderColor: '#BDBDBD',
-        borderRadius: 10,
-        paddingHorizontal: 10,
-        backgroundColor: '#fff',
-    },
-    searchInput: {
-        flex: 1,
-        height: '100%',
-        fontSize: 14,
-    },
-    dropdownArrow: {
-        fontSize: 18,
-        color: '#BDBDBD',
-        marginLeft: 8,
-    },
-    dropdownList: {
-        width: '100%',
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 8,
-        backgroundColor: '#fff',
-        maxHeight: 200,
-        overflow: 'hidden',
-    },
-    option: {
-        padding: 10,
-        borderBottomWidth: 1,
-        borderBottomColor: '#eee',
-    },
-    optionText: {
-        fontSize: 14,
-        color: '#000',
-    },
-    noResultsText: {
-        textAlign: 'center',
-        padding: 15,
-        fontSize: 16,
-        color: '#000',
-    },
-    button: {
-        width: '48%',
-        height: 40,
-        backgroundColor: '#00BCF0',
-        marginTop: 50,
-        marginBottom: 20,
-        borderRadius: 5,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    buttonText: {
-        fontFamily: 'InterBold',
-        fontSize: 15,
-        color: '#fff',
-    },
-    buttonContainer: {
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        width: '100%',
-        marginTop: 0,
-    },
-    skipButton: {
-        width: '48%',
-        height: 40,
-        backgroundColor: '#FF6B6B',
-        marginBottom: -30,
-        borderRadius: 5,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    skipButtonText: {
-        fontFamily: 'InterBold',
-        fontSize: 15,
-        color: '#fff',
-    },
-    buttonRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        width: '100%',
-        marginBottom: 15,
-        marginTop: 10,
-    },
-    positionButton: {
-        flex: 1,
-        height: 45,
-        backgroundColor: '#0071BC',
-        borderWidth: 1,
-        borderColor: '#0071BC',
-        borderRadius: 8,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginHorizontal: 5,
-    },
-    selectedPositionButton: {
-        backgroundColor: '#041347',
-        borderColor: '#041347',
-    },
-    positionButtonText: {
-        fontFamily: 'InterBold',
-        fontSize: 16,
-        color: '#fff',
-    },
-    
-    teamAvatar: {
-    width: 20,
-    height: 20,
-    borderRadius: 5,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#0071BC',
-    marginLeft: 10,
-    },
+    container: { flex: 1, justifyContent: 'flex-start', padding: 25 },
+    group: { flexDirection: 'row' },
+    row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    title: { fontFamily: 'Koulen', fontSize: 40, textAlign: 'left' },
+    Smallsubtitle: { fontFamily: 'InterBold', fontSize: 16, textAlign: 'left', color: '#0071BC', marginTop: 10 },
+    text: { fontFamily: "InterBold", fontSize: 16, textAlign: "center", color: "#0071BC" },
+    dropdownButton: { height: 45, width: '100%', justifyContent: 'center', borderWidth: 2, borderColor: '#BDBDBD', borderRadius: 10, paddingHorizontal: 10, backgroundColor: '#fff' },
+    searchableDropdown: { height: 45, width: '100%', flexDirection: 'row', alignItems: 'center', borderWidth: 2, borderColor: '#BDBDBD', borderRadius: 10, paddingHorizontal: 10, backgroundColor: '#fff' },
+    searchInput: { flex: 1, height: '100%', fontSize: 14 },
+    dropdownArrow: { fontSize: 18, color: '#BDBDBD', marginLeft: 8 },
+    dropdownList: { width: '100%', borderWidth: 1, borderColor: '#ccc', borderRadius: 8, backgroundColor: '#fff', maxHeight: 200, overflow: 'hidden' },
+    option: { padding: 10, borderBottomWidth: 1, borderBottomColor: '#eee' },
+    optionText: { fontSize: 14, color: '#000' },
+    noResultsText: { textAlign: 'center', padding: 15, fontSize: 16, color: '#000' },
+    button: { width: '48%', height: 40, backgroundColor: '#00BCF0', marginTop: 50, marginBottom: 20, borderRadius: 5, justifyContent: 'center', alignItems: 'center' },
+    buttonText: { fontFamily: 'InterBold', fontSize: 15, color: '#fff' },
+    buttonContainer: { justifyContent: 'space-between', alignItems: 'center', width: '100%', marginTop: 0 },
+    skipButton: { width: '48%', height: 40, backgroundColor: '#FF6B6B', marginBottom: -30, borderRadius: 5, justifyContent: 'center', alignItems: 'center' },
+    skipButtonText: { fontFamily: 'InterBold', fontSize: 15, color: '#fff' },
+    buttonRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 15, marginTop: 10 },
+    positionButton: { flex: 1, height: 45, backgroundColor: '#0071BC', borderWidth: 1, borderColor: '#0071BC', borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginHorizontal: 5 },
+    selectedPositionButton: { backgroundColor: '#041347', borderColor: '#041347' },
+    positionButtonText: { fontFamily: 'InterBold', fontSize: 16, color: '#fff' },
+    teamAvatar: { width: 20, height: 20, borderRadius: 5, backgroundColor: '#fff', borderWidth: 1, borderColor: '#0071BC', marginLeft: 10 },
 });
-
 
 export default Pregame;

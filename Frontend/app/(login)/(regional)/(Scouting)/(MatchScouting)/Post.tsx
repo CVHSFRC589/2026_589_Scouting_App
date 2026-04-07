@@ -17,24 +17,13 @@ type Data = {
 const Post = () => {
   const { user } = useAuth();
 
-
-  // useEffect(() => {
-
-  //   // console.log('Post-Game Parameters:', params);
-  // }, [params]);
-
-
   const [text, setText] = useState('');
-
-
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
   const [, setSubmitError] = useState<string | null>(null);
   const [showSubmitError, setShowSubmitError] = useState(false);
   const [submitErrorMessage, setSubmitErrorMessage] = useState('');
-
 
   const [driverRating, setDriverRating] = useState<number>(3);
   const pan = useRef(new Animated.Value(0)).current;
@@ -49,8 +38,9 @@ const Post = () => {
     pan.setValue(targetPosition);
     setDriverRating(rating);
     setDR(rating);
+    // Save immediately to AsyncStorage
+    AsyncStorage.setItem('dr', JSON.stringify(rating));
   };
- 
 
   const [disabled, set_disabled] = useState<boolean>(false);
   const [noshow, set_noshow] = useState<boolean>(false);
@@ -60,14 +50,13 @@ const Post = () => {
   
   const [dR, setDR] = useState<number>(3);
   const [cm, setCM] = useState('');
-  //1を真とし、0を偽とする
   const [dis, setDis] = useState<number>(0);
   const [nS, setNS] = useState<number>(0);
   const [mal, setMal] = useState<number>(0);
   const [def, setDef] = useState<number>(0);
   const [data, setData] = useState<Data[]>([]);
 
-  const handleUselessData= async () => {
+  const handleUselessData = async () => {
     try {
         const keys = await AsyncStorage.getAllKeys();
         for(const a of keys)
@@ -77,7 +66,7 @@ const Post = () => {
         }
     } catch(error) {
         console.log(error);
-        }
+    }
   }
 
   const loadStreage = async () => {
@@ -90,8 +79,16 @@ const Post = () => {
       const def1 = await AsyncStorage.getItem('def');
       if(cm1)
         setCM(cm1);
-      if(dR1)
-        setDR((Number(JSON.parse(dR1))) ?? 3);
+      if(dR1) {
+        const parsedDR = Number(JSON.parse(dR1)) ?? 3;
+        setDR(parsedDR);
+        setDriverRating(parsedDR);
+        // Restore slider position
+        const ratingIndex = ratings.indexOf(parsedDR);
+        if (ratingIndex !== -1) {
+          pan.setValue(ratingIndex * tickSpacing);
+        }
+      }
       if(dis1)
         setDis((Number(JSON.parse(dis1))) ?? 1);
       if(nS1)
@@ -112,11 +109,11 @@ const Post = () => {
 
   useEffect(() => {
     setData([
-      {key: 'dr', value: dR},   //0
-      {key: 'dis', value: dis}, //1
-      {key: 'nS', value: nS},   //2
-      {key: 'mal', value: mal}, //3
-      {key: 'def', value: def}, //4
+      {key: 'dr', value: dR},
+      {key: 'dis', value: dis},
+      {key: 'nS', value: nS},
+      {key: 'mal', value: mal},
+      {key: 'def', value: def},
     ])
   }, [cm, dR, dis, nS, def, mal])
 
@@ -135,16 +132,14 @@ const Post = () => {
   useEffect(() => {
     set_malfunction(mal === 1);
   }, [mal])
+
   useEffect(() => {
     setText(cm);
     setDriverRating(dR); 
   }, [data, cm, dR])
+
   const handleSubmit = async () => {
     if (isSubmitting) return;
-
-    // console.log('🔍 DEBUG - user.user_metadata:', user?.user_metadata);
-    // console.log('🔍 DEBUG - user.username:', user?.user_metadata?.username);
-    // console.log('🔍 DEBUG - user.email:', user?.email);
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -154,8 +149,6 @@ const Post = () => {
         || user?.user_metadata?.username 
         || user?.email?.split('@')[0] 
         || '';
-
-      // console.log('📝 Using username:', username);
 
       if (!username) {
         throw new Error('Could not determine username from user object');
@@ -173,13 +166,10 @@ const Post = () => {
         submitter_username: username
       };
 
-      // console.log('📤 Submitting report with username:', username);
-
       const result = await submitMatchReport(finalReport);
 
       setReceipt(result);
       setShowReceipt(true);
-      // console.log('Submission successful! Receipt: ', result);
 
     } catch(error: any) {
       console.error('Submission failed: ', error);
@@ -227,7 +217,6 @@ const Post = () => {
                 styles.ratingButton,
                 driverRating === rating && styles.ratingButtonActive
               ]}
-
             >
               <Text style={[
                 styles.ratingButtonText,
@@ -239,20 +228,17 @@ const Post = () => {
           ))}
         </View>     
 
-
       <Text style={styles.subtitle}>Quick Tags</Text>
       <View style={styles.line}></View>
-
 
       <View style={styles.quickTagsContainer}>
           <View style={styles.column}>
             <Pressable
               onPress={() => {
+                const newVal = disabled ? 0 : 1;
                 set_disabled(!disabled);
-                if(disabled)
-                  setDis(0);
-                else
-                  setDis(1);
+                setDis(newVal);
+                AsyncStorage.setItem('dis', JSON.stringify(newVal));
               }}
               style={[styles.quickTagBox, disabled && styles.pressed]}
             >
@@ -260,11 +246,10 @@ const Post = () => {
             </Pressable>
             <Pressable
               onPress={() => {
+                const newVal = noshow ? 0 : 1;
                 set_noshow(!noshow);
-                if(noshow)
-                  setNS(0);
-                else
-                  setNS(1);
+                setNS(newVal);
+                AsyncStorage.setItem('nS', JSON.stringify(newVal));
               }}
               style={[styles.quickTagBox, noshow && styles.pressed]}
             >
@@ -274,11 +259,10 @@ const Post = () => {
             <View style={styles.column}>
             <Pressable
               onPress={() => {
+                const newVal = malfunction ? 0 : 1;
                 set_malfunction(!malfunction);
-                if(malfunction)
-                  setMal(0);
-                else
-                  setMal(1);
+                setMal(newVal);
+                AsyncStorage.setItem('mal', JSON.stringify(newVal));
               }}
               style={[styles.quickTagBox, malfunction && styles.pressed]}
             >
@@ -286,11 +270,10 @@ const Post = () => {
             </Pressable>
             <Pressable
               onPress={() => {
+                const newVal = defense ? 0 : 1;
                 set_defense(!defense);
-                if(defense)
-                  setDef(0);
-                else
-                  setDef(1);
+                setDef(newVal);
+                AsyncStorage.setItem('def', JSON.stringify(newVal));
               }}
               style={[styles.quickTagBox, defense && styles.pressed]}
             >
@@ -299,10 +282,8 @@ const Post = () => {
           </View>
       </View>
 
-
       <Text style={styles.subtitle}>Comments</Text>
       <View style={styles.commentsLine}></View>
-
 
       <TextInput
         style={styles.dropdownButton}
@@ -311,13 +292,12 @@ const Post = () => {
         onChangeText={(value) => {
           setText(value);
           setCM(value);
+          AsyncStorage.setItem('cm', value);
         }}
       />
 
       <TouchableOpacity
-        style={[
-          styles.buttonSubmit
-        ]}
+        style={[styles.buttonSubmit]}
         onPress={() => {
           handleSubmit();
           handleUselessData();
@@ -330,6 +310,7 @@ const Post = () => {
           <Text style={styles.submitButtonDisabled}>Submit Report</Text>
         )}
       </TouchableOpacity>
+
       <SuccessModal
         visible={showReceipt}
         title="Report Submitted!"
@@ -625,6 +606,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
-
 
 export default Post;
