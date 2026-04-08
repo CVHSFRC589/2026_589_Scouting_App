@@ -351,7 +351,7 @@ const { error } = await supabase
               style={styles.StairsContainer}
             />
           </View>
-          <Text style={styles.text}>Fuel Capacity: </Text>
+          <Text style={styles.text}>Fuel Capacity:</Text>
           {isEditing ? (
             <TextInput
               style={styles.editInput}
@@ -527,7 +527,7 @@ const { error } = await supabase
           </View>
         )}
 
-        {/* Pit Comments */}}
+        {/* Pit Comments */}
         <View style={{ marginTop: '4%' }}>
           <Text style={styles.Commenttext}>Comments</Text>
           <View style={styles.commentBox}>
@@ -937,13 +937,13 @@ const styles = StyleSheet.create({
   toggleContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 6,
     marginLeft: '3%',
     flex: 1,
   },
   toggleButton: {
     paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     borderRadius: 10,
     borderWidth: 2,
     borderColor: '#0071BC',
@@ -964,8 +964,7 @@ const styles = StyleSheet.create({
   editButtonsContainer: {
     flexDirection: 'row',
     gap: 12,
-    marginTop: 20,
-    marginBottom: 20,
+    marginVertical: 10,
   },
   saveEditButton: {
     flex: 1,
