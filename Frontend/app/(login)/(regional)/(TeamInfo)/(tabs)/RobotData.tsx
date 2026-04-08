@@ -76,7 +76,6 @@ const RobotData = () => {
     pit_climb_l1: false,
     pit_climb_l2: false,
     pit_climb_l3: false,
-    pit_no_climb: false,
     can_bump: false,
     can_trench: false,
   });
@@ -116,7 +115,6 @@ const RobotData = () => {
         pit_climb_l1: pitReport.pit_climb_l1 || false,
         pit_climb_l2: pitReport.pit_climb_l2 || false,
         pit_climb_l3: pitReport.pit_climb_l3 || false,
-        pit_no_climb: pitReport.pit_no_climb || false,
         can_bump: pitReport.can_bump || false,
         can_trench: pitReport.can_trench || false,
       });
@@ -293,8 +291,7 @@ const { error } = await supabase
     if (pitReport.pit_climb_l1) capabilities.push('L1');
     if (pitReport.pit_climb_l2) capabilities.push('L2');
     if (pitReport.pit_climb_l3) capabilities.push('L3');
-    if (pitReport.pit_no_climb) capabilities.push('No Climb');
-    return capabilities.length > 0 ? capabilities.join(', ') : 'N/A';
+    return capabilities.length > 0 ? capabilities.join(', ') : 'No Climb';
   };
 
   const getIntakeCapabilities = () => {
@@ -421,12 +418,6 @@ const { error } = await supabase
               >
                 <Text style={[styles.toggleText, editedData.pit_climb_l3 && styles.toggleTextActive]}>L3</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.toggleButton, editedData.pit_no_climb && styles.toggleActive]}
-                onPress={() => setEditedData({ ...editedData, pit_no_climb: !editedData.pit_no_climb })}
-              >
-                <Text style={[styles.toggleText, editedData.pit_no_climb && styles.toggleTextActive]}>None</Text>
-              </TouchableOpacity>
             </View>
           ) : (
             <Text style={styles.textsmall}>{getClimbCapabilities()}</Text>
@@ -503,7 +494,37 @@ const { error } = await supabase
           )}
         </View>
 
-        {/* Pit Comments */}
+        {/* Edit Error Message */}
+        {editError && (
+          <View style={styles.editErrorBox}>
+            <Text style={styles.editErrorText}>{editError}</Text>
+          </View>
+        )}
+
+        {/* Save/Cancel Buttons */}
+        {isEditing && (
+          <View style={styles.editButtonsContainer}>
+            <TouchableOpacity
+              style={styles.cancelEditButton}
+              onPress={() => {
+                setIsEditing(false);
+                setEditError(null);
+              }}
+              disabled={isSavingEdit}
+            >
+              <Text style={styles.cancelEditButtonText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.saveEditButton, isSavingEdit && { opacity: 0.6 }]}
+              onPress={handleSaveEdit}
+              disabled={isSavingEdit}
+            >
+              <Text style={styles.saveEditButtonText}>{isSavingEdit ? 'Saving...' : 'Save Changes'}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Pit Comments */}}
         <View style={{ marginTop: 20 }}>
           <Text style={styles.Commenttext}>Comments</Text>
           <View style={styles.commentBox}>
@@ -549,36 +570,6 @@ const { error } = await supabase
             ))
           )}
         </View>
-
-        {/* Edit Error Message */}
-        {editError && (
-          <View style={styles.editErrorBox}>
-            <Text style={styles.editErrorText}>{editError}</Text>
-          </View>
-        )}
-
-        {/* Save/Cancel Buttons */}
-        {isEditing && (
-          <View style={styles.editButtonsContainer}>
-            <TouchableOpacity
-              style={styles.cancelEditButton}
-              onPress={() => {
-                setIsEditing(false);
-                setEditError(null);
-              }}
-              disabled={isSavingEdit}
-            >
-              <Text style={styles.cancelEditButtonText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.saveEditButton, isSavingEdit && { opacity: 0.6 }]}
-              onPress={handleSaveEdit}
-              disabled={isSavingEdit}
-            >
-              <Text style={styles.saveEditButtonText}>{isSavingEdit ? 'Saving...' : 'Save Changes'}</Text>
-            </TouchableOpacity>
-          </View>
-        )}
 
         {/* Robot Photos */}
         {pitReport.robot_photo_url && (
@@ -913,17 +904,18 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   editButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#0071BC',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'transparent',
     marginLeft: 10,
+    marginTop: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   editButtonImage: {
-    width: 24,
-    height: 24,
+    width: 28,
+    height: 28,
     resizeMode: 'contain',
   },
   editInput: {
@@ -952,19 +944,19 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 2,
     borderColor: '#0071BC',
-    backgroundColor: '#fff',
+    backgroundColor: '#0071BC',
   },
   toggleActive: {
-    backgroundColor: '#0071BC',
-    borderColor: '#0071BC',
+    backgroundColor: '#041347',
+    borderColor: '#041347',
   },
   toggleText: {
-    fontFamily: 'Inter',
+    fontFamily: 'InterBold',
     fontSize: 14,
-    color: '#000',
+    color: '#F5FAFA',
   },
   toggleTextActive: {
-    color: '#fff',
+    color: '#F5FAFA',
   },
   editButtonsContainer: {
     flexDirection: 'row',
