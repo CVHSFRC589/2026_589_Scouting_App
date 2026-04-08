@@ -1,5 +1,6 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Modal } from "react-native";
+import { WebView } from 'react-native-webview';
 import { useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
 import { supabase } from "@/lib/supabase";
@@ -79,6 +80,10 @@ const RobotData = () => {
     can_bump: false,
     can_trench: false,
   });
+
+  // Photo modal state
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
+  const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string>('');
 
   const roles: string[] = user?.app_metadata?.roles ?? [];
   const isDriver = roles.includes('driver');
@@ -173,6 +178,47 @@ const RobotData = () => {
       console.error('Error loading robot comments:', err);
     }
   }, [team, regional]);
+
+  // Photo viewer
+  const openPhotoModal = (photoUrl: string) => {
+    setSelectedPhotoUrl(photoUrl);
+    setShowPhotoModal(true);
+  };
+
+  const closePhotoModal = () => {
+    setShowPhotoModal(false);
+    setSelectedPhotoUrl('');
+  };
+
+  const getPhotoHTML = (imageUrl: string) => {
+    return `
+      <html>
+        <head>
+          <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+          <style>
+            body { 
+              margin: 0; 
+              padding: 0; 
+              background: #000;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              height: 100vh;
+              width: 100vw;
+            }
+            img { 
+              max-width: 100%; 
+              max-height: 100%; 
+              object-fit: contain;
+            }
+          </style>
+        </head>
+        <body>
+          <img src="${imageUrl}" />
+        </body>
+      </html>
+    `;
+  };
 
   const handleSubmitComment = async () => {
     if (!newComment.trim()) {
@@ -580,15 +626,18 @@ const { error } = await supabase
             <Text style={styles.Commenttext}>Robot Photos</Text>
             <View style={styles.photosGrid}>
               {pitReport.robot_photo_url.split(',').filter(url => url.trim()).map((photoUrl, index) => (
-                <View
+                <TouchableOpacity
                   key={index}
+                  onPress={() => openPhotoModal(photoUrl.trim())}
+                  activeOpacity={0.7}
                   style={styles.photoGridItem}
                 >
                   <Image
                     source={{ uri: photoUrl.trim() }}
                     style={styles.gridPhotoImage}
                   />
-                </View>
+                  <Text style={styles.photoTapHint}>Tap to view</Text>
+                </TouchableOpacity>
               ))}
             </View>
           </View>
@@ -653,7 +702,32 @@ const { error } = await supabase
         </View>
       </Modal>
 
+      {/* Photo Fullscreen Modal */}
+      <Modal
+        visible={showPhotoModal}
+        transparent
+        animationType="fade"
+        onRequestClose={closePhotoModal}
+      >
+        <View style={styles.photoFullscreenOverlay}>
+          <WebView
+            source={{ html: getPhotoHTML(selectedPhotoUrl) }}
+            style={styles.webview}
+            scalesPageToFit={true}
+            scrollEnabled={true}
+            pinchZoomEnabled={true}
+            startInLoadingState={false}
+          />
 
+          <TouchableOpacity
+            style={styles.photoFullscreenClose}
+            onPress={closePhotoModal}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.photoFullscreenCloseText}>✕</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 };
@@ -1002,6 +1076,43 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter',
     fontSize: 14,
     color: '#D32F2F',
+  },
+  photoTapHint: {
+    position: 'absolute',
+    bottom: 10,
+    alignSelf: 'center',
+    fontFamily: 'InterBold',
+    fontSize: 12,
+    color: '#fff',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  photoFullscreenOverlay: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+  webview: {
+    flex: 1,
+  },
+  photoFullscreenClose: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    zIndex: 10,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#0071BC',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  photoFullscreenCloseText: {
+    fontSize: 32,
+    color: '#fff',
+    fontWeight: 'bold',
+    lineHeight: 32,
   },
 
 });
