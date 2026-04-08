@@ -376,13 +376,13 @@ const { error } = await supabase
                 style={[styles.toggleButton, editedData.ground_intake && styles.toggleActive]}
                 onPress={() => setEditedData({ ...editedData, ground_intake: !editedData.ground_intake })}
               >
-                <Text style={styles.toggleText}>Ground</Text>
+                <Text style={[styles.toggleText, editedData.ground_intake && styles.toggleTextActive]}>Ground</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.toggleButton, editedData.outpost_intake && styles.toggleActive]}
                 onPress={() => setEditedData({ ...editedData, outpost_intake: !editedData.outpost_intake })}
               >
-                <Text style={styles.toggleText}>Outpost</Text>
+                <Text style={[styles.toggleText, editedData.outpost_intake && styles.toggleTextActive]}>Outpost</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -404,25 +404,25 @@ const { error } = await supabase
                 style={[styles.toggleButton, editedData.pit_climb_l1 && styles.toggleActive]}
                 onPress={() => setEditedData({ ...editedData, pit_climb_l1: !editedData.pit_climb_l1 })}
               >
-                <Text style={styles.toggleText}>L1</Text>
+                <Text style={[styles.toggleText, editedData.pit_climb_l1 && styles.toggleTextActive]}>L1</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.toggleButton, editedData.pit_climb_l2 && styles.toggleActive]}
                 onPress={() => setEditedData({ ...editedData, pit_climb_l2: !editedData.pit_climb_l2 })}
               >
-                <Text style={styles.toggleText}>L2</Text>
+                <Text style={[styles.toggleText, editedData.pit_climb_l2 && styles.toggleTextActive]}>L2</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.toggleButton, editedData.pit_climb_l3 && styles.toggleActive]}
                 onPress={() => setEditedData({ ...editedData, pit_climb_l3: !editedData.pit_climb_l3 })}
               >
-                <Text style={styles.toggleText}>L3</Text>
+                <Text style={[styles.toggleText, editedData.pit_climb_l3 && styles.toggleTextActive]}>L3</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.toggleButton, editedData.pit_no_climb && styles.toggleActive]}
                 onPress={() => setEditedData({ ...editedData, pit_no_climb: !editedData.pit_no_climb })}
               >
-                <Text style={styles.toggleText}>None</Text>
+                <Text style={[styles.toggleText, editedData.pit_no_climb && styles.toggleTextActive]}>None</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -465,13 +465,13 @@ const { error } = await supabase
                 style={[styles.toggleButton, editedData.can_bump && styles.toggleActive]}
                 onPress={() => setEditedData({ ...editedData, can_bump: !editedData.can_bump })}
               >
-                <Text style={styles.toggleText}>Bump</Text>
+                <Text style={[styles.toggleText, editedData.can_bump && styles.toggleTextActive]}>Bump</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.toggleButton, editedData.can_trench && styles.toggleActive]}
                 onPress={() => setEditedData({ ...editedData, can_trench: !editedData.can_trench })}
               >
-                <Text style={styles.toggleText}>Trench</Text>
+                <Text style={[styles.toggleText, editedData.can_trench && styles.toggleTextActive]}>Trench</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -683,6 +683,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginTop: "-5%",
+    justifyContent: 'space-between',
   },
   title: {
     fontFamily: "Koulen",
@@ -909,45 +910,57 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   editButton: {
-    padding: 8,
-    marginLeft: 'auto',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#0071BC',
+    marginLeft: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   editButtonText: {
-    fontSize: 24,
+    fontSize: 18,
+    color: '#fff',
   },
   editInput: {
     flex: 1,
     marginLeft: '3%',
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#0071BC',
-    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 2,
+    borderColor: '#BDBDBD',
+    borderRadius: 10,
     fontSize: 16,
     color: '#000',
     fontFamily: 'Inter',
+    height: 45,
   },
   toggleContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
     marginLeft: '3%',
     flex: 1,
   },
   toggleButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 6,
-    borderWidth: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    borderWidth: 2,
     borderColor: '#0071BC',
     backgroundColor: '#fff',
   },
   toggleActive: {
     backgroundColor: '#0071BC',
+    borderColor: '#0071BC',
   },
   toggleText: {
     fontFamily: 'Inter',
     fontSize: 14,
     color: '#000',
+  },
+  toggleTextActive: {
+    color: '#fff',
   },
   editButtonsContainer: {
     flexDirection: 'row',
@@ -957,20 +970,20 @@ const styles = StyleSheet.create({
   },
   saveEditButton: {
     flex: 1,
-    paddingVertical: 12,
-    backgroundColor: '#0071BC',
+    height: 45,
+    backgroundColor: '#00BCF0',
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   saveEditButtonText: {
     fontFamily: 'InterBold',
-    fontSize: 15,
+    fontSize: 16,
     color: '#fff',
   },
   cancelEditButton: {
     flex: 1,
-    paddingVertical: 12,
+    height: 45,
     backgroundColor: '#BDBDBD',
     borderRadius: 10,
     alignItems: 'center',
@@ -978,7 +991,7 @@ const styles = StyleSheet.create({
   },
   cancelEditButtonText: {
     fontFamily: 'InterBold',
-    fontSize: 15,
+    fontSize: 16,
     color: '#fff',
   },
   editErrorBox: {
@@ -990,7 +1003,7 @@ const styles = StyleSheet.create({
   editErrorText: {
     fontFamily: 'Inter',
     fontSize: 14,
-    color: '#c62828',
+    color: '#D32F2F',
   },
 
 });
