@@ -98,3 +98,52 @@ export async function submitMatchReport(
     };
 }
 
+/**
+ * Update a pit scouting report in Supabase
+ *
+ * @param reportId - The ID of the pit report to update
+ * @param updates - The fields to update
+ * @returns The updated report data
+ * @throws Error if update fails
+ */
+export async function updatePitReport(
+    reportId: number,
+    updates: Partial<{
+        fuel_capacity: string;
+        drivetrain_type: string;
+        vision_system: string;
+        ground_intake: boolean;
+        outpost_intake: boolean;
+        pit_climb_l1: boolean;
+        pit_climb_l2: boolean;
+        pit_climb_l3: boolean;
+        pit_no_climb: boolean;
+        can_bump: boolean;
+        can_trench: boolean;
+    }>
+): Promise<any> {
+    if (!reportId) {
+        throw new Error('Report ID is required');
+    }
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+        throw new Error('Not authenticated. Please log in again.');
+    }
+
+    // Update the pit_reports table
+    const { data, error } = await supabase
+        .from('pit_reports')
+        .update(updates)
+        .eq('id', reportId)
+        .select('*')
+        .single();
+
+    if (error) {
+        console.error('Supabase update error:', error);
+        throw new Error(`Failed to update report: ${error.message}`);
+    }
+
+    return data;
+}
+

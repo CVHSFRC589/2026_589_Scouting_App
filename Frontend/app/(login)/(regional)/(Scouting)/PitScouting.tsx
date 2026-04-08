@@ -42,6 +42,7 @@ const PitScouting = () => {
     const [fuelCapacity, setFuelCapacity] = useState<string>("");
     const [ground_intake, set_ground_intake] = useState<boolean>(false);
     const [outpost_intake, set_outpost_intake] = useState<boolean>(false);
+    const [shooterType, setShooterType] = useState<string>("")
 
     const [L1, set_L1] = useState<boolean>(false);
     const [L2, set_L2] = useState<boolean>(false);
@@ -331,6 +332,14 @@ const PitScouting = () => {
                             value={fuelCapacity}
                             onChangeText={setFuelCapacity}
                             keyboardType="numeric"
+                        />
+                        <Text style={styles.Smallsubtitle}>Shooter</Text> 
+                        <TextInput
+                            style={styles.dropdownButton}
+                            placeholder="Enter Shooter"
+                            placeholderTextColor="#BDBDBD"
+                            value={shooterType}
+                            onChangeText={setShooterType}
                         />
                         
                         <Text style={[styles.Smallsubtitle, { marginTop: 10 }]}>Intake</Text>
@@ -731,7 +740,7 @@ const styles = StyleSheet.create({
         width: 28,
         height: 28,
         borderRadius: 14,
-        backgroundColor: '#FF4444',
+        backgroundColor: '#0071BC',
         justifyContent: 'center',
         alignItems: 'center',
         shadowColor: '#000',
@@ -832,7 +841,7 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: '#FF4444',
+        backgroundColor: '#0071BC',
         justifyContent: 'center',
         alignItems: 'center',
         shadowColor: '#000',
