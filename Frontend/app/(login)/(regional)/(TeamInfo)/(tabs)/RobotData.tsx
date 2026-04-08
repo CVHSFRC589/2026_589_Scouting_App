@@ -7,6 +7,7 @@ import BackButton from "@/app/backButton";
 import AppCache from "@/data/cache";
 import { tbaService } from "@/data/tbaService";
 import { useAuth } from "@/contexts/AuthContext";
+import { updatePitReport } from "@/services/scoutingService";
 
 interface PitReport {
   id: number;
@@ -62,6 +63,24 @@ const RobotData = () => {
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [commentError, setCommentError] = useState<string | null>(null);
 
+  // Edit mode state
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editedData, setEditedData] = useState({
+    fuel_capacity: '',
+    drivetrain_type: '',
+    vision_system: '',
+    ground_intake: false,
+    outpost_intake: false,
+    pit_climb_l1: false,
+    pit_climb_l2: false,
+    pit_climb_l3: false,
+    pit_no_climb: false,
+    can_bump: false,
+    can_trench: false,
+  });
+
   const roles: string[] = user?.app_metadata?.roles ?? [];
   const isDriver = roles.includes('driver');
   
@@ -84,6 +103,25 @@ const RobotData = () => {
     };
     loadRegional();
   }, []);
+
+  // Initialize edit data when pit report loads
+  useEffect(() => {
+    if (pitReport) {
+      setEditedData({
+        fuel_capacity: pitReport.fuel_capacity || '',
+        drivetrain_type: pitReport.drivetrain_type || '',
+        vision_system: pitReport.vision_system || '',
+        ground_intake: pitReport.ground_intake || false,
+        outpost_intake: pitReport.outpost_intake || false,
+        pit_climb_l1: pitReport.pit_climb_l1 || false,
+        pit_climb_l2: pitReport.pit_climb_l2 || false,
+        pit_climb_l3: pitReport.pit_climb_l3 || false,
+        pit_no_climb: pitReport.pit_no_climb || false,
+        can_bump: pitReport.can_bump || false,
+        can_trench: pitReport.can_trench || false,
+      });
+    }
+  }, [pitReport]);
 
   const loadPitReport = useCallback(async () => {
     setIsLoading(true);
@@ -193,6 +231,26 @@ const { error } = await supabase
     }
   }, [team]);
 
+  const handleSaveEdit = async () => {
+    if (!pitReport) return;
+
+    setIsSavingEdit(true);
+    setEditError(null);
+
+    try {
+      await updatePitReport(pitReport.id, editedData);
+      
+      // Reload the pit report to reflect changes
+      await loadPitReport();
+      setIsEditing(false);
+    } catch (err: any) {
+      console.error('Error saving edit:', err);
+      setEditError('Failed to save changes: ' + (err.message || 'Unknown error'));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
   if (!fontLoaded) {
     return (
       <View style={styles.container}>
@@ -265,6 +323,19 @@ const { error } = await supabase
 
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{team} ROBOT DATA</Text>
+          <TouchableOpacity 
+            onPress={() => {
+              if (isEditing) {
+                setIsEditing(false);
+                setEditError(null);
+              } else {
+                setIsEditing(true);
+              }
+            }}
+            style={styles.editButton}
+          >
+            <Text style={styles.editButtonText}>✏️</Text>
+          </TouchableOpacity>
         </View>
         {teamNickname && (
           <Text style={styles.matchesPlayed}>{teamNickname}</Text>
@@ -278,7 +349,17 @@ const { error } = await supabase
             />
           </View>
           <Text style={styles.text}>Fuel Capacity: </Text>
-          <Text style={styles.textsmall}>{pitReport.fuel_capacity || 'N/A'}</Text>
+          {isEditing ? (
+            <TextInput
+              style={styles.editInput}
+              placeholder="Enter fuel capacity"
+              placeholderTextColor="#999"
+              value={editedData.fuel_capacity}
+              onChangeText={(text) => setEditedData({ ...editedData, fuel_capacity: text })}
+            />
+          ) : (
+            <Text style={styles.textsmall}>{pitReport.fuel_capacity || 'N/A'}</Text>
+          )}
         </View>
 
         <View style={styles.textWithBoxContainer}>
@@ -289,7 +370,24 @@ const { error } = await supabase
             />
           </View>
           <Text style={styles.text}>Intake:</Text>
-          <Text style={styles.textsmall}>{getIntakeCapabilities()}</Text>
+          {isEditing ? (
+            <View style={styles.toggleContainer}>
+              <TouchableOpacity
+                style={[styles.toggleButton, editedData.ground_intake && styles.toggleActive]}
+                onPress={() => setEditedData({ ...editedData, ground_intake: !editedData.ground_intake })}
+              >
+                <Text style={styles.toggleText}>Ground</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.toggleButton, editedData.outpost_intake && styles.toggleActive]}
+                onPress={() => setEditedData({ ...editedData, outpost_intake: !editedData.outpost_intake })}
+              >
+                <Text style={styles.toggleText}>Outpost</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <Text style={styles.textsmall}>{getIntakeCapabilities()}</Text>
+          )}
         </View>
 
         <View style={styles.textWithBoxContainer}>
@@ -300,7 +398,36 @@ const { error } = await supabase
             />
           </View>
           <Text style={styles.text}>Climb:</Text>
-          <Text style={styles.textsmall}>{getClimbCapabilities()}</Text>
+          {isEditing ? (
+            <View style={styles.toggleContainer}>
+              <TouchableOpacity
+                style={[styles.toggleButton, editedData.pit_climb_l1 && styles.toggleActive]}
+                onPress={() => setEditedData({ ...editedData, pit_climb_l1: !editedData.pit_climb_l1 })}
+              >
+                <Text style={styles.toggleText}>L1</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.toggleButton, editedData.pit_climb_l2 && styles.toggleActive]}
+                onPress={() => setEditedData({ ...editedData, pit_climb_l2: !editedData.pit_climb_l2 })}
+              >
+                <Text style={styles.toggleText}>L2</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.toggleButton, editedData.pit_climb_l3 && styles.toggleActive]}
+                onPress={() => setEditedData({ ...editedData, pit_climb_l3: !editedData.pit_climb_l3 })}
+              >
+                <Text style={styles.toggleText}>L3</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.toggleButton, editedData.pit_no_climb && styles.toggleActive]}
+                onPress={() => setEditedData({ ...editedData, pit_no_climb: !editedData.pit_no_climb })}
+              >
+                <Text style={styles.toggleText}>None</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <Text style={styles.textsmall}>{getClimbCapabilities()}</Text>
+          )}
         </View>
 
         <View style={styles.textWithBoxContainer}>
@@ -311,7 +438,17 @@ const { error } = await supabase
             />
           </View>
           <Text style={styles.text}>Drive Train:</Text>
-          <Text style={styles.textsmall}>{pitReport.drivetrain_type || 'N/A'}</Text>
+          {isEditing ? (
+            <TextInput
+              style={styles.editInput}
+              placeholder="Enter drive train type"
+              placeholderTextColor="#999"
+              value={editedData.drivetrain_type}
+              onChangeText={(text) => setEditedData({ ...editedData, drivetrain_type: text })}
+            />
+          ) : (
+            <Text style={styles.textsmall}>{pitReport.drivetrain_type || 'N/A'}</Text>
+          )}
         </View>
 
         <View style={styles.textWithBoxContainer}>
@@ -322,7 +459,24 @@ const { error } = await supabase
             />
           </View>
           <Text style={styles.text}>Terrain:</Text>
-          <Text style={styles.textsmall}>{getTerrainCapabilities()}</Text>
+          {isEditing ? (
+            <View style={styles.toggleContainer}>
+              <TouchableOpacity
+                style={[styles.toggleButton, editedData.can_bump && styles.toggleActive]}
+                onPress={() => setEditedData({ ...editedData, can_bump: !editedData.can_bump })}
+              >
+                <Text style={styles.toggleText}>Bump</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.toggleButton, editedData.can_trench && styles.toggleActive]}
+                onPress={() => setEditedData({ ...editedData, can_trench: !editedData.can_trench })}
+              >
+                <Text style={styles.toggleText}>Trench</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <Text style={styles.textsmall}>{getTerrainCapabilities()}</Text>
+          )}
         </View>
 
         <View style={styles.textWithBoxContainer}>
@@ -333,7 +487,17 @@ const { error } = await supabase
             />
           </View>
           <Text style={styles.text}>Vision:</Text>
-          <Text style={styles.textsmall}>{pitReport.vision_system || 'N/A'}</Text>
+          {isEditing ? (
+            <TextInput
+              style={styles.editInput}
+              placeholder="Enter vision system"
+              placeholderTextColor="#999"
+              value={editedData.vision_system}
+              onChangeText={(text) => setEditedData({ ...editedData, vision_system: text })}
+            />
+          ) : (
+            <Text style={styles.textsmall}>{pitReport.vision_system || 'N/A'}</Text>
+          )}
         </View>
 
         {/* Pit Comments */}
@@ -382,6 +546,36 @@ const { error } = await supabase
             ))
           )}
         </View>
+
+        {/* Edit Error Message */}
+        {editError && (
+          <View style={styles.editErrorBox}>
+            <Text style={styles.editErrorText}>{editError}</Text>
+          </View>
+        )}
+
+        {/* Save/Cancel Buttons */}
+        {isEditing && (
+          <View style={styles.editButtonsContainer}>
+            <TouchableOpacity
+              style={styles.cancelEditButton}
+              onPress={() => {
+                setIsEditing(false);
+                setEditError(null);
+              }}
+              disabled={isSavingEdit}
+            >
+              <Text style={styles.cancelEditButtonText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.saveEditButton, isSavingEdit && { opacity: 0.6 }]}
+              onPress={handleSaveEdit}
+              disabled={isSavingEdit}
+            >
+              <Text style={styles.saveEditButtonText}>{isSavingEdit ? 'Saving...' : 'Save Changes'}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* Robot Photos */}
         {pitReport.robot_photo_url && (
@@ -713,6 +907,90 @@ const styles = StyleSheet.create({
     fontFamily: 'InterBold',
     fontSize: 15,
     color: '#fff',
+  },
+  editButton: {
+    padding: 8,
+    marginLeft: 'auto',
+  },
+  editButtonText: {
+    fontSize: 24,
+  },
+  editInput: {
+    flex: 1,
+    marginLeft: '3%',
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#0071BC',
+    borderRadius: 8,
+    fontSize: 16,
+    color: '#000',
+    fontFamily: 'Inter',
+  },
+  toggleContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginLeft: '3%',
+    flex: 1,
+  },
+  toggleButton: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#0071BC',
+    backgroundColor: '#fff',
+  },
+  toggleActive: {
+    backgroundColor: '#0071BC',
+  },
+  toggleText: {
+    fontFamily: 'Inter',
+    fontSize: 14,
+    color: '#000',
+  },
+  editButtonsContainer: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 20,
+    marginBottom: 20,
+  },
+  saveEditButton: {
+    flex: 1,
+    paddingVertical: 12,
+    backgroundColor: '#0071BC',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saveEditButtonText: {
+    fontFamily: 'InterBold',
+    fontSize: 15,
+    color: '#fff',
+  },
+  cancelEditButton: {
+    flex: 1,
+    paddingVertical: 12,
+    backgroundColor: '#BDBDBD',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelEditButtonText: {
+    fontFamily: 'InterBold',
+    fontSize: 15,
+    color: '#fff',
+  },
+  editErrorBox: {
+    padding: 12,
+    backgroundColor: '#ffebee',
+    borderRadius: 8,
+    marginVertical: 10,
+  },
+  editErrorText: {
+    fontFamily: 'Inter',
+    fontSize: 14,
+    color: '#c62828',
   },
 
 });
