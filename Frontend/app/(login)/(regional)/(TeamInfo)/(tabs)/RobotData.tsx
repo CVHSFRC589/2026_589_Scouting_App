@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Modal, Dimensions } from "react-native";
+import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Modal } from "react-native";
 import { useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
 import { supabase } from "@/lib/supabase";
@@ -61,10 +61,6 @@ const RobotData = () => {
   const [newComment, setNewComment] = useState('');
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [commentError, setCommentError] = useState<string | null>(null);
-
-  // Photo modal state
-  const [showPhotoModal, setShowPhotoModal] = useState(false);
-  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
   const roles: string[] = user?.app_metadata?.roles ?? [];
   const isDriver = roles.includes('driver');
@@ -393,19 +389,15 @@ const { error } = await supabase
             <Text style={styles.Commenttext}>Robot Photos</Text>
             <View style={styles.photosGrid}>
               {pitReport.robot_photo_url.split(',').filter(url => url.trim()).map((photoUrl, index) => (
-                <TouchableOpacity
+                <View
                   key={index}
                   style={styles.photoGridItem}
-                  onPress={() => {
-                    setSelectedPhotoIndex(index);
-                    setShowPhotoModal(true);
-                  }}
                 >
                   <Image
                     source={{ uri: photoUrl.trim() }}
                     style={styles.gridPhotoImage}
                   />
-                </TouchableOpacity>
+                </View>
               ))}
             </View>
           </View>
@@ -470,45 +462,7 @@ const { error } = await supabase
         </View>
       </Modal>
 
-      {/* Expanded Photo Modal */}
-      {pitReport?.robot_photo_url && selectedPhotoIndex !== null && (
-        <Modal
-          visible={showPhotoModal}
-          transparent
-          animationType="fade"
-          onRequestClose={() => setShowPhotoModal(false)}
-        >
-          <View style={styles.expandedPhotoOverlay}>
-            {selectedPhotoIndex !== null && (
-              <View
-                style={[
-                  styles.expandedPhotoSquareContainer,
-                  {
-                    width: Math.min(Dimensions.get('window').width - 40, Dimensions.get('window').height - 200),
-                    height: Math.min(Dimensions.get('window').width - 40, Dimensions.get('window').height - 200),
-                  },
-                ]}
-              >
-                <Image
-                  source={{ uri: pitReport.robot_photo_url.split(',').filter(url => url.trim())[selectedPhotoIndex] }}
-                  style={styles.expandedPhotoImage}
-                  resizeMode="cover"
-                />
-              </View>
-            )}
-            <TouchableOpacity
-              style={styles.closePhotoButton}
-              onPress={() => setShowPhotoModal(false)}
-            >
-              <Text style={styles.closePhotoButtonText}>✕</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.expandedPhotoBackdrop}
-              onPress={() => setShowPhotoModal(false)}
-            />
-          </View>
-        </Modal>
-      )}
+
     </KeyboardAvoidingView>
   );
 };
@@ -604,14 +558,13 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   photosGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
+    flexDirection: 'column',
+    gap: 15,
     paddingVertical: 5,
   },
   photoGridItem: {
-    width: '31%',
-    aspectRatio: 1,
+    width: '100%',
+    height: 350,
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: '#f0f0f0',
@@ -761,50 +714,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#fff',
   },
-  expandedPhotoOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.95)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  expandedPhotoSquareContainer: {
-    borderRadius: 10,
-    overflow: 'hidden',
-    backgroundColor: '#000',
-  },
-  expandedPhotoImage: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
-    aspectRatio: 1,
-  },
-  closePhotoButton: {
-    position: 'absolute',
-    top: 50,
-    right: 20,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#FF4444',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
-    zIndex: 100,
-  },
-  closePhotoButtonText: {
-    color: '#fff',
-    fontSize: 28,
-    fontWeight: 'bold',
-  },
-  expandedPhotoBackdrop: {
-    position: 'absolute',
-    width: '100%',
-    height: '100%',
-  },
+
 });
 
 export default RobotData;
