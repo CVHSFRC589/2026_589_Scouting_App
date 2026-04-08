@@ -82,6 +82,7 @@ const RobotData = () => {
 
   const roles: string[] = user?.app_metadata?.roles ?? [];
   const isDriver = roles.includes('driver');
+  const isMentor = roles.includes('mentor');
   
   const fetchTeamNickname = async (teamNum: number) => {
     try {
@@ -320,22 +321,24 @@ const { error } = await supabase
 
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{team} ROBOT DATA</Text>
-          <TouchableOpacity 
-            onPress={() => {
-              if (isEditing) {
-                setIsEditing(false);
-                setEditError(null);
-              } else {
-                setIsEditing(true);
-              }
-            }}
-            style={styles.editButton}
-          >
-            <Image
-              source={require("../../../../../assets/images/editpencil4x.png")}
-              style={styles.editButtonImage}
-            />
-          </TouchableOpacity>
+          {isMentor && (
+            <TouchableOpacity 
+              onPress={() => {
+                if (isEditing) {
+                  setIsEditing(false);
+                  setEditError(null);
+                } else {
+                  setIsEditing(true);
+                }
+              }}
+              style={styles.editButton}
+            >
+              <Image
+                source={require("../../../../../assets/images/editpencil4x.png")}
+                style={styles.editButtonImage}
+              />
+            </TouchableOpacity>
+          )}
         </View>
         {teamNickname && (
           <Text style={styles.matchesPlayed}>{teamNickname}</Text>
