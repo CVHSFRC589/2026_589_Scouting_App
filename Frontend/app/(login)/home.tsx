@@ -98,6 +98,7 @@ const Home = () => {
   const [eventTeamMap, setEventTeamMap] = useState<Record<string, { nickname: string }>>({});
   const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
   const { regionalCode: paramRegionalCode } = useLocalSearchParams<{ regionalCode?: string }>();
+  const [notifySearchQuery, setNotifySearchQuery] = useState("");
 
   const navigate = (path: string) => {
     if (isNavigating) return;
@@ -740,6 +741,9 @@ const Home = () => {
       />
     );
   };
+  const filteredScoutUsers = scoutUsers.filter((u) =>
+    u.username.toLowerCase().includes(notifySearchQuery.toLowerCase())
+  );
 
   return (
     <KeyboardAvoidingView
@@ -1115,6 +1119,7 @@ const Home = () => {
                     loadScoutUsers();
                     setSentTo(new Set());
                     setNotifyModalVisible(true);
+                    setNotifySearchQuery("");
                   }}
                 >
                   <Text style={styles.notifyButtonText}>Notifications</Text>
@@ -1136,7 +1141,10 @@ const Home = () => {
           <Modal
             visible={notifyModalVisible}
             animationType="slide"
-            onRequestClose={() => setNotifyModalVisible(false)}
+            onRequestClose={() => {
+              setNotifyModalVisible(false);
+              setNotifySearchQuery("");
+            }}
           >
             <SafeAreaProvider style={styles.modalContainer}>
               <View style={styles.modalHeader}>
@@ -1157,33 +1165,57 @@ const Home = () => {
                   No scouts have notifications enabled.
                 </Text>
               ) : (
-                <FlatList
-                  data={scoutUsers}
-                  keyExtractor={(item) => item.user_id}
-                  contentContainerStyle={{ padding: 20 }}
-                  renderItem={({ item }) => (
-                    <View style={styles.userRow}>
-                      <Text style={styles.usernameText}>{item.username}</Text>
-                      <TouchableOpacity
-                        style={[
-                          styles.remindButton,
-                          sentTo.has(item.user_id) && styles.remindButtonSent,
-                        ]}
-                        onPress={() => sendNotification(item)}
-                        disabled={sendingTo === item.user_id || sentTo.has(item.user_id)}
-                      >
-                        {sendingTo === item.user_id ? (
-                          <ActivityIndicator size="small" color="#fff" />
-                        ) : (
-                          <Text style={styles.remindButtonText}>
-                            {sentTo.has(item.user_id) ? "✓ Sent" : "Remind"}
-                          </Text>
-                        )}
-                      </TouchableOpacity>
-                    </View>
+                <>
+                  <TextInput
+                    style={{
+                      margin: 16,
+                      marginBottom: 8,
+                      borderWidth: 1,
+                      borderColor: "#BDBDBD",
+                      borderRadius: 10,
+                      paddingHorizontal: 12,
+                      height: 42,
+                      fontFamily: "InterBold",
+                      fontSize: 14,
+                      backgroundColor: "#fff",
+                    }}
+                    placeholder="Search by username..."
+                    placeholderTextColor="#BDBDBD"
+                    value={notifySearchQuery}
+                    onChangeText={setNotifySearchQuery}
+                  />
+                  {filteredScoutUsers.length === 0 ? (
+                    <Text style={styles.modalEmpty}>No scouts found.</Text>
+                  ) : (
+                    <FlatList
+                      data={filteredScoutUsers}
+                      keyExtractor={(item) => item.user_id}
+                      contentContainerStyle={{ padding: 16, paddingTop: 8 }}
+                      renderItem={({ item }) => (
+                        <View style={styles.userRow}>
+                          <Text style={styles.usernameText}>{item.username}</Text>
+                          <TouchableOpacity
+                            style={[
+                              styles.remindButton,
+                              sentTo.has(item.user_id) && styles.remindButtonSent,
+                            ]}
+                            onPress={() => sendNotification(item)}
+                            disabled={sendingTo === item.user_id || sentTo.has(item.user_id)}
+                          >
+                            {sendingTo === item.user_id ? (
+                              <ActivityIndicator size="small" color="#fff" />
+                            ) : (
+                              <Text style={styles.remindButtonText}>
+                                {sentTo.has(item.user_id) ? "✓ Sent" : "Remind"}
+                              </Text>
+                            )}
+                          </TouchableOpacity>
+                        </View>
+                      )}
+                    />
                   )}
-                />
-              )}
+                </>
+              )} 
             </SafeAreaProvider>
           </Modal>
 
