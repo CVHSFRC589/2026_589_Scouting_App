@@ -59,6 +59,7 @@ const Leaderboard = () => {
 
   const [items] = useState<{ label: string; value: keyof Team | 'opr' | 'dpr' | 'rank' }[]>([
     { label: "Ranking", value: "rank" },
+    { label: "Numerical Order", value: "team_number" },
     { label: "Average Tele Fuel", value: "avg_tele_fuel" },
     { label: "Average Auto Fuel", value: "avg_auto_fuel" },
     { label: "Average Fuel Scored", value: "avg_total_fuel_scored" },
@@ -267,14 +268,10 @@ const Leaderboard = () => {
         return a.team_number - b.team_number;
       }
 
-      if (field === 'team_number') {
-        const aRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${a.team_number}`);
-        const bRanking = tbaRankings?.rankings.find(r => r.team_key === `frc${b.team_number}`);
-        if (aRanking && bRanking) return aRanking.rank - bRanking.rank;
-        if (aRanking) return -1;
-        if (bRanking) return 1;
-        return a.team_number - b.team_number;
-      }
+        if (field === 'team_number') {
+          return a.team_number - b.team_number;
+        }
+
 
       if (field === 'opr') {
         const aOPR = tbaOPRs?.oprs[`frc${a.team_number}`];

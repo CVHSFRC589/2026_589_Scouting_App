@@ -16,6 +16,7 @@ interface PitReport {
   team_number: number;
   regional_code: string;
   vision_system: string;
+  shooter_type:string;
   drivetrain_type: string;
   fuel_capacity: string;
   ground_intake: boolean;
@@ -324,7 +325,8 @@ const { error } = await supabase
           <Text style={styles.text}>Terrain:</Text>
           <Text style={styles.textsmall}>{getTerrainCapabilities()}</Text>
         </View>
-
+        
+          
         <View style={styles.textWithBoxContainer}>
           <View style={styles.roundedBox}>
             <Image
@@ -335,6 +337,18 @@ const { error } = await supabase
           <Text style={styles.text}>Vision:</Text>
           <Text style={styles.textsmall}>{pitReport.vision_system || 'N/A'}</Text>
         </View>
+        
+        <View style={styles.textWithBoxContainer}>
+          <View style={styles.roundedBox}>
+            <Image
+              source={require("../../../../../assets/images/Shooter.png")}
+              style={styles.VisionaryContainer}
+            />
+          </View>
+          <Text style={styles.text}>Shooter:</Text>
+          <Text style={styles.textsmall}>{pitReport.shooter_type || 'N/A'}</Text>
+        </View>
+        
 
         {/* Pit Comments */}
         <View style={{ marginTop: 20 }}>

@@ -1287,176 +1287,202 @@ if (allianceTeamsForMatch.length === 0) {
               );
             })()}
 
-            <Text style={styles.subtitle}>Driver Rating</Text>
-            <View style={styles.line} />
-            <Text style={styles.textComment}>
-              Average Rating:{" "}
-              <Text style={[styles.textComment, { fontFamily: "InterBold" }]}>
-                {avgDriverRating.toFixed(2)}
-              </Text>
-            </Text>
+           <Text style={styles.subtitle}>Driver Rating</Text>
+                <View style={styles.line} />
+                <Text style={styles.textComment}>
+                  Average Rating:{" "}
+                  <Text style={[styles.textComment, { fontFamily: "InterBold" }]}>
+                    {avgDriverRating.toFixed(2)}
+                  </Text>
+                </Text>
 
-            {(() => {
-              const DriverRatingChart = () => {
-                const barWidth = 60;
-                const barSpacing = 20;
-                const chartHeight = 200;
-                const chartPadding = {
-                  top: 20,
-                  right: 20,
-                  bottom: 20,
-                  left: 40,
-                };
+                {(() => {
+                  const DriverRatingChart = () => {
+                    const barWidth = 60;
+                    const barSpacing = 20;
+                    const chartHeight = 200;
+                    const chartPadding = {
+                      top: 20,
+                      right: 20,
+                      bottom: 20,
+                      left: 40,
+                    };
 
-                const availableWidth =
-                  screenWidth - chartPadding.left - chartPadding.right - 50;
-                const calculatedBarsWidth =
-                  matchReports.length * (barWidth + barSpacing);
-                const barsWidth = Math.max(calculatedBarsWidth, availableWidth);
+                    const availableWidth =
+                      screenWidth - chartPadding.left - chartPadding.right - 50;
+                    const calculatedBarsWidth =
+                      matchReports.length * (barWidth + barSpacing);
+                    const barsWidth = Math.max(calculatedBarsWidth, availableWidth);
 
-                const needsScroll = matchReports.length > 4;
-                const yAxisMax = 5;
+                    const needsScroll = matchReports.length > 4;
+                    const yAxisMax = 5;
 
-                const ChartContent = () => (
-                  <View style={styles.chartContainer}>
-                    <Svg width={barsWidth + chartPadding.right} height={chartHeight}>
-                      {[0, 1, 2, 3, 4, 5].map((i) => {
-                        const y =
-                          chartPadding.top +
-                          (i *
-                            (chartHeight -
-                              chartPadding.top -
-                              chartPadding.bottom)) /
-                            5;
+                    const ChartContent = () => (
+                      <View
+                        style={{
+                          width: barsWidth + chartPadding.right,
+                          height: chartHeight,
+                          position: "relative",
+                        }}
+                      >
+                        {/* SVG drawing layer */}
+                        <Svg
+                          width={barsWidth + chartPadding.right}
+                          height={chartHeight}
+                          style={{ position: "absolute", top: 0, left: 0 }}
+                        >
+                          {[0, 1, 2, 3, 4, 5].map((i) => {
+                            const y =
+                              chartPadding.top +
+                              (i *
+                                (chartHeight -
+                                  chartPadding.top -
+                                  chartPadding.bottom)) /
+                                5;
 
-                        return (
-                          <Line
-                            key={i}
-                            x1={0}
-                            y1={y}
-                            x2={barsWidth + chartPadding.right}
-                            y2={y}
-                            stroke="#e0e0e0"
-                            strokeWidth="1"
-                          />
-                        );
-                      })}
+                            return (
+                              <Line
+                                key={i}
+                                x1={0}
+                                y1={y}
+                                x2={barsWidth + chartPadding.right}
+                                y2={y}
+                                stroke="#e0e0e0"
+                                strokeWidth="1"
+                              />
+                            );
+                          })}
 
-                      {matchReports.map((match, index) => {
-                        const x = index * (barWidth + barSpacing);
-                        const rating = match.driver_rating || 0;
-                        const height =
-                          (rating / yAxisMax) *
-                          (chartHeight -
-                            chartPadding.top -
-                            chartPadding.bottom);
-                        const currentY =
-                          chartHeight - chartPadding.bottom - height;
-
-                        return (
-                          <React.Fragment key={index}>
-                            {rating > 0 && (
-                              <>
-                                <Rect
-                                  x={x}
-                                  y={currentY + 8}
-                                  width={barWidth}
-                                  height={height - 8}
-                                  fill={
-                                    rating === 5
-                                      ? "#041347"
-                                      : rating === 4
-                                      ? "#053f86ff"
-                                      : rating === 3
-                                      ? "#0071BC"
-                                      : rating === 2
-                                      ? "#3494d5ff"
-                                      : "#4FB2F4"
-                                  }
-                                />
-                                <Rect
-                                  x={x}
-                                  y={currentY}
-                                  width={barWidth}
-                                  height={16}
-                                  fill={
-                                    rating === 5
-                                      ? "#041347"
-                                      : rating === 4
-                                      ? "#053f86ff"
-                                      : rating === 3
-                                      ? "#0071BC"
-                                      : rating === 2
-                                      ? "#3494d5ff"
-                                      : "#4FB2F4"
-                                  }
-                                  rx={8}
-                                  ry={8}
-                                />
-                              </>
-                            )}
-
-                            <SvgText
-                              x={x + barWidth / 2}
-                              y={chartHeight - chartPadding.bottom + 20}
-                              fontSize="12"
-                              fill="#000"
-                              textAnchor="middle"
-                            >
-                              {`Q ${match.match_number}`}
-                            </SvgText>
-                          </React.Fragment>
-                        );
-                      })}
-                    </Svg>
-                  </View>
-                );
-
-                return (
-                  <View style={{ flexDirection: "row" }}>
-                    <View style={{ width: chartPadding.left, height: chartHeight }}>
-                      <Svg width={chartPadding.left} height={chartHeight}>
-                        {[0, 1, 2, 3, 4, 5].map((i) => {
-                          const value = yAxisMax - i;
-                          const y =
-                            chartPadding.top +
-                            (i *
+                          {matchReports.map((match, index) => {
+                            const x = index * (barWidth + barSpacing);
+                            const rating = match.driver_rating || 0;
+                            const height =
+                              (rating / yAxisMax) *
                               (chartHeight -
                                 chartPadding.top -
-                                chartPadding.bottom)) /
-                              5;
+                                chartPadding.bottom);
+                            const currentY =
+                              chartHeight - chartPadding.bottom - height;
+
+                            const color =
+                              rating === 5
+                                ? "#041347"
+                                : rating === 4
+                                ? "#053f86ff"
+                                : rating === 3
+                                ? "#0071BC"
+                                : rating === 2
+                                ? "#3494d5ff"
+                                : "#4FB2F4";
+
+                            return (
+                              <React.Fragment key={index}>
+                                {rating > 0 && (
+                                  <>
+                                    <Rect
+                                      x={x}
+                                      y={currentY + 8}
+                                      width={barWidth}
+                                      height={height - 8}
+                                      fill={color}
+                                    />
+                                    <Rect
+                                      x={x}
+                                      y={currentY}
+                                      width={barWidth}
+                                      height={16}
+                                      fill={color}
+                                      rx={8}
+                                      ry={8}
+                                    />
+                                  </>
+                                )}
+
+                                <SvgText
+                                  x={x + barWidth / 2}
+                                  y={chartHeight - chartPadding.bottom + 15}
+                                  fontSize="12"
+                                  fill="#000"
+                                  textAnchor="middle"
+                                >
+                                  {`Q ${match.match_number}`}
+                                </SvgText>
+                              </React.Fragment>
+                            );
+                          })}
+                        </Svg>
+
+                        {/* Pressable overlay layer */}
+                        {matchReports.map((match, index) => {
+                          const x = index * (barWidth + barSpacing);
 
                           return (
-                            <SvgText
-                              key={i}
-                              x={chartPadding.left - 20}
-                              y={y + 15}
-                              fontSize="12"
-                              fill="#000"
-                              textAnchor="end"
-                            >
-                              {value}
-                            </SvgText>
+                            <Pressable
+                              key={`driver-press-${index}`}
+                              onPress={() =>
+                                router.push(
+                                  `../MatchData?team=${team}&matchNumber=${match.match_number}`
+                                )
+                              }
+                              style={{
+                                position: "absolute",
+                                left: x,
+                                top: 0,
+                                width: barWidth,
+                                height: chartHeight,
+                              }}
+                            />
                           );
                         })}
-                      </Svg>
-                    </View>
-
-                    {needsScroll ? (
-                      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                        <ChartContent />
-                      </ScrollView>
-                    ) : (
-                      <View style={{ marginRight: 20 }}>
-                        <ChartContent />
                       </View>
-                    )}
-                  </View>
-                );
-              };
+                    );
 
-              return <DriverRatingChart />;
-            })()}
+                    return (
+                      <View style={{ flexDirection: "row" }}>
+                        <View style={{ width: chartPadding.left, height: chartHeight }}>
+                          <Svg width={chartPadding.left} height={chartHeight}>
+                            {[0, 1, 2, 3, 4, 5].map((i) => {
+                              const value = yAxisMax - i;
+                              const y =
+                                chartPadding.top +
+                                (i *
+                                  (chartHeight -
+                                    chartPadding.top -
+                                    chartPadding.bottom)) /
+                                  5;
+
+                              return (
+                                <SvgText
+                                  key={i}
+                                  x={chartPadding.left - 20}
+                                  y={y + 15}
+                                  fontSize="12"
+                                  fill="#000"
+                                  textAnchor="end"
+                                >
+                                  {value}
+                                </SvgText>
+                              );
+                            })}
+                          </Svg>
+                        </View>
+
+                        {needsScroll ? (
+                          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                            <ChartContent />
+                          </ScrollView>
+                        ) : (
+                          <View style={{ marginRight: 20 }}>
+                            <ChartContent />
+                          </View>
+                        )}
+                      </View>
+                    );
+                  };
+
+                  return <DriverRatingChart />;
+                })()}
+
 
             <View style={{ marginBottom: 10 }}>
               <Text style={styles.subtitle}>Comments</Text>
