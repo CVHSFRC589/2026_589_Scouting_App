@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Modal } from "react-native";
+import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Modal, Dimensions } from "react-native";
 import { useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
 import { supabase } from "@/lib/supabase";
@@ -61,6 +61,10 @@ const RobotData = () => {
   const [newComment, setNewComment] = useState('');
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [commentError, setCommentError] = useState<string | null>(null);
+
+  // Photo modal state
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
   const roles: string[] = user?.app_metadata?.roles ?? [];
   const isDriver = roles.includes('driver');
@@ -389,12 +393,19 @@ const { error } = await supabase
             <Text style={styles.Commenttext}>Robot Photos</Text>
             <View style={styles.photosGrid}>
               {pitReport.robot_photo_url.split(',').filter(url => url.trim()).map((photoUrl, index) => (
-                <View key={index} style={styles.photoGridItem}>
+                <TouchableOpacity
+                  key={index}
+                  style={styles.photoGridItem}
+                  onPress={() => {
+                    setSelectedPhotoIndex(index);
+                    setShowPhotoModal(true);
+                  }}
+                >
                   <Image
                     source={{ uri: photoUrl.trim() }}
                     style={styles.gridPhotoImage}
                   />
-                </View>
+                </TouchableOpacity>
               ))}
             </View>
           </View>
@@ -458,6 +469,45 @@ const { error } = await supabase
           </View>
         </View>
       </Modal>
+
+      {/* Expanded Photo Modal */}
+      {pitReport?.robot_photo_url && selectedPhotoIndex !== null && (
+        <Modal
+          visible={showPhotoModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowPhotoModal(false)}
+        >
+          <View style={styles.expandedPhotoOverlay}>
+            <TouchableOpacity
+              style={styles.expandedPhotoOverlay}
+              onPress={() => setShowPhotoModal(false)}
+              activeOpacity={1}
+            >
+              <View
+                style={[
+                  styles.expandedPhotoSquareContainer,
+                  {
+                    width: Math.min(Dimensions.get('window').width - 40, Dimensions.get('window').height - 200),
+                    height: Math.min(Dimensions.get('window').width - 40, Dimensions.get('window').height - 200),
+                  },
+                ]}
+              >
+                <Image
+                  source={{ uri: pitReport.robot_photo_url.split(',').filter(url => url.trim())[selectedPhotoIndex] }}
+                  style={styles.expandedPhotoImage}
+                />
+                <TouchableOpacity
+                  style={styles.closePhotoButton}
+                  onPress={() => setShowPhotoModal(false)}
+                >
+                  <Text style={styles.closePhotoButtonText}>✕</Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
+          </View>
+        </Modal>
+      )}
     </KeyboardAvoidingView>
   );
 };
@@ -709,6 +759,39 @@ const styles = StyleSheet.create({
     fontFamily: 'InterBold',
     fontSize: 15,
     color: '#fff',
+  },
+  expandedPhotoOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  expandedPhotoSquareContainer: {
+    borderRadius: 10,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  expandedPhotoImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+    aspectRatio: 1,
+  },
+  closePhotoButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(255, 0, 0, 0.8)',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  closePhotoButtonText: {
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: 'bold',
   },
 });
 
