@@ -479,11 +479,7 @@ const { error } = await supabase
           onRequestClose={() => setShowPhotoModal(false)}
         >
           <View style={styles.expandedPhotoOverlay}>
-            <TouchableOpacity
-              style={styles.expandedPhotoOverlay}
-              onPress={() => setShowPhotoModal(false)}
-              activeOpacity={1}
-            >
+            {selectedPhotoIndex !== null && (
               <View
                 style={[
                   styles.expandedPhotoSquareContainer,
@@ -496,15 +492,20 @@ const { error } = await supabase
                 <Image
                   source={{ uri: pitReport.robot_photo_url.split(',').filter(url => url.trim())[selectedPhotoIndex] }}
                   style={styles.expandedPhotoImage}
+                  resizeMode="cover"
                 />
-                <TouchableOpacity
-                  style={styles.closePhotoButton}
-                  onPress={() => setShowPhotoModal(false)}
-                >
-                  <Text style={styles.closePhotoButtonText}>✕</Text>
-                </TouchableOpacity>
               </View>
+            )}
+            <TouchableOpacity
+              style={styles.closePhotoButton}
+              onPress={() => setShowPhotoModal(false)}
+            >
+              <Text style={styles.closePhotoButtonText}>✕</Text>
             </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.expandedPhotoBackdrop}
+              onPress={() => setShowPhotoModal(false)}
+            />
           </View>
         </Modal>
       )}
@@ -762,14 +763,14 @@ const styles = StyleSheet.create({
   },
   expandedPhotoOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    backgroundColor: 'rgba(0, 0, 0, 0.95)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   expandedPhotoSquareContainer: {
     borderRadius: 10,
     overflow: 'hidden',
-    position: 'relative',
+    backgroundColor: '#000',
   },
   expandedPhotoImage: {
     width: '100%',
@@ -779,19 +780,30 @@ const styles = StyleSheet.create({
   },
   closePhotoButton: {
     position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: 'rgba(255, 0, 0, 0.8)',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    top: 50,
+    right: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FF4444',
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+    zIndex: 100,
   },
   closePhotoButtonText: {
     color: '#fff',
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
+  },
+  expandedPhotoBackdrop: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
   },
 });
 
