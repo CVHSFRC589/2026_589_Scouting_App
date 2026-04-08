@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import {
   View,
   ScrollView,
@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
 import { supabase } from "@/lib/supabase";
 import { tbaService } from "@/data/tbaService";
+import * as Notifications from 'expo-notifications';
 
 interface Team {
   team_number: number;
@@ -98,6 +99,9 @@ const Home = () => {
   const [eventTeamMap, setEventTeamMap] = useState<Record<string, { nickname: string }>>({});
   const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
   const { regionalCode: paramRegionalCode } = useLocalSearchParams<{ regionalCode?: string }>();
+  const [notifySearchQuery, setNotifySearchQuery] = useState("");
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const navigate = (path: string) => {
     if (isNavigating) return;
@@ -174,35 +178,60 @@ const Home = () => {
     setLoadingUsers(false);
   };
 
+  const startCountdown = () => {
+  if (countdownRef.current) clearInterval(countdownRef.current);
+
+  const TOTAL = 5 * 60;
+  setCountdown(TOTAL);
+
+  countdownRef.current = setInterval(() => {
+    setCountdown((prev) => {
+      if (prev === null || prev <= 1) {
+        clearInterval(countdownRef.current!);
+        countdownRef.current = null;
+        return 0;
+      }
+      return prev - 1;
+    });
+  }, 1000);
+};
+
   const sendNotification = async (scout: ScoutUser) => {
-    setSendingTo(scout.user_id);
+  setSendingTo(scout.user_id);
 
-    try {
-      const url = `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/smart-task`;
-      const response = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY}`,
-          apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
-        },
-        body: JSON.stringify({
-          token: scout.token,
-          username: scout.username,
-        }),
-      });
-
-      console.log(response.status, response.statusText);
-      const result = await response.json();
-      console.log("Full Expo result:", JSON.stringify(result));
-
-      setSentTo((prev) => new Set(prev).add(scout.user_id));
-    } catch (err) {
-      console.error("Failed to send notification:", err);
-    } finally {
-      setSendingTo(null);
-    }
+  const sendPush = async (title: string, body: string) => {
+    await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/smart-task`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY}`,
+        apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
+      },
+      body: JSON.stringify({ token: scout.token, username: scout.username, title, body }),
+    });
   };
+
+  try {
+    await sendPush(
+      '⏰ 5 minutes until Scouting Shift',
+      `${scout.username}, start heading to the stands! Let a Scouting Lead know if you can't make it!`
+    );
+
+    setSentTo((prev) => new Set(prev).add(scout.user_id));
+    startCountdown();
+
+    setTimeout(() => {
+      sendPush('⚠️ 1 minute until Scouting Shift!', `${scout.username}, head to the stands ASAP!`);
+    }, 4 * 60 * 1000);
+
+    setTimeout(() => sendPush('🚨 Time is Up!', `${scout.username}, you should be scouting!`), 5 * 60 * 1000);
+
+  } catch (err) {
+    console.error('Failed to send notification:', err);
+  } finally {
+    setSendingTo(null);
+  }
+};
 
   const loadRelScores = async () => {
     setLoadingRelScores(true);
@@ -537,9 +566,10 @@ const Home = () => {
       setLoadingUpcomingStats(false);
     }
   };
-
+  
   useEffect(() => {
   const loadRegionalCode = async () => {
+    await Notifications.requestPermissionsAsync();
     try {
       if (paramRegionalCode && paramRegionalCode !== 'undefined') {
         setRegionalCode(paramRegionalCode);
@@ -718,9 +748,11 @@ const Home = () => {
     }
 
     if (team.robot_photo_url && regionalCode !== "Demo") {
+      const photoUrls = team.robot_photo_url.split(',').map(url => url.trim()).filter(url => url);
+      const firstPhotoUrl = photoUrls[0];
       return (
         <Image
-          source={{ uri: team.robot_photo_url }}
+          source={{ uri: firstPhotoUrl }}
           style={styles.teamPhoto}
           resizeMode="cover"
           onError={() => setImageError(true)}
@@ -738,6 +770,9 @@ const Home = () => {
       />
     );
   };
+  const filteredScoutUsers = scoutUsers.filter((u) =>
+    u.username.toLowerCase().includes(notifySearchQuery.toLowerCase())
+  );
 
   return (
     <KeyboardAvoidingView
@@ -1113,6 +1148,7 @@ const Home = () => {
                     loadScoutUsers();
                     setSentTo(new Set());
                     setNotifyModalVisible(true);
+                    setNotifySearchQuery("");
                   }}
                 >
                   <Text style={styles.notifyButtonText}>Notifications</Text>
@@ -1134,7 +1170,10 @@ const Home = () => {
           <Modal
             visible={notifyModalVisible}
             animationType="slide"
-            onRequestClose={() => setNotifyModalVisible(false)}
+            onRequestClose={() => {
+              setNotifyModalVisible(false);
+              setNotifySearchQuery("");
+            }}
           >
             <SafeAreaProvider style={styles.modalContainer}>
               <View style={styles.modalHeader}>
@@ -1155,33 +1194,57 @@ const Home = () => {
                   No scouts have notifications enabled.
                 </Text>
               ) : (
-                <FlatList
-                  data={scoutUsers}
-                  keyExtractor={(item) => item.user_id}
-                  contentContainerStyle={{ padding: 20 }}
-                  renderItem={({ item }) => (
-                    <View style={styles.userRow}>
-                      <Text style={styles.usernameText}>{item.username}</Text>
-                      <TouchableOpacity
-                        style={[
-                          styles.remindButton,
-                          sentTo.has(item.user_id) && styles.remindButtonSent,
-                        ]}
-                        onPress={() => sendNotification(item)}
-                        disabled={sendingTo === item.user_id || sentTo.has(item.user_id)}
-                      >
-                        {sendingTo === item.user_id ? (
-                          <ActivityIndicator size="small" color="#fff" />
-                        ) : (
-                          <Text style={styles.remindButtonText}>
-                            {sentTo.has(item.user_id) ? "✓ Sent" : "Remind"}
-                          </Text>
-                        )}
-                      </TouchableOpacity>
-                    </View>
+                <>
+                  <TextInput
+                    style={{
+                      margin: 16,
+                      marginBottom: 8,
+                      borderWidth: 1,
+                      borderColor: "#BDBDBD",
+                      borderRadius: 10,
+                      paddingHorizontal: 12,
+                      height: 42,
+                      fontFamily: "InterBold",
+                      fontSize: 14,
+                      backgroundColor: "#fff",
+                    }}
+                    placeholder="Search by username..."
+                    placeholderTextColor="#BDBDBD"
+                    value={notifySearchQuery}
+                    onChangeText={setNotifySearchQuery}
+                  />
+                  {filteredScoutUsers.length === 0 ? (
+                    <Text style={styles.modalEmpty}>No scouts found.</Text>
+                  ) : (
+                    <FlatList
+                      data={filteredScoutUsers}
+                      keyExtractor={(item) => item.user_id}
+                      contentContainerStyle={{ padding: 16, paddingTop: 8 }}
+                      renderItem={({ item }) => (
+                        <View style={styles.userRow}>
+                          <Text style={styles.usernameText}>{item.username}</Text>
+                          <TouchableOpacity
+                            style={[
+                              styles.remindButton,
+                              sentTo.has(item.user_id) && styles.remindButtonSent,
+                            ]}
+                            onPress={() => sendNotification(item)}
+                            disabled={sendingTo === item.user_id || sentTo.has(item.user_id)}
+                          >
+                            {sendingTo === item.user_id ? (
+                              <ActivityIndicator size="small" color="#fff" />
+                            ) : (
+                              <Text style={styles.remindButtonText}>
+                                {sentTo.has(item.user_id) ? "✓ Sent" : "Remind"}
+                              </Text>
+                            )}
+                          </TouchableOpacity>
+                        </View>
+                      )}
+                    />
                   )}
-                />
-              )}
+                </>
+              )} 
             </SafeAreaProvider>
           </Modal>
 

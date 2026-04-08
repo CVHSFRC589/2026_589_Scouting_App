@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import BackButton from '../../../backButton';
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Platform, TouchableOpacity, SafeAreaView, KeyboardAvoidingView } from "react-native";
+import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Platform, TouchableOpacity, KeyboardAvoidingView, Modal, Dimensions } from "react-native";
 import { useFonts } from "expo-font";
 import AppCache from "@/data/cache";
 import * as ImagePicker from 'expo-image-picker';
@@ -19,10 +19,13 @@ interface RobotOption {
 
 const PitScouting = () => {
     const { user } = useAuth();
-    const scrollViewRef = useRef<ScrollView>(null);
+    const screenWidth = Dimensions.get('window').width;
+    const screenHeight = Dimensions.get('window').height;
+    const squareSize = Math.min(screenWidth - 40, screenHeight - 200);
     const { scoutingReport, setScoutingReport } = useScoutingReport();
-    const [photo, setPhoto] = useState<string | null>(null);
+    const [photos, setPhotos] = useState<string[]>([]);
     const router = useRouter();
+    const scrollViewRef = useRef<ScrollView>(null);
 
     const [comments, setComments] = useState('');
     const [fontLoaded] = useFonts({
@@ -53,6 +56,8 @@ const PitScouting = () => {
     const [showError, setShowError] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
+    const [showPhotoModal, setShowPhotoModal] = useState(false);
+    const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
     
     const [isDropdownVisible, setDropdownVisible] = useState(false);
@@ -161,21 +166,30 @@ const PitScouting = () => {
 
 
     const openCamera = async () => {
+        if (photos.length >= 3) {
+            setErrorMessage('Maximum 3 photos allowed');
+            setShowError(true);
+            return;
+        }
+
         try {
             const result = await ImagePicker.launchCameraAsync({
-                mediaTypes: ImagePicker.MediaTypeOptions.Images,
                 allowsEditing: true,
                 aspect: [1, 1],
                 quality: 0.8,
             });
 
             if (!result.canceled && result.assets && result.assets.length > 0) {
-                setPhoto(result.assets[0].uri);
+                setPhotos([...photos, result.assets[0].uri]);
                 // console.log("Picture taken:", result.assets[0].uri);
             }
         } catch (error) {
             console.error('Error opening camera:', error);
         }
+    };
+
+    const deletePhoto = (index: number) => {
+        setPhotos(photos.filter((_, i) => i !== index));
     };
 
     const uploadImageToSupabase = async (imageUri: string, teamNumber: number) => {
@@ -229,7 +243,7 @@ const PitScouting = () => {
     }
   
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
+        <View style={{ flex: 1, backgroundColor: 'transparent' }}>
             <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 style={{ flex: 1, backgroundColor: 'transparent' }}
@@ -414,12 +428,39 @@ const PitScouting = () => {
                         />
 
                         <Text style={styles.Smallsubtitle}>Photo</Text>
-                        <TouchableOpacity style={styles.button5} onPress={openCamera}>
+                        <View style={styles.photoLimitContainer}>
+                            <Text style={styles.photoLimitText}>{photos.length}/3 photos</Text>
+                        </View>
+                        <TouchableOpacity 
+                            style={[styles.button5, photos.length >= 3 && styles.button5Disabled]} 
+                            onPress={openCamera}
+                            disabled={photos.length >= 3}
+                        >
                             <Image source={require('../../../../assets/images/Camera.png')} style={styles.CameraIcon} />
-                            <Text style={styles.buttonText}>Open Camera</Text>
+                            <Text style={styles.buttonText}>Take Photo</Text>
                         </TouchableOpacity>
 
-                        {photo && <Image source={{ uri: photo }} style={styles.photoPreview} />}                    
+                        <View style={styles.photosGrid}>
+                            {photos.map((photoUri, index) => (
+                                <View key={index} style={styles.photoContainer}>
+                                    <TouchableOpacity
+                                        style={styles.photoWrapper}
+                                        onPress={() => {
+                                            setSelectedPhotoIndex(index);
+                                            setShowPhotoModal(true);
+                                        }}
+                                    >
+                                        <Image source={{ uri: photoUri }} style={styles.photoPreview} />
+                                    </TouchableOpacity>
+                                    <TouchableOpacity 
+                                        style={styles.deleteButton}
+                                        onPress={() => deletePhoto(index)}
+                                    >
+                                        <Text style={styles.deleteButtonText}>✕</Text>
+                                    </TouchableOpacity>
+                                </View>
+                            ))}
+                        </View>
                     </View>
 
                     <Pressable 
@@ -442,8 +483,13 @@ const PitScouting = () => {
 
                             try {
                                 
-                                if (photo) {
-                                    imageUrl = await uploadImageToSupabase(photo, team);
+                                if (photos.length > 0) {
+                                    const uploadedUrls: string[] = [];
+                                    for (const photoUri of photos) {
+                                        const url = await uploadImageToSupabase(photoUri, team);
+                                        uploadedUrls.push(url);
+                                    }
+                                    imageUrl = uploadedUrls.join(',');
                                 }
                                 const { data: profile } = await supabase
                                 .from('profiles')
@@ -538,9 +584,38 @@ const PitScouting = () => {
                         message={errorMessage}
                         onDismiss={() => setShowError(false)}
                     />
+
+                    <Modal
+                        visible={showPhotoModal}
+                        transparent
+                        animationType="fade"
+                        onRequestClose={() => setShowPhotoModal(false)}
+                    >
+                        <View style={styles.expandedPhotoOverlay}>
+                            {selectedPhotoIndex !== null && (
+                                <View style={[styles.expandedPhotoSquareContainer, { width: squareSize, height: squareSize }]}>
+                                    <Image 
+                                        source={{ uri: photos[selectedPhotoIndex] }} 
+                                        style={styles.expandedPhotoImage}
+                                        resizeMode="cover"
+                                    />
+                                </View>
+                            )}
+                            <TouchableOpacity 
+                                style={styles.closePhotoButton}
+                                onPress={() => setShowPhotoModal(false)}
+                            >
+                                <Text style={styles.closePhotoButtonText}>✕</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity 
+                                style={styles.expandedPhotoBackdrop}
+                                onPress={() => setShowPhotoModal(false)}
+                            />
+                        </View>
+                    </Modal>
                 </ScrollView>
             </KeyboardAvoidingView>
-        </SafeAreaView>
+        </View>
     );
 };
 
@@ -618,18 +693,66 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         marginBottom: 10,
     },
+    button5Disabled: {
+        backgroundColor: "#BDBDBD",
+        opacity: 0.6,
+    },
     CameraIcon: {
         width: 30,
         height: 30,
         marginRight: 5,
         resizeMode: 'contain',
     },
+    photoLimitContainer: {
+        marginBottom: 8,
+        paddingHorizontal: 5,
+    },
+    photoLimitText: {
+        fontFamily: "InterBold",
+        fontSize: 12,
+        color: "#0071BC",
+    },
+    photosGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 10,
+        marginBottom: 10,
+        paddingVertical: 5,
+    },
+    photoContainer: {
+        position: 'relative',
+        width: '31%',
+        aspectRatio: 1,
+        borderRadius: 10,
+        overflow: 'visible',
+        backgroundColor: '#f0f0f0',
+    },
     photoPreview: {
         width: '100%',
-        aspectRatio: 1,
+        height: '100%',
         resizeMode: 'cover',
         borderRadius: 10,
-        marginTop: 10,
+    },
+    deleteButton: {
+        position: 'absolute',
+        top: 4,
+        right: 4,
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        backgroundColor: '#0071BC',
+        justifyContent: 'center',
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 3,
+        elevation: 5,
+    },
+    deleteButtonText: {
+        color: '#fff',
+        fontSize: 18,
+        fontWeight: 'bold',
     },
     dropdownButton: {
         height: 45,
@@ -695,6 +818,52 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#0071BC',
         marginLeft: 10,
+    },
+    expandedPhotoOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0, 0, 0, 0.95)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    expandedPhotoSquareContainer: {
+        borderRadius: 10,
+        overflow: 'hidden',
+        backgroundColor: '#000',
+    },
+    expandedPhotoImage: {
+        width: '100%',
+        height: '100%',
+    },
+    closePhotoButton: {
+        position: 'absolute',
+        top: 50,
+        right: 20,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: '#0071BC',
+        justifyContent: 'center',
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
+        zIndex: 100,
+    },
+    closePhotoButtonText: {
+        color: '#fff',
+        fontSize: 28,
+        fontWeight: 'bold',
+    },
+    expandedPhotoBackdrop: {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
+    },
+    photoWrapper: {
+        width: '100%',
+        height: '100%',
     },
 });
 
