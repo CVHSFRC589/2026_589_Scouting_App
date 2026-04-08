@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
 import { supabase } from "@/lib/supabase";
 import { tbaService } from "@/data/tbaService";
+import { red } from "react-native-reanimated/lib/typescript/Colors";
 
 interface Team {
   team_number: number;
@@ -95,10 +96,11 @@ const Home = () => {
   const [upcomingMatchTeamStats, setUpcomingMatchTeamStats] = useState<Record<string, any>>({});
   const [loadingUpcoming, setLoadingUpcoming] = useState(false);
   const [loadingUpcomingStats, setLoadingUpcomingStats] = useState(false);
+  const [upComingMatchPrediction, setUpComingMatchPrediction] = useState<Record<'matchNum' | 'winTeam', string>[]>([]);
+  const [predictedNotAuto, setPredictedNotAuto] = useState<string>("");
   const [eventTeamMap, setEventTeamMap] = useState<Record<string, { nickname: string }>>({});
   const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
   const { regionalCode: paramRegionalCode } = useLocalSearchParams<{ regionalCode?: string }>();
-
   const navigate = (path: string) => {
     if (isNavigating) return;
     setIsNavigating(true);
@@ -431,6 +433,9 @@ const Home = () => {
     }
   };
 
+
+
+
   const loadUpcomingMatches = useCallback(async () => {
     if (!regionalCode || regionalCode === "Demo") return;
 
@@ -440,6 +445,8 @@ const Home = () => {
         tbaService.getEventMatches(regionalCode),
         tbaService.getEventTeams(regionalCode),
       ]);
+
+      const { data } = await supabase.from('match_reports').select('*');
 
       const teamMap: Record<string, { nickname: string }> = {};
       for (const team of teams) {
@@ -457,6 +464,42 @@ const Home = () => {
         if (a.set_number !== b.set_number) return a.set_number - b.set_number;
         return a.match_number - b.match_number;
       });
+    
+      if (data) {
+        let predictedMatches: Record<'matchNum' | 'winTeam', string>[] = [];
+        for(const match of matches) {
+          const blueAlliance = match.alliances.blue.team_keys;
+          const redAlliance = match.alliances.red.team_keys;
+          let blueAllianceAverage = 0;
+          let redAllianceAverage = 0;
+          for(const team of blueAlliance) {
+            const filteredTeams = data.filter((report: any) => report.team_number == team.slice(3));
+            let counter = 0;
+            let total = 0;
+            for(const bT of filteredTeams) {
+              total += bT.auto_fuel_scored;
+              counter += 1;
+            }
+            blueAllianceAverage += (total/counter);
+          }
+          for(const team of redAlliance) {
+            const filteredTeams = data.filter((report: any) => report.team_number == team.slice(3));
+            let counter = 0;
+            let total = 0;
+            for(const rT of filteredTeams) {
+              total += rT.auto_fuel_scored;
+              counter += 1;
+            }
+            redAllianceAverage += (total/counter);
+          }
+          let color = "blue";
+          if(blueAllianceAverage < redAllianceAverage) {
+            color = "red";
+          }
+          predictedMatches.push({matchNum: String(match.match_number), winTeam: color})
+        }
+        setUpComingMatchPrediction(predictedMatches);
+      }
 
       setAllUpcomingMatches(matches);
       setUpcomingMatches(matches);
@@ -497,7 +540,6 @@ const Home = () => {
 
       return allTeamKeys.some((key) => key.replace("frc", "").includes(query));
     });
-
     setUpcomingMatches(filtered);
   };
 
@@ -973,6 +1015,11 @@ const Home = () => {
                               setUpcomingSearchQuery(getMatchLabel(match));
                               setUpcomingDropdownVisible(false);
                               loadTeamStatsForMatch(match);
+                              for(const m of upComingMatchPrediction) {
+                                if(m.matchNum == match.match_number) {
+                                  setPredictedNotAuto(m.winTeam);
+                                }
+                              }
                             }}
                           >
                             <Text style={styles.upcomingDropdownOptionText}>
@@ -992,6 +1039,20 @@ const Home = () => {
 
               {selectedUpcomingMatch && (
                 <View style={styles.allianceContainer}>
+                  <View style={{display: 'flex', alignItems: 'center', padding: 10}}>
+                      {predictedNotAuto == "blue" ?
+                      (
+                        <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
+                          Prediction: Red will get first Teleop
+                        </Text>
+                      )
+                      :
+                      (
+                        <Text style={{ fontFamily: 'InterBold', color: "#1964D3"}}>
+                          Prediction: Blue will get first Teleop
+                        </Text>
+                      )}
+                    </View>
                   <View style={styles.allianceRow}>
                     {(["blue", "red"] as const).map((alliance) => (
                       <View key={alliance} style={styles.allianceColumn}>
