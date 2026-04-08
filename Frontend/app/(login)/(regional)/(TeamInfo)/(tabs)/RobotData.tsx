@@ -334,7 +334,10 @@ const { error } = await supabase
             }}
             style={styles.editButton}
           >
-            <Text style={styles.editButtonText}>✏️</Text>
+            <Image
+              source={require("../../../../../assets/images/editpencil4x.png")}
+              style={styles.editButtonImage}
+            />
           </TouchableOpacity>
         </View>
         {teamNickname && (
@@ -918,9 +921,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  editButtonText: {
-    fontSize: 18,
-    color: '#fff',
+  editButtonImage: {
+    width: 24,
+    height: 24,
+    resizeMode: 'contain',
   },
   editInput: {
     flex: 1,
