@@ -528,7 +528,7 @@ const { error } = await supabase
         )}
 
         {/* Pit Comments */}}
-        <View style={{ marginTop: 20 }}>
+        <View style={{ marginTop: '4%' }}>
           <Text style={styles.Commenttext}>Comments</Text>
           <View style={styles.commentBox}>
             <Text style={styles.textComment}>{pitComments}</Text>
@@ -541,7 +541,7 @@ const { error } = await supabase
         </View>
 
         {/* Driver Comments Section */}
-        <View style={{ marginTop: 20 }}>
+        <View style={{ marginTop: '4%' }}>
           <View style={styles.commentsSectionHeader}>
             <Text style={styles.Commenttext}>Driver Notes</Text>
             {isDriver && (
@@ -576,7 +576,7 @@ const { error } = await supabase
 
         {/* Robot Photos */}
         {pitReport.robot_photo_url && (
-          <View style={{ marginTop: 20, marginBottom: 20 }}>
+          <View style={{ marginTop: '4%', marginBottom: '4%' }}>
             <Text style={styles.Commenttext}>Robot Photos</Text>
             <View style={styles.photosGrid}>
               {pitReport.robot_photo_url.split(',').filter(url => url.trim()).map((photoUrl, index) => (
@@ -593,7 +593,7 @@ const { error } = await supabase
             </View>
           </View>
         )}
-        <View style={{ marginTop: 20, marginBottom: 20 }} />
+        <View style={{ marginTop: '4%', marginBottom: '4%' }} />
       </ScrollView>
 
       {/* Add Comment Modal */}
@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     width: '100%',
-    marginBottom: 15,
+    marginBottom: '4%',
   },
   roundedBox: {
     backgroundColor: "#0071BC",
