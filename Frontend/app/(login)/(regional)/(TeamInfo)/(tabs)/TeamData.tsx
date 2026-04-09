@@ -9,6 +9,7 @@ import {
   Image,
   Pressable,
   Dimensions,
+  RefreshControl,
 } from "react-native";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
@@ -82,6 +83,7 @@ const TeamData = () => {
 
   const [matchReports, setMatchReports] = useState<MatchReport[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [teamStats, setTeamStats] = useState<Team | null>(null);
   const [teamComments, setTeamComments] = useState<MatchReport[]>([]);
@@ -146,7 +148,8 @@ const TeamData = () => {
     }
   };
 
-  const loadMatchData = useCallback(async () => {
+  const loadMatchData = useCallback(async (regionalOverride?: string) => {
+    const regionalToUse = regionalOverride ?? regional;
     setLoading(true);
     setError(null);
 
@@ -155,7 +158,7 @@ const TeamData = () => {
         .from("match_reports")
         .select("*")
         .eq("team_number", Number(team))
-        .eq("regional_code", regional)
+        .eq("regional_code", regionalToUse)
         .order("match_number", { ascending: true });
 
       if (supabaseError) {
@@ -197,6 +200,23 @@ const TeamData = () => {
 
     loadRegional();
   }, []);
+
+  const onRefresh = useCallback(async () => {
+  setRefreshing(true);
+  try {
+    const cache = await AppCache.getData();
+    const currentRegional = cache?.regional ?? regional;
+      if(cache?.regional) {
+        setRegional(cache.regional);
+      }
+    await Promise.allSettled([
+      fetchTeamNickname(Number(team)),
+      loadMatchData(currentRegional),
+    ])
+  } finally {
+    setRefreshing(false);
+  }
+}, [team, regional, fetchTeamNickname, loadMatchData])
 
   useEffect(() => {
     if (team && regional) {
@@ -829,7 +849,15 @@ if (allianceTeamsForMatch.length === 0) {
   };
 
   return (
-    <ScrollView>
+    <ScrollView
+      refreshControl={
+        <RefreshControl refreshing={refreshing}
+        onRefresh={() => {
+          onRefresh();
+        }}
+        />
+      }
+    >
       <View style={styles.container}>
         <BackButton buttonName="Home Page" />
         <Text style={styles.title}>{team} TEAM DATA</Text>
