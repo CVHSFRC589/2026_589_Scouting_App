@@ -105,7 +105,7 @@ const Post = () => {
 
   useEffect(() => {
     loadStreage();
-  }, [])
+  })
 
   useEffect(() => {
     setData([

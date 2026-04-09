@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback, } from "react";
 import {
   View,
   ScrollView,
@@ -13,6 +13,7 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -21,7 +22,6 @@ import AppCache from "@/data/cache";
 import { supabase } from "@/lib/supabase";
 import { tbaService } from "@/data/tbaService";
 import * as Notifications from 'expo-notifications';
-import { red } from "react-native-reanimated/lib/typescript/Colors";
 
 interface Team {
   team_number: number;
@@ -82,6 +82,7 @@ const Home = () => {
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
 
   const [relScoreModalVisible, setRelScoreModalVisible] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [matchRelScores, setMatchRelScores] = useState<ScouterMatchRelScore[]>([]);
   const [loadingRelScores, setLoadingRelScores] = useState(false);
 
@@ -97,14 +98,11 @@ const Home = () => {
   const [upcomingMatchTeamStats, setUpcomingMatchTeamStats] = useState<Record<string, any>>({});
   const [loadingUpcoming, setLoadingUpcoming] = useState(false);
   const [loadingUpcomingStats, setLoadingUpcomingStats] = useState(false);
-  const [upComingMatchPrediction, setUpComingMatchPrediction] = useState<Record<'matchNum' | 'winTeam', string>[]>([]);
   const [predictedNotAuto, setPredictedNotAuto] = useState<string>("");
   const [eventTeamMap, setEventTeamMap] = useState<Record<string, { nickname: string }>>({});
   const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
   const { regionalCode: paramRegionalCode } = useLocalSearchParams<{ regionalCode?: string }>();
   const [notifySearchQuery, setNotifySearchQuery] = useState("");
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [redAllianceAverage, setRedAllianceAverage] = useState<number>(0);
   const [blueAllianceAverage, setBlueAllianceAverage] = useState<number>(0);
 
@@ -151,7 +149,7 @@ const Home = () => {
     navigateWithViewerCheck(path);
   };
 
-  const loadScoutUsers = async () => {
+  const loadScoutUsers = useCallback(async () => {
     setLoadingUsers(true);
 
     const { data, error: rpcError } = await supabase.rpc("get_users_by_role", {
@@ -181,25 +179,8 @@ const Home = () => {
     }
 
     setLoadingUsers(false);
-  };
+  }, [user?.id]);
 
-  const startCountdown = () => {
-  if (countdownRef.current) clearInterval(countdownRef.current);
-
-  const TOTAL = 5 * 60;
-  setCountdown(TOTAL);
-
-  countdownRef.current = setInterval(() => {
-    setCountdown((prev) => {
-      if (prev === null || prev <= 1) {
-        clearInterval(countdownRef.current!);
-        countdownRef.current = null;
-        return 0;
-      }
-      return prev - 1;
-    });
-  }, 1000);
-};
 
   const sendNotification = async (scout: ScoutUser) => {
   setSendingTo(scout.user_id);
@@ -223,7 +204,6 @@ const Home = () => {
     );
 
     setSentTo((prev) => new Set(prev).add(scout.user_id));
-    startCountdown();
 
     setTimeout(() => {
       sendPush('⚠️ 1 minute until Scouting Shift!', `${scout.username}, head to the stands ASAP!`);
@@ -238,7 +218,7 @@ const Home = () => {
   }
 };
 
-  const loadRelScores = async () => {
+  const loadRelScores = useCallback(async () => {
     setLoadingRelScores(true);
 
     try {
@@ -463,22 +443,21 @@ const Home = () => {
     } finally {
       setLoadingRelScores(false);
     }
-  };
+  }, [regionalCode]);
 
 
 
 
-  const loadUpcomingMatches = useCallback(async () => {
-    if (!regionalCode || regionalCode === "Demo") return;
+  const loadUpcomingMatches = useCallback(async (regionalOverride?: string) => {
+    const regionalToUse = regionalOverride ?? regionalCode;
+    if (!regionalToUse || regionalToUse === "Demo") return;
 
     setLoadingUpcoming(true);
     try {
       const [matches, teams] = await Promise.all([
-        tbaService.getEventMatches(regionalCode),
-        tbaService.getEventTeams(regionalCode),
+        tbaService.getEventMatches(regionalToUse),
+        tbaService.getEventTeams(regionalToUse),
       ]);
-
-      const { data } = await supabase.from('match_reports').select('*');
 
       const teamMap: Record<string, { nickname: string }> = {};
       for (const team of teams) {
@@ -596,6 +575,23 @@ const Home = () => {
       setLoadingUpcomingStats(false);
     }
   };
+    const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const cache = await AppCache.getData();
+      const currentRegional = cache?.regional ?? regionalCode;
+      if(cache?.regional) {
+        setRegionalCode(cache.regional);
+      }
+      await Promise.all([
+        loadScoutUsers(),
+        loadRelScores(),
+        loadUpcomingMatches(currentRegional),
+      ])
+    } finally {
+      setRefreshing(false);
+    }
+  }, [regionalCode, loadUpcomingMatches, loadRelScores, loadScoutUsers]);
   
   useEffect(() => {
   const loadRegionalCode = async () => {
@@ -813,6 +809,13 @@ const Home = () => {
         contentContainerStyle={styles.scrollContainer}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        refreshControl={
+          <RefreshControl refreshing={refreshing}
+          onRefresh={() => {
+            onRefresh()
+          }}
+        />
+        }
       >
         <View style={styles.container}>
           <View style={styles.titleContainer}>

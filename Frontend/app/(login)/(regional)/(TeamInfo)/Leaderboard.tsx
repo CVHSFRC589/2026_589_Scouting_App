@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { View, Text, ScrollView, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator } from "react-native";
+import { View, Text, ScrollView, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator, RefreshControl, } from "react-native";
 import { inputStyles } from "@/styles/common";
 import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
@@ -50,7 +50,8 @@ const Leaderboard = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [regionalCode, setRegionalCode] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
-
+  const [refreshing, setRefreshing] = useState(false);
+  
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedValue, setSelectedValue] = useState<string>("Ranking");
   const [sortField, setSortField] = useState<keyof Team | 'opr' | 'dpr' | 'rank'>("rank");
@@ -323,8 +324,33 @@ const Leaderboard = () => {
     setModalVisible(false);
   };
 
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const cache = await AppCache.getData();
+      const currentRegional = cache?.regional ?? regionalCode;
+      if(cache?.regional) {
+        setRegionalCode(cache.regional);
+      }
+      await Promise.all([
+        loadTeams(currentRegional),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [regionalCode, loadTeams])
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView 
+      contentContainerStyle={styles.container}
+      refreshControl={
+        <RefreshControl refreshing={refreshing}
+          onRefresh={() => {
+            onRefresh();
+          }}
+        />
+    }
+    >
       <BackButton buttonName="Home Page" />
       <Text style={styles.title}>Leaderboard</Text>
       

@@ -1,5 +1,5 @@
-import { useEffect, useState, useCallback, useRef } from "react";
-import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Modal } from "react-native";
+import { useEffect, useState, useCallback } from "react";
+import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Modal, RefreshControl } from "react-native";
 import { WebView } from 'react-native-webview';
 import { useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
@@ -57,6 +57,7 @@ const RobotData = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [teamNickname, setTeamNickname] = useState<string>('');
+  const [refreshing, setRefreshing] = useState(false);
 
   // Comments state
   const [robotComments, setRobotComments] = useState<RobotComment[]>([]);
@@ -128,16 +129,18 @@ const RobotData = () => {
     }
   }, [pitReport]);
 
-  const loadPitReport = useCallback(async () => {
+  const loadPitReport = useCallback(async (regionalOverride?: string) => {
+    const regionalToUse = regionalOverride ?? regional;
+    if(!team || !regionalToUse) return;
+
     setIsLoading(true);
     setError(null);
-
     try {
       const { data, error } = await supabase
         .from('pit_reports')
         .select('*')
         .eq('team_number', Number(team))
-        .eq('regional_code', regional)
+        .eq('regional_code', regionalToUse)
         .eq('report_type', 'pit')
         .single();
 
@@ -264,6 +267,25 @@ const { error } = await supabase
     }
   };
 
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const cache = await AppCache.getData();
+      const currentRegional = cache?.regional ?? regional;
+      if(cache?.regional) {
+        setRegional(cache.regional);
+    }
+      await Promise.all([
+        loadPitReport(currentRegional),
+        fetchTeamNickname(Number(team)),
+        loadRobotComments(),
+      ]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [team, regional, loadPitReport, loadRobotComments]);
+
   useEffect(() => {
     if (team && regional) {
       loadPitReport();
@@ -363,7 +385,16 @@ const { error } = await supabase
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={{ flex: 1 }}
     >
-      <ScrollView style={styles.contentContainer}>
+      <ScrollView 
+        style={styles.contentContainer}
+        refreshControl={
+          <RefreshControl refreshing={refreshing}
+            onRefresh={() => {
+              onRefresh();
+            }}
+          /> 
+        }
+      > 
         <BackButton buttonName="Home Page" />
 
         <View style={styles.titleContainer}>
