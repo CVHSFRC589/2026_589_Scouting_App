@@ -333,10 +333,10 @@ const PitScouting = () => {
                             onChangeText={setFuelCapacity}
                             keyboardType="numeric"
                         />
-                        <Text style={styles.Smallsubtitle}>Shooter</Text> 
+                        <Text style={styles.Smallsubtitle}>Shooter Type</Text> 
                         <TextInput
                             style={styles.dropdownButton}
-                            placeholder="Enter Shooter"
+                            placeholder="Enter Shooter Type"
                             placeholderTextColor="#BDBDBD"
                             value={shooterType}
                             onChangeText={setShooterType}

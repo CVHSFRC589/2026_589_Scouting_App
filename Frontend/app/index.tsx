@@ -55,14 +55,6 @@ const Login: React.FC = () => {
         setSecondDropdownVisible(!isSecondDropdownVisible);
         setSearchSecondQuery('');
     };
-    const regionalMap: Record<string, string> = {
-    "Demo": "Demo",
-    "Aerospace": "2026caasv",
-    "Ventura": "2026caven",
-    "San Francisco": "2026casnf",
-    "Socal Championship": "2026cascmp",
-    };
-
 
     const handleSecondSelect = async (value: string): Promise<void> => {
         setSelectedSecondValue(value);

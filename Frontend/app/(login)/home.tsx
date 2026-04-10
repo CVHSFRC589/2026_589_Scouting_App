@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback, } from "react";
 import {
   View,
   ScrollView,
@@ -13,6 +13,7 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -81,6 +82,7 @@ const Home = () => {
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
 
   const [relScoreModalVisible, setRelScoreModalVisible] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [matchRelScores, setMatchRelScores] = useState<ScouterMatchRelScore[]>([]);
   const [loadingRelScores, setLoadingRelScores] = useState(false);
 
@@ -96,12 +98,13 @@ const Home = () => {
   const [upcomingMatchTeamStats, setUpcomingMatchTeamStats] = useState<Record<string, any>>({});
   const [loadingUpcoming, setLoadingUpcoming] = useState(false);
   const [loadingUpcomingStats, setLoadingUpcomingStats] = useState(false);
+  const [predictedNotAuto, setPredictedNotAuto] = useState<string>("");
   const [eventTeamMap, setEventTeamMap] = useState<Record<string, { nickname: string }>>({});
   const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
   const { regionalCode: paramRegionalCode } = useLocalSearchParams<{ regionalCode?: string }>();
   const [notifySearchQuery, setNotifySearchQuery] = useState("");
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [redAllianceAverage, setRedAllianceAverage] = useState<number>(0);
+  const [blueAllianceAverage, setBlueAllianceAverage] = useState<number>(0);
 
   const navigate = (path: string) => {
     if (isNavigating) return;
@@ -146,7 +149,7 @@ const Home = () => {
     navigateWithViewerCheck(path);
   };
 
-  const loadScoutUsers = async () => {
+  const loadScoutUsers = useCallback(async () => {
     setLoadingUsers(true);
 
     const { data, error: rpcError } = await supabase.rpc("get_users_by_role", {
@@ -176,25 +179,8 @@ const Home = () => {
     }
 
     setLoadingUsers(false);
-  };
+  }, [user?.id]);
 
-  const startCountdown = () => {
-  if (countdownRef.current) clearInterval(countdownRef.current);
-
-  const TOTAL = 5 * 60;
-  setCountdown(TOTAL);
-
-  countdownRef.current = setInterval(() => {
-    setCountdown((prev) => {
-      if (prev === null || prev <= 1) {
-        clearInterval(countdownRef.current!);
-        countdownRef.current = null;
-        return 0;
-      }
-      return prev - 1;
-    });
-  }, 1000);
-};
 
   const sendNotification = async (scout: ScoutUser) => {
   setSendingTo(scout.user_id);
@@ -218,7 +204,6 @@ const Home = () => {
     );
 
     setSentTo((prev) => new Set(prev).add(scout.user_id));
-    startCountdown();
 
     setTimeout(() => {
       sendPush('⚠️ 1 minute until Scouting Shift!', `${scout.username}, head to the stands ASAP!`);
@@ -233,7 +218,7 @@ const Home = () => {
   }
 };
 
-  const loadRelScores = async () => {
+  const loadRelScores = useCallback(async () => {
     setLoadingRelScores(true);
 
     try {
@@ -458,16 +443,20 @@ const Home = () => {
     } finally {
       setLoadingRelScores(false);
     }
-  };
+  }, [regionalCode]);
 
-  const loadUpcomingMatches = useCallback(async () => {
-    if (!regionalCode || regionalCode === "Demo") return;
+
+
+
+  const loadUpcomingMatches = useCallback(async (regionalOverride?: string) => {
+    const regionalToUse = regionalOverride ?? regionalCode;
+    if (!regionalToUse || regionalToUse === "Demo") return;
 
     setLoadingUpcoming(true);
     try {
       const [matches, teams] = await Promise.all([
-        tbaService.getEventMatches(regionalCode),
-        tbaService.getEventTeams(regionalCode),
+        tbaService.getEventMatches(regionalToUse),
+        tbaService.getEventTeams(regionalToUse),
       ]);
 
       const teamMap: Record<string, { nickname: string }> = {};
@@ -526,7 +515,6 @@ const Home = () => {
 
       return allTeamKeys.some((key) => key.replace("frc", "").includes(query));
     });
-
     setUpcomingMatches(filtered);
   };
 
@@ -543,7 +531,7 @@ const Home = () => {
 
       const { data, error: supabaseError } = await supabase
         .from("teams")
-        .select("team_number, avg_total_fuel_scored, avg_total_fuel_passed, climb_success_rate")
+        .select("team_number, avg_total_fuel_scored, avg_total_fuel_passed, climb_success_rate, avg_auto_fuel")
         .eq("regional_code", regionalCode)
         .in("team_number", teamNumbers);
 
@@ -556,16 +544,54 @@ const Home = () => {
           scored: found?.avg_total_fuel_scored ?? null,
           passed: found?.avg_total_fuel_passed ?? null,
           climb: found?.climb_success_rate ?? null,
+          autoFuel: found?.avg_auto_fuel ?? 0,
         };
       }
 
-      setUpcomingMatchTeamStats(statsMap);
+      const computeAllianceAvg = (teamKeys: string[]) => {
+      const values = teamKeys
+        .map((k) => statsMap[k]?.autoFuel ?? null)
+        .filter((v) => v !== null) as number[];
+      if (values.length === 0) return 0;
+      return parseFloat((values.reduce((a, b) => a + b, 0) / values.length).toFixed(2));
+    };
+
+    const redAvg = computeAllianceAvg(match.alliances.red.team_keys);
+    const blueAvg = computeAllianceAvg(match.alliances.blue.team_keys);
+
+    setRedAllianceAverage(redAvg);
+    setBlueAllianceAverage(blueAvg);
+    const THRESHOLD = 3; 
+    if (Math.abs(blueAvg - redAvg) < THRESHOLD) {
+      setPredictedNotAuto("tie");
+    } else {
+      setPredictedNotAuto(blueAvg >= redAvg ? "red" : "blue");
+    }
+
+    setUpcomingMatchTeamStats(statsMap);
     } catch (err) {
       console.error("Failed to load team stats:", err);
     } finally {
       setLoadingUpcomingStats(false);
     }
   };
+    const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const cache = await AppCache.getData();
+      const currentRegional = cache?.regional ?? regionalCode;
+      if(cache?.regional) {
+        setRegionalCode(cache.regional);
+      }
+      await Promise.all([
+        loadScoutUsers(),
+        loadRelScores(),
+        loadUpcomingMatches(currentRegional),
+      ])
+    } finally {
+      setRefreshing(false);
+    }
+  }, [regionalCode, loadUpcomingMatches, loadRelScores, loadScoutUsers]);
   
   useEffect(() => {
   const loadRegionalCode = async () => {
@@ -783,6 +809,13 @@ const Home = () => {
         contentContainerStyle={styles.scrollContainer}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        refreshControl={
+          <RefreshControl refreshing={refreshing}
+          onRefresh={() => {
+            onRefresh()
+          }}
+        />
+        }
       >
         <View style={styles.container}>
           <View style={styles.titleContainer}>
@@ -1025,6 +1058,36 @@ const Home = () => {
 
               {selectedUpcomingMatch && (
                 <View style={styles.allianceContainer}>
+                  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", padding: 10, marginBottom: '-2%'}}>
+                      {predictedNotAuto === "tie" ? (
+                      <>
+                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
+                          Blue ({blueAllianceAverage})
+                        </Text>
+                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
+                          Red ({redAllianceAverage})
+                        </Text>
+                      </>
+                    ) : predictedNotAuto === "red" ? (
+                      <>
+                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
+                          Blue ({blueAllianceAverage})
+                        </Text>
+                        <Text style={{ fontFamily: 'InterBold', color: "#BF1414" }}>
+                          Red ({redAllianceAverage})
+                        </Text>
+                      </>
+                    ) : (
+                      <>
+                        <Text style={{ fontFamily: 'InterBold', color: "#1964D3" }}>
+                          Blue ({blueAllianceAverage})
+                        </Text>
+                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
+                          Red ({redAllianceAverage})
+                        </Text>
+                      </>
+                    )}
+                    </View>
                   <View style={styles.allianceRow}>
                     {(["blue", "red"] as const).map((alliance) => (
                       <View key={alliance} style={styles.allianceColumn}>
@@ -1413,7 +1476,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   teamStatCard: {
-    marginVertical: "5%",
+    marginBottom: "5%",
     paddingHorizontal: "2%",
   },
   teamHeaderRow: {
@@ -1492,7 +1555,7 @@ const styles = StyleSheet.create({
   },
   teamStatLine: {
     fontFamily: "InterBold",
-    fontSize: 14,
+    fontSize: 13,
     color: "#333",
   },
   labelMuted: {
