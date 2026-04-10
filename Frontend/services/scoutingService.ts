@@ -112,6 +112,7 @@ export async function updatePitReport(
         fuel_capacity: string;
         drivetrain_type: string;
         vision_system: string;
+        shooter_type: string;
         ground_intake: boolean;
         outpost_intake: boolean;
         pit_climb_l1: boolean;
@@ -120,6 +121,7 @@ export async function updatePitReport(
         pit_no_climb: boolean;
         can_bump: boolean;
         can_trench: boolean;
+        robot_photo_url: string;
     }>
 ): Promise<any> {
     if (!reportId) {

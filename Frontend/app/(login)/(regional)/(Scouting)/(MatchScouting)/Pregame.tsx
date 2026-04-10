@@ -71,9 +71,9 @@ const Pregame = () => {
             if(mN1) setMN(Number(JSON.parse(mN1)));
             if(sTP1) setSTP(Number(JSON.parse(sTP1)));
         } catch(error) { console.log(error); }
-    }
+    }           
 
-    useEffect(() => { loadStreage(); })
+    useEffect(() => { loadStreage(); }, [])
 
     useEffect(() => {
         setData([
@@ -343,10 +343,11 @@ const Pregame = () => {
             </View>
 
             <View style={styles.buttonContainer}>
-                <Pressable style={styles.button} onPress={async () => {
-                    const error = await nextButton(selectedTeam, tM, selectedMatch, mN, auto_starting_position, sTP, regional, false, setScoutingReport, router, scoutTeamNumber);
-                    if (error) setShowError(true);
-                }}>
+               <Pressable style={styles.button} onPress={async () => {
+    const error = await nextButton(selectedTeam, tM, selectedMatch, mN, auto_starting_position, sTP, regional, false, setScoutingReport, router, scoutTeamNumber);
+    console.log('DEBUG:', { error, selectedTeam, selectedMatch, auto_starting_position, regional, scoutTeamNumber });
+    if (error) setShowError(true);
+}}>
                     <Text style={styles.buttonText}>Next</Text>
                 </Pressable>
             </View>
@@ -376,16 +377,21 @@ async function nextButton(
     scoutTeamNumber: number | null,
 ) {
     // ✅ 2026cacmp added for California States
-    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp'];
+    if (!regional || scoutTeamNumber === null) return "Please fill out all fields";
+    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp', '2026cascmp'];
     const is589Scout = scoutTeamNumber === 589;
     const isInternal = INTERNAL_REGIONALS.includes(regional);
 
     if (is589Scout && !isInternal) return "589 scouts can only submit to internal regionals.";
     if (!is589Scout && isInternal) return "Public scouts cannot submit to 589 regionals.";
 
-    if (!skipValidation && (team_num == null || match_number == null || auto_starting_position == null)) {
-        return "Please fill out all fields";
-    }
+   if (!skipValidation && (
+  team_num == null ||
+  match_number == null ||
+  auto_starting_position === null  // use === null, not == null or falsy check
+)) {
+  return "Please fill out all fields";
+}
 
     const finalTeamNum = team_num ?? 589;
     const finalMatchNum = match_number ?? 1;
