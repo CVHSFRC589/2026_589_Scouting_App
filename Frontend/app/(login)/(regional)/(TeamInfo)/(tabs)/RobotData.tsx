@@ -9,6 +9,7 @@ import AppCache from "@/data/cache";
 import { tbaService } from "@/data/tbaService";
 import { useAuth } from "@/contexts/AuthContext";
 import { updatePitReport } from "@/services/scoutingService";
+import * as ImagePicker from 'expo-image-picker';
 
 interface PitReport {
   id: number;
@@ -18,7 +19,7 @@ interface PitReport {
   team_number: number;
   regional_code: string;
   vision_system: string;
-  shooter_type:string;
+  shooter_type: string;
   drivetrain_type: string;
   fuel_capacity: string;
   ground_intake: boolean;
@@ -74,7 +75,7 @@ const RobotData = () => {
     fuel_capacity: '',
     drivetrain_type: '',
     vision_system: '',
-    shooter_type: '',     
+    shooter_type: '',
     ground_intake: false,
     outpost_intake: false,
     pit_climb_l1: false,
@@ -84,6 +85,10 @@ const RobotData = () => {
     can_trench: false,
   });
 
+  // Photo edit state
+  const [editPhotos, setEditPhotos] = useState<string[]>([]); // new photos taken during edit
+  const [existingPhotos, setExistingPhotos] = useState<string[]>([]); // existing photo URLs
+
   // Photo modal state
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string>('');
@@ -91,7 +96,7 @@ const RobotData = () => {
   const roles: string[] = user?.app_metadata?.roles ?? [];
   const isDriver = roles.includes('driver');
   const isMentor = roles.includes('mentor');
-  
+
   const fetchTeamNickname = async (teamNum: number) => {
     try {
       const teamData = await tbaService.getTeam(teamNum);
@@ -101,6 +106,16 @@ const RobotData = () => {
       setTeamNickname('');
     }
   };
+   useEffect(() => {
+          const getPermission = async () => {
+              const { status } = await ImagePicker.requestCameraPermissionsAsync();
+              if (status !== 'granted') {
+                  // console.log('Camera permission denied');
+              }
+          };
+          getPermission();
+      }, []);
+  
 
   useEffect(() => {
     const loadRegional = async () => {
@@ -128,12 +143,17 @@ const RobotData = () => {
         can_bump: pitReport.can_bump || false,
         can_trench: pitReport.can_trench || false,
       });
+      setExistingPhotos(
+        pitReport.robot_photo_url
+          ? pitReport.robot_photo_url.split(',').filter(u => u.trim())
+          : []
+      );
     }
   }, [pitReport]);
 
   const loadPitReport = useCallback(async (regionalOverride?: string) => {
     const regionalToUse = regionalOverride ?? regional;
-    if(!team || !regionalToUse) return;
+    if (!team || !regionalToUse) return;
 
     setIsLoading(true);
     setError(null);
@@ -226,6 +246,64 @@ const RobotData = () => {
     `;
   };
 
+  const uploadImageToSupabase = async (imageUri: string, teamNumber: number) => {
+    try {
+      const timestamp = new Date().getTime();
+      const fileName = `team_${teamNumber}_${timestamp}.jpg`;
+
+      const response = await fetch(imageUri);
+      const blob = await response.blob();
+
+      const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as ArrayBuffer);
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(blob);
+      });
+
+      const { error } = await supabase.storage
+        .from('Pit Scouting Robot Images')
+        .upload(fileName, arrayBuffer, {
+          contentType: 'image/jpeg',
+          upsert: false,
+        });
+
+      if (error) {
+        console.error('Error uploading image:', error);
+        throw error;
+      }
+
+      const { data: urlData } = supabase.storage
+        .from('Pit Scouting Robot Images')
+        .getPublicUrl(fileName);
+
+      return urlData.publicUrl;
+    } catch (error) {
+      console.error('Failed to upload image:', error);
+      throw error;
+    }
+  };
+
+  const openEditCamera = async () => {
+    const total = existingPhotos.length + editPhotos.length;
+    if (total >= 5) {
+      setEditError('Maximum 5 photos allowed');
+      return;
+    }
+    try {
+      const result = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+      if (!result.canceled && result.assets?.length > 0) {
+        setEditPhotos([...editPhotos, result.assets[0].uri]);
+      }
+    } catch (error) {
+      console.error('Error opening camera:', error);
+    }
+  };
+
   const handleSubmitComment = async () => {
     if (!newComment.trim()) {
       setCommentError('Please enter a comment.');
@@ -237,20 +315,20 @@ const RobotData = () => {
 
     try {
       const { data: profile } = await supabase
-  .from('profiles')
-  .select('username')
-  .eq('id', user?.id)
-  .single();
+        .from('profiles')
+        .select('username')
+        .eq('id', user?.id)
+        .single();
 
-const { error } = await supabase
-    .from('robot_comments')
-    .insert({
-      team_number: Number(team),
-      regional_code: regional,
-      comment: newComment.trim(),
-      submitter_username: profile?.username ?? 'unknown',
-      submitted_at: new Date().toISOString(),
-    });
+      const { error } = await supabase
+        .from('robot_comments')
+        .insert({
+          team_number: Number(team),
+          regional_code: regional,
+          comment: newComment.trim(),
+          submitter_username: profile?.username ?? 'unknown',
+          submitted_at: new Date().toISOString(),
+        });
 
       if (error) {
         console.error('Error submitting comment:', error);
@@ -269,15 +347,14 @@ const { error } = await supabase
     }
   };
 
-
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
       const cache = await AppCache.getData();
       const currentRegional = cache?.regional ?? regional;
-      if(cache?.regional) {
+      if (cache?.regional) {
         setRegional(cache.regional);
-    }
+      }
       await Promise.all([
         loadPitReport(currentRegional),
         fetchTeamNickname(Number(team)),
@@ -308,9 +385,19 @@ const { error } = await supabase
     setEditError(null);
 
     try {
-      await updatePitReport(pitReport.id, editedData);
-      
-      // Reload the pit report to reflect changes
+      // Upload any new photos and merge with existing
+      let allPhotoUrls = [...existingPhotos];
+      for (const uri of editPhotos) {
+        const url = await uploadImageToSupabase(uri, pitReport.team_number);
+        allPhotoUrls.push(url);
+      }
+
+      await updatePitReport(pitReport.id, {
+        ...editedData,
+        robot_photo_url: allPhotoUrls.join(','),
+      });
+
+      setEditPhotos([]);
       await loadPitReport();
       setIsEditing(false);
     } catch (err: any) {
@@ -387,26 +474,23 @@ const { error } = await supabase
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={{ flex: 1 }}
     >
-      <ScrollView 
+      <ScrollView
         style={styles.contentContainer}
         refreshControl={
-          <RefreshControl refreshing={refreshing}
-            onRefresh={() => {
-              onRefresh();
-            }}
-          /> 
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
-      > 
+      >
         <BackButton buttonName="Home Page" />
 
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{team} ROBOT DATA</Text>
           {isMentor && (
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => {
                 if (isEditing) {
                   setIsEditing(false);
                   setEditError(null);
+                  setEditPhotos([]);
                 } else {
                   setIsEditing(true);
                 }
@@ -555,8 +639,7 @@ const { error } = await supabase
             <Text style={styles.textsmall}>{getTerrainCapabilities()}</Text>
           )}
         </View>
-        
-          
+
         <View style={styles.textWithBoxContainer}>
           <View style={styles.roundedBox}>
             <Image
@@ -577,28 +660,27 @@ const { error } = await supabase
             <Text style={styles.textsmall}>{pitReport.vision_system || 'N/A'}</Text>
           )}
         </View>
-        
+
         <View style={styles.textWithBoxContainer}>
-  <View style={styles.roundedBox}>
-    <Image
-      source={require("../../../../../assets/images/Shooter.png")}
-      style={styles.VisionaryContainer}
-    />
-  </View>
-  <Text style={styles.text}>Shooter:</Text>
-  {isEditing ? (
-    <TextInput
-      style={styles.editInput}
-      placeholder="Enter shooter type"
-      placeholderTextColor="#999"
-      value={editedData.shooter_type}
-      onChangeText={(text) => setEditedData({ ...editedData, shooter_type: text })}
-    />
-  ) : (
-    <Text style={styles.textsmall}>{pitReport.shooter_type || 'N/A'}</Text>
-  )}
-</View>
-        
+          <View style={styles.roundedBox}>
+            <Image
+              source={require("../../../../../assets/images/Shooter.png")}
+              style={styles.VisionaryContainer}
+            />
+          </View>
+          <Text style={styles.text}>Shooter:</Text>
+          {isEditing ? (
+            <TextInput
+              style={styles.editInput}
+              placeholder="Enter shooter type"
+              placeholderTextColor="#999"
+              value={editedData.shooter_type}
+              onChangeText={(text) => setEditedData({ ...editedData, shooter_type: text })}
+            />
+          ) : (
+            <Text style={styles.textsmall}>{pitReport.shooter_type || 'N/A'}</Text>
+          )}
+        </View>
 
         {/* Edit Error Message */}
         {editError && (
@@ -615,6 +697,7 @@ const { error } = await supabase
               onPress={() => {
                 setIsEditing(false);
                 setEditError(null);
+                setEditPhotos([]);
               }}
               disabled={isSavingEdit}
             >
@@ -678,27 +761,68 @@ const { error } = await supabase
         </View>
 
         {/* Robot Photos */}
-        {pitReport.robot_photo_url && (
-          <View style={{ marginTop: '4%', marginBottom: '4%' }}>
-            <Text style={styles.Commenttext}>Robot Photos</Text>
-            <View style={styles.photosGrid}>
-              {pitReport.robot_photo_url.split(',').filter(url => url.trim()).map((photoUrl, index) => (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => openPhotoModal(photoUrl.trim())}
-                  activeOpacity={0.7}
-                  style={styles.photoGridItem}
-                >
-                  <Image
-                    source={{ uri: photoUrl.trim() }}
-                    style={styles.gridPhotoImage}
-                  />
-                  <Text style={styles.photoTapHint}>Tap to view</Text>
-                </TouchableOpacity>
+        <View style={{ marginTop: '4%', marginBottom: '4%' }}>
+          <Text style={styles.Commenttext}>Robot Photos</Text>
+
+          {isEditing ? (
+            <View>
+              {/* Existing photos with delete button */}
+              {existingPhotos.map((photoUrl, index) => (
+                <View key={`existing-${index}`} style={[styles.photoGridItem, { marginBottom: 10 }]}>
+                  <Image source={{ uri: photoUrl.trim() }} style={styles.gridPhotoImage} />
+                  <TouchableOpacity
+                    style={styles.editPhotoDeleteBtn}
+                    onPress={() => setExistingPhotos(existingPhotos.filter((_, i) => i !== index))}
+                  >
+                    <Text style={styles.editPhotoDeleteText}>✕</Text>
+                  </TouchableOpacity>
+                </View>
               ))}
+
+              {/* Newly taken photos with delete button */}
+              {editPhotos.map((uri, index) => (
+                <View key={`new-${index}`} style={[styles.photoGridItem, { marginBottom: 10 }]}>
+                  <Image source={{ uri }} style={styles.gridPhotoImage} />
+                  <TouchableOpacity
+                    style={styles.editPhotoDeleteBtn}
+                    onPress={() => setEditPhotos(editPhotos.filter((_, i) => i !== index))}
+                  >
+                    <Text style={styles.editPhotoDeleteText}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+
+              {/* Add photo button */}
+              {existingPhotos.length + editPhotos.length < 5 && (
+                <TouchableOpacity style={styles.addPhotoBtn} onPress={openEditCamera}>
+                  <Text style={styles.addPhotoBtnText}>+ Add Photo</Text>
+                </TouchableOpacity>
+              )}
+              <Text style={styles.photoCount}>{existingPhotos.length + editPhotos.length}/5 photos</Text>
             </View>
-          </View>
-        )}
+          ) : (
+            pitReport.robot_photo_url ? (
+              <View style={styles.photosGrid}>
+                {pitReport.robot_photo_url.split(',').filter(url => url.trim()).map((photoUrl, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => openPhotoModal(photoUrl.trim())}
+                    activeOpacity={0.7}
+                    style={styles.photoGridItem}
+                  >
+                    <Image source={{ uri: photoUrl.trim() }} style={styles.gridPhotoImage} />
+                    <Text style={styles.photoTapHint}>Tap to view</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : (
+              <View style={styles.commentBox}>
+                <Text style={styles.textComment}>No photos available</Text>
+              </View>
+            )
+          )}
+        </View>
+
         <View style={{ marginTop: '4%', marginBottom: '4%' }} />
       </ScrollView>
 
@@ -925,8 +1049,6 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 8,
   },
-
-  // Comments section header (title + add button)
   commentsSectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -947,8 +1069,6 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     fontFamily: 'InterBold',
   },
-
-  // Modal styles
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.45)',
@@ -1171,7 +1291,43 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     lineHeight: 32,
   },
-
+  // Photo editing styles
+  addPhotoBtn: {
+    height: 45,
+    backgroundColor: '#0071BC',
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  addPhotoBtnText: {
+    fontFamily: 'InterBold',
+    fontSize: 15,
+    color: '#fff',
+  },
+  photoCount: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: '#0071BC',
+    textAlign: 'right',
+    marginBottom: 8,
+  },
+  editPhotoDeleteBtn: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#0071BC',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  editPhotoDeleteText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
 });
 
 export default RobotData;

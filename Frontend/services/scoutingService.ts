@@ -121,6 +121,7 @@ export async function updatePitReport(
         pit_no_climb: boolean;
         can_bump: boolean;
         can_trench: boolean;
+        robot_photo_url: string;
     }>
 ): Promise<any> {
     if (!reportId) {
