@@ -74,6 +74,7 @@ const RobotData = () => {
     fuel_capacity: '',
     drivetrain_type: '',
     vision_system: '',
+    shooter_type: '',     
     ground_intake: false,
     outpost_intake: false,
     pit_climb_l1: false,
@@ -118,6 +119,7 @@ const RobotData = () => {
         fuel_capacity: pitReport.fuel_capacity || '',
         drivetrain_type: pitReport.drivetrain_type || '',
         vision_system: pitReport.vision_system || '',
+        shooter_type: pitReport.shooter_type || '',
         ground_intake: pitReport.ground_intake || false,
         outpost_intake: pitReport.outpost_intake || false,
         pit_climb_l1: pitReport.pit_climb_l1 || false,
@@ -577,15 +579,25 @@ const { error } = await supabase
         </View>
         
         <View style={styles.textWithBoxContainer}>
-          <View style={styles.roundedBox}>
-            <Image
-              source={require("../../../../../assets/images/Shooter.png")}
-              style={styles.VisionaryContainer}
-            />
-          </View>
-          <Text style={styles.text}>Shooter:</Text>
-          <Text style={styles.textsmall}>{pitReport.shooter_type || 'N/A'}</Text>
-        </View>
+  <View style={styles.roundedBox}>
+    <Image
+      source={require("../../../../../assets/images/Shooter.png")}
+      style={styles.VisionaryContainer}
+    />
+  </View>
+  <Text style={styles.text}>Shooter:</Text>
+  {isEditing ? (
+    <TextInput
+      style={styles.editInput}
+      placeholder="Enter shooter type"
+      placeholderTextColor="#999"
+      value={editedData.shooter_type}
+      onChangeText={(text) => setEditedData({ ...editedData, shooter_type: text })}
+    />
+  ) : (
+    <Text style={styles.textsmall}>{pitReport.shooter_type || 'N/A'}</Text>
+  )}
+</View>
         
 
         {/* Edit Error Message */}

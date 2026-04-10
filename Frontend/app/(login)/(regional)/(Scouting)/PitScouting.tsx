@@ -511,6 +511,7 @@ const PitScouting = () => {
                                     pit_climb_l2: L2,
                                     pit_climb_l3: L3,
                                     pit_no_climb: no_climb,
+                                    shooter_type: shooterType,  
                                     can_bump: bump,
                                     can_trench: trench,
                                     pit_comments: comments,
