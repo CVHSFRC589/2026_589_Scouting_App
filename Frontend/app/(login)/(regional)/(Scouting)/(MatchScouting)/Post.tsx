@@ -4,6 +4,7 @@ import BackButton2 from "../../../../backButton2";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Animated, Pressable, TextInput, Dimensions, ScrollView, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import SuccessModal from '../../../../../components/SuccessModal';
+import ConfirmationModal from '../../../../../components/ConfirmationModal';
 import ProgressBar from '../../../../../components/ProgressBar'
 import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
@@ -24,6 +25,7 @@ const Post = () => {
   const [, setSubmitError] = useState<string | null>(null);
   const [showSubmitError, setShowSubmitError] = useState(false);
   const [submitErrorMessage, setSubmitErrorMessage] = useState('');
+  const [showConfirmation, setShowConfirmation] = useState(false);
 
   const [driverRating, setDriverRating] = useState<number>(3);
   const pan = useRef(new Animated.Value(0)).current;
@@ -299,8 +301,7 @@ const Post = () => {
       <TouchableOpacity
         style={[styles.buttonSubmit]}
         onPress={() => {
-          handleSubmit();
-          handleUselessData();
+          setShowConfirmation(true);
         }}
         disabled={isSubmitting}
       >
@@ -311,16 +312,25 @@ const Post = () => {
         )}
       </TouchableOpacity>
 
+      <ConfirmationModal
+        visible={showConfirmation}
+        title="Submit Report?"
+        message=""
+        confirmText="Submit"
+        cancelText="Cancel"
+        onConfirm={() => {
+          setShowConfirmation(false);
+          handleSubmit();
+          handleUselessData();
+        }}
+        onCancel={() => {
+          setShowConfirmation(false);
+        }}
+      />
+
       <SuccessModal
         visible={showReceipt}
         title="Report Submitted!"
-        details={[
-          { label: 'Confirmation ID:', value: receipt ? `#${receipt.id}` : '' },
-          { label: 'Team:', value: receipt?.team_number },
-          { label: 'Match:', value: receipt?.match_number },
-          { label: 'Event:', value: receipt?.regional_code },
-          { label: 'Submitted:', value: receipt?.submitted_at ? new Date(receipt.submitted_at).toLocaleTimeString() : '' },
-        ]}
         onDismiss={() => {
           setShowReceipt(false);
           router.push("/(login)/home");
