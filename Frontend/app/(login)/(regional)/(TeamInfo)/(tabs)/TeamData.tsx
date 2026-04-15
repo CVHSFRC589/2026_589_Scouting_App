@@ -377,6 +377,7 @@ const TeamData = () => {
     const barSpacing = 20;
     const chartHeight = 300;
     const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
+    const autoL1IconOffset = 70; // Adjust this pixel value to position icons above/below bars
 
     const availableWidth =
       screenWidth - chartPadding.left - chartPadding.right - 50;
@@ -710,14 +711,15 @@ if (allianceTeamsForMatch.length === 0) {
         </Svg>
 
         {matchReports.map((match, index) => {
-          const climb = getHighestClimb(match);
-          if (!climb) return null;
+          const autoL1Attempted = match.auto_climb_level1 || match.auto_climb_fail;
+          if (!autoL1Attempted) return null;
 
-          const shouldShow = climb.success ? activeLegend[4] : activeLegend[5];
+          const autoL1Success = match.auto_climb_level1;
+          const shouldShow = autoL1Success ? activeLegend[4] : activeLegend[5];
           if (!shouldShow) return null;
 
           const x = index * (barWidth + barSpacing);
-          const iconSize = 45;
+          const autoL1IconSize = 35;
 
           const autoScored = match.auto_fuel_scored || 0;
           const teleScored = match.tele_fuel_scored || 0;
@@ -751,32 +753,25 @@ if (allianceTeamsForMatch.length === 0) {
             chartPadding.top +
             (chartHeight - chartPadding.top - chartPadding.bottom) -
             barHeight;
-          const iconTop = barTop - iconSize - iconHeight * 1.25;
+          const autoL1IconTop = barTop - autoL1IconSize - autoL1IconOffset;
 
-          const getClimbImage = () => {
-            if (climb.success) {
-              if (climb.level === 1) return require("@/assets/images/successL1.png");
-              if (climb.level === 2) return require("@/assets/images/successL2.png");
-              if (climb.level === 3) return require("@/assets/images/successL3.png");
-            } else {
-              if (climb.level === 1) return require("@/assets/images/failedL1.png");
-              if (climb.level === 2) return require("@/assets/images/failedL2.png");
-              if (climb.level === 3) return require("@/assets/images/failedL3.png");
-            }
-
-            return require("@/assets/images/failedL1.png");
+          const getAutoL1Image = () => {
+            return autoL1Success
+              ? require("@/assets/images/successL1.png")
+              : require("@/assets/images/failedL1.png");
           };
 
           return (
             <Image
-              key={`climb-${index}`}
-              source={getClimbImage()}
+              key={`auto-l1-${index}`}
+              source={getAutoL1Image()}
               style={{
                 position: "absolute",
-                left: x + (barWidth - iconSize) / 2,
-                top: iconTop,
-                width: iconSize,
-                height: iconSize,
+                left: x + (barWidth - autoL1IconSize) / 2,
+                top: autoL1IconTop,
+                width: autoL1IconSize,
+                height: autoL1IconSize,
+                opacity: 0.8,
               }}
               resizeMode="contain"
             />
@@ -1093,7 +1088,7 @@ if (allianceTeamsForMatch.length === 0) {
                     <View style={styles.climbHeaderRow}>
                       <Text style={styles.climbHeader}>Accuracy</Text>
                       <View style={styles.climbDivider} />
-                      <Text style={styles.climbHeader}>Proportion</Text>
+                      <Text style={styles.climbHeader}>Attempts</Text>
                     </View>
 
                     <View style={styles.climbStatRow}>
@@ -1105,7 +1100,7 @@ if (allianceTeamsForMatch.length === 0) {
                       <View style={styles.climbDivider} />
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
-                          {stats.successes.l3}/{stats.totalMatches}
+                          {stats.successes.l3}/{stats.attempts.l3}
                         </Text>
                       </View>
                     </View>
@@ -1119,7 +1114,7 @@ if (allianceTeamsForMatch.length === 0) {
                       <View style={styles.climbDivider} />
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
-                          {stats.successes.l2}/{stats.totalMatches}
+                          {stats.successes.l2}/{stats.attempts.l2}
                         </Text>
                       </View>
                     </View>
@@ -1133,7 +1128,7 @@ if (allianceTeamsForMatch.length === 0) {
                       <View style={styles.climbDividerShort} />
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
-                          {stats.successes.l1}/{stats.totalMatches}
+                          {stats.successes.l1}/{stats.attempts.l1}
                         </Text>
                       </View>
                     </View>
@@ -1806,9 +1801,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   legendCircle: {
-    width: 25,
-    height: 25,
-    borderRadius: 15,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     marginRight: 8,
   },
   legendText: {

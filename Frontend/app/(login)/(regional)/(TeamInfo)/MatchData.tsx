@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Image,
+  TouchableOpacity,
 } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
@@ -63,6 +64,12 @@ const MatchData = () => {
   const [showError, setShowError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [regional, setRegional] = useState<string>('');
+  const [tagDisabled, setTagDisabled] = useState<boolean>(false);
+  const [tagNoShow, setTagNoShow] = useState<boolean>(false);
+  const [tagDefense, setTagDefense] = useState<boolean>(false);
+  const [tagMalfunction, setTagMalfunction] = useState<boolean>(false);
+  const [isEditingTags, setIsEditingTags] = useState(false);
+  const [isSavingTags, setIsSavingTags] = useState(false);
 
   useEffect(() => {
   const loadRegional = async () => {
@@ -114,6 +121,10 @@ const MatchData = () => {
       const initialMatch = data.find(m => m.match_number === initialMatchNumber) || data[0];
       
       setCurrentMatch(initialMatch);
+      setTagDisabled(initialMatch?.was_disabled || false);
+      setTagNoShow(initialMatch?.was_no_show || false);
+      setTagDefense(initialMatch?.played_defense || false);
+      setTagMalfunction(initialMatch?.had_malfunction || false);
       setSelectedMatchNumber(initialMatch.match_number);
       setLoading(false);
       
@@ -136,7 +147,55 @@ const MatchData = () => {
   }
 }, [params.team, params.matchNumber, fetchAllMatches, regional]);
 
+  const toggleQuickTag = useCallback(async (tagType: 'disabled' | 'noshow' | 'defense' | 'malfunction') => {
+    if (!currentMatch || !isEditingTags) return;
+    setIsSavingTags(true);
 
+    try {
+      const updateData: any = {};
+      let newValue: boolean;
+
+      if (tagType === 'disabled') {
+        newValue = !tagDisabled;
+        updateData.was_disabled = newValue;
+        setTagDisabled(newValue);
+      } else if (tagType === 'noshow') {
+        newValue = !tagNoShow;
+        updateData.was_no_show = newValue;
+        setTagNoShow(newValue);
+      } else if (tagType === 'defense') {
+        newValue = !tagDefense;
+        updateData.played_defense = newValue;
+        setTagDefense(newValue);
+      } else if (tagType === 'malfunction') {
+        newValue = !tagMalfunction;
+        updateData.had_malfunction = newValue;
+        setTagMalfunction(newValue);
+      }
+
+      const { error } = await supabase
+        .from('match_reports')
+        .update(updateData)
+        .eq('id', currentMatch.id);
+
+      if (error) {
+        console.error(`Error updating ${tagType}:`, error);
+        setErrorMessage(`Failed to update ${tagType}`);
+        setShowError(true);
+        // Revert the change
+        if (tagType === 'disabled') setTagDisabled(!tagDisabled);
+        else if (tagType === 'noshow') setTagNoShow(!tagNoShow);
+        else if (tagType === 'defense') setTagDefense(!tagDefense);
+        else if (tagType === 'malfunction') setTagMalfunction(!tagMalfunction);
+      }
+    } catch (err) {
+      console.error(`Error toggling ${tagType}:`, err);
+      setErrorMessage(`Error updating ${tagType}`);
+      setShowError(true);
+    } finally {
+      setIsSavingTags(false);
+    }
+  }, [currentMatch, tagDisabled, tagNoShow, tagDefense, tagMalfunction, isEditingTags]);
 
   if (!fontLoaded || loading) {
     return (
@@ -410,32 +469,34 @@ const FuelBarChart = () => {
           </View>
         </View>
 
-        <View style={styles.l1AutoContainer}>
-          <Text style={styles.subtitle}>Auto L1</Text>
-           <View style={styles.line}></View>
-          <View style={styles.l1AutoButtonRow}>
-            <Pressable
-              disabled
-              style={[
-                styles.l1AutoButton,
-                styles.climbSuccessButton,
-                l1AutoStatus === "success" && styles.climbChoiceSelected,
-                l1AutoStatus === "none" && styles.climbNone
-              ]}
-            >
-              <Text style={styles.climbChoiceText}>Success</Text>
-            </Pressable>
-            <Pressable
-              disabled
-              style={[
-                styles.l1AutoButton,
-                styles.climbFailButton,
-                l1AutoStatus === "fail" && styles.climbChoiceSelected,
-                l1AutoStatus === "none" && styles.climbNone,
-              ]}
-            >
-              <Text style={styles.climbChoiceText}>Fail</Text>
-            </Pressable>
+        <Text style={styles.subtitle}>Auto L1</Text>
+        <View style={styles.line}></View>
+        <View style={styles.l1AutoPanel}>
+          <View style={styles.l1AutoPanelRight}>
+            <View style={styles.l1AutoButtonRow}>
+              <Pressable
+                disabled
+                style={[
+                  styles.l1AutoButton,
+                  styles.climbSuccessButton,
+                  l1AutoStatus === "success" && styles.climbChoiceSelected,
+                  l1AutoStatus === "none" && styles.climbNone
+                ]}
+              >
+                <Text style={styles.climbChoiceText}>Success</Text>
+              </Pressable>
+              <Pressable
+                disabled
+                style={[
+                  styles.l1AutoButton,
+                  styles.climbFailButton,
+                  l1AutoStatus === "fail" && styles.climbChoiceSelected,
+                  l1AutoStatus === "none" && styles.climbNone,
+                ]}
+              >
+                <Text style={styles.climbChoiceText}>Fail</Text>
+              </Pressable>
+            </View>
           </View>
         </View>
 
@@ -493,15 +554,27 @@ const FuelBarChart = () => {
           ))}
         </View>
 
-            <Text style={styles.subtitle}>Quick Tags</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={styles.subtitle}>Quick Tags</Text>
+              <TouchableOpacity
+                onPress={() => {
+                  if (isEditingTags) {
+                    setIsEditingTags(false);
+                  } else {
+                    setIsEditingTags(true);
+                  }
+                }}
+                style={styles.editButton}
+              >
+                <Image
+                  source={require("../../../../assets/images/editpencil4x.png")}
+                  style={styles.editButtonImage}
+                />
+              </TouchableOpacity>
+            </View>
             <View style={styles.line}></View>
             {(() => {
-              const isDisabled = currentMatch?.was_disabled || false;
-              const isNoShow = currentMatch?.was_no_show || false;
-              const isDefense = currentMatch?.played_defense || false;
-              const isMalfunction = currentMatch?.had_malfunction || false;
-
-              const allZero = !isDisabled && !isNoShow && !isDefense && !isMalfunction;
+              const allZero = !tagDisabled && !tagNoShow && !tagDefense && !tagMalfunction;
 
               const getTagStyle = (isActive: boolean) => {
                 if (allZero) {
@@ -511,24 +584,66 @@ const FuelBarChart = () => {
               };
 
               return (
+                <>
                 <View style={styles.quickTagsContainer}>
                   <View style={styles.column}>
-                    <View style={getTagStyle(isDisabled)}>
+                    <Pressable
+                      onPress={() => toggleQuickTag('disabled')}
+                      disabled={!isEditingTags || isSavingTags}
+                      style={getTagStyle(tagDisabled)}
+                    >
                       <Text style={styles.quickTagText}>Disabled</Text>
-                    </View>
-                    <View style={getTagStyle(isDefense)}>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => toggleQuickTag('defense')}
+                      disabled={!isEditingTags || isSavingTags}
+                      style={getTagStyle(tagDefense)}
+                    >
                       <Text style={styles.quickTagText}>Defense</Text>
-                    </View>
+                    </Pressable>
                   </View>
                   <View style={styles.column}>
-                    <View style={getTagStyle(isNoShow)}>
+                    <Pressable
+                      onPress={() => toggleQuickTag('noshow')}
+                      disabled={!isEditingTags || isSavingTags}
+                      style={getTagStyle(tagNoShow)}
+                    >
                       <Text style={styles.quickTagText}>No Show</Text>
-                    </View>
-                    <View style={getTagStyle(isMalfunction)}>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => toggleQuickTag('malfunction')}
+                      disabled={!isEditingTags || isSavingTags}
+                      style={getTagStyle(tagMalfunction)}
+                    >
                       <Text style={styles.quickTagText}>Malfunction</Text>
-                    </View>
+                    </Pressable>
                   </View>
                 </View>
+                {isEditingTags && (
+                <View style={styles.editButtonsContainer}>
+                  <TouchableOpacity
+                    style={styles.cancelEditButton}
+                    onPress={() => {
+                      setIsEditingTags(false);
+                    }}
+                    disabled={isSavingTags}
+                  >
+                    <Text style={styles.cancelEditButtonText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.saveEditButton, isSavingTags && { opacity: 0.6 }]}
+                    onPress={() => {
+                      setIsEditingTags(false);
+                    }}
+                    disabled={isSavingTags}
+                  >
+                    <Text style={styles.saveEditButtonText}>
+                      {isSavingTags ? 'Saving...' : 'Save Changes'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                )}
+                </>
               );
             })()}
 
@@ -691,15 +806,15 @@ const styles = StyleSheet.create({
     gap: 14,
     marginBottom: 16,
   },
-  climbPanelLeft: {
-    width: 90,
-    alignItems: "center",
-    justifyContent: "flex-start",
-  },
   ladderImageSmall: {
     width: 80,
     height: 170,
     resizeMode: "contain",
+  },
+  climbPanelLeft: {
+    width: 90,
+    alignItems: "center",
+    justifyContent: "flex-start",
   },
   climbPanelRight: {
     flex: 1,
@@ -714,7 +829,8 @@ const styles = StyleSheet.create({
   },
   climbChoiceButton: {
     flex: 1,
-    height: 40,
+    height: '8%',
+    minHeight: 40,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
@@ -735,6 +851,29 @@ const styles = StyleSheet.create({
     fontFamily: "InterBold",
     fontSize: 16,
     color: "#FFF",
+  },
+  l1AutoPanel: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 14,
+    marginBottom: 16,
+  },
+  l1AutoPanelLeft: {
+    width: 90,
+    alignItems: "center",
+    justifyContent: "flex-start",
+  },
+  l1AutoPanelRight: {
+    flex: 1,
+    justifyContent: "center",
+  },
+  l1IconSuccess: {
+    opacity: 1,
+    tintColor: "#0071BC",
+  },
+  l1IconFail: {
+    opacity: 0.5,
+    tintColor: "#D32F2F",
   },
   l1AutoContainer: {
     width: '100%',
@@ -929,6 +1068,53 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     marginTop: 5,
+  },
+  editButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'transparent',
+    marginLeft: 10,
+    marginRight: 10,
+    marginTop: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editButtonImage: {
+    width: 28,
+    height: 28,
+    resizeMode: 'contain',
+  },
+  editButtonsContainer: {
+    flexDirection: 'row',
+    gap: '4%',
+    marginVertical: '6%',
+  },
+  saveEditButton: {
+    flex: 1,
+    height: 35,
+    backgroundColor: '#00BCF0',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saveEditButtonText: {
+    fontFamily: 'InterBold',
+    fontSize: 14,
+    color: '#fff',
+  },
+  cancelEditButton: {
+    flex: 1,
+    height: 35,
+    backgroundColor: '#BDBDBD',
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelEditButtonText: {
+    fontFamily: 'InterBold',
+    fontSize: 14,
+    color: '#fff',
   },
 });
 
