@@ -103,8 +103,10 @@ const Home = () => {
   const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
   const { regionalCode: paramRegionalCode } = useLocalSearchParams<{ regionalCode?: string }>();
   const [notifySearchQuery, setNotifySearchQuery] = useState("");
-  const [redAllianceAverage, setRedAllianceAverage] = useState<number>(0);
-  const [blueAllianceAverage, setBlueAllianceAverage] = useState<number>(0);
+  const [redAllianceAutoAverage, setRedAllianceAutoAverage] = useState<number>(0);
+  const [blueAllianceAutoAverage, setBlueAllianceAutoAverage] = useState<number>(0);
+  const [redAllianceTotalAverage, setRedAllianceTotalAverage] = useState<number>(0);
+  const [blueAllianceTotalAverage, setBlueAllianceTotalAverage] = useState<number>(0);
 
   const navigate = (path: string) => {
     if (isNavigating) return;
@@ -554,13 +556,23 @@ const Home = () => {
         .filter((v) => v !== null) as number[];
       if (values.length === 0) return 0;
       return parseFloat((values.reduce((a, b) => a + b, 0) / values.length).toFixed(2));
-    };
+      };
+      const computeAllianceTotalAvg = (teamKeys: string[]) => {
+        const values = teamKeys
+          .map((k) => statsMap[k]?.scored ?? null)
+          .filter((v) => v !== null) as number[];
+        if(values.length === 0) return 0;
+        return parseFloat(values.reduce((a, b) => a + b).toFixed(2));
+      }
 
     const redAvg = computeAllianceAvg(match.alliances.red.team_keys);
     const blueAvg = computeAllianceAvg(match.alliances.blue.team_keys);
-
-    setRedAllianceAverage(redAvg);
-    setBlueAllianceAverage(blueAvg);
+    const redTotalAvg = computeAllianceTotalAvg(match.alliances.red.team_keys)
+    const blueTotalAvg = computeAllianceTotalAvg(match.alliances.blue.team_keys);
+    setRedAllianceAutoAverage(redAvg);
+    setBlueAllianceAutoAverage(blueAvg);
+    setRedAllianceTotalAverage(redTotalAvg);
+    setBlueAllianceTotalAverage(blueTotalAvg);
     const THRESHOLD = 3; 
     if (Math.abs(blueAvg - redAvg) < THRESHOLD) {
       setPredictedNotAuto("tie");
@@ -1062,31 +1074,61 @@ const Home = () => {
                       {predictedNotAuto === "tie" ? (
                       <>
                         <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
-                          Blue ({blueAllianceAverage})
+                          Blue Auto ({blueAllianceAutoAverage})
                         </Text>
                         <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
-                          Red ({redAllianceAverage})
+                          Red Auto ({redAllianceAutoAverage})
                         </Text>
                       </>
                     ) : predictedNotAuto === "red" ? (
                       <>
                         <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
-                          Blue ({blueAllianceAverage})
+                          Blue Auto ({blueAllianceAutoAverage})
                         </Text>
                         <Text style={{ fontFamily: 'InterBold', color: "#BF1414" }}>
-                          Red ({redAllianceAverage})
+                          Red Auto ({redAllianceAutoAverage})
                         </Text>
                       </>
                     ) : (
                       <>
                         <Text style={{ fontFamily: 'InterBold', color: "#1964D3" }}>
-                          Blue ({blueAllianceAverage})
+                          Blue Auto ({blueAllianceAutoAverage})
                         </Text>
                         <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
-                          Red ({redAllianceAverage})
+                          Red Auto ({redAllianceAutoAverage})
                         </Text>
                       </>
                     )}
+                    </View>
+                    <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", padding: 10, marginBottom: '-2%'}}>
+                      {blueAllianceTotalAverage === redAllianceTotalAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Total ({blueAllianceTotalAverage})
+                          </Text>
+                          <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
+                            Red Total ({redAllianceTotalAverage})
+                          </Text>
+                        </>
+                      ) : blueAllianceTotalAverage < redAllianceTotalAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Total ({blueAllianceTotalAverage})
+                          </Text>
+                          <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
+                            Red Total ({redAllianceTotalAverage})
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
+                            Blue Total ({blueAllianceTotalAverage})
+                          </Text>
+                          <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
+                            Red Total ({redAllianceTotalAverage})
+                          </Text>
+                        </>
+                      )}
                     </View>
                   <View style={styles.allianceRow}>
                     {(["blue", "red"] as const).map((alliance) => (
