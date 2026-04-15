@@ -1801,13 +1801,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   legendCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 12,
     marginRight: 8,
   },
   legendText: {
-    fontSize: 16,
+    fontSize: 18,
     color: "#000",
     fontFamily: "InterBold",
     flex: 1,
