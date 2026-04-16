@@ -22,6 +22,7 @@ import AppCache from "@/data/cache";
 import { supabase } from "@/lib/supabase";
 import { tbaService } from "@/data/tbaService";
 import * as Notifications from 'expo-notifications';
+import WagerPanel from "@/components/WagerPanel";
 interface Team {
   team_number: number;
   nickname: string;
@@ -1096,106 +1097,6 @@ const Home = () => {
 
               {selectedUpcomingMatch && (
                 <View style={styles.allianceContainer}>
-                  <Text style={{fontFamily: "InterBold", marginTop: '3%'}}>
-                    Auto Score Prediction
-                  </Text>
-                  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
-                      {predictedNotAuto === "tie" ? (
-                      <>
-                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
-                          Blue Auto: {blueAllianceAutoAverage}
-                        </Text>
-                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
-                          Red Auto: {redAllianceAutoAverage}
-                        </Text>
-                      </>
-                    ) : predictedNotAuto === "red" ? (
-                      <>
-                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
-                          Blue Auto: {blueAllianceAutoAverage}
-                        </Text>
-                        <Text style={{ fontFamily: 'InterBold', color: "#BF1414" }}>
-                          Red Auto: {redAllianceAutoAverage}
-                        </Text>
-                      </>
-                    ) : (
-                      <>
-                        <Text style={{ fontFamily: 'InterBold', color: "#1964D3" }}>
-                          Blue Auto: {blueAllianceAutoAverage}
-                        </Text>
-                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
-                          Red Auto: {redAllianceAutoAverage}
-                        </Text>
-                      </>
-                    )}
-                    </View>
-                    <Text style={{fontFamily: "InterBold"}}>
-                      Teleop Score Prediction
-                    </Text>
-                    <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
-                      {blueAllianceTeleAverage === redAllianceTeleAverage ? (
-                        <>
-                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Teleop: {blueAllianceTeleAverage}
-                          </Text>
-                          <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
-                            Red Teleop: {redAllianceTeleAverage}
-                          </Text>
-                        </>
-                      ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
-                        <>
-                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Teleop: {blueAllianceTeleAverage}
-                          </Text>
-                          <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
-                            Red Teleop: {redAllianceTeleAverage}
-                          </Text>
-                        </>
-                      ) : (
-                        <>
-                          <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
-                            Blue Teleop: {blueAllianceTeleAverage}
-                          </Text>
-                          <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
-                            Red Teleop: {redAllianceTeleAverage}
-                          </Text>
-                        </>
-                      )}
-                    </View>
-                    <Text style={{fontFamily: "InterBold"}}>
-                    Total Score Prediction
-                  </Text>
-                  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
-                      {blueAllianceTeleAverage+blueAllianceAutoAverage === redAllianceTeleAverage+redAllianceAutoAverage ? (
-                        <>
-                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
-                          </Text>
-                          <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
-                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
-                          </Text>
-                        </>
-                      ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
-                        <>
-                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
-                          </Text>
-                          <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
-                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
-                          </Text>
-                        </>
-                      ) : (
-                        <>
-                          <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
-                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
-                          </Text>
-                          <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
-                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
-                          </Text>
-                        </>
-                      )}
-                    </View>
-                    <View style={styles.line2}></View>
                   <View style={styles.allianceRow}>
                     {(["blue", "red"] as const).map((alliance) => (
                       <View key={alliance} style={styles.allianceColumn}>
@@ -1301,6 +1202,117 @@ const Home = () => {
                       </View>
                     ))}
                   </View>
+                  <View style={styles.line2}></View>
+                  <View style = {styles.teamStatCard}>
+                  <Text style={{fontFamily: "InterBold", marginTop: '2%'}}>
+                    Auto Score Prediction
+                  </Text>
+                  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
+                      {predictedNotAuto === "tie" ? (
+                      <>
+                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
+                          Blue Auto: {blueAllianceAutoAverage}
+                        </Text>
+                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
+                          Red Auto: {redAllianceAutoAverage}
+                        </Text>
+                      </>
+                    ) : predictedNotAuto === "red" ? (
+                      <>
+                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
+                          Blue Auto: {blueAllianceAutoAverage}
+                        </Text>
+                        <Text style={{ fontFamily: 'InterBold', color: "#BF1414" }}>
+                          Red Auto: {redAllianceAutoAverage}
+                        </Text>
+                      </>
+                    ) : (
+                      <>
+                        <Text style={{ fontFamily: 'InterBold', color: "#1964D3" }}>
+                          Blue Auto: {blueAllianceAutoAverage}
+                        </Text>
+                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
+                          Red Auto: {redAllianceAutoAverage}
+                        </Text>
+                      </>
+                    )}
+                    </View>
+                    <Text style={{fontFamily: "InterBold"}}>
+                      Teleop Score Prediction
+                    </Text>
+                    <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
+                      {blueAllianceTeleAverage === redAllianceTeleAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Teleop: {blueAllianceTeleAverage}
+                          </Text>
+                          <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
+                            Red Teleop: {redAllianceTeleAverage}
+                          </Text>
+                        </>
+                      ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Teleop: {blueAllianceTeleAverage}
+                          </Text>
+                          <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
+                            Red Teleop: {redAllianceTeleAverage}
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
+                            Blue Teleop: {blueAllianceTeleAverage}
+                          </Text>
+                          <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
+                            Red Teleop: {redAllianceTeleAverage}
+                          </Text>
+                        </>
+                      )}
+                    </View>
+                    <Text style={{fontFamily: "InterBold"}}>
+                    Total Score Prediction
+                  </Text>
+                  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around"}}>
+                      {blueAllianceTeleAverage+blueAllianceAutoAverage === redAllianceTeleAverage+redAllianceAutoAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
+                          </Text>
+                          <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
+                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
+                          </Text>
+                        </>
+                      ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
+                          </Text>
+                          <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
+                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
+                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
+                          </Text>
+                          <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
+                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
+                          </Text>
+                        </>
+                      )}
+                    </View>
+                    </View>
+                    <View style={styles.line2}></View>
+                    <WagerPanel
+                      match={selectedUpcomingMatch}
+                      regionalCode={regionalCode}
+                      redAvg={redAllianceAutoAverage + redAllianceTeleAverage}
+                      blueAvg={blueAllianceAutoAverage + blueAllianceTeleAverage}
+                      userId={user?.id}
+                      username={user?.user_metadata?.username ?? user?.email}
+                    />
                 </View>
               )}
             </View>
@@ -1585,7 +1597,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     borderRadius: 10,
     paddingHorizontal: 12,
-    paddingBottom: 10,
+    paddingVertical: '2%',
+    paddingBottom: '3%',
     marginTop: 8,
   },
   allianceRow: {
@@ -1685,10 +1698,10 @@ const styles = StyleSheet.create({
   teamStatLine: {
     fontFamily: "InterBold",
     fontSize: 13,
-    color: "#333",
   },
   labelMuted: {
     color: "#949494",
+    fontFamily: "Inter",
   },
   loadingContainer: {
     height: 300,
