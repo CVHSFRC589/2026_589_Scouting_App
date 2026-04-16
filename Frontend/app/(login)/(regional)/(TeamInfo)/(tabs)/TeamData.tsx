@@ -1150,7 +1150,6 @@ if (allianceTeamsForMatch.length === 0) {
                       { name: "Tower", count: startingPosition.towerCount },
                       { name: "Depot", count: startingPosition.depotCount },
                     ];
-
                     const sorted = [...positions].sort((a, b) => b.count - a.count);
                     const uniqueCounts = [...new Set(sorted.map((p) => p.count))];
 
@@ -1163,41 +1162,74 @@ if (allianceTeamsForMatch.length === 0) {
                       sorted.filter((p) => p.count === sorted[2].count).length === 2;
 
                     const getButtonStyle = (name: string) => {
-                      if (isThreeWayTie) {
-                        if (sorted[0].count === 0) return styles.positionButtonGray;
-                        return styles.positionButtonDarkBlue;
-                      }
-
-                      if (isTopTwoTie) {
-                        if (sorted[1].count === 0) {
-                          if (name === sorted[0].name) return styles.positionButtonDarkBlue;
-                          if (name === sorted[1].name) return styles.positionButtonDarkBlue;
-                          return styles.positionButtonGray;
-                        }
-                        if (name === sorted[0].name || name === sorted[1].name) {
-                          return styles.positionButtonDarkBlue;
-                        }
-                        return styles.positionButton;
-                      }
-
-                      if (isBottomTwoTie) {
-                        if (sorted[1].count === 0) {
-                          if (name === sorted[0].name) return styles.positionButtonDarkBlue;
-                          return styles.positionButtonGray;
-                        }
-                        if (name === sorted[0].name) return styles.positionButtonDarkBlue;
-                        return styles.positionButton;
-                      }
-
-                      if (sorted[2].count === 0) {
-                        if (name === sorted[0].name) return styles.positionButtonNavyBlue;
-                        if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      let position = new Map<string, number>();
+                      position.set(positions[0].name, positions[0].count);
+                      position.set(positions[1].name, positions[1].count);
+                      position.set(positions[2].name, positions[2].count);
+                      let positionKey = new Map<string, [number, number]>();
+                      positionKey.set(positions[0].name, [1, 2]);
+                      positionKey.set(positions[1].name, [0, 2]);
+                      positionKey.set(positions[2].name, [0, 1]);
+                      const key = positionKey.get(name);
+                      if(position.get(name) === 0)
                         return styles.positionButtonGray;
-                      }
 
-                      if (name === sorted[0].name) return styles.positionButtonNavyBlue;
-                      if (name === sorted[1].name) return styles.positionButtonDarkBlue;
-                      return styles.positionButton;
+                      if(positions[0].count === positions[1].count && positions[1].count === positions[2].count)
+                        return styles.positionButton;
+
+                      if(key != undefined && ((positions[key[0]].count === positions[key[1]].count && positions[key[0]].count > position.get(name)!) ||
+                        (position.get(name) === positions[key[0]].count && position.get(name)! < positions[key[1]].count) || 
+                        (position.get(name) === positions[key[1]].count && position.get(name)! < positions[key[0]].count))
+                      )
+                        return styles.positionButton;
+
+                      if(key != undefined && (positions[key[0]].count === positions[key[1]].count && positions[key[0]].count < position.get(name)! ||
+                        (position.get(name) === positions[key[0]].count && position.get(name)! > positions[key[1]].count) || 
+                        (position.get(name) === positions[key[1]].count && position.get(name)! > positions[key[0]].count))
+                      )
+                        return styles.positionButtonDarkBlue;
+                      if(key != undefined && (position.get(name)! > positions[key[0]].count && position.get(name)! > positions[key[1]].count))
+                        return styles.positionButtonNavyBlue;
+                      
+                      if(key != undefined && (position.get(name)! < positions[key[0]].count && position.get(name)! < positions[key[1]].count))
+                        return styles.positionButton;
+                      return styles.positionButtonDarkBlue;
+                      // if (isThreeWayTie) {
+                      //   if (sorted[0].count === 0) return styles.positionButtonGray;
+                      //   return styles.positionButtonDarkBlue;
+                      // }
+
+                      // if (isTopTwoTie) {
+                      //   if (sorted[1].count === 0) {
+                      //     if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                      //     if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      //     return styles.positionButtonGray;
+                      //   }
+                      //   if (name === sorted[0].name || name === sorted[1].name) {
+                      //     return styles.positionButtonDarkBlue;
+                      //   }
+                      //   return styles.positionButtonGray;
+                      // }
+
+                      // if (isBottomTwoTie) {
+                      //   console.log("t2")
+                      //   if (sorted[1].count === 0) {
+                      //     if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                      //     return styles.positionButtonGray;
+                      //   }
+                      //   if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                      //   return styles.positionButton;
+                      // }
+
+                      // if (sorted[2].count === 0) {
+                      //   if (name === sorted[0].name) return styles.positionButtonNavyBlue;
+                      //   if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      //   return styles.positionButtonGray;
+                      // }
+
+                      // if (name === sorted[0].name) return styles.positionButtonNavyBlue;
+                      // if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      // return styles.positionButton;
                     };
 
                     return (
