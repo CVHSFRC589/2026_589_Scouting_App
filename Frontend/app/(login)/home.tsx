@@ -106,6 +106,7 @@ const Home = () => {
   const [blueAllianceAutoAverage, setBlueAllianceAutoAverage] = useState<number>(0);
   const [redAllianceTeleAverage, setRedAllianceTeleAverage] = useState<number>(0);
   const [blueAllianceTeleAverage, setBlueAllianceTeleAverage] = useState<number>(0);
+  const [allianceTeamTotalAvg, setAllianceTeamTotalAvg] = useState<Map<string, number>>();
   const [allianceNumDefense, setAllianceNumDefense] = useState<Map<string, boolean>>();
   const [allianceNumDisabled, setAllianceNumDisabled] = useState<Map<string, boolean>>();
   const navigate = (path: string) => {
@@ -581,6 +582,13 @@ const Home = () => {
         }
         return dis;
       }
+      const computeTeamTotalAvg = (teamKeys: string[]) => {
+        let team = new Map<string, number>();
+        for(const t of teamKeys) {
+           team.set(t, (statsMap[t].autoFuel + statsMap[t].teleFuel).toFixed(1));
+        }
+        return team;
+      }
     const redAvg = computeAllianceAvg(match.alliances.red.team_keys);
     const blueAvg = computeAllianceAvg(match.alliances.blue.team_keys);
     const redTeleAvg = computeAllianceTotalAvg(match.alliances.red.team_keys)
@@ -591,14 +599,16 @@ const Home = () => {
     const redDis = computeAllianceDisabled(match.alliances.red.team_keys);
     const blueDis = computeAllianceDisabled(match.alliances.blue.team_keys);
     const mergedDis = new Map([...redDis, ...blueDis]);
-
+    const blueTeamAvg = computeTeamTotalAvg(match.alliances.blue.team_keys);
+    const redTeamAvg = computeTeamTotalAvg(match.alliances.red.team_keys);
+    const mergedTeamAvg = new Map([...blueTeamAvg, ...redTeamAvg]);
     setRedAllianceAutoAverage(redAvg);
     setBlueAllianceAutoAverage(blueAvg);
     setRedAllianceTeleAverage(redTeleAvg);
     setBlueAllianceTeleAverage(blueTeleAvg);
     setAllianceNumDefense(mergedDef);
     setAllianceNumDisabled(mergedDis);
-
+    setAllianceTeamTotalAvg(mergedTeamAvg);
     const THRESHOLD = 3; 
     if (Math.abs(blueAvg - redAvg) < THRESHOLD) {
       setPredictedNotAuto("tie");
@@ -1169,28 +1179,28 @@ const Home = () => {
                       {blueAllianceTeleAverage+blueAllianceAutoAverage === redAllianceTeleAverage+redAllianceAutoAverage ? (
                         <>
                           <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
+                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
                           </Text>
                           <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
-                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
+                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
                           </Text>
                         </>
                       ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
                         <>
                           <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
+                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
                           </Text>
                           <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
-                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
+                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
                           </Text>
                         </>
                       ) : (
                         <>
                           <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
-                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
+                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
                           </Text>
                           <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
-                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
+                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
                           </Text>
                         </>
                       )}
@@ -1278,7 +1288,7 @@ const Home = () => {
                                   <Text style={styles.teamStatLine}>
                                     <Text style={styles.labelMuted}>Avg Scored: </Text>
                                     <Text>
-                                      {stats?.scored != null ? stats.scored.toFixed(1) : "N/A"}
+                                      {(allianceTeamTotalAvg?.get(teamKey) != null && allianceTeamTotalAvg?.get(teamKey) != undefined) ? allianceTeamTotalAvg?.get(teamKey) : "N/A"}
                                     </Text>
                                   </Text>
                                   <Text style={styles.teamStatLine}>
