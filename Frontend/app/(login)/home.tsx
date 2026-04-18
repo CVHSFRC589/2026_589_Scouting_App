@@ -106,6 +106,7 @@ const Home = () => {
   const [blueAllianceAutoAverage, setBlueAllianceAutoAverage] = useState<number>(0);
   const [redAllianceTeleAverage, setRedAllianceTeleAverage] = useState<number>(0);
   const [blueAllianceTeleAverage, setBlueAllianceTeleAverage] = useState<number>(0);
+  const [allianceTeamTotalAvg, setAllianceTeamTotalAvg] = useState<Map<string, number>>();
   const [allianceNumDefense, setAllianceNumDefense] = useState<Map<string, boolean>>();
   const [allianceNumDisabled, setAllianceNumDisabled] = useState<Map<string, boolean>>();
   const [changingRoleFor, setChangingRoleFor] = useState<string | null>(null);
@@ -481,6 +482,13 @@ const allianceHasMissingData = (teamKeys: string[]) =>
         }
         return dis;
       }
+      const computeTeamTotalAvg = (teamKeys: string[]) => {
+        let team = new Map<string, number>();
+        for(const t of teamKeys) {
+           team.set(t, (statsMap[t].autoFuel + statsMap[t].teleFuel).toFixed(1));
+        }
+        return team;
+      }
     const redAvg = computeAllianceAvg(match.alliances.red.team_keys);
     const blueAvg = computeAllianceAvg(match.alliances.blue.team_keys);
     const redTeleAvg = computeAllianceTotalAvg(match.alliances.red.team_keys);
@@ -494,7 +502,9 @@ const allianceHasMissingData = (teamKeys: string[]) =>
     const redDis = computeAllianceDisabled(match.alliances.red.team_keys);
     const blueDis = computeAllianceDisabled(match.alliances.blue.team_keys);
     const mergedDis = new Map([...redDis, ...blueDis]);
-
+    const blueTeamAvg = computeTeamTotalAvg(match.alliances.blue.team_keys);
+    const redTeamAvg = computeTeamTotalAvg(match.alliances.red.team_keys);
+    const mergedTeamAvg = new Map([...blueTeamAvg, ...redTeamAvg]);
     setRedAllianceAutoAverage(redAvg);
     setBlueAllianceAutoAverage(blueAvg);
     setRedAllianceTeleAverage(redTeleAvg);
@@ -503,6 +513,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
     setAllianceNumDisabled(mergedDis);
     setAllianceHasMissingData(allianceHasMissing);
 
+    setAllianceTeamTotalAvg(mergedTeamAvg);
     const THRESHOLD = 3; 
     if (Math.abs(blueAvg - redAvg) < THRESHOLD) {
       setPredictedNotAuto("tie");
@@ -1023,6 +1034,106 @@ const allianceHasMissingData = (teamKeys: string[]) =>
 
               {selectedUpcomingMatch && (
                 <View style={styles.allianceContainer}>
+                  <Text style={{fontFamily: "InterBold", marginTop: '3%'}}>
+                    Auto Score Prediction
+                  </Text>
+                  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
+                      {predictedNotAuto === "tie" ? (
+                      <>
+                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
+                          Blue Auto: {blueAllianceAutoAverage}
+                        </Text>
+                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
+                          Red Auto: {redAllianceAutoAverage}
+                        </Text>
+                      </>
+                    ) : predictedNotAuto === "red" ? (
+                      <>
+                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
+                          Blue Auto: {blueAllianceAutoAverage}
+                        </Text>
+                        <Text style={{ fontFamily: 'InterBold', color: "#BF1414" }}>
+                          Red Auto: {redAllianceAutoAverage}
+                        </Text>
+                      </>
+                    ) : (
+                      <>
+                        <Text style={{ fontFamily: 'InterBold', color: "#1964D3" }}>
+                          Blue Auto: {blueAllianceAutoAverage}
+                        </Text>
+                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
+                          Red Auto: {redAllianceAutoAverage}
+                        </Text>
+                      </>
+                    )}
+                    </View>
+                    <Text style={{fontFamily: "InterBold"}}>
+                      Teleop Score Prediction
+                    </Text>
+                    <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
+                      {blueAllianceTeleAverage === redAllianceTeleAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Teleop: {blueAllianceTeleAverage}
+                          </Text>
+                          <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
+                            Red Teleop: {redAllianceTeleAverage}
+                          </Text>
+                        </>
+                      ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Teleop: {blueAllianceTeleAverage}
+                          </Text>
+                          <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
+                            Red Teleop: {redAllianceTeleAverage}
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
+                            Blue Teleop: {blueAllianceTeleAverage}
+                          </Text>
+                          <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
+                            Red Teleop: {redAllianceTeleAverage}
+                          </Text>
+                        </>
+                      )}
+                    </View>
+                    <Text style={{fontFamily: "InterBold"}}>
+                    Total Score Prediction
+                  </Text>
+                  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
+                      {blueAllianceTeleAverage+blueAllianceAutoAverage === redAllianceTeleAverage+redAllianceAutoAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
+                          </Text>
+                          <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
+                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
+                          </Text>
+                        </>
+                      ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
+                        <>
+                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
+                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
+                          </Text>
+                          <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
+                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
+                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
+                          </Text>
+                          <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
+                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
+                          </Text>
+                        </>
+                      )}
+                    </View>
+                    <View style={styles.line2}></View>
                   <View style={styles.allianceRow}>
                     {(["blue", "red"] as const).map((alliance) => (
                       <View key={alliance} style={styles.allianceColumn}>
@@ -1105,7 +1216,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                                   <Text style={styles.teamStatLine}>
                                     <Text style={styles.labelMuted}>Avg Scored: </Text>
                                     <Text>
-                                      {stats?.scored != null ? stats.scored.toFixed(1) : "N/A"}
+                                      {(allianceTeamTotalAvg?.get(teamKey) != null && allianceTeamTotalAvg?.get(teamKey) != undefined) ? allianceTeamTotalAvg?.get(teamKey) : "N/A"}
                                     </Text>
                                   </Text>
                                   <Text style={styles.teamStatLine}>
