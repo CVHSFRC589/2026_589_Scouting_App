@@ -30,7 +30,7 @@ const Login: React.FC = () => {
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
-    const secondOptions: string[] = [ 'Socal Championship','Ventura', 'Aerospace', 'Demo'];
+    const secondOptions: string[] = [ 'test texas regional','Houston World Championship','Socal Championship','Ventura', 'Aerospace', 'Demo'];
     const [regional, setRegional] = useState<string>('')
 
     // State for password mismatch tracking
@@ -58,7 +58,13 @@ const Login: React.FC = () => {
 
     const handleSecondSelect = async (value: string): Promise<void> => {
         setSelectedSecondValue(value);
-        if (value === "Socal Championship") {
+        if (value === "test texas regional") {
+            setRegional('2026txcmp1')
+        }
+        else if (value === "Houston World Championship") {
+        setRegional('2026cmptx')
+        }
+        else if (value === "Socal Championship") {
         setRegional('2026cascmp')
         }
         else if (value === "Aerospace") {
