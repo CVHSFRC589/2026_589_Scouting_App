@@ -518,6 +518,7 @@ const RobotData = () => {
           <Text style={styles.text}>Fuel Capacity:</Text>
           {isEditing ? (
             <TextInput
+              keyboardType="numeric"
               style={styles.editInput}
               placeholder="Enter fuel capacity"
               placeholderTextColor="#999"
