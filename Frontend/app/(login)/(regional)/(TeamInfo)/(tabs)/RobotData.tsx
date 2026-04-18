@@ -96,6 +96,7 @@ const RobotData = () => {
   const roles: string[] = user?.app_metadata?.roles ?? [];
   const isDriver = roles.includes('driver');
   const isMentor = roles.includes('mentor');
+  const isScout = roles.includes('scout');
 
   const fetchTeamNickname = async (teamNum: number) => {
     try {
@@ -484,7 +485,7 @@ const RobotData = () => {
 
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{team} ROBOT DATA</Text>
-          {isMentor && (
+          {(isMentor || isScout) && (
             <TouchableOpacity
               onPress={() => {
                 if (isEditing) {
