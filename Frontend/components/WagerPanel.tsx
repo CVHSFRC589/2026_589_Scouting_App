@@ -25,8 +25,8 @@ interface WagerPanelProps {
 
 const getMultiplier = (redAvg: number, blueAvg: number): number => {
   const gap = Math.abs(redAvg - blueAvg);
-  if (gap <= 10) return 5.0;
-  if (gap <= 20) return 2.0;
+  if (gap <= 30) return 3.0;
+  if (gap <= 50) return 2.0;
   return 1.2;
 };
 

@@ -428,32 +428,72 @@ const toggleScoutRole = async (scout: ScoutUser, role: "viewer" | "scout" | "dri
 
       const teamNumbers = allTeamKeys.map((k: string) => Number(k.replace("frc", "")));
 
-      const { data, error: supabaseError } = await supabase
-        .from("teams")
-        .select("team_number, matches_scouted, avg_total_fuel_scored, avg_total_fuel_passed, climb_success_rate, amtdisabled, amtdefense, avg_auto_fuel, avg_tele_fuel")
-        .eq("regional_code", regionalCode)
-        .in("team_number", teamNumbers);
+      const [{ data, error: supabaseError }, { data: scoutingData }] = await Promise.all([
+  supabase
+    .from("teams")
+    .select("team_number, matches_scouted, avg_total_fuel_scored, avg_total_fuel_passed, climb_success_rate, amtdisabled, amtdefense")
+    .eq("regional_code", regionalCode)
+    .in("team_number", teamNumbers),
+  supabase
+    .from("scouting_reports")
+    .select("team_number, auto_fuel_scored, tele_fuel_scored")
+    .eq("regional_code", regionalCode)
+    .eq("report_type", "match")
+    .in("team_number", teamNumbers),
+]);
 
-      if (supabaseError) throw supabaseError;
+if (supabaseError) throw supabaseError;
 
-      const statsMap: Record<string, any> = {};
-      for (const t of teamNumbers) {
-        const found = data?.find((d: any) => d.team_number === t);
-        statsMap[`frc${t}`] = {
-          scored: found?.avg_total_fuel_scored ?? null,
-          numMatch: found?.matches_scouted ?? 0,
-          passed: found?.avg_total_fuel_passed ?? null,
-          climb: found?.climb_success_rate ?? null,
-          autoFuel: found?.avg_auto_fuel ?? 0,
-          teleFuel: found?.avg_tele_fuel ?? 0,
-          numDisabled: found?.amtdisabled ?? 0,
-          numDefense: found?.amtdefense ?? 0,
-        };
-      }
-      const computeAllianceAvg = (teamKeys: string[]) => {
+const reportsByTeam: Record<number, any[]> = {};
+for (const row of scoutingData ?? []) {
+  if (!reportsByTeam[row.team_number]) reportsByTeam[row.team_number] = [];
+  reportsByTeam[row.team_number].push(row);
+}
+
+const statsMap: Record<string, any> = {};
+for (const t of teamNumbers) {
+  const found = data?.find((d: any) => d.team_number === t);
+  const reports = reportsByTeam[t] ?? [];
+  const numMatch = found?.matches_scouted ?? 0;
+
+  const avgAutoScored = reports.length > 0
+    ? reports.reduce((sum, r) => sum + (r.auto_fuel_scored ?? 0), 0) / reports.length
+    : 0;
+  const avgTeleScored = reports.length > 0
+    ? reports.reduce((sum, r) => sum + (r.tele_fuel_scored ?? 0), 0) / reports.length
+    : 0;
+
+  statsMap[`frc${t}`] = {
+    scored: found?.avg_total_fuel_scored ?? null,
+    numMatch,
+    passed: found?.avg_total_fuel_passed ?? null,
+    climb: found?.climb_success_rate ?? null,
+    autoScored: avgAutoScored,
+    teleScored: avgTeleScored,
+    numDisabled: found?.amtdisabled ?? 0,
+    numDefense: found?.amtdefense ?? 0,
+  };
+}
+    const { data: teamData } = await supabase
+  .from("teams")
+  .select("team_number, climb_success_rate, amtdisabled, amtdefense, matches_scouted")
+  .eq("regional_code", regionalCode)
+  .in("team_number", teamNumbers);
+
+for (const t of teamNumbers) {
+  const found = teamData?.find((d: any) => d.team_number === t);
+  statsMap[`frc${t}`] = {
+    ...statsMap[`frc${t}`],
+    climb: found?.climb_success_rate ?? null,
+    numDisabled: found?.amtdisabled ?? 0,
+    numDefense: found?.amtdefense ?? 0,
+  };
+}
+
+  const computeAllianceAvg = (teamKeys: string[]) => {
   const values = teamKeys
     .filter((k) => statsMap[k] && statsMap[k].numMatch > 0)
-    .map((k) => statsMap[k].autoFuel);
+    .map((k) => statsMap[k].autoScored ?? 0);
   if (values.length === 0) return 0;
   return parseFloat((values.reduce((a, b) => a + b, 0)).toFixed(2));
 };
@@ -461,7 +501,7 @@ const toggleScoutRole = async (scout: ScoutUser, role: "viewer" | "scout" | "dri
 const computeAllianceTotalAvg = (teamKeys: string[]) => {
   const values = teamKeys
     .filter((k) => statsMap[k] && statsMap[k].numMatch > 0)
-    .map((k) => statsMap[k].teleFuel);
+    .map((k) => statsMap[k].teleScored ?? 0);
   if (values.length === 0) return 0;
   return parseFloat((values.reduce((a, b) => a + b, 0)).toFixed(2));
 };
@@ -484,11 +524,12 @@ const allianceHasMissingData = (teamKeys: string[]) =>
       }
       const computeTeamTotalAvg = (teamKeys: string[]) => {
         let team = new Map<string, number>();
-        for(const t of teamKeys) {
-           team.set(t, (statsMap[t].autoFuel + statsMap[t].teleFuel).toFixed(1));
+        for (const t of teamKeys) {
+          if (!statsMap[t] || statsMap[t].numMatch === 0) continue;
+          team.set(t, parseFloat(((statsMap[t].autoScored ?? 0) + (statsMap[t].teleScored ?? 0)).toFixed(2)));
         }
         return team;
-      }
+      };
     const redAvg = computeAllianceAvg(match.alliances.red.team_keys);
     const blueAvg = computeAllianceAvg(match.alliances.blue.team_keys);
     const redTeleAvg = computeAllianceTotalAvg(match.alliances.red.team_keys);
@@ -1034,106 +1075,6 @@ const allianceHasMissingData = (teamKeys: string[]) =>
 
               {selectedUpcomingMatch && (
                 <View style={styles.allianceContainer}>
-                  <Text style={{fontFamily: "InterBold", marginTop: '3%'}}>
-                    Auto Score Prediction
-                  </Text>
-                  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
-                      {predictedNotAuto === "tie" ? (
-                      <>
-                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
-                          Blue Auto: {blueAllianceAutoAverage}
-                        </Text>
-                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
-                          Red Auto: {redAllianceAutoAverage}
-                        </Text>
-                      </>
-                    ) : predictedNotAuto === "red" ? (
-                      <>
-                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
-                          Blue Auto: {blueAllianceAutoAverage}
-                        </Text>
-                        <Text style={{ fontFamily: 'InterBold', color: "#BF1414" }}>
-                          Red Auto: {redAllianceAutoAverage}
-                        </Text>
-                      </>
-                    ) : (
-                      <>
-                        <Text style={{ fontFamily: 'InterBold', color: "#1964D3" }}>
-                          Blue Auto: {blueAllianceAutoAverage}
-                        </Text>
-                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
-                          Red Auto: {redAllianceAutoAverage}
-                        </Text>
-                      </>
-                    )}
-                    </View>
-                    <Text style={{fontFamily: "InterBold"}}>
-                      Teleop Score Prediction
-                    </Text>
-                    <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
-                      {blueAllianceTeleAverage === redAllianceTeleAverage ? (
-                        <>
-                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Teleop: {blueAllianceTeleAverage}
-                          </Text>
-                          <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
-                            Red Teleop: {redAllianceTeleAverage}
-                          </Text>
-                        </>
-                      ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
-                        <>
-                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Teleop: {blueAllianceTeleAverage}
-                          </Text>
-                          <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
-                            Red Teleop: {redAllianceTeleAverage}
-                          </Text>
-                        </>
-                      ) : (
-                        <>
-                          <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
-                            Blue Teleop: {blueAllianceTeleAverage}
-                          </Text>
-                          <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
-                            Red Teleop: {redAllianceTeleAverage}
-                          </Text>
-                        </>
-                      )}
-                    </View>
-                    <Text style={{fontFamily: "InterBold"}}>
-                    Total Score Prediction
-                  </Text>
-                  <View style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: "space-around", marginBottom: '2%'}}>
-                      {blueAllianceTeleAverage+blueAllianceAutoAverage === redAllianceTeleAverage+redAllianceAutoAverage ? (
-                        <>
-                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
-                          </Text>
-                          <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
-                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
-                          </Text>
-                        </>
-                      ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
-                        <>
-                          <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
-                          </Text>
-                          <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
-                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
-                          </Text>
-                        </>
-                      ) : (
-                        <>
-                          <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
-                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
-                          </Text>
-                          <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
-                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
-                          </Text>
-                        </>
-                      )}
-                    </View>
-                    <View style={styles.line2}></View>
                   <View style={styles.allianceRow}>
                     {(["blue", "red"] as const).map((alliance) => (
                       <View key={alliance} style={styles.allianceColumn}>
@@ -1222,7 +1163,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                                   <Text style={styles.teamStatLine}>
                                     <Text style={styles.labelMuted}>Avg Passed: </Text>
                                     <Text>
-                                      {stats?.passed != null ? stats.passed.toFixed(1) : "N/A"}
+                                      {stats?.passed != null ? stats.passed.toFixed(2) : "N/A"}
                                     </Text>
                                   </Text>
                                   <Text style={styles.teamStatLine}>
@@ -1248,28 +1189,28 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                       {predictedNotAuto === "tie" ? (
                       <>
                         <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
-                          Blue Auto: {blueAllianceAutoAverage}
+                          Blue Auto: {blueAllianceAutoAverage.toFixed(2)}
                         </Text>
                         <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
-                          Red Auto: {redAllianceAutoAverage}
+                          Red Auto: {redAllianceAutoAverage.toFixed(2)}
                         </Text>
                       </>
-                    ) : predictedNotAuto === "red" ? (
+                    ) : predictedNotAuto === "blue" ? (
                       <>
                         <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
-                          Blue Auto: {blueAllianceAutoAverage}
+                          Blue Auto: {blueAllianceAutoAverage.toFixed(2)}
                         </Text>
                         <Text style={{ fontFamily: 'InterBold', color: "#BF1414" }}>
-                          Red Auto: {redAllianceAutoAverage}
+                          Red Auto: {redAllianceAutoAverage.toFixed(2)}
                         </Text>
                       </>
                     ) : (
                       <>
                         <Text style={{ fontFamily: 'InterBold', color: "#1964D3" }}>
-                          Blue Auto: {blueAllianceAutoAverage}
+                          Blue Auto: {blueAllianceAutoAverage.toFixed(2)}
                         </Text>
                         <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
-                          Red Auto: {redAllianceAutoAverage}
+                          Red Auto: {redAllianceAutoAverage.toFixed(2)}
                         </Text>
                       </>
                     )}
@@ -1281,28 +1222,28 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                       {blueAllianceTeleAverage === redAllianceTeleAverage ? (
                         <>
                           <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Teleop: {blueAllianceTeleAverage}
+                            Blue Teleop: {blueAllianceTeleAverage.toFixed(2)}
                           </Text>
                           <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
-                            Red Teleop: {redAllianceTeleAverage}
+                            Red Teleop: {redAllianceTeleAverage.toFixed(2)}
                           </Text>
                         </>
                       ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
                         <>
                           <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Teleop: {blueAllianceTeleAverage}
+                            Blue Teleop: {blueAllianceTeleAverage.toFixed(2)}
                           </Text>
                           <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
-                            Red Teleop: {redAllianceTeleAverage}
+                            Red Teleop: {redAllianceTeleAverage.toFixed(2)}
                           </Text>
                         </>
                       ) : (
                         <>
                           <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
-                            Blue Teleop: {blueAllianceTeleAverage}
+                            Blue Teleop: {blueAllianceTeleAverage.toFixed(2)}
                           </Text>
                           <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
-                            Red Teleop: {redAllianceTeleAverage}
+                            Red Teleop: {redAllianceTeleAverage.toFixed(2)}
                           </Text>
                         </>
                       )}
@@ -1314,28 +1255,28 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                       {blueAllianceTeleAverage+blueAllianceAutoAverage === redAllianceTeleAverage+redAllianceAutoAverage ? (
                         <>
                           <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
+                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
                           </Text>
                           <Text style={{ fontFamily: 'Inter', color: "#BF1414"}}>
-                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
+                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
                           </Text>
                         </>
                       ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
                         <>
                           <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
-                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
+                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
                           </Text>
                           <Text style={{ fontFamily: 'InterBold', color: "#BF1414"}}>
-                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
+                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
                           </Text>
                         </>
                       ) : (
                         <>
                           <Text style={{ fontFamily: "InterBold", color: "#1964D3"}}>
-                            Blue Total: {blueAllianceTeleAverage+blueAllianceAutoAverage}
+                            Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
                           </Text>
                           <Text style={{ fontFamily: "Inter", color: "#BF1414"}}>
-                            Red Total: {redAllianceTeleAverage+redAllianceAutoAverage}
+                            Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
                           </Text>
                         </>
                       )}
@@ -1676,7 +1617,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: '2%',
-    paddingBottom: '3%',
+    paddingBottom: '5%',
     marginTop: 8,
   },
   allianceRow: {
