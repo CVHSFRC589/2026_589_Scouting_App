@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useGlobalSearchParams, useRouter } from "expo-router";
+import { useGlobalSearchParams, useRouter, useFocusEffect } from "expo-router";
 import BackButton from '../../../../backButton';
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { View, Text, Pressable, StyleSheet, ScrollView, Animated } from "react-native";
 import * as Haptics from 'expo-haptics';
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
@@ -73,9 +73,11 @@ const Auto = () => {
         });
     };
 
-    useEffect(() => {
-        loadStreage();
-    }, [])
+    useFocusEffect(
+        useCallback(() => {
+            loadStreage();
+        }, [])
+    );
 
     useEffect(() => {
         setCounts({

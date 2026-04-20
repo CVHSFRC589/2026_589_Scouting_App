@@ -61,6 +61,7 @@ const Pregame = () => {
     const [data, setData] = useState<Data[]>([]);
     const { setScoutingReport } = useScoutingReport();
     const [showError, setShowError] = useState(false);
+    const [errorMessage, setErrorMessage] = useState('Please fill out all fields');
 
     const loadStreage = async () => {
         try {
@@ -343,18 +344,24 @@ const Pregame = () => {
             </View>
 
             <View style={styles.buttonContainer}>
-               <Pressable style={styles.button} onPress={async () => {
-    const error = await nextButton(selectedTeam, tM, selectedMatch, mN, auto_starting_position, sTP, regional, false, setScoutingReport, router, scoutTeamNumber);
-    console.log('DEBUG:', { error, selectedTeam, selectedMatch, auto_starting_position, regional, scoutTeamNumber });
-    if (error) setShowError(true);
-}}>
+                <Pressable style={styles.button} onPress={async () => {
+                    const error = await nextButton(
+                        selectedTeam, tM, selectedMatch, mN,
+                        auto_starting_position, sTP, regional,
+                        false, setScoutingReport, router, scoutTeamNumber
+                    );
+                    if (error) {
+                        setErrorMessage(error);
+                        setShowError(true);
+                    }
+                }}>
                     <Text style={styles.buttonText}>Next</Text>
                 </Pressable>
             </View>
 
             <ErrorModal
                 visible={showError}
-                message="Please fill out all fields"
+                message={errorMessage}
                 onDismiss={() => setShowError(false)}
             />
         </View>
@@ -376,8 +383,8 @@ async function nextButton(
     router: any,
     scoutTeamNumber: number | null,
 ) {
-    // ✅ 2026cacmp added for California States
     if (!regional || scoutTeamNumber === null) return "Please fill out all fields";
+
     const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp', '2026cascmp'];
     const is589Scout = scoutTeamNumber === 589;
     const isInternal = INTERNAL_REGIONALS.includes(regional);
@@ -385,13 +392,29 @@ async function nextButton(
     if (is589Scout && !isInternal) return "589 scouts can only submit to internal regionals.";
     if (!is589Scout && isInternal) return "Public scouts cannot submit to 589 regionals.";
 
-   if (!skipValidation && (
-  team_num == null ||
-  match_number == null ||
-  auto_starting_position === null  // use === null, not == null or falsy check
-)) {
-  return "Please fill out all fields";
-}
+    if (!skipValidation && (
+        team_num == null ||
+        match_number == null ||
+        auto_starting_position === null
+    )) {
+        return "Please fill out all fields";
+    }
+
+    // Check if a match report already exists for this team + match + regional
+    const { data: existingReport, error: checkError } = await supabase
+        .from('scouting_reports')
+        .select('id')
+        .eq('team_number', team_num)
+        .eq('match_number', match_number)
+        .eq('regional_code', regional)
+        .eq('report_type', 'match')
+        .limit(1);
+
+    if (checkError) {
+        console.error('Error checking for duplicate match report:', checkError);
+    } else if (existingReport && existingReport.length > 0) {
+        return `A match report for Team ${team_num} in Match ${match_number} has already been submitted. Please select a different team or match.`;
+    }
 
     const finalTeamNum = team_num ?? 589;
     const finalMatchNum = match_number ?? 1;
@@ -401,11 +424,11 @@ async function nextButton(
     else if (auto_starting_position === 50) startingPositionStr = 'tower';
     else if (auto_starting_position === 100) startingPositionStr = 'depot';
 
-    if(!(team_num === tM && match_number === mN && auto_starting_position === sTP)) {
+    if (!(team_num === tM && match_number === mN && auto_starting_position === sTP)) {
         try {
             const keys = await AsyncStorage.getAllKeys();
-            for(const a of keys) {
-                if(!(a === 'sb-zrgralboiwmbunmsrehz-auth-token' || a === 'app_cache_data'))
+            for (const a of keys) {
+                if (!(a === 'sb-zrgralboiwmbunmsrehz-auth-token' || a === 'app_cache_data'))
                     await AsyncStorage.removeItem(a);
             }
         } catch(error) { console.log(error); }
@@ -422,7 +445,7 @@ async function nextButton(
         regional_code: regional,
         match_number: finalMatchNum,
         starting_position: startingPositionStr,
-        report_type: 'match',  
+        report_type: 'match',
     }));
 
     router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${regional}&match=${finalMatchNum.toString()}`);
