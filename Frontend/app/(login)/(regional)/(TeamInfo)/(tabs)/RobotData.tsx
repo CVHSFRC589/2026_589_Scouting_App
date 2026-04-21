@@ -34,13 +34,22 @@ interface PitReport {
   robot_photo_url: string;
 }
 
-interface RobotComment {
+interface RobotDriverNote {
   id: number;
   team_number: number;
   regional_code: string;
   comment: string;
   submitter_username: string;
   submitted_at: string;
+}
+
+interface RobotComment {
+  id: number;
+  match_num: number;
+  regional_code: string;
+  created_at: string;
+  commenter: string;
+  comment: string;
 }
 
 const RobotData = () => {
@@ -61,10 +70,15 @@ const RobotData = () => {
   const [refreshing, setRefreshing] = useState(false);
 
   // Comments state
-  const [robotComments, setRobotComments] = useState<RobotComment[]>([]);
+  const [robotDriverNotes, setRobotDriverNotes] = useState<RobotDriverNote[]>([]);
+  const [robotComments, setRobotComment] = useState<RobotComment[]>([]);
+  const [showDriverCommentModal, setShowDriverCommentModal] = useState(false);
   const [showCommentModal, setShowCommentModal] = useState(false);
+  const [newDriverComment, setNewDriverComment] = useState('');
   const [newComment, setNewComment] = useState('');
+  const [isSubmittingDriverNote, setIsSubmittingDriverNote] = useState(false);
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [driverNoteError, setDriverNotesError] = useState<string | null>(null);
   const [commentError, setCommentError] = useState<string | null>(null);
 
   // Edit mode state
@@ -186,7 +200,7 @@ const RobotData = () => {
     }
   }, [team, regional]);
 
-  const loadRobotComments = useCallback(async () => {
+  const loadRobotDriverNotes = useCallback(async () => {
     if (!team || !regional) return;
     try {
       const { data, error } = await supabase
@@ -197,12 +211,32 @@ const RobotData = () => {
         .order('submitted_at', { ascending: false });
 
       if (error) {
-        console.error('Error loading robot comments:', error);
+        console.error('Error loading robot comments: ', error);
         return;
       }
-      setRobotComments(data || []);
+      setRobotDriverNotes(data || []);
     } catch (err) {
-      console.error('Error loading robot comments:', err);
+      console.error('Error loading robot comments: ', err);
+    }
+  }, [team, regional]);
+
+  const loadRobotComment = useCallback(async () => {
+    if(!team || !regional) return;
+    try {
+      const { data, error } = await supabase
+        .from('comments')
+        .select('*')
+        .eq('team_num', Number(team))
+        .eq('regional_code', regional)
+        .order('created_at', { ascending: false});
+
+      if(error) {
+        console.error('Error loading comment: ', error);
+        return;
+      }
+      setRobotComment(data || []);
+    } catch(err) {
+      console.error('Error loading comments: ', err);
     }
   }, [team, regional]);
 
@@ -305,14 +339,14 @@ const RobotData = () => {
     }
   };
 
-  const handleSubmitComment = async () => {
-    if (!newComment.trim()) {
-      setCommentError('Please enter a comment.');
+  const handleSubmitDriverNotes = async () => {
+    if (!newDriverComment.trim()) {
+      setDriverNotesError('Please enter a driver note.');
       return;
     }
 
-    setIsSubmittingComment(true);
-    setCommentError(null);
+    setIsSubmittingDriverNote(true);
+    setDriverNotesError(null);
 
     try {
       const { data: profile } = await supabase
@@ -326,22 +360,66 @@ const RobotData = () => {
         .insert({
           team_number: Number(team),
           regional_code: regional,
-          comment: newComment.trim(),
+          comment: newDriverComment.trim(),
           submitter_username: profile?.username ?? 'unknown',
           submitted_at: new Date().toISOString(),
         });
 
       if (error) {
-        console.error('Error submitting comment:', error);
-        setCommentError('Failed to submit comment. Please try again.');
+        console.error('Error submitting driver note: ', error);
+        setDriverNotesError('Failed to submit driver note. Please try again.');
         return;
       }
 
-      setNewComment('');
-      setShowCommentModal(false);
-      await loadRobotComments();
+      setNewDriverComment('');
+      setShowDriverCommentModal(false);
+      await loadRobotDriverNotes();
     } catch (err: any) {
-      console.error('Error submitting comment:', err);
+      console.error('Error submitting driver note: ', err);
+      setDriverNotesError('Failed to submit driver note: ' + (err.message || 'Unknown error'));
+    } finally {
+      setIsSubmittingDriverNote(false);
+    }
+  };
+
+  const handleSubmitComment = async () => {
+    if(!newComment.trim()) {
+      setCommentError('Please enter a comment');
+      return;
+    }
+
+    setIsSubmittingComment(true);
+    setCommentError(null);
+
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('username')
+        .eq('id', user?.id)
+        .single();
+
+        const { error } = await supabase
+          .from('comments')
+          .insert({
+            match_num: 0,
+            team_num: Number(team),
+            regional_code: regional,
+            created_at: new Date().toISOString(),
+            commenter: profile?.username ?? 'unknown',
+            comment: newComment.trim(),
+          });
+
+        if(error) {
+          console.error('Error submitting comment: ', error);
+          setCommentError('Failed to submit comment. Please try again.');
+          return;
+        }
+
+        setNewComment('');
+        setShowCommentModal(false);
+        await loadRobotComment();
+    } catch(err: any) {
+      console.error('Error submitting comment: ', err);
       setCommentError('Failed to submit comment: ' + (err.message || 'Unknown error'));
     } finally {
       setIsSubmittingComment(false);
@@ -359,19 +437,20 @@ const RobotData = () => {
       await Promise.all([
         loadPitReport(currentRegional),
         fetchTeamNickname(Number(team)),
-        loadRobotComments(),
+        loadRobotDriverNotes(),
       ]);
     } finally {
       setRefreshing(false);
     }
-  }, [team, regional, loadPitReport, loadRobotComments]);
+  }, [team, regional, loadPitReport, loadRobotDriverNotes]);
 
   useEffect(() => {
     if (team && regional) {
       loadPitReport();
-      loadRobotComments();
+      loadRobotDriverNotes();
+      loadRobotComment();
     }
-  }, [team, regional, loadPitReport, loadRobotComments]);
+  }, [team, regional, loadPitReport, loadRobotDriverNotes, loadRobotComment]);
 
   useEffect(() => {
     if (team) {
@@ -717,26 +796,12 @@ const RobotData = () => {
 
         {/* Pit Comments */}
         <View style={{ marginTop: '4%' }}>
-          <Text style={styles.Commenttext}>Comments</Text>
-          <View style={styles.commentBox}>
-            <Text style={styles.textComment}>{pitComments}</Text>
-            {pitComments !== "No comments available" && pitReport?.submitter_username && (
-              <Text style={styles.commentSubmitter}>
-                - {pitReport?.submitter_username}, {new Date(pitReport?.submitted_at || "").toLocaleDateString()}
-              </Text>
-            )}
-          </View>
-        </View>
-
-        {/* Driver Comments Section */}
-        <View style={{ marginTop: '4%' }}>
-          <View style={styles.commentsSectionHeader}>
-            <Text style={styles.Commenttext}>Driver Notes</Text>
-            {isDriver && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={styles.Commenttext}>Comments</Text>
+            {isScout && (
               <TouchableOpacity
                 style={styles.addCommentButton}
                 onPress={() => {
-                  setCommentError(null);
                   setNewComment('');
                   setShowCommentModal(true);
                 }}
@@ -745,13 +810,46 @@ const RobotData = () => {
               </TouchableOpacity>
             )}
           </View>
-
           {robotComments.length === 0 ? (
+            <View style={styles.commentBox}>
+              <Text style={styles.textComment}>No Comments</Text>
+            </View>
+          ) : (
+            robotComments.map((comment) => (
+              <View key={comment.id} style={styles.commentBox}>
+                <Text style={styles.textComment}>{comment.comment}</Text>
+                <Text style={styles.commentSubmitter}>
+                  - {comment.commenter}, {new Date(comment.created_at).toLocaleDateString()}
+                </Text>
+              </View>
+            ))
+          )}
+        </View>
+
+        {/* Driver Comments Section */}
+        <View style={{ marginTop: '4%' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={styles.Commenttext}>Driver Notes</Text>
+            {isDriver && (
+              <TouchableOpacity
+                style={styles.addCommentButton}
+                onPress={() => {
+                  setDriverNotesError(null);
+                  setNewDriverComment('');
+                  setShowDriverCommentModal(true);
+                }}
+              >
+                <Text style={styles.addCommentButtonText}>+</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {robotDriverNotes.length === 0 ? (
             <View style={styles.commentBox}>
               <Text style={styles.textComment}>No driver notes available</Text>
             </View>
           ) : (
-            robotComments.map((comment) => (
+            robotDriverNotes.map((comment) => (
               <View key={comment.id} style={styles.commentBox}>
                 <Text style={styles.textComment}>{comment.comment}</Text>
                 <Text style={styles.commentSubmitter}>
@@ -830,51 +928,68 @@ const RobotData = () => {
 
       {/* Add Comment Modal */}
       <Modal
-        visible={showCommentModal}
+        visible={showDriverCommentModal || showCommentModal}
         transparent
         animationType="fade"
-        onRequestClose={() => setShowCommentModal(false)}
+        onRequestClose={() => {
+          setShowDriverCommentModal(false);
+          setShowCommentModal(false);
+        }}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <Text style={styles.modalTitle}>Add Driver Note</Text>
+            {showCommentModal ? 
+              (
+                <Text style={styles.modalTitle}>Add Comment</Text>
+              )
+              :
+              (
+                <Text style={styles.modalTitle}>Add Driver Note</Text>
+              )
+            }
             <Text style={styles.modalSubtitle}>Team {team}</Text>
 
             <TextInput
               style={styles.commentInput}
               placeholder="Enter your note here..."
               placeholderTextColor="#BDBDBD"
-              value={newComment}
-              onChangeText={(text) => setNewComment(text.slice(0, 100))}
+              value={showCommentModal ? newComment : newDriverComment}
+              onChangeText={(text) => {showCommentModal ? setNewComment(text.slice(0, 100)) :setNewDriverComment(text.slice(0, 100))}}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
               autoFocus
             />
-            <Text style={styles.charCount}>{newComment.length}/100</Text>
+            <Text style={styles.charCount}>{showCommentModal ? newComment.length : newDriverComment.length}/100</Text>
+
+            {driverNoteError && (
+              <Text style={styles.driverNoteErrorText}>{driverNoteError}</Text>
+            )}
 
             {commentError && (
-              <Text style={styles.commentErrorText}>{commentError}</Text>
+              <Text style={styles.driverNoteErrorText}>{commentError}</Text>
             )}
 
             <View style={styles.modalButtons}>
               <TouchableOpacity
                 style={styles.modalCancelButton}
                 onPress={() => {
+                  setShowDriverCommentModal(false);
                   setShowCommentModal(false);
+                  setNewDriverComment('');
                   setNewComment('');
-                  setCommentError(null);
+                  setDriverNotesError(null);
                 }}
               >
                 <Text style={styles.modalCancelButtonText}>Cancel</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.modalSubmitButton, isSubmittingComment && { opacity: 0.6 }]}
-                onPress={handleSubmitComment}
-                disabled={isSubmittingComment}
+                style={[styles.modalSubmitButton, (isSubmittingDriverNote || isSubmittingComment) && { opacity: 0.6 }]}
+                onPress={showCommentModal ? handleSubmitComment : handleSubmitDriverNotes} 
+                disabled={(isSubmittingDriverNote || isSubmittingComment)}
               >
-                {isSubmittingComment ? (
+                {(isSubmittingDriverNote || isSubmittingComment) ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
                   <Text style={styles.modalSubmitButtonText}>Submit</Text>
@@ -1064,6 +1179,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
+    marginLeft: 10,
+    marginRight: 10,
   },
   addCommentButtonText: {
     color: '#fff',
@@ -1120,7 +1237,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     marginTop: 4,
   },
-  commentErrorText: {
+  driverNoteErrorText: {
     fontFamily: 'Inter',
     fontSize: 13,
     color: 'red',
