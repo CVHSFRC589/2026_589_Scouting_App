@@ -10,6 +10,8 @@ import AppCache from "@/data/cache";
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from '@/lib/supabase';
 
+let nextButtonClicked = false; // flag to track if next button has been clicked once for in-progress report warning
+
 type Data = {
     key: string,
     value: number,
@@ -68,6 +70,7 @@ const Pregame = () => {
             const tM1 = await AsyncStorage.getItem('tM');
             const mN1 = await AsyncStorage.getItem('mN');
             const sTP1 = await AsyncStorage.getItem('sTP');
+            nextButtonClicked = false; // reset the next button click flag when loading storage
             if(tM1) setTM(Number(JSON.parse(tM1)));
             if(mN1) setMN(Number(JSON.parse(mN1)));
             if(sTP1) setSTP(Number(JSON.parse(sTP1)));
@@ -225,7 +228,7 @@ const Pregame = () => {
     }
 
     return (
-        <ScrollView>
+        <ScrollView keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
             <BackButton buttonName="Home Page" datas={data} isHome="!true" />
             <ProgressBar currentStep="Pre" />
@@ -240,6 +243,7 @@ const Pregame = () => {
                     value={searchQuery}
                     onChangeText={handleTeamSearch}
                     onFocus={() => setDropdownVisible(true)}
+                    keyboardType="numeric"
                 />
                 <TouchableOpacity onPress={() => setDropdownVisible(!isDropdownVisible)}>
                     <Text style={styles.dropdownArrow}>{isDropdownVisible ? '∧' : '∨'}</Text>
@@ -248,7 +252,7 @@ const Pregame = () => {
 
             {isDropdownVisible && (
                 <View style={styles.dropdownList}>
-                    <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 200 }}>
+                    <ScrollView nestedScrollEnabled={true} keyboardShouldPersistTaps="handled" style={{ maxHeight: 200 }}>
                         {filteredTeams && filteredTeams.length > 0 ? (
                             filteredTeams.map((item) => (
                                 <TouchableOpacity
@@ -288,6 +292,7 @@ const Pregame = () => {
                     value={matchSearchQuery}
                     onChangeText={handleMatchSearch}
                     onFocus={() => setMatchDropdownVisible(true)}
+                    showSoftInputOnFocus={false}
                     keyboardType="numeric"
                 />
                 <TouchableOpacity onPress={() => setMatchDropdownVisible(!isMatchDropdownVisible)}>
@@ -297,7 +302,7 @@ const Pregame = () => {
 
             {isMatchDropdownVisible && (
                 <View style={styles.dropdownList}>
-                    <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 200 }}>
+                    <ScrollView nestedScrollEnabled={true} keyboardShouldPersistTaps="handled" style={{ maxHeight: 200 }}>
                         {filteredMatches && filteredMatches.length > 0 ? (
                             filteredMatches.map((match) => (
                                 <TouchableOpacity
@@ -415,6 +420,21 @@ async function nextButton(
     } else if (existingReport && existingReport.length > 0) {
         return `A match report for Team ${team_num} in Match ${match_number} has already been submitted. Please select a different team or match.`;
     }
+
+    // Check if a match report is currently in progress for selected options
+    const { data: inProgressReports, error: inProgressError } = await supabase
+        .from('in_progress_reports')
+        .select('submitter_username')
+        .eq('match_number', match_number)
+        .eq('team_number', team_num)
+        .eq('regional_code', regional);
+    
+        if (inProgressError) {
+            console.error('Error checking for in-progress match report:', inProgressError);
+        } else if (inProgressReports && inProgressReports.length > 0 && !nextButtonClicked) {
+            nextButtonClicked = true;
+            return `A match report for Team ${team_num} in Match ${match_number} is currently in progress by ${inProgressReports[0].submitter_username}. If you want to continue, click "next" again.`;
+        }
 
     const finalTeamNum = team_num ?? 589;
     const finalMatchNum = match_number ?? 1;
