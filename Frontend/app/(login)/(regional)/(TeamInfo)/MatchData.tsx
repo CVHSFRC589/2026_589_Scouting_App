@@ -1158,7 +1158,7 @@ const FuelBarChart = () => {
           })()}
           { canEdit ?
             (
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Starting Position</Text>
                 <TouchableOpacity
                   onPress={() => {
@@ -1169,7 +1169,7 @@ const FuelBarChart = () => {
                       setIsEditingStartingPosition(true);
                     }
                   }}
-                  style={styles.editButtonImage}
+                  style={styles.editButton}
                 >
                   <Image
                     source={require("../../../../assets/images/editpencil4x.png")}
@@ -1264,7 +1264,7 @@ const FuelBarChart = () => {
                       setIsEditingDriverRating(true);
                     }
                   }}
-                  style={styles.editButtonImage}
+                  style={styles.editButton}
                 >
                   <Image
                     source={require("../../../../assets/images/editpencil4x.png")}
@@ -1869,16 +1869,13 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     borderRadius: 5,
   },
-  commentBox: {
-    width: '100%',
-    minHeight: 60,
-    backgroundColor: '#f8f8f8',
-    borderRadius: 8,
-    padding: 10,
-    borderWidth: 1,
+    commentBox: {
+    backgroundColor: '#FFF',
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 10,
+    borderWidth: 2,
     borderColor: '#BDBDBD',
-    marginTop: 3,
-    marginBottom: 20,
   },
   commentText: {
     fontFamily: "Inter",
@@ -2015,7 +2012,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#0071BC',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 7
+    marginLeft: 10,
+    marginRight: 10,
+    marginTop: 16,
   },
   addCommentButtonText: {
     color: '#fff',
