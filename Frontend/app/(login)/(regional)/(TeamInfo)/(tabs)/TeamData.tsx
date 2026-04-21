@@ -401,19 +401,6 @@ const TeamData = () => {
     const yAxisMax = Math.ceil((maxValue + iconHeight) / 10) * 10; 
     const yAxisStep = yAxisMax / 5;
 
-    const getHighestClimb = (match: MatchReport) => {
-      if (match.tele_climb_level3 || match.tele_climb_fail3) {
-        return { level: 3, success: match.tele_climb_level3 };
-      }
-      if (match.tele_climb_level2 || match.tele_climb_fail2) {
-        return { level: 2, success: match.tele_climb_level2 };
-      }
-      if (match.tele_climb_level1 || match.tele_climb_fail1) {
-        return { level: 1, success: match.tele_climb_level1 };
-      }
-      return null;
-    };
-
     const computeReportScore = (report: MatchReport) => {
       const fuel =
         (report.auto_fuel_scored || 0) + (report.tele_fuel_scored || 0);
