@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { View, Text, ScrollView, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator, RefreshControl, } from "react-native";
+import { View, Text, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator } from "react-native";
 import { inputStyles } from "@/styles/common";
 import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
@@ -341,21 +341,12 @@ const Leaderboard = () => {
   }, [regionalCode, loadTeams])
 
   return (
-    <ScrollView 
-      contentContainerStyle={styles.container}
-      refreshControl={
-        <RefreshControl refreshing={refreshing}
-          onRefresh={() => {
-            onRefresh();
-          }}
-        />
-    }
-    >
+    <View style={styles.container}>
       <BackButton buttonName="Home Page" />
       <Text style={styles.title}>Leaderboard</Text>
       
       <View style={styles.navigationBar}>
-        <View style={[inputStyles.inputContainer, { width: '49%', height: 35 }]}>
+        <View style={[inputStyles.inputContainer, { width: '48%', height: 35 }]}>
           <View style={styles.imagebox}>
             <Image
               source={require('../../../../assets/images/search.png')}
@@ -437,7 +428,7 @@ const Leaderboard = () => {
           tbaOPRs={tbaOPRs}
         />
       )}
-    </ScrollView>
+    </View>
   );
 };
 
@@ -445,7 +436,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-start',
-    padding: 25,
+    paddingHorizontal: 25,
+    paddingTop: 25,
+    paddingBottom: 0,
   },
   buttonText: {
     fontSize: 15,
@@ -457,7 +450,7 @@ const styles = StyleSheet.create({
   dropdownButton: {
     backgroundColor: "#0071bc",
     borderRadius: 10,
-    width: '49%',
+    width: '48%',
     height: 35,
     justifyContent: 'center',
     alignItems: "center",
@@ -510,16 +503,15 @@ const styles = StyleSheet.create({
     fontFamily: 'InterBold',
   },
   navigationBar: {
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    width: Dimensions.get('window').width + 6,
-    alignSelf: 'center',
-    paddingHorizontal: 10,
+    marginLeft: -25,
+    marginRight: -25,
+    paddingHorizontal: 25,
     paddingVertical: 10,
     borderColor: '#0071bc',
     borderWidth: 3,
     flexDirection: 'row',
-    gap: '2%',
     marginTop: 20,
   },
   icon: {
@@ -532,7 +524,6 @@ const styles = StyleSheet.create({
     borderColor: '#0071bc',
     height: 35,
     width: 35,
-    marginLeft: -12,
     alignItems: 'center',
     justifyContent: 'center',
   },
