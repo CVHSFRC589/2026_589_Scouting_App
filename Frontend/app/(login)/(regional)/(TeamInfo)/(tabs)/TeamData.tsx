@@ -379,14 +379,43 @@ const TeamData = () => {
     const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
     const autoL1IconOffset = 70; // Adjust this pixel value to position icons above/below bars
 
+    // Filter matches based on climb legend settings
+    const filteredMatchReports = matchReports.filter((match) => {
+      const hasAutoClimb = match.auto_climb_level1 || match.auto_climb_fail;
+      const hasTeleClimb = match.tele_climb_level1 || match.tele_climb_level2 || match.tele_climb_level3 || match.tele_climb_fail1 || match.tele_climb_fail2 || match.tele_climb_fail3;
+      const hasAnyClimb = hasAutoClimb || hasTeleClimb;
+
+      if (!hasAnyClimb) return true; // Show matches with no climbs always
+
+      const isClimbSuccess = 
+        (match.auto_climb_level1) || 
+        (match.tele_climb_level1 || match.tele_climb_level2 || match.tele_climb_level3);
+      
+      const isClimbFail = 
+        (match.auto_climb_fail) || 
+        (match.tele_climb_fail1 || match.tele_climb_fail2 || match.tele_climb_fail3);
+
+      const showSuccess = activeLegend[4];
+      const showFail = activeLegend[5];
+
+      // If both are selected, show all matches
+      if (showSuccess && showFail) return true;
+      // If only success is selected, show successful climbs
+      if (showSuccess && !showFail) return isClimbSuccess;
+      // If only fail is selected, show failed climbs
+      if (!showSuccess && showFail) return isClimbFail;
+      // If neither selected, hide climbs
+      return false;
+    });
+
     const availableWidth =
       screenWidth - chartPadding.left - chartPadding.right - 50;
-    const calculatedBarsWidth = matchReports.length * (barWidth + barSpacing);
+    const calculatedBarsWidth = filteredMatchReports.length * (barWidth + barSpacing);
     const barsWidth = Math.max(calculatedBarsWidth, availableWidth);
-    const needsScroll = matchReports.length > 4;
+    const needsScroll = filteredMatchReports.length > 4;
 
     const maxValue = Math.max(
-      ...matchReports.map((match) => {
+      ...filteredMatchReports.map((match) => {
         let total = 0;
         if (activeLegend[0]) total += match.tele_fuel_scored || 0;
         if (activeLegend[1]) total += match.auto_fuel_scored || 0;
@@ -443,7 +472,7 @@ const TeamData = () => {
             );
           })}
 
-          {matchReports.map((match, index) => {
+          {filteredMatchReports.map((match, index) => {
             const x = index * (barWidth + barSpacing);
 
             const autoScored = match.auto_fuel_scored || 0;
@@ -697,16 +726,18 @@ if (allianceTeamsForMatch.length === 0) {
           })}
         </Svg>
 
-        {matchReports.map((match, index) => {
-          const autoL1Attempted = match.auto_climb_level1 || match.auto_climb_fail;
-          if (!autoL1Attempted) return null;
-
-          const autoL1Success = match.auto_climb_level1;
-          const shouldShow = autoL1Success ? activeLegend[4] : activeLegend[5];
-          if (!shouldShow) return null;
-
+        {filteredMatchReports.map((match, index) => {
           const x = index * (barWidth + barSpacing);
-          const autoL1IconSize = 35;
+          const iconSize = 35;
+          const iconSpacing = 5; // spacing between stacked icons
+
+          const autoL1Attempted = match.auto_climb_level1 || match.auto_climb_fail;
+          const teleL3Attempted = match.tele_climb_level3 || match.tele_climb_fail3;
+          const teleL2Attempted = match.tele_climb_level2 || match.tele_climb_fail2;
+          const teleL1Attempted = match.tele_climb_level1 || match.tele_climb_fail1;
+          const anyTeleAttempted = teleL3Attempted || teleL2Attempted || teleL1Attempted;
+
+          if (!autoL1Attempted && !anyTeleAttempted) return null;
 
           const autoScored = match.auto_fuel_scored || 0;
           const teleScored = match.tele_fuel_scored || 0;
@@ -740,32 +771,83 @@ if (allianceTeamsForMatch.length === 0) {
             chartPadding.top +
             (chartHeight - chartPadding.top - chartPadding.bottom) -
             barHeight;
-          const autoL1IconTop = barTop - autoL1IconSize - autoL1IconOffset;
 
-          const getAutoL1Image = () => {
-            return autoL1Success
-              ? require("@/assets/images/successL1.png")
-              : require("@/assets/images/failedL1.png");
-          };
+          const icons = [];
+
+          // Determine tele icon if attempted
+          let teleImagePath = null;
+          if (anyTeleAttempted) {
+            if (teleL3Attempted) {
+              teleImagePath = match.tele_climb_level3
+                ? require("@/assets/images/t3_success.png")
+                : require("@/assets/images/t3_fail.png");
+            } else if (teleL2Attempted) {
+              teleImagePath = match.tele_climb_level2
+                ? require("@/assets/images/t2_success.png")
+                : require("@/assets/images/t2_fail.png");
+            } else if (teleL1Attempted) {
+              teleImagePath = match.tele_climb_level1
+                ? require("@/assets/images/t1_success.png")
+                : require("@/assets/images/t1_fail.png");
+            }
+          }
+
+          // Determine auto icon if attempted
+          let autoImagePath = null;
+          if (autoL1Attempted) {
+            autoImagePath = match.auto_climb_level1
+              ? require("@/assets/images/a1_success.png")
+              : require("@/assets/images/a1_fail.png");
+          }
+
+          // Position icons: tele on top, auto below if both exist
+          let autoIconTop = barTop - iconSize - autoL1IconOffset;
+          let teleIconTop = autoIconTop - iconSize - iconSpacing;
+
+          // If only auto, position it where tele would be
+          if (autoImagePath && !teleImagePath) {
+            autoIconTop = barTop - iconSize - autoL1IconOffset;
+          }
+          // If only tele, position it where tele should be (already correct)
+          if (teleImagePath && !autoImagePath) {
+            teleIconTop = barTop - iconSize - autoL1IconOffset;
+          }
 
           return (
-            <Image
-              key={`auto-l1-${index}`}
-              source={getAutoL1Image()}
-              style={{
-                position: "absolute",
-                left: x + (barWidth - autoL1IconSize) / 2,
-                top: autoL1IconTop,
-                width: autoL1IconSize,
-                height: autoL1IconSize,
-                opacity: 0.8,
-              }}
-              resizeMode="contain"
-            />
+            <React.Fragment key={`climb-icons-${index}`}>
+              {teleImagePath && (
+                <Image
+                  source={teleImagePath}
+                  style={{
+                    position: "absolute",
+                    left: x + (barWidth - iconSize) / 2,
+                    top: teleIconTop,
+                    width: iconSize,
+                    height: iconSize,
+                    opacity: 0.8,
+                  }}
+                  resizeMode="contain"
+                />
+              )}
+              {autoImagePath && (
+                <Image
+                  source={autoImagePath}
+                  style={{
+                    position: "absolute",
+                    left: x + (barWidth - iconSize) / 2,
+                    top: autoIconTop,
+                    width: iconSize,
+                    height: iconSize,
+                    opacity: 0.8,
+                  }}
+                  resizeMode="contain"
+                />
+              )}
+            </React.Fragment>
           );
         })}
 
-        {matchReports.map((match, index) => {
+        {filteredMatchReports.map((match, index) => {
           const x = index * (barWidth + barSpacing);
 
           return (
@@ -1442,7 +1524,7 @@ if (allianceTeamsForMatch.length === 0) {
 
                                 <SvgText
                                   x={x + barWidth / 2}
-                                  y={chartHeight - chartPadding.bottom + 15}
+                                  y={chartHeight - chartPadding.bottom +19}
                                   fontSize="12"
                                   fill="#000"
                                   textAnchor="middle"
@@ -1481,7 +1563,7 @@ if (allianceTeamsForMatch.length === 0) {
 
                     return (
                       <View style={{ flexDirection: "row" }}>
-                        <View style={{ width: chartPadding.left, height: chartHeight }}>
+                        <View style={{ width: chartPadding.left, height: chartHeight, marginTop: -10 }}>
                           <Svg width={chartPadding.left} height={chartHeight}>
                             {[0, 1, 2, 3, 4, 5].map((i) => {
                               const value = yAxisMax - i;
