@@ -13,14 +13,13 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams, useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
 import { supabase } from "@/lib/supabase";
 import ErrorModal from '../../../../components/ErrorModal';
 import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
 import AppCache from "@/data/cache";
-import { useGlobalSearchParams } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface MatchReport {
@@ -126,6 +125,7 @@ const MatchData = () => {
   const [matchNumber, setMatchNumber] = useState(0);
   const roles: string[] = user?.app_metadata.roles ?? [];
   const canEdit = (roles.includes('mentor') || roles.includes('scout'));
+  const isMentor = roles.includes('mentor');
   interface RobotComment {
   id: number;
   team_num: number;
@@ -143,7 +143,28 @@ const MatchData = () => {
   loadRegional();
 }, []);
 
-
+const loadRobotComments = useCallback(async (matchNum?: number) => {
+  const numToUse = matchNum ?? matchNumber;
+  if (!team || !regional) return;
+  if(!numToUse) return;
+  try {
+    if(!numToUse) return;
+    const { data, error } = await supabase
+      .from('comments')
+      .select('*')
+      .eq('team_num', Number(team))
+      .eq('regional_code', regional)
+      .eq('match_num', numToUse)
+      .order('created_at', { ascending: false });
+    if (error) {
+      console.error('Error loading robot comments:', error);
+      return;
+    }
+    setRobotComments(data || []);
+  } catch (err) {
+    console.error('Error loading robot comments:', err);
+  }
+}, [team, regional, matchNumber]);
 
   const fetchAllMatches = useCallback(async (teamNum: number, regionalCode: string) => {
     try {
@@ -234,7 +255,7 @@ const MatchData = () => {
       setShowError(true);
       setLoading(false);
     }
-  }, [regional, params.matchNumber]);
+  }, [regional, params.matchNumber, loadRobotComments]);
 
   useEffect(() => {
   const teamNum = params.team ? Number(params.team) : 0;
@@ -448,11 +469,11 @@ const MatchData = () => {
         }
       }
     } catch(err) {
-      console.error(`Error changing tele climb`);
+      console.error(`Error changing tele climb: `, err);
     } finally {
       setIsSavingTele(false);
     }
-  }, [currentMatch, teleL1Fail, teleL1Success, teleL2Fail, teleL2Success, teleL3Fail, teleL3Success, teleL1Status, teleL2Status, teleL3Status, isEditingTele])
+  }, [currentMatch, teleL1Fail, teleL1Success, teleL2Fail, teleL2Success, teleL3Fail, teleL3Success, isEditingTele])
 
   const toggleFuel = useCallback(async () =>{
     if(!currentMatch || !isEditingFuel) return;
@@ -495,7 +516,7 @@ const MatchData = () => {
     } finally {
       setIsSavingFuel(false);
     }
-  }, [isEditingFuel, tempAutoFuelPassed, tempAutoFuelScored, tempTeleFuelPassed, tempTeleFuelScored])
+  }, [isEditingFuel, tempAutoFuelPassed, tempAutoFuelScored, tempTeleFuelPassed, tempTeleFuelScored, autoFuelPassed, autoFuelScored, currentMatch, teleFuelPassed, teleFuelScored, totalFuel])
 
   
   function changeAutoL1(climb: string) {
@@ -559,29 +580,6 @@ const MatchData = () => {
       setIsSubmittingComment(false);
     }
   };
-
-  const loadRobotComments = useCallback(async (matchNum?: number) => {
-    const numToUse = matchNum ?? matchNumber;
-    if (!team || !regional) return;
-    if(!numToUse) return;
-    try {
-      if(!numToUse) return;
-      const { data, error } = await supabase
-        .from('comments')
-        .select('*')
-        .eq('team_num', Number(team))
-        .eq('regional_code', regional)
-        .eq('match_num', numToUse)
-        .order('created_at', { ascending: false });
-      if (error) {
-        console.error('Error loading robot comments:', error);
-        return;
-      }
-      setRobotComments(data || []);
-    } catch (err) {
-      console.error('Error loading robot comments:', err);
-    }
-  }, [team, regional, matchNumber]);
 
   function changeTele(climb: string, status: string, sF: string) 
   {
@@ -651,10 +649,6 @@ const MatchData = () => {
       </View>
     );
   }
-
-  const totalFuelScored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
-  const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
-  const totalFuelInteractions = totalFuelScored + totalFuelPassed; 
 
 const FuelBarChart = () => {
   const barWidth = 90;
@@ -839,7 +833,7 @@ const FuelBarChart = () => {
           <Text style={styles.miniSubtitle}>Match Number: {currentMatch?.match_number}</Text>
 
           {
-            canEdit ?
+            isMentor ?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Fuel</Text>
@@ -981,7 +975,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit ? 
+          { isMentor ? 
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Climb</Text>
@@ -1066,7 +1060,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit?
+          { isMentor?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Auto L1</Text>
@@ -1156,7 +1150,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit ?
+          { isMentor ?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Starting Position</Text>
@@ -1251,7 +1245,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit ?
+          { isMentor ?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
                 <Text style={styles.subtitle}>Driver Rating</Text>
@@ -1328,7 +1322,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit? 
+          { isMentor? 
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Quick Tags</Text>

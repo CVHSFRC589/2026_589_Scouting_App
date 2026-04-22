@@ -772,8 +772,6 @@ if (allianceTeamsForMatch.length === 0) {
             (chartHeight - chartPadding.top - chartPadding.bottom) -
             barHeight;
 
-          const icons = [];
-
           // Determine tele icon if attempted
           let teleImagePath = null;
           if (anyTeleAttempted) {
@@ -1219,16 +1217,6 @@ if (allianceTeamsForMatch.length === 0) {
                       { name: "Tower", count: startingPosition.towerCount },
                       { name: "Depot", count: startingPosition.depotCount },
                     ];
-                    const sorted = [...positions].sort((a, b) => b.count - a.count);
-                    const uniqueCounts = [...new Set(sorted.map((p) => p.count))];
-
-                    const isThreeWayTie = uniqueCounts.length === 1;
-                    const isTopTwoTie =
-                      uniqueCounts.length === 2 &&
-                      sorted.filter((p) => p.count === sorted[0].count).length === 2;
-                    const isBottomTwoTie =
-                      uniqueCounts.length === 2 &&
-                      sorted.filter((p) => p.count === sorted[2].count).length === 2;
 
                     const getButtonStyle = (name: string) => {
                       let position = new Map<string, number>();
@@ -1246,21 +1234,21 @@ if (allianceTeamsForMatch.length === 0) {
                       if(positions[0].count === positions[1].count && positions[1].count === positions[2].count)
                         return styles.positionButton;
 
-                      if(key != undefined && ((positions[key[0]].count === positions[key[1]].count && positions[key[0]].count > position.get(name)!) ||
+                      if(key !== undefined && ((positions[key[0]].count === positions[key[1]].count && positions[key[0]].count > position.get(name)!) ||
                         (position.get(name) === positions[key[0]].count && position.get(name)! < positions[key[1]].count) || 
                         (position.get(name) === positions[key[1]].count && position.get(name)! < positions[key[0]].count))
                       )
                         return styles.positionButton;
 
-                      if(key != undefined && (positions[key[0]].count === positions[key[1]].count && positions[key[0]].count < position.get(name)! ||
+                      if(key !== undefined && (positions[key[0]].count === positions[key[1]].count && positions[key[0]].count < position.get(name)! ||
                         (position.get(name) === positions[key[0]].count && position.get(name)! > positions[key[1]].count) || 
                         (position.get(name) === positions[key[1]].count && position.get(name)! > positions[key[0]].count))
                       )
                         return styles.positionButtonDarkBlue;
-                      if(key != undefined && (position.get(name)! > positions[key[0]].count && position.get(name)! > positions[key[1]].count))
+                      if(key !== undefined && (position.get(name)! > positions[key[0]].count && position.get(name)! > positions[key[1]].count))
                         return styles.positionButtonNavyBlue;
                       
-                      if(key != undefined && (position.get(name)! < positions[key[0]].count && position.get(name)! < positions[key[1]].count))
+                      if(key !== undefined && (position.get(name)! < positions[key[0]].count && position.get(name)! < positions[key[1]].count))
                         return styles.positionButton;
                       return styles.positionButtonDarkBlue;
                       // if (isThreeWayTie) {

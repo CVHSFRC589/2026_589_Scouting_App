@@ -87,7 +87,7 @@ const Home = () => {
   const [pointsLeaderboard, setPointsLeaderboard] = useState<ScouterPointsLeaderboard[]>([]);
   const [loadingPoints, setLoadingPoints] = useState(false);
 
-  const [scoutTeamNumber, setScoutTeamNumber] = useState<number | null>(null);
+  const [, setScoutTeamNumber] = useState<number | null>(null);
 
   const [upcomingMatches, setUpcomingMatches] = useState<any[]>([]);
   const [allUpcomingMatches, setAllUpcomingMatches] = useState<any[]>([]);
@@ -1157,7 +1157,10 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                                   <Text style={styles.teamStatLine}>
                                     <Text style={styles.labelMuted}>Avg Scored: </Text>
                                     <Text>
-                                      {(allianceTeamTotalAvg?.get(teamKey) != null && allianceTeamTotalAvg?.get(teamKey) != undefined) ? allianceTeamTotalAvg?.get(teamKey) : "N/A"}
+                                      {(() => {
+                                        const val = allianceTeamTotalAvg?.get(teamKey);
+                                        return val != null ? val.toFixed(2) : "N/A";
+                                      })()}
                                     </Text>
                                   </Text>
                                   <Text style={styles.teamStatLine}>
@@ -2045,7 +2048,7 @@ const styles = StyleSheet.create({
   flexDirection: "row",  
   alignItems: "flex-end",
   gap: 8,
-  marginTop: '-3%',
+  marginTop: '1.5%',
 },
   relScoreButton: {
     backgroundColor: "#0071BC",

@@ -547,8 +547,6 @@ const RobotData = () => {
     return capabilities.length > 0 ? capabilities.join(', ') : 'N/A';
   };
 
-  const pitComments = pitReport.pit_comments || "No comments available";
-
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -564,7 +562,7 @@ const RobotData = () => {
 
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{team} ROBOT DATA</Text>
-          {(isMentor || isScout) && (
+          {isMentor && (
             <TouchableOpacity
               onPress={() => {
                 if (isEditing) {
@@ -954,7 +952,12 @@ const RobotData = () => {
               placeholder="Enter your note here..."
               placeholderTextColor="#BDBDBD"
               value={showCommentModal ? newComment : newDriverComment}
-              onChangeText={(text) => {showCommentModal ? setNewComment(text.slice(0, 100)) :setNewDriverComment(text.slice(0, 100))}}
+              onChangeText={(text) => {
+                if(showCommentModal)
+                  setNewComment(text.slice(0, 100))
+                else
+                  setNewDriverComment(text.slice(0, 100))
+                }}
               multiline
               numberOfLines={4}
               textAlignVertical="top"

@@ -64,6 +64,7 @@ const Pregame = () => {
     const { setScoutingReport } = useScoutingReport();
     const [showError, setShowError] = useState(false);
     const [errorMessage, setErrorMessage] = useState('Please fill out all fields');
+    const [isNextActive, setIsNextActive] = useState(false);
 
     const loadStreage = async () => {
         try {
@@ -349,15 +350,20 @@ const Pregame = () => {
             </View>
 
             <View style={styles.buttonContainer}>
-                <Pressable style={styles.button} onPress={async () => {
-                    const error = await nextButton(
-                        selectedTeam, tM, selectedMatch, mN,
-                        auto_starting_position, sTP, regional,
-                        false, setScoutingReport, router, scoutTeamNumber
-                    );
-                    if (error) {
-                        setErrorMessage(error);
-                        setShowError(true);
+                <Pressable style={[styles.button, isNextActive && styles.buttonContainerSelected]} onPress={async () => {
+                    if (!isNextActive) {
+                        setIsNextActive(true);
+                        const error = await nextButton(
+                            selectedTeam, tM, selectedMatch, mN,
+                            auto_starting_position, sTP, regional,
+                            false, setScoutingReport, router, scoutTeamNumber
+                        );
+                        setIsNextActive(false);
+                        if (error) {
+                            setIsNextActive(false);
+                            setErrorMessage(error);
+                            setShowError(true);
+                        }
                     }
                 }}>
                     <Text style={styles.buttonText}>Next</Text>
@@ -468,7 +474,7 @@ async function nextButton(
         report_type: 'match',
     }));
     const { data: { user } } = await supabase.auth.getUser();
-    const { data: submitInProgress, error: submitInProgressError } = await supabase
+    await supabase
     .from('in_progress_reports')
     .insert({
             regional_code: regional,
@@ -500,6 +506,7 @@ const styles = StyleSheet.create({
     button: { width: '48%', height: 40, backgroundColor: '#00BCF0', marginTop: 50, marginBottom: 20, borderRadius: 5, justifyContent: 'center', alignItems: 'center' },
     buttonText: { fontFamily: 'InterBold', fontSize: 15, color: '#fff' },
     buttonContainer: { justifyContent: 'space-between', alignItems: 'center', width: '100%', marginTop: 0 },
+    buttonContainerSelected: { backgroundColor: '#0096c7', transform: [{ scale: 1.03 }], },
     skipButton: { width: '48%', height: 40, backgroundColor: '#FF6B6B', marginBottom: -30, borderRadius: 5, justifyContent: 'center', alignItems: 'center' },
     skipButtonText: { fontFamily: 'InterBold', fontSize: 15, color: '#fff' },
     buttonRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 15, marginTop: 10 },

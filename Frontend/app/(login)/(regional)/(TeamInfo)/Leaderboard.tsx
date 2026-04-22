@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { View, Text, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator } from "react-native";
+import { View, Text, StyleSheet, Modal, TouchableOpacity, TextInput, Image, ActivityIndicator } from "react-native";
 import { inputStyles } from "@/styles/common";
 import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
@@ -50,7 +50,6 @@ const Leaderboard = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [regionalCode, setRegionalCode] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
-  const [refreshing, setRefreshing] = useState(false);
   
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedValue, setSelectedValue] = useState<string>("Ranking");
@@ -323,22 +322,6 @@ const Leaderboard = () => {
     setSortField(value);
     setModalVisible(false);
   };
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      const cache = await AppCache.getData();
-      const currentRegional = cache?.regional ?? regionalCode;
-      if(cache?.regional) {
-        setRegionalCode(cache.regional);
-      }
-      await Promise.all([
-        loadTeams(currentRegional),
-      ]);
-    } finally {
-      setRefreshing(false);
-    }
-  }, [regionalCode, loadTeams])
 
   return (
     <View style={styles.container}>
