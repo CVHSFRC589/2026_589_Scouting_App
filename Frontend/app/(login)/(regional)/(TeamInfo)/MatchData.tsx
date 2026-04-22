@@ -768,7 +768,7 @@ const FuelBarChart = () => {
             const value = yAxisMax - i * yAxisStep;
             const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
             return (
-              <SvgText key={i} x={chartPadding.left - 15} y={y + 5} fontSize="12" fill="#000" textAnchor="end">
+              <SvgText key={i} x={chartPadding.left - 15} y={y + 15} fontSize="12" fill="#000" textAnchor="end">
                 {Math.round(value)}
               </SvgText>
             );
@@ -875,12 +875,12 @@ const FuelBarChart = () => {
             return (
               <>
                 <View style={styles.fuelRow}>
-                  <View style={{ width: 140}}>
+                  <View style={{ width: 140 }}>
                     <FuelBarChart />
                   </View>
                   <View style={styles.fuelStats}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                      <Text style={styles.fuelTotalText}>Total Fuel {tempTotalFuel}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      <Text style={styles.fuelTotalText}>Total Fuel: {tempTotalFuel}</Text>
                     </View>
 
                     <View style={styles.fuelStatLine}>
@@ -889,7 +889,7 @@ const FuelBarChart = () => {
                           <Text style={styles.fuelStatText}>Auto Passed: </Text>
                           <TextInput
                             keyboardType="numeric"
-                            style={isEditingFuel ? styles.fuelStatTextEdit : styles.fuelStatText}
+                            style={[styles.fuelStatTextEdit, !isEditingFuel && {borderColor: 'transparent', paddingHorizontal: 0}]}
                             placeholder={"0"}
                             placeholderTextColor={"#999"}
                             value={String(tempAutoFuelPassed)}
@@ -905,7 +905,7 @@ const FuelBarChart = () => {
                           <Text style={styles.fuelStatText}>Tele Passed: </Text>
                           <TextInput
                             keyboardType="numeric"
-                            style={isEditingFuel ? styles.fuelStatTextEdit : styles.fuelStatText}
+                            style={[styles.fuelStatTextEdit, !isEditingFuel && {borderColor: 'transparent', paddingHorizontal: 0}]}
                             placeholder={"0"}
                             placeholderTextColor={"#999"}
                             value={String(tempTeleFuelPassed)}
@@ -921,7 +921,7 @@ const FuelBarChart = () => {
                           <Text style={styles.fuelStatText}>Auto Scored: </Text>
                           <TextInput
                             keyboardType="numeric"
-                            style={isEditingFuel ? styles.fuelStatTextEdit : styles.fuelStatText}
+                            style={[styles.fuelStatTextEdit, !isEditingFuel && {borderColor: 'transparent', paddingHorizontal: 0}]}
                             placeholder={""}
                             placeholderTextColor={"#999"}
                             value={String(tempAutoFuelScored)}
@@ -937,7 +937,7 @@ const FuelBarChart = () => {
                           <Text style={styles.fuelStatText}>Tele Scored: </Text>
                           <TextInput
                             keyboardType="numeric"
-                            style={isEditingFuel ? styles.fuelStatTextEdit : styles.fuelStatText}
+                            style={[styles.fuelStatTextEdit, !isEditingFuel && {borderColor: 'transparent', paddingHorizontal: 0}]}
                             placeholder={"0"}
                             placeholderTextColor={"#999"}
                             value={String(tempTeleFuelScored)}
@@ -1462,7 +1462,7 @@ const FuelBarChart = () => {
             <View style={styles.line}></View>
             {robotComments.length === 0 ? (
               <View style={styles.commentBox}>
-                <Text style={styles.textComment}>No comments notes available</Text>
+                <Text style={styles.textComment}>No comments available</Text>
               </View>
             ) : (
               robotComments.map((comment) => (
@@ -1490,7 +1490,7 @@ const FuelBarChart = () => {
             <View style={styles.modalOverlay}>
               <View style={styles.modalContainer}>
                 <Text style={styles.modalTitle}>Add Comment</Text>
-                <Text style={styles.modalSubtitle}>Team  {team}</Text>
+                <Text style={styles.modalSubtitle}>Team {team}</Text>
 
                 <TextInput
                   style={styles.commentInput}
@@ -1640,6 +1640,7 @@ const styles = StyleSheet.create({
     textAlign: "left",
     color: "#000000",
     marginBottom: 12,
+    marginLeft: 20,
   },
   fuelTotalTextEdit: {
     fontFamily: "InterBold",
@@ -1657,7 +1658,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginVertical: 10,
-    marginHorizontal: 10,
+    // marginHorizontal: 10,
+    marginLeft: 20,
   },
   fuelDot: {
     width: 25,
@@ -1680,12 +1682,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     marginRight: 4,
     flexGrow: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
     borderWidth: 2,
     borderColor: '#BDBDBD',
     borderRadius: 10,
-    minWidth: 60,
+    maxWidth: 60,
   },
   climbPanel: {
     flexDirection: "row",
@@ -2014,7 +2016,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 10,
     marginRight: 10,
-    marginTop: 16,
+    marginTop: 5
   },
   addCommentButtonText: {
     color: '#fff',
