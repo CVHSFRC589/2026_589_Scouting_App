@@ -347,18 +347,16 @@ const Leaderboard = () => {
       
       <View style={styles.navigationBar}>
         <View style={[inputStyles.inputContainer, { width: '48%', height: 35 }]}>
-          <View style={styles.imagebox}>
-            <Image
-              source={require('../../../../assets/images/search.png')}
-              style={styles.icon}
-            />
-          </View>
           <TextInput
-            style={inputStyles.inputInContainer}
+            style={[inputStyles.inputInContainer, {fontSize: 11.5} , {marginTop: 5}]}
             placeholder="Search Team"
             onChangeText={handleSearch}
             maxLength={5}
             value={searchQuery}
+          />
+          <Image
+            source={require('../../../../assets/images/search.png')}
+            style={styles.icon}
           />
         </View>
         <TouchableOpacity
@@ -505,23 +503,27 @@ const styles = StyleSheet.create({
   navigationBar: {
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginLeft: -25,
-    marginRight: -25,
-    paddingHorizontal: 25,
+    marginLeft: '-10%',
+    marginRight: '-10%',
+    paddingHorizontal: '10%',
     paddingVertical: 10,
     borderColor: '#0071bc',
-    borderWidth: 3,
+    borderTopWidth: 3,
+    borderBottomWidth: 3,
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
     flexDirection: 'row',
     marginTop: 20,
   },
   icon: {
     width: 25,
     height: 25,
+    marginLeft: 8,
   },
   imagebox: {
     borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#0071bc',
+    borderWidth: 0,
+    borderColor: 'transparent',
     height: 35,
     width: 35,
     alignItems: 'center',
