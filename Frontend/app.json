@@ -21,7 +21,7 @@
         "NSCameraUsageDescription": "We need access to your camera to take pictures.",
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "2"
+      "buildNumber": "3"
     },
     "android": {
       "adaptiveIcon": {
