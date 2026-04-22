@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -58,7 +58,7 @@ export default function MatchReportsModal({
   const totalPages = Math.ceil(filteredReports.length / PAGE_SIZE);
   const pagedReports = filteredReports.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
-  const loadReports = async () => {
+  const loadReports = useCallback(async () => {
   setLoading(true);
   try {
     const [{ data, error }, { data: profiles }] = await Promise.all([
@@ -95,7 +95,7 @@ export default function MatchReportsModal({
   } finally {
     setLoading(false);
   }
-};
+}, [regionalCode]);
 
   useEffect(() => {
   if (visible) {
@@ -104,7 +104,7 @@ export default function MatchReportsModal({
     setFilters({ submitter: "", scouterTeam: "", match: "", robot: "" });
     loadReports();
   }
-}, [visible, regionalCode]);
+}, [visible, regionalCode, loadReports]);
 
 const deleteReport = async (id: string) => {
   const { error } = await supabase

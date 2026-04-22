@@ -87,7 +87,7 @@ const Home = () => {
   const [pointsLeaderboard, setPointsLeaderboard] = useState<ScouterPointsLeaderboard[]>([]);
   const [loadingPoints, setLoadingPoints] = useState(false);
 
-  const [scoutTeamNumber, setScoutTeamNumber] = useState<number | null>(null);
+  const [, setScoutTeamNumber] = useState<number | null>(null);
 
   const [upcomingMatches, setUpcomingMatches] = useState<any[]>([]);
   const [allUpcomingMatches, setAllUpcomingMatches] = useState<any[]>([]);

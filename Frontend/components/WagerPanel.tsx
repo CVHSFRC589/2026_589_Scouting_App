@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -124,7 +124,7 @@ const resolvedPointsDelta =
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   })();
 
-  const loadWagerData = async () => {
+  const loadWagerData = useCallback(async () => {
   setError(null);
 
   const [{ data: profile }, { data: wager }] = await Promise.all([
@@ -139,7 +139,7 @@ const resolvedPointsDelta =
 
   if (profile) setUserPoints(profile.points);
   setExistingWager(wager ?? null);
-};
+}, [matchKey, userId]);
 
 useEffect(() => {
   if (!existingWager) return;
@@ -151,7 +151,7 @@ useEffect(() => {
   }, 10000);
 
   return () => clearInterval(interval);
-}, [hasFinalScores, existingWager?.status]);
+}, [hasFinalScores, existingWager?.status, existingWager, loadWagerData]);
 
   useEffect(() => {
   const init = async () => {
@@ -167,7 +167,7 @@ useEffect(() => {
   };
 
   init();
-}, [matchKey, userId]);
+}, [matchKey, userId, loadWagerData]);
 
 
 
