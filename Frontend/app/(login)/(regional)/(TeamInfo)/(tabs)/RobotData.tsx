@@ -564,7 +564,7 @@ const RobotData = () => {
 
         <View style={styles.titleContainer}>
           <Text style={styles.title}>{team} ROBOT DATA</Text>
-          {(isMentor || isScout) && (
+          {isMentor && (
             <TouchableOpacity
               onPress={() => {
                 if (isEditing) {

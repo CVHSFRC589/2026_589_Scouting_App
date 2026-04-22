@@ -2045,7 +2045,7 @@ const styles = StyleSheet.create({
   flexDirection: "row",  
   alignItems: "flex-end",
   gap: 8,
-  marginTop: '-3%',
+  marginTop: '1.5%',
 },
   relScoreButton: {
     backgroundColor: "#0071BC",

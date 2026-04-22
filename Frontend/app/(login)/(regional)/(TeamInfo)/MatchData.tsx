@@ -126,6 +126,7 @@ const MatchData = () => {
   const [matchNumber, setMatchNumber] = useState(0);
   const roles: string[] = user?.app_metadata.roles ?? [];
   const canEdit = (roles.includes('mentor') || roles.includes('scout'));
+  const isMentor = roles.includes('mentor');
   interface RobotComment {
   id: number;
   team_num: number;
@@ -839,7 +840,7 @@ const FuelBarChart = () => {
           <Text style={styles.miniSubtitle}>Match Number: {currentMatch?.match_number}</Text>
 
           {
-            canEdit ?
+            isMentor ?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Fuel</Text>
@@ -981,7 +982,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit ? 
+          { isMentor ? 
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Climb</Text>
@@ -1066,7 +1067,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit?
+          { isMentor?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Auto L1</Text>
@@ -1156,7 +1157,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit ?
+          { isMentor ?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Starting Position</Text>
@@ -1251,7 +1252,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit ?
+          { isMentor ?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
                 <Text style={styles.subtitle}>Driver Rating</Text>
@@ -1328,7 +1329,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit? 
+          { isMentor? 
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Quick Tags</Text>
