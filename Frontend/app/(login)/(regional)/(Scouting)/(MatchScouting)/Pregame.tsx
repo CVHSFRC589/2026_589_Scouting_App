@@ -478,7 +478,6 @@ async function nextButton(
         })
     .select('id, regional_code, team_number, match_number, submitter_username')
     .single();
-    console.log('submitInProgress:', submitInProgress, 'submitInProgressError:', submitInProgressError);
     router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${regional}&match=${finalMatchNum.toString()}`);
 }
 
