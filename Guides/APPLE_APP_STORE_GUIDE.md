@@ -1016,6 +1016,8 @@ TestFlight builds expire after **90 days**. After that, testers can no longer op
 
 This is the final step -- submitting your app for Apple's review. Once approved, it will be live on the App Store for anyone to download.
 
+> **Deeper dive available**: For a more detailed walkthrough of this transition -- including release strategies (manual vs automatic vs phased), how to write reviewer notes that prevent rejection, what to do while waiting for review, and how to handle rejection -- see **`TESTFLIGHT_TO_APP_STORE_GUIDE.md`**. That guide is focused specifically on the TestFlight → App Store step and complements the shorter treatment here.
+
 ### Step 1: Prepare the App Store Listing
 
 In App Store Connect, go to your app and click the **App Store** tab. You will see a section for your current version (1.0). Fill in everything:
@@ -1518,6 +1520,7 @@ eas build:list --platform ios
 ---
 
 *For shared preparation steps (icons, names, screenshots, etc.), see `PREPARE_FOR_APP_STORES_GUIDE.md`.*
+*For a focused walkthrough of the TestFlight → App Store transition, see `TESTFLIGHT_TO_APP_STORE_GUIDE.md`.*
 *For Android publication, see `GOOGLE_PLAY_STORE_GUIDE.md`.*
 
 *Questions? Talk to Mr. Poole or check the other guides in the `/Guides` folder.*
