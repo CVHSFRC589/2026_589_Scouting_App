@@ -1157,7 +1157,10 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                                   <Text style={styles.teamStatLine}>
                                     <Text style={styles.labelMuted}>Avg Scored: </Text>
                                     <Text>
-                                      {(allianceTeamTotalAvg?.get(teamKey) != null && allianceTeamTotalAvg?.get(teamKey) != undefined) ? allianceTeamTotalAvg?.get(teamKey) : "N/A"}
+                                      {(() => {
+                                        const val = allianceTeamTotalAvg?.get(teamKey);
+                                        return val != null ? val.toFixed(2) : "N/A";
+                                      })()}
                                     </Text>
                                   </Text>
                                   <Text style={styles.teamStatLine}>
