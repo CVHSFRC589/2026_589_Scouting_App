@@ -467,7 +467,18 @@ async function nextButton(
         starting_position: startingPositionStr,
         report_type: 'match',
     }));
-
+    const { data: { user } } = await supabase.auth.getUser();
+    const { data: submitInProgress, error: submitInProgressError } = await supabase
+    .from('in_progress_reports')
+    .insert({
+            regional_code: regional,
+            team_number: finalTeamNum,
+            match_number: finalMatchNum,
+            submitter_username: user?.identities?.[0]?.identity_data?.username || 'Unknown',
+        })
+    .select('id, regional_code, team_number, match_number, submitter_username')
+    .single();
+    console.log('submitInProgress:', submitInProgress, 'submitInProgressError:', submitInProgressError);
     router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${regional}&match=${finalMatchNum.toString()}`);
 }
 
