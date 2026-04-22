@@ -377,15 +377,45 @@ const TeamData = () => {
     const barSpacing = 20;
     const chartHeight = 300;
     const chartPadding = { top: 20, right: 20, bottom: 40, left: 40 };
+    const autoL1IconOffset = 70; // Adjust this pixel value to position icons above/below bars
+
+    // Filter matches based on climb legend settings
+    const filteredMatchReports = matchReports.filter((match) => {
+      const hasAutoClimb = match.auto_climb_level1 || match.auto_climb_fail;
+      const hasTeleClimb = match.tele_climb_level1 || match.tele_climb_level2 || match.tele_climb_level3 || match.tele_climb_fail1 || match.tele_climb_fail2 || match.tele_climb_fail3;
+      const hasAnyClimb = hasAutoClimb || hasTeleClimb;
+
+      if (!hasAnyClimb) return true; // Show matches with no climbs always
+
+      const isClimbSuccess = 
+        (match.auto_climb_level1) || 
+        (match.tele_climb_level1 || match.tele_climb_level2 || match.tele_climb_level3);
+      
+      const isClimbFail = 
+        (match.auto_climb_fail) || 
+        (match.tele_climb_fail1 || match.tele_climb_fail2 || match.tele_climb_fail3);
+
+      const showSuccess = activeLegend[4];
+      const showFail = activeLegend[5];
+
+      // If both are selected, show all matches
+      if (showSuccess && showFail) return true;
+      // If only success is selected, show successful climbs
+      if (showSuccess && !showFail) return isClimbSuccess;
+      // If only fail is selected, show failed climbs
+      if (!showSuccess && showFail) return isClimbFail;
+      // If neither selected, hide climbs
+      return false;
+    });
 
     const availableWidth =
       screenWidth - chartPadding.left - chartPadding.right - 50;
-    const calculatedBarsWidth = matchReports.length * (barWidth + barSpacing);
+    const calculatedBarsWidth = filteredMatchReports.length * (barWidth + barSpacing);
     const barsWidth = Math.max(calculatedBarsWidth, availableWidth);
-    const needsScroll = matchReports.length > 4;
+    const needsScroll = filteredMatchReports.length > 4;
 
     const maxValue = Math.max(
-      ...matchReports.map((match) => {
+      ...filteredMatchReports.map((match) => {
         let total = 0;
         if (activeLegend[0]) total += match.tele_fuel_scored || 0;
         if (activeLegend[1]) total += match.auto_fuel_scored || 0;
@@ -399,19 +429,6 @@ const TeamData = () => {
     const iconHeight = 60; 
     const yAxisMax = Math.ceil((maxValue + iconHeight) / 10) * 10; 
     const yAxisStep = yAxisMax / 5;
-
-    const getHighestClimb = (match: MatchReport) => {
-      if (match.tele_climb_level3 || match.tele_climb_fail3) {
-        return { level: 3, success: match.tele_climb_level3 };
-      }
-      if (match.tele_climb_level2 || match.tele_climb_fail2) {
-        return { level: 2, success: match.tele_climb_level2 };
-      }
-      if (match.tele_climb_level1 || match.tele_climb_fail1) {
-        return { level: 1, success: match.tele_climb_level1 };
-      }
-      return null;
-    };
 
     const computeReportScore = (report: MatchReport) => {
       const fuel =
@@ -455,7 +472,7 @@ const TeamData = () => {
             );
           })}
 
-          {matchReports.map((match, index) => {
+          {filteredMatchReports.map((match, index) => {
             const x = index * (barWidth + barSpacing);
 
             const autoScored = match.auto_fuel_scored || 0;
@@ -709,15 +726,18 @@ if (allianceTeamsForMatch.length === 0) {
           })}
         </Svg>
 
-        {matchReports.map((match, index) => {
-          const climb = getHighestClimb(match);
-          if (!climb) return null;
-
-          const shouldShow = climb.success ? activeLegend[4] : activeLegend[5];
-          if (!shouldShow) return null;
-
+        {filteredMatchReports.map((match, index) => {
           const x = index * (barWidth + barSpacing);
-          const iconSize = 45;
+          const iconSize = 35;
+          const iconSpacing = 5; // spacing between stacked icons
+
+          const autoL1Attempted = match.auto_climb_level1 || match.auto_climb_fail;
+          const teleL3Attempted = match.tele_climb_level3 || match.tele_climb_fail3;
+          const teleL2Attempted = match.tele_climb_level2 || match.tele_climb_fail2;
+          const teleL1Attempted = match.tele_climb_level1 || match.tele_climb_fail1;
+          const anyTeleAttempted = teleL3Attempted || teleL2Attempted || teleL1Attempted;
+
+          if (!autoL1Attempted && !anyTeleAttempted) return null;
 
           const autoScored = match.auto_fuel_scored || 0;
           const teleScored = match.tele_fuel_scored || 0;
@@ -751,39 +771,83 @@ if (allianceTeamsForMatch.length === 0) {
             chartPadding.top +
             (chartHeight - chartPadding.top - chartPadding.bottom) -
             barHeight;
-          const iconTop = barTop - iconSize - iconHeight * 1.25;
 
-          const getClimbImage = () => {
-            if (climb.success) {
-              if (climb.level === 1) return require("@/assets/images/successL1.png");
-              if (climb.level === 2) return require("@/assets/images/successL2.png");
-              if (climb.level === 3) return require("@/assets/images/successL3.png");
-            } else {
-              if (climb.level === 1) return require("@/assets/images/failedL1.png");
-              if (climb.level === 2) return require("@/assets/images/failedL2.png");
-              if (climb.level === 3) return require("@/assets/images/failedL3.png");
+          const icons = [];
+
+          // Determine tele icon if attempted
+          let teleImagePath = null;
+          if (anyTeleAttempted) {
+            if (teleL3Attempted) {
+              teleImagePath = match.tele_climb_level3
+                ? require("@/assets/images/t3_success.png")
+                : require("@/assets/images/t3_fail.png");
+            } else if (teleL2Attempted) {
+              teleImagePath = match.tele_climb_level2
+                ? require("@/assets/images/t2_success.png")
+                : require("@/assets/images/t2_fail.png");
+            } else if (teleL1Attempted) {
+              teleImagePath = match.tele_climb_level1
+                ? require("@/assets/images/t1_success.png")
+                : require("@/assets/images/t1_fail.png");
             }
+          }
 
-            return require("@/assets/images/failedL1.png");
-          };
+          // Determine auto icon if attempted
+          let autoImagePath = null;
+          if (autoL1Attempted) {
+            autoImagePath = match.auto_climb_level1
+              ? require("@/assets/images/a1_success.png")
+              : require("@/assets/images/a1_fail.png");
+          }
+
+          // Position icons: tele on top, auto below if both exist
+          let autoIconTop = barTop - iconSize - autoL1IconOffset;
+          let teleIconTop = autoIconTop - iconSize - iconSpacing;
+
+          // If only auto, position it where tele would be
+          if (autoImagePath && !teleImagePath) {
+            autoIconTop = barTop - iconSize - autoL1IconOffset;
+          }
+          // If only tele, position it where tele should be (already correct)
+          if (teleImagePath && !autoImagePath) {
+            teleIconTop = barTop - iconSize - autoL1IconOffset;
+          }
 
           return (
-            <Image
-              key={`climb-${index}`}
-              source={getClimbImage()}
-              style={{
-                position: "absolute",
-                left: x + (barWidth - iconSize) / 2,
-                top: iconTop,
-                width: iconSize,
-                height: iconSize,
-              }}
-              resizeMode="contain"
-            />
+            <React.Fragment key={`climb-icons-${index}`}>
+              {teleImagePath && (
+                <Image
+                  source={teleImagePath}
+                  style={{
+                    position: "absolute",
+                    left: x + (barWidth - iconSize) / 2,
+                    top: teleIconTop,
+                    width: iconSize,
+                    height: iconSize,
+                    opacity: 0.8,
+                  }}
+                  resizeMode="contain"
+                />
+              )}
+              {autoImagePath && (
+                <Image
+                  source={autoImagePath}
+                  style={{
+                    position: "absolute",
+                    left: x + (barWidth - iconSize) / 2,
+                    top: autoIconTop,
+                    width: iconSize,
+                    height: iconSize,
+                    opacity: 0.8,
+                  }}
+                  resizeMode="contain"
+                />
+              )}
+            </React.Fragment>
           );
         })}
 
-        {matchReports.map((match, index) => {
+        {filteredMatchReports.map((match, index) => {
           const x = index * (barWidth + barSpacing);
 
           return (
@@ -1093,7 +1157,7 @@ if (allianceTeamsForMatch.length === 0) {
                     <View style={styles.climbHeaderRow}>
                       <Text style={styles.climbHeader}>Accuracy</Text>
                       <View style={styles.climbDivider} />
-                      <Text style={styles.climbHeader}>Proportion</Text>
+                      <Text style={styles.climbHeader}>Attempts</Text>
                     </View>
 
                     <View style={styles.climbStatRow}>
@@ -1105,7 +1169,7 @@ if (allianceTeamsForMatch.length === 0) {
                       <View style={styles.climbDivider} />
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
-                          {stats.successes.l3}/{stats.totalMatches}
+                          {stats.successes.l3}/{stats.attempts.l3}
                         </Text>
                       </View>
                     </View>
@@ -1119,7 +1183,7 @@ if (allianceTeamsForMatch.length === 0) {
                       <View style={styles.climbDivider} />
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
-                          {stats.successes.l2}/{stats.totalMatches}
+                          {stats.successes.l2}/{stats.attempts.l2}
                         </Text>
                       </View>
                     </View>
@@ -1133,7 +1197,7 @@ if (allianceTeamsForMatch.length === 0) {
                       <View style={styles.climbDividerShort} />
                       <View style={styles.climbStatBox}>
                         <Text style={styles.climbStatValue}>
-                          {stats.successes.l1}/{stats.totalMatches}
+                          {stats.successes.l1}/{stats.attempts.l1}
                         </Text>
                       </View>
                     </View>
@@ -1155,7 +1219,6 @@ if (allianceTeamsForMatch.length === 0) {
                       { name: "Tower", count: startingPosition.towerCount },
                       { name: "Depot", count: startingPosition.depotCount },
                     ];
-
                     const sorted = [...positions].sort((a, b) => b.count - a.count);
                     const uniqueCounts = [...new Set(sorted.map((p) => p.count))];
 
@@ -1168,41 +1231,74 @@ if (allianceTeamsForMatch.length === 0) {
                       sorted.filter((p) => p.count === sorted[2].count).length === 2;
 
                     const getButtonStyle = (name: string) => {
-                      if (isThreeWayTie) {
-                        if (sorted[0].count === 0) return styles.positionButtonGray;
-                        return styles.positionButtonDarkBlue;
-                      }
-
-                      if (isTopTwoTie) {
-                        if (sorted[1].count === 0) {
-                          if (name === sorted[0].name) return styles.positionButtonDarkBlue;
-                          if (name === sorted[1].name) return styles.positionButtonDarkBlue;
-                          return styles.positionButtonGray;
-                        }
-                        if (name === sorted[0].name || name === sorted[1].name) {
-                          return styles.positionButtonDarkBlue;
-                        }
-                        return styles.positionButton;
-                      }
-
-                      if (isBottomTwoTie) {
-                        if (sorted[1].count === 0) {
-                          if (name === sorted[0].name) return styles.positionButtonDarkBlue;
-                          return styles.positionButtonGray;
-                        }
-                        if (name === sorted[0].name) return styles.positionButtonDarkBlue;
-                        return styles.positionButton;
-                      }
-
-                      if (sorted[2].count === 0) {
-                        if (name === sorted[0].name) return styles.positionButtonNavyBlue;
-                        if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      let position = new Map<string, number>();
+                      position.set(positions[0].name, positions[0].count);
+                      position.set(positions[1].name, positions[1].count);
+                      position.set(positions[2].name, positions[2].count);
+                      let positionKey = new Map<string, [number, number]>();
+                      positionKey.set(positions[0].name, [1, 2]);
+                      positionKey.set(positions[1].name, [0, 2]);
+                      positionKey.set(positions[2].name, [0, 1]);
+                      const key = positionKey.get(name);
+                      if(position.get(name) === 0)
                         return styles.positionButtonGray;
-                      }
 
-                      if (name === sorted[0].name) return styles.positionButtonNavyBlue;
-                      if (name === sorted[1].name) return styles.positionButtonDarkBlue;
-                      return styles.positionButton;
+                      if(positions[0].count === positions[1].count && positions[1].count === positions[2].count)
+                        return styles.positionButton;
+
+                      if(key != undefined && ((positions[key[0]].count === positions[key[1]].count && positions[key[0]].count > position.get(name)!) ||
+                        (position.get(name) === positions[key[0]].count && position.get(name)! < positions[key[1]].count) || 
+                        (position.get(name) === positions[key[1]].count && position.get(name)! < positions[key[0]].count))
+                      )
+                        return styles.positionButton;
+
+                      if(key != undefined && (positions[key[0]].count === positions[key[1]].count && positions[key[0]].count < position.get(name)! ||
+                        (position.get(name) === positions[key[0]].count && position.get(name)! > positions[key[1]].count) || 
+                        (position.get(name) === positions[key[1]].count && position.get(name)! > positions[key[0]].count))
+                      )
+                        return styles.positionButtonDarkBlue;
+                      if(key != undefined && (position.get(name)! > positions[key[0]].count && position.get(name)! > positions[key[1]].count))
+                        return styles.positionButtonNavyBlue;
+                      
+                      if(key != undefined && (position.get(name)! < positions[key[0]].count && position.get(name)! < positions[key[1]].count))
+                        return styles.positionButton;
+                      return styles.positionButtonDarkBlue;
+                      // if (isThreeWayTie) {
+                      //   if (sorted[0].count === 0) return styles.positionButtonGray;
+                      //   return styles.positionButtonDarkBlue;
+                      // }
+
+                      // if (isTopTwoTie) {
+                      //   if (sorted[1].count === 0) {
+                      //     if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                      //     if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      //     return styles.positionButtonGray;
+                      //   }
+                      //   if (name === sorted[0].name || name === sorted[1].name) {
+                      //     return styles.positionButtonDarkBlue;
+                      //   }
+                      //   return styles.positionButtonGray;
+                      // }
+
+                      // if (isBottomTwoTie) {
+                      //   console.log("t2")
+                      //   if (sorted[1].count === 0) {
+                      //     if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                      //     return styles.positionButtonGray;
+                      //   }
+                      //   if (name === sorted[0].name) return styles.positionButtonDarkBlue;
+                      //   return styles.positionButton;
+                      // }
+
+                      // if (sorted[2].count === 0) {
+                      //   if (name === sorted[0].name) return styles.positionButtonNavyBlue;
+                      //   if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      //   return styles.positionButtonGray;
+                      // }
+
+                      // if (name === sorted[0].name) return styles.positionButtonNavyBlue;
+                      // if (name === sorted[1].name) return styles.positionButtonDarkBlue;
+                      // return styles.positionButton;
                     };
 
                     return (
@@ -1428,7 +1524,7 @@ if (allianceTeamsForMatch.length === 0) {
 
                                 <SvgText
                                   x={x + barWidth / 2}
-                                  y={chartHeight - chartPadding.bottom + 15}
+                                  y={chartHeight - chartPadding.bottom +19}
                                   fontSize="12"
                                   fill="#000"
                                   textAnchor="middle"
@@ -1467,7 +1563,7 @@ if (allianceTeamsForMatch.length === 0) {
 
                     return (
                       <View style={{ flexDirection: "row" }}>
-                        <View style={{ width: chartPadding.left, height: chartHeight }}>
+                        <View style={{ width: chartPadding.left, height: chartHeight, marginTop: -10 }}>
                           <Svg width={chartPadding.left} height={chartHeight}>
                             {[0, 1, 2, 3, 4, 5].map((i) => {
                               const value = yAxisMax - i;
@@ -1806,13 +1902,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   legendCircle: {
-    width: 25,
-    height: 25,
-    borderRadius: 15,
+    width: 22,
+    height: 22,
+    borderRadius: 12,
     marginRight: 8,
   },
   legendText: {
-    fontSize: 16,
+    fontSize: 18,
     color: "#000",
     fontFamily: "InterBold",
     flex: 1,
