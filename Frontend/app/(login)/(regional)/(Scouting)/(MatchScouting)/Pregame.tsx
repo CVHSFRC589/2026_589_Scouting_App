@@ -474,7 +474,7 @@ async function nextButton(
         report_type: 'match',
     }));
     const { data: { user } } = await supabase.auth.getUser();
-    const { data: submitInProgress, error: submitInProgressError } = await supabase
+    await supabase
     .from('in_progress_reports')
     .insert({
             regional_code: regional,
