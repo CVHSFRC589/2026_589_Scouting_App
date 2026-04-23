@@ -221,7 +221,7 @@ const Login: React.FC = () => {
                         <Pressable
                             style={[
                                 styles.buttonLogin,
-                                (!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
+                                (!email || !password || (isSignUp && !username) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
                             ]}
                             onPress={async () => {
                                 setAuthError(null);
@@ -236,7 +236,7 @@ const Login: React.FC = () => {
                                         setAuthError('Passwords do not match.');
                                         return;
                                     }
-                                    const { error } = await signUp(email, password, username, Number(teamNumber));
+                                    const { error } = await signUp(email, password, username, teamNumber ? Number(teamNumber) : null);
                                     if (error) {
                                         setAuthError(error.message);
                                     } else {
@@ -264,7 +264,7 @@ const Login: React.FC = () => {
                                     }
                                 }
                             }}
-                            disabled={!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional) || authLoading}
+                            disabled={!email || !password || (isSignUp && !username) || (!isSignUp && !regional) || authLoading}
                         >
                             <Text style={styles.buttonText}>
                                 {authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}
@@ -285,7 +285,7 @@ const Login: React.FC = () => {
                             visible={showSignUpSuccess}
                             title="Account Created!"
                             details={[
-                                { label: 'Next Step:', value: 'Ask the scouting team lead to approve your account for report submissions.' },
+                                { label: 'Next Step:', value: 'Contact a member of 589 if you\'d like to submit reports.' },
                             ]}
                             onDismiss={() => setShowSignUpSuccess(false)}
                         />
@@ -425,8 +425,7 @@ const styles = StyleSheet.create({
     mismatchText: {
         color: '#ff0000',
         fontSize: 12,
-        marginTop: -8,
-        marginBottom: 8,
+        marginVertical: '2%',
         fontFamily: 'InterBold',
     },
 });

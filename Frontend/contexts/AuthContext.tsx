@@ -9,7 +9,7 @@ interface AuthContextType {
   user: User | null
   loading: boolean
   signIn: (email: string, password: string) => Promise<{ error: any }>
-  signUp: (email: string, password: string, username: string, teamNumber: number) => Promise<{ error: any }>
+signUp: (email: string, password: string, username: string, teamNumber: number | null) => Promise<{ error: any }>
   signOut: () => Promise<void>
 }
 export const registerPushToken = async (userId: string) => {
@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { error }
   }
 
-  const signUp = async (email: string, password: string, username: string, teamNumber: number) => {
+  const signUp = async (email: string, password: string, username: string, teamNumber: number | null) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,

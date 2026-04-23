@@ -24,6 +24,7 @@ import { tbaService } from "@/data/tbaService";
 import * as Notifications from 'expo-notifications';
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
+import ProfileModal from "@/components/ProfileModal";
 
 interface Team {
   team_number: number;
@@ -112,6 +113,7 @@ const Home = () => {
   const [changingRoleFor, setChangingRoleFor] = useState<string | null>(null);
   const [allianceHasMissingData, setAllianceHasMissingData] = useState(false);
   const [reportsModalVisible, setReportsModalVisible] = useState(false);
+  const [profileModalVisible, setProfileModalVisible] = useState(false);
 
   const navigate = (path: string) => {
     if (isNavigating) return;
@@ -813,34 +815,61 @@ const allianceHasMissingData = (teamKeys: string[]) =>
       >
         <View style={styles.container}>
         <View style={styles.titleContainer}>
-          <Text style={styles.title}>HOME</Text>
+        <Text style={styles.title}>HOME</Text>
+        <Image
+          source={require("../../assets/images/Home Button 4x.png")}
+          style={styles.buttonImage2}
+        />
+
+        {isMentor && (
+          <TouchableOpacity
+            onPress={() => setReportsModalVisible(true)}
+            style={{
+              position: "absolute",
+              right: '12%',
+              width: 34,
+              height: 34,
+              borderRadius: 8,
+              backgroundColor: "#0071BC",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Image
+              source={require("../../assets/images/edit_reports.png")}
+              style={{ width: 18, height: 18 }}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        )}
+
+        {/* Profile icon — visible to everyone */}
+        <TouchableOpacity
+          onPress={() => setProfileModalVisible(true)}
+          style={{
+            position: "absolute",
+            right: 0,
+            width: 34,
+            height: 34,
+            borderRadius: 17,
+            backgroundColor: "#0071BC",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
           <Image
-            source={require("../../assets/images/Home Button 4x.png")}
-            style={styles.buttonImage2}
-          />
-          {isMentor && (
-            <TouchableOpacity
-              onPress={() => setReportsModalVisible(true)}
-              style={{
-                position: "absolute",
-                right: 0,
-                width: 34,
-                height: 34,
-                borderRadius: 8,
-                backgroundColor: "#0071BC",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Image
-                source={require("../../assets/images/edit_reports.png")}
-                style={{ width: 18, height: 18 }}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-          )}
-        </View>
-        <View style={styles.line} />
+              source={require("../../assets/images/profile.png")}
+              style={{ width: 35, height: 35 }}
+              resizeMode="contain"
+            />
+        </TouchableOpacity>
+      </View>
+
+      <ProfileModal
+        visible={profileModalVisible}
+        onClose={() => setProfileModalVisible(false)}
+      />
+        <View style={styles.line}/>
 
         <MatchReportsModal
           visible={reportsModalVisible}
@@ -2036,7 +2065,7 @@ const styles = StyleSheet.create({
   alignSelf: "flex-end",
   paddingVertical: 10,
   paddingHorizontal: 16,
-  marginTop: '8%',
+  marginTop: '3%',
 },
   notifyButtonText: {
     fontFamily: "InterBold",
@@ -2048,12 +2077,10 @@ const styles = StyleSheet.create({
   flexDirection: "row",  
   alignItems: "flex-end",
   gap: 8,
-  marginTop: '1.5%',
 },
   relScoreButton: {
     backgroundColor: "#0071BC",
     borderRadius: 10,
-    //padding: 15,
     alignSelf: "flex-end",
     paddingVertical: 10,
     paddingHorizontal: 16,
