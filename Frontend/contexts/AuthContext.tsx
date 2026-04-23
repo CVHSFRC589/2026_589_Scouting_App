@@ -13,13 +13,13 @@ signUp: (email: string, password: string, username: string, teamNumber: number |
   signOut: () => Promise<void>
 }
 export const registerPushToken = async (userId: string) => {
-  console.log('registerPushToken called, isDevice:', Device.isDevice);
+  // console.log('registerPushToken called, isDevice:', Device.isDevice);
   
   if (!Device.isDevice) return;
 
   const { status: existingStatus } = await Notifications.getPermissionsAsync();
   let finalStatus = existingStatus;
-  console.log('Permission status:', existingStatus);
+  // console.log('Permission status:', existingStatus);
 
   if (existingStatus !== 'granted') {
     const { status } = await Notifications.requestPermissionsAsync();
@@ -27,7 +27,7 @@ export const registerPushToken = async (userId: string) => {
   }
 
   if (finalStatus !== 'granted') {
-    console.log('Permission denied');
+    // console.log('Permission denied');
     return;
   }
 
@@ -35,7 +35,7 @@ export const registerPushToken = async (userId: string) => {
     const tokenData = await Notifications.getExpoPushTokenAsync({
       projectId: process.env.EXPO_PUBLIC_PROJECT_ID!,
     });
-    console.log('Token generated:', tokenData.data);
+    // console.log('Token generated:', tokenData.data);
 
     const { error } = await supabase.from('push_tokens').upsert({
       user_id: userId,
@@ -45,9 +45,9 @@ export const registerPushToken = async (userId: string) => {
     }, { onConflict: 'user_id' });
 
     if (error) console.log('Supabase upsert error:', error);
-    else console.log('Token saved successfully');
+    // else console.log('Token saved successfully');
   } catch (err) {
-    console.error('getExpoPushTokenAsync failed:', err);
+    //console.error('getExpoPushTokenAsync failed:', err);
   }
 };
 
@@ -70,10 +70,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession(session)
           setUser(session?.user ?? null)
 
-          console.log('Auth event:', _event, session?.user?.email);
+          // console.log('Auth event:', _event, session?.user?.email);
 
           if (_event === 'SIGNED_IN' && session?.user) {
-            console.log('Registering push token for:', session.user.email);
+            // console.log('Registering push token for:', session.user.email);
             registerPushToken(session.user.id);
           }
         }
