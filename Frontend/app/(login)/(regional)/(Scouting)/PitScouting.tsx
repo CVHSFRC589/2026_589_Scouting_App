@@ -547,7 +547,7 @@ const PitScouting = () => {
                                                         errorMsg.includes('table')
                                 
                                 if (isPermissionError) {
-                                    setErrorMessage('You do not have the permissions to submit a report. Please contact an administrator if you believe this is an error.');
+                                    setErrorMessage('You do not have the permissions to submit a report. Please contact a member of 589 if you believe this is an error.');
                                 } else {
                                     setErrorMessage('Submission Error: ' + error.message);
                                 }
