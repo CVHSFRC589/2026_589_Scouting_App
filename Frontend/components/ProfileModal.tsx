@@ -35,6 +35,7 @@ export default function ProfileModal({ visible, onClose }: Props) {
   const [deleteMode, setDeleteMode] = useState(false);
   const [password, setPassword] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [teamNumber, setTeamNumber] = useState<number | null>(null);
 
   useEffect(() => {
     if (visible) fetchProfile();
@@ -63,14 +64,15 @@ export default function ProfileModal({ visible, onClose }: Props) {
 
     // Pull username from profiles table
     const { data, error } = await supabase
-      .from("profiles")
-      .select("username")
-      .eq("id", user.id)
-      .single();
+  .from("profiles")
+  .select("username, team_number")
+  .eq("id", user.id)
+  .single();
 
-    if (!error && data) {
-      setUsername(data.username ?? "");
-    }
+  if (!error && data) {
+    setUsername(data.username ?? "Unknown");
+    setTeamNumber(data.team_number ?? null);
+  }
 
     setLoading(false);
   };
@@ -165,13 +167,20 @@ const confirmDelete = () => {
               {/* Info Card */}
               <View style={styles.infoCard}>
                 <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Username</Text>
-                  <Text style={styles.infoValue}>{username || "Not set"}</Text>
-                </View>
+                <Text style={styles.infoLabel}>Username</Text>
+                <Text style={styles.infoValue}>{username || "Not set"}</Text>
+              </View>
 
-                <View style={styles.divider} />
+              <View style={styles.divider} />
 
-                <View style={styles.infoRow}>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Team Number</Text>
+                <Text style={styles.infoValue}>{teamNumber ? `${teamNumber}` : "None"}</Text>
+              </View>
+
+              <View style={styles.divider} />
+
+              <View style={styles.infoRow}>
                   <Text style={styles.infoLabel}>Role</Text>
                   <View style={styles.rolesContainer}>
                     {roles.length > 0 ? (
