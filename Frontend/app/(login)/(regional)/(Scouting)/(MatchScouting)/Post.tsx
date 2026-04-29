@@ -9,6 +9,7 @@ import ProgressBar from '../../../../../components/ProgressBar'
 import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
 import { useScoutingReport } from '../../../../_ScoutingReportContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/lib/supabase';
 
 type Data = {
     key: string,
@@ -70,6 +71,7 @@ const Post = () => {
         console.log(error);
     }
   }
+  
 
   const loadStreage = async () => {
     try {
@@ -140,7 +142,7 @@ const Post = () => {
     setDriverRating(dR); 
   }, [data, cm, dR])
 
-  const handleSubmit = async () => {
+const handleSubmit = async () => {
     if (isSubmitting) return;
 
     setIsSubmitting(true);
@@ -148,7 +150,6 @@ const Post = () => {
 
     try {
       const username = user?.user_metadata?.username 
-        || user?.user_metadata?.username 
         || user?.email?.split('@')[0] 
         || '';
 
@@ -169,6 +170,14 @@ const Post = () => {
       };
 
       const result = await submitMatchReport(finalReport);
+
+      // 🔓 Delete the lock after successful submission
+      await supabase
+        .from('match_locks')
+        .delete()
+        .eq('team_number', scoutingReport.team_number)
+        .eq('match_number', scoutingReport.match_number)
+        .eq('regional_code', scoutingReport.regional_code);
 
       setReceipt(result);
       setShowReceipt(true);

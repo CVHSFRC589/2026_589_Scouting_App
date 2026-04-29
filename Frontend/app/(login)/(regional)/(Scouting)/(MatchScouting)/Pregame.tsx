@@ -385,7 +385,7 @@ async function nextButton(
 ) {
     if (!regional || scoutTeamNumber === null) return "Please fill out all fields";
 
-    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp', '2026cascmp'];
+    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp', '2026cascmp', '2026cur'];
     const is589Scout = scoutTeamNumber === 589;
     const isInternal = INTERNAL_REGIONALS.includes(regional);
 
@@ -400,8 +400,8 @@ async function nextButton(
         return "Please fill out all fields";
     }
 
-    // Check if a match report already exists for this team + match + regional
-    const { data: existingReport, error: checkError } = await supabase
+    // Check if a completed match report already exists
+    const { data: existingReport } = await supabase
         .from('scouting_reports')
         .select('id')
         .eq('team_number', team_num)
@@ -410,10 +410,28 @@ async function nextButton(
         .eq('report_type', 'match')
         .limit(1);
 
-    if (checkError) {
-        console.error('Error checking for duplicate match report:', checkError);
-    } else if (existingReport && existingReport.length > 0) {
+    if (existingReport && existingReport.length > 0) {
         return `A match report for Team ${team_num} in Match ${match_number} has already been submitted. Please select a different team or match.`;
+    }
+
+    // Try to claim a lock for this team + match + regional.
+    // The match_locks table has a PRIMARY KEY on (team_number, match_number, regional_code),
+    // so only the FIRST scout to press Next succeeds. Everyone else gets error code 23505
+    // (unique_violation) and is blocked immediately — even if nobody has submitted yet.
+    const { error: lockError } = await supabase
+        .from('match_locks')
+        .insert({
+            team_number: team_num,
+            match_number: match_number,
+            regional_code: regional,
+        });
+
+    if (lockError) {
+        if (lockError.code === '23505') {
+            return `Another scout is already scouting Team ${team_num} in Match ${match_number}. Please select a different team or match.`;
+        }
+        // Any other DB error: log but don't block scouting
+        console.error('Lock insert error:', lockError);
     }
 
     const finalTeamNum = team_num ?? 589;
