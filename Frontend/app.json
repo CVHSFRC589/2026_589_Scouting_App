@@ -3,7 +3,7 @@
     "sdkVersion": "54.0.0",
     "name": "Falkon Scouting",
     "slug": "589REBUILTScoutingApp",
-    "version": "1.0.0",
+    "version": "2.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "falkonscouting",
@@ -18,9 +18,10 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.falkonrobotics.scouting.rebuild",
       "infoPlist": {
-        "NSCameraUsageDescription": "We need access to your camera to take pictures.",
+        "NSCameraUsageDescription": "Camera access is required to take and upload robot photos to scouting reports.",
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "buildNumber": "5"
     },
     "android": {
       "adaptiveIcon": {

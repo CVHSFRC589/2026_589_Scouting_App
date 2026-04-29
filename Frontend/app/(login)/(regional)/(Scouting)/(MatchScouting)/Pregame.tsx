@@ -10,6 +10,8 @@ import AppCache from "@/data/cache";
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from '@/lib/supabase';
 
+let nextButtonClicked = false; // flag to track if next button has been clicked once for in-progress report warning
+
 type Data = {
     key: string,
     value: number,
@@ -62,12 +64,14 @@ const Pregame = () => {
     const { setScoutingReport } = useScoutingReport();
     const [showError, setShowError] = useState(false);
     const [errorMessage, setErrorMessage] = useState('Please fill out all fields');
+    const [isNextActive, setIsNextActive] = useState(false);
 
     const loadStreage = async () => {
         try {
             const tM1 = await AsyncStorage.getItem('tM');
             const mN1 = await AsyncStorage.getItem('mN');
             const sTP1 = await AsyncStorage.getItem('sTP');
+            nextButtonClicked = false; // reset the next button click flag when loading storage
             if(tM1) setTM(Number(JSON.parse(tM1)));
             if(mN1) setMN(Number(JSON.parse(mN1)));
             if(sTP1) setSTP(Number(JSON.parse(sTP1)));
@@ -225,7 +229,7 @@ const Pregame = () => {
     }
 
     return (
-        <ScrollView>
+        <ScrollView keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
             <BackButton buttonName="Home Page" datas={data} isHome="!true" />
             <ProgressBar currentStep="Pre" />
@@ -240,6 +244,7 @@ const Pregame = () => {
                     value={searchQuery}
                     onChangeText={handleTeamSearch}
                     onFocus={() => setDropdownVisible(true)}
+                    keyboardType="numeric"
                 />
                 <TouchableOpacity onPress={() => setDropdownVisible(!isDropdownVisible)}>
                     <Text style={styles.dropdownArrow}>{isDropdownVisible ? '∧' : '∨'}</Text>
@@ -248,7 +253,7 @@ const Pregame = () => {
 
             {isDropdownVisible && (
                 <View style={styles.dropdownList}>
-                    <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 200 }}>
+                    <ScrollView nestedScrollEnabled={true} keyboardShouldPersistTaps="handled" style={{ maxHeight: 200 }}>
                         {filteredTeams && filteredTeams.length > 0 ? (
                             filteredTeams.map((item) => (
                                 <TouchableOpacity
@@ -288,6 +293,7 @@ const Pregame = () => {
                     value={matchSearchQuery}
                     onChangeText={handleMatchSearch}
                     onFocus={() => setMatchDropdownVisible(true)}
+                    showSoftInputOnFocus={false}
                     keyboardType="numeric"
                 />
                 <TouchableOpacity onPress={() => setMatchDropdownVisible(!isMatchDropdownVisible)}>
@@ -297,7 +303,7 @@ const Pregame = () => {
 
             {isMatchDropdownVisible && (
                 <View style={styles.dropdownList}>
-                    <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 200 }}>
+                    <ScrollView nestedScrollEnabled={true} keyboardShouldPersistTaps="handled" style={{ maxHeight: 200 }}>
                         {filteredMatches && filteredMatches.length > 0 ? (
                             filteredMatches.map((match) => (
                                 <TouchableOpacity
@@ -344,15 +350,20 @@ const Pregame = () => {
             </View>
 
             <View style={styles.buttonContainer}>
-                <Pressable style={styles.button} onPress={async () => {
-                    const error = await nextButton(
-                        selectedTeam, tM, selectedMatch, mN,
-                        auto_starting_position, sTP, regional,
-                        false, setScoutingReport, router, scoutTeamNumber
-                    );
-                    if (error) {
-                        setErrorMessage(error);
-                        setShowError(true);
+                <Pressable style={[styles.button, isNextActive && styles.buttonContainerSelected]} onPress={async () => {
+                    if (!isNextActive) {
+                        setIsNextActive(true);
+                        const error = await nextButton(
+                            selectedTeam, tM, selectedMatch, mN,
+                            auto_starting_position, sTP, regional,
+                            false, setScoutingReport, router, scoutTeamNumber
+                        );
+                        setIsNextActive(false);
+                        if (error) {
+                            setIsNextActive(false);
+                            setErrorMessage(error);
+                            setShowError(true);
+                        }
                     }
                 }}>
                     <Text style={styles.buttonText}>Next</Text>
@@ -414,26 +425,6 @@ async function nextButton(
         return `A match report for Team ${team_num} in Match ${match_number} has already been submitted. Please select a different team or match.`;
     }
 
-    // Try to claim a lock for this team + match + regional.
-    // The match_locks table has a PRIMARY KEY on (team_number, match_number, regional_code),
-    // so only the FIRST scout to press Next succeeds. Everyone else gets error code 23505
-    // (unique_violation) and is blocked immediately — even if nobody has submitted yet.
-    const { error: lockError } = await supabase
-        .from('match_locks')
-        .insert({
-            team_number: team_num,
-            match_number: match_number,
-            regional_code: regional,
-        });
-
-    if (lockError) {
-        if (lockError.code === '23505') {
-            return `Another scout is already scouting Team ${team_num} in Match ${match_number}. Please select a different team or match.`;
-        }
-        // Any other DB error: log but don't block scouting
-        console.error('Lock insert error:', lockError);
-    }
-
     const finalTeamNum = team_num ?? 589;
     const finalMatchNum = match_number ?? 1;
 
@@ -465,7 +456,17 @@ async function nextButton(
         starting_position: startingPositionStr,
         report_type: 'match',
     }));
-
+    const { data: { user } } = await supabase.auth.getUser();
+    await supabase
+    .from('in_progress_reports')
+    .insert({
+            regional_code: regional,
+            team_number: finalTeamNum,
+            match_number: finalMatchNum,
+            submitter_username: user?.identities?.[0]?.identity_data?.username || 'Unknown',
+        })
+    .select('id, regional_code, team_number, match_number, submitter_username')
+    .single();
     router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${regional}&match=${finalMatchNum.toString()}`);
 }
 
@@ -488,6 +489,7 @@ const styles = StyleSheet.create({
     button: { width: '48%', height: 40, backgroundColor: '#00BCF0', marginTop: 50, marginBottom: 20, borderRadius: 5, justifyContent: 'center', alignItems: 'center' },
     buttonText: { fontFamily: 'InterBold', fontSize: 15, color: '#fff' },
     buttonContainer: { justifyContent: 'space-between', alignItems: 'center', width: '100%', marginTop: 0 },
+    buttonContainerSelected: { backgroundColor: '#0096c7', transform: [{ scale: 1.03 }], },
     skipButton: { width: '48%', height: 40, backgroundColor: '#FF6B6B', marginBottom: -30, borderRadius: 5, justifyContent: 'center', alignItems: 'center' },
     skipButtonText: { fontFamily: 'InterBold', fontSize: 15, color: '#fff' },
     buttonRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 15, marginTop: 10 },

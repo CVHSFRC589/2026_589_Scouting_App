@@ -1,0 +1,5 @@
+# Force LF line endings on files sourced by shell during builds.
+# Prevents Windows editors from silently breaking iOS/Android build scripts.
+*.sh              text eol=lf
+.xcode.env        text eol=lf
+.xcode.env.local  text eol=lf

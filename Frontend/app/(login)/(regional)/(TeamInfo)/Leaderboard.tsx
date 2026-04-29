@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { View, Text, ScrollView, StyleSheet, Modal, TouchableOpacity, Dimensions, TextInput, Image, ActivityIndicator, RefreshControl, } from "react-native";
+import { View, Text, StyleSheet, Modal, TouchableOpacity, TextInput, Image, ActivityIndicator } from "react-native";
 import { inputStyles } from "@/styles/common";
 import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
@@ -50,7 +50,6 @@ const Leaderboard = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [regionalCode, setRegionalCode] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
-  const [refreshing, setRefreshing] = useState(false);
   
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedValue, setSelectedValue] = useState<string>("Ranking");
@@ -324,50 +323,23 @@ const Leaderboard = () => {
     setModalVisible(false);
   };
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      const cache = await AppCache.getData();
-      const currentRegional = cache?.regional ?? regionalCode;
-      if(cache?.regional) {
-        setRegionalCode(cache.regional);
-      }
-      await Promise.all([
-        loadTeams(currentRegional),
-      ]);
-    } finally {
-      setRefreshing(false);
-    }
-  }, [regionalCode, loadTeams])
-
   return (
-    <ScrollView 
-      contentContainerStyle={styles.container}
-      refreshControl={
-        <RefreshControl refreshing={refreshing}
-          onRefresh={() => {
-            onRefresh();
-          }}
-        />
-    }
-    >
+    <View style={styles.container}>
       <BackButton buttonName="Home Page" />
       <Text style={styles.title}>Leaderboard</Text>
       
       <View style={styles.navigationBar}>
-        <View style={[inputStyles.inputContainer, { width: '49%', height: 35 }]}>
-          <View style={styles.imagebox}>
-            <Image
-              source={require('../../../../assets/images/search.png')}
-              style={styles.icon}
-            />
-          </View>
+        <View style={[inputStyles.inputContainer, { width: '48%', height: 35 }]}>
           <TextInput
-            style={inputStyles.inputInContainer}
+            style={[inputStyles.inputInContainer, {fontSize: 11.5} , {marginTop: 5}]}
             placeholder="Search Team"
             onChangeText={handleSearch}
             maxLength={5}
             value={searchQuery}
+          />
+          <Image
+            source={require('../../../../assets/images/search.png')}
+            style={styles.icon}
           />
         </View>
         <TouchableOpacity
@@ -437,7 +409,7 @@ const Leaderboard = () => {
           tbaOPRs={tbaOPRs}
         />
       )}
-    </ScrollView>
+    </View>
   );
 };
 
@@ -445,7 +417,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-start',
-    padding: 25,
+    paddingHorizontal: 25,
+    paddingTop: 25,
+    paddingBottom: 0,
   },
   buttonText: {
     fontSize: 15,
@@ -457,7 +431,7 @@ const styles = StyleSheet.create({
   dropdownButton: {
     backgroundColor: "#0071bc",
     borderRadius: 10,
-    width: '49%',
+    width: '48%',
     height: 35,
     justifyContent: 'center',
     alignItems: "center",
@@ -510,29 +484,31 @@ const styles = StyleSheet.create({
     fontFamily: 'InterBold',
   },
   navigationBar: {
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    width: Dimensions.get('window').width + 6,
-    alignSelf: 'center',
-    paddingHorizontal: 10,
+    marginLeft: '-10%',
+    marginRight: '-10%',
+    paddingHorizontal: '10%',
     paddingVertical: 10,
     borderColor: '#0071bc',
-    borderWidth: 3,
+    borderTopWidth: 3,
+    borderBottomWidth: 3,
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
     flexDirection: 'row',
-    gap: '2%',
     marginTop: 20,
   },
   icon: {
     width: 25,
     height: 25,
+    marginLeft: 8,
   },
   imagebox: {
     borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#0071bc',
+    borderWidth: 0,
+    borderColor: 'transparent',
     height: 35,
     width: 35,
-    marginLeft: -12,
     alignItems: 'center',
     justifyContent: 'center',
   },

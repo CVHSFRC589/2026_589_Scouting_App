@@ -30,7 +30,7 @@ const Login: React.FC = () => {
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
-    const secondOptions: string[] = [ 'Houston World Championship','Socal Championship','Ventura', 'Aerospace', 'Demo'];
+    const secondOptions: string[] = [ 'FIRST Championship Curie Division','Socal District Championship','Ventura District Competition', 'Aerospace District Competition',];
     const [regional, setRegional] = useState<string>('')
 
     // State for password mismatch tracking
@@ -58,27 +58,27 @@ const Login: React.FC = () => {
 
     const handleSecondSelect = async (value: string): Promise<void> => {
         setSelectedSecondValue(value);
-        if (value === "Houston World Championship") {
-        setRegional('2026cmptx')
+        if (value === "FIRST Championship Curie Division") {
+        setRegional('2026cur')
         }
-        else if (value === "Socal Championship") {
+        else if (value === "Socal District Championship") {
         setRegional('2026cascmp')
         }
-        else if (value === "Aerospace") {
+        else if (value === "Aerospace District Competition") {
             setRegional('2026caasv')
         }
-        else if (value === "Ventura") {
+        else if (value === "Ventura District Competition") {
             setRegional('2026caven')  
         }
-        else if (value === "San Francisco") {
-            setRegional('2026casnf')
-        }
-        else if (value === "East Bay") {
-            setRegional('2026caetb')
-        }
-        else if (value === "Demo") {
-            setRegional('Demo')
-        }
+        // else if (value === "San Francisco") {
+        //     setRegional('2026casnf')
+        // }
+        // else if (value === "East Bay") {
+        //     setRegional('2026caetb')
+        // }
+        // else if (value === "Demo") {
+        //     setRegional('Demo')
+        // }
 
         setSecondDropdownVisible(false);
         setSelectedValue(null);
@@ -128,7 +128,7 @@ const Login: React.FC = () => {
                                 <Text style={styles.Smallsubtitle}>Username</Text>
                                 <TextInput
                                     style={styles.dropdownButton}
-                                    placeholder="Enter Username"
+                                    placeholder="Enter your name"
                                     placeholderTextColor="#BDBDBD"
                                     value={username}
                                     onChangeText={setUsername}
@@ -165,7 +165,7 @@ const Login: React.FC = () => {
                                 <Text style={styles.Smallsubtitle}>Team Number</Text>
                                 <TextInput
                                     style={styles.dropdownButton}
-                                    placeholder="Enter Team Number"
+                                    placeholder="Enter FRC Team Number"
                                     placeholderTextColor="#BDBDBD"
                                     value={teamNumber}
                                     onChangeText={setTeamNumber}
@@ -221,7 +221,7 @@ const Login: React.FC = () => {
                         <Pressable
                             style={[
                                 styles.buttonLogin,
-                                (!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
+                                (!email || !password || (isSignUp && !username) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
                             ]}
                             onPress={async () => {
                                 setAuthError(null);
@@ -236,7 +236,7 @@ const Login: React.FC = () => {
                                         setAuthError('Passwords do not match.');
                                         return;
                                     }
-                                    const { error } = await signUp(email, password, username, Number(teamNumber));
+                                    const { error } = await signUp(email, password, username, teamNumber ? Number(teamNumber) : null);
                                     if (error) {
                                         setAuthError(error.message);
                                     } else {
@@ -264,7 +264,7 @@ const Login: React.FC = () => {
                                     }
                                 }
                             }}
-                            disabled={!email || !password || (isSignUp && (!username || !teamNumber)) || (!isSignUp && !regional) || authLoading}
+                            disabled={!email || !password || (isSignUp && !username) || (!isSignUp && !regional) || authLoading}
                         >
                             <Text style={styles.buttonText}>
                                 {authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}
@@ -285,7 +285,7 @@ const Login: React.FC = () => {
                             visible={showSignUpSuccess}
                             title="Account Created!"
                             details={[
-                                { label: 'Next Step:', value: 'Ask the scouting team lead to approve your account for report submissions.' },
+                                { label: 'Next Step:', value: 'Contact a member of 589 if you\'d like to submit reports.' },
                             ]}
                             onDismiss={() => setShowSignUpSuccess(false)}
                         />
@@ -425,8 +425,7 @@ const styles = StyleSheet.create({
     mismatchText: {
         color: '#ff0000',
         fontSize: 12,
-        marginTop: -8,
-        marginBottom: 8,
+        marginVertical: '2%',
         fontFamily: 'InterBold',
     },
 });

@@ -14,6 +14,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
+  Alert,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -24,6 +25,7 @@ import { tbaService } from "@/data/tbaService";
 import * as Notifications from 'expo-notifications';
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
+import ProfileModal from "@/components/ProfileModal";
 
 interface Team {
   team_number: number;
@@ -41,6 +43,7 @@ interface Team {
 interface ScoutUser {
   user_id: string;
   username: string;
+  team_number?: number;
   token: string | null;
   roles: string[];
 }
@@ -87,7 +90,7 @@ const Home = () => {
   const [pointsLeaderboard, setPointsLeaderboard] = useState<ScouterPointsLeaderboard[]>([]);
   const [loadingPoints, setLoadingPoints] = useState(false);
 
-  const [scoutTeamNumber, setScoutTeamNumber] = useState<number | null>(null);
+  const [, setScoutTeamNumber] = useState<number | null>(null);
 
   const [upcomingMatches, setUpcomingMatches] = useState<any[]>([]);
   const [allUpcomingMatches, setAllUpcomingMatches] = useState<any[]>([]);
@@ -112,6 +115,12 @@ const Home = () => {
   const [changingRoleFor, setChangingRoleFor] = useState<string | null>(null);
   const [allianceHasMissingData, setAllianceHasMissingData] = useState(false);
   const [reportsModalVisible, setReportsModalVisible] = useState(false);
+  const [profileModalVisible, setProfileModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [editingUser, setEditingUser] = useState<typeof scoutUsers[0] | null>(null);
+  const [editUsernameInput, setEditUsernameInput] = useState("");
+  const [savingUsername, setSavingUsername] = useState(false);
+  const [editTeamNumberInput, setEditTeamNumberInput] = useState("");
 
   const navigate = (path: string) => {
     if (isNavigating) return;
@@ -149,7 +158,8 @@ const Home = () => {
   .filter((u: any) => u.user_id !== user?.id)
   .map((u: any) => ({
     user_id: u.user_id,
-    username: u.username ?? "unknown",
+    username: u.username ?? "Unknown",
+    team_number: u.team_number ?? null,
     roles: Array.isArray(u.roles) && u.roles.length > 0 ? u.roles : ["viewer"],
     token: tokens?.find((t: any) => t.user_id === u.user_id)?.token ?? null,
   }))
@@ -343,6 +353,68 @@ const toggleScoutRole = async (scout: ScoutUser, role: "viewer" | "scout" | "dri
     setLoadingPoints(false);
   }
 }, [regionalCode]);
+
+const handleEditUsername = (item: typeof scoutUsers[0]) => {
+  setEditingUser(item);
+  setEditUsernameInput(item.username);
+  setEditTeamNumberInput(item.team_number ? String(item.team_number) : "");
+  setEditModalVisible(true);
+};
+
+const saveUsername = async () => {
+  if (!editingUser) {
+    setEditModalVisible(false);
+    return;
+  }
+
+  const trimmedUsername = editUsernameInput.trim();
+  const trimmedTeamNumber = editTeamNumberInput.trim();
+
+  if (trimmedUsername === "") {
+    Alert.alert("Invalid", "Username cannot be blank.");
+    return;
+  }
+
+  const newTeamNumber = trimmedTeamNumber === "" ? null : Number(trimmedTeamNumber);
+  if (trimmedTeamNumber !== "" && isNaN(newTeamNumber!)) {
+    Alert.alert("Invalid", "Team number must be a number.");
+    return;
+  }
+
+  const usernameUnchanged = trimmedUsername === editingUser.username;
+  const teamNumberUnchanged = newTeamNumber === (editingUser.team_number ?? null);
+
+  if (usernameUnchanged && teamNumberUnchanged) {
+    setEditModalVisible(false);
+    return;
+  }
+
+  setSavingUsername(true);
+  try {
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        username: trimmedUsername,
+        team_number: newTeamNumber,
+      })
+      .eq("id", editingUser.user_id);
+
+    if (error) throw error;
+
+    setScoutUsers((prev) =>
+      prev.map((u) =>
+        u.user_id === editingUser.user_id
+          ? { ...u, username: trimmedUsername, team_number: newTeamNumber ?? undefined }
+          : u
+      )
+    );
+    setEditModalVisible(false);
+  } catch (err) {
+    Alert.alert("Error", "Failed to update profile. Please try again.");
+  } finally {
+    setSavingUsername(false);
+  }
+};
 
 
 
@@ -790,9 +862,12 @@ const allianceHasMissingData = (teamKeys: string[]) =>
       />
     );
   };
-  const filteredScoutUsers = scoutUsers.filter((u) =>
-    u.username.toLowerCase().includes(notifySearchQuery.toLowerCase())
-  );
+  const filteredScoutUsers = scoutUsers.filter((u) => {
+  const query = notifySearchQuery.toLowerCase();
+  const matchesUsername = u.username.toLowerCase().includes(query);
+  const matchesTeam = u.team_number != null && String(u.team_number).includes(query);
+  return matchesUsername || matchesTeam;
+});
 
   return (
     <KeyboardAvoidingView
@@ -813,34 +888,61 @@ const allianceHasMissingData = (teamKeys: string[]) =>
       >
         <View style={styles.container}>
         <View style={styles.titleContainer}>
-          <Text style={styles.title}>HOME</Text>
+        <Text style={styles.title}>HOME</Text>
+        <Image
+          source={require("../../assets/images/Home Button 4x.png")}
+          style={styles.buttonImage2}
+        />
+
+        {isMentor && (
+          <TouchableOpacity
+            onPress={() => setReportsModalVisible(true)}
+            style={{
+              position: "absolute",
+              right: '12%',
+              width: 34,
+              height: 34,
+              borderRadius: 8,
+              backgroundColor: "#0071BC",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Image
+              source={require("../../assets/images/edit_reports.png")}
+              style={{ width: 18, height: 18 }}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        )}
+
+        {/* Profile icon — visible to everyone */}
+        <TouchableOpacity
+          onPress={() => setProfileModalVisible(true)}
+          style={{
+            position: "absolute",
+            right: 0,
+            width: 34,
+            height: 34,
+            borderRadius: 17,
+            backgroundColor: "#0071BC",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
           <Image
-            source={require("../../assets/images/Home Button 4x.png")}
-            style={styles.buttonImage2}
-          />
-          {isMentor && (
-            <TouchableOpacity
-              onPress={() => setReportsModalVisible(true)}
-              style={{
-                position: "absolute",
-                right: 0,
-                width: 34,
-                height: 34,
-                borderRadius: 8,
-                backgroundColor: "#0071BC",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Image
-                source={require("../../assets/images/edit_reports.png")}
-                style={{ width: 18, height: 18 }}
-                resizeMode="contain"
-              />
-            </TouchableOpacity>
-          )}
-        </View>
-        <View style={styles.line} />
+              source={require("../../assets/images/profile.png")}
+              style={{ width: 35, height: 35 }}
+              resizeMode="contain"
+            />
+        </TouchableOpacity>
+      </View>
+
+      <ProfileModal
+        visible={profileModalVisible}
+        onClose={() => setProfileModalVisible(false)}
+      />
+        <View style={styles.line}/>
 
         <MatchReportsModal
           visible={reportsModalVisible}
@@ -1157,7 +1259,10 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                                   <Text style={styles.teamStatLine}>
                                     <Text style={styles.labelMuted}>Avg Scored: </Text>
                                     <Text>
-                                      {(allianceTeamTotalAvg?.get(teamKey) != null && allianceTeamTotalAvg?.get(teamKey) != undefined) ? allianceTeamTotalAvg?.get(teamKey) : "N/A"}
+                                      {(() => {
+                                        const val = allianceTeamTotalAvg?.get(teamKey);
+                                        return val != null ? val.toFixed(2) : "N/A";
+                                      })()}
                                     </Text>
                                   </Text>
                                   <Text style={styles.teamStatLine}>
@@ -1346,7 +1451,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                   setNotifySearchQuery("");
                 }}
               >
-                <Text style={styles.notifyButtonText}>Scouters</Text>
+                <Text style={styles.notifyButtonText}>Users</Text>
               </Pressable>
             )}
 
@@ -1372,7 +1477,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           >
             <SafeAreaProvider style={styles.modalContainer}>
               <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Manage Scouters</Text>
+                <Text style={styles.modalTitle}>Manage Users</Text>
                 <TouchableOpacity onPress={() => setNotifyModalVisible(false)}>
                   <Text style={styles.modalClose}>✕</Text>
                 </TouchableOpacity>
@@ -1403,7 +1508,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                       fontSize: 14,
                       backgroundColor: "#fff",
                     }}
-                    placeholder="Search by username..."
+                    placeholder="Search by username or team number..."
                     placeholderTextColor="#BDBDBD"
                     value={notifySearchQuery}
                     onChangeText={setNotifySearchQuery}
@@ -1416,57 +1521,59 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                       keyExtractor={(item) => item.user_id}
                       contentContainerStyle={{ padding: 16, paddingTop: 8 }}
                       renderItem={({ item }) => (
-                        <View style={styles.userRow}>
+                      <View style={styles.userRow}>
                         <View style={{ flex: 1 }}>
                           <Text style={styles.usernameText}>{item.username}</Text>
+                          {item.team_number != null && (
+                            <Text style={styles.teamNumberText}>
+                              {`Team ${item.team_number}`}
+                            </Text>
+                          )}
                           <Text style={styles.roleText}>
                             {item.roles
                               .map((role) =>
                                 role === "scout"
                                   ? "Scouter"
-                                  :
-                                  role === "driver"
+                                  : role === "driver"
                                   ? "Drive Team"
                                   : role.charAt(0).toUpperCase() + role.slice(1)
                               )
                               .join(", ")}
                           </Text>
                         </View>
-                        <View style={{ flexDirection: "row", gap: 6, marginRight: '2%'}}>
-                        {(["viewer", "scout", "driver"] as const).map((role) => {
-                          const image =
-                            role === "viewer"
-                              ? require("../../assets/images/viewer.png")
-                              : role === "scout"
-                              ? require("../../assets/images/scouter.png")
-                              : require("../../assets/images/driver.png");
-                          const isActive = item.roles.includes(role);
-                          const isChanging = changingRoleFor === item.user_id;
-                          return (
-                            <TouchableOpacity
-                              key={role}
-                              onPress={() => toggleScoutRole(item, role)}
-                              disabled={isChanging}
-                              style={{
-                                width: 32,
-                                height: 32,
-                                borderRadius: 6,
-                                backgroundColor: isActive ? "#041347" : "#0071BC",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                opacity: isChanging ? 0.5 : 1,
-                              }}
-                            >
-                              <Image
-                                source={image}
-                                style={{ width: 20, height: 20 }}
-                                resizeMode="contain"
-                              />
-                            </TouchableOpacity>
-                          );
-                        })}
-                      </View>
 
+                        <View style={styles.roleButtonRow}>
+                          {(["viewer", "scout", "driver"] as const).map((role) => {
+                            const image =
+                              role === "viewer"
+                                ? require("../../assets/images/viewer.png")
+                                : role === "scout"
+                                ? require("../../assets/images/scouter.png")
+                                : require("../../assets/images/driver.png");
+                            const isActive = item.roles.includes(role);
+                            const isChanging = changingRoleFor === item.user_id;
+                            return (
+                              <TouchableOpacity
+                                key={role}
+                                onPress={() => toggleScoutRole(item, role)}
+                                disabled={isChanging}
+                                style={[
+                                  styles.roleButton,
+                                  { backgroundColor: isActive ? "#041347" : "#0071BC" },
+                                  isChanging && styles.roleButtonDisabled,
+                                ]}
+                              >
+                                <Image
+                                  source={image}
+                                  style={styles.roleButtonIcon}
+                                  resizeMode="contain"
+                                />
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </View>
+
+                        <View style={styles.actionButtonRow}>
                           {item.roles.includes("scout") && (
                             <TouchableOpacity
                               style={[
@@ -1485,12 +1592,82 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                               )}
                             </TouchableOpacity>
                           )}
+
+                          <TouchableOpacity
+                            style={styles.editButton}
+                            onPress={() => handleEditUsername(item)}
+                          >
+                            <Image
+                              source={require("../../assets/images/edit_user.png")}
+                              style={styles.roleButtonIcon}
+                              resizeMode="contain"
+                            />
+                          </TouchableOpacity>
                         </View>
-                      )}
+                      </View>
+                    )}
                     />
                   )}
                 </>
               )} 
+              <Modal
+                visible={editModalVisible}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setEditModalVisible(false)}
+              >
+                <View style={styles.modalOverlay}>
+                  <View style={styles.editModalCard}>
+                    <Text style={styles.editModalTitle}>Edit Profile</Text>
+                    {editingUser && (
+                      <Text style={styles.editModalSubtitle}>
+                        Editing: {editingUser.username}
+                      </Text>
+                    )}
+
+                    <Text style={styles.editModalLabel}>Username</Text>
+                    <TextInput
+                      style={styles.editModalInput}
+                      value={editUsernameInput}
+                      onChangeText={setEditUsernameInput}
+                      placeholder="Enter username..."
+                      placeholderTextColor="#BDBDBD"
+                      autoFocus
+                      autoCapitalize="none"
+                    />
+
+                    <Text style={styles.editModalLabel}>Team Number</Text>
+                    <TextInput
+                      style={styles.editModalInput}
+                      value={editTeamNumberInput}
+                      onChangeText={setEditTeamNumberInput}
+                      placeholder="Enter team number..."
+                      placeholderTextColor="#BDBDBD"
+                      keyboardType="number-pad"
+                    />
+
+                    <View style={styles.editModalButtonRow}>
+                      <TouchableOpacity
+                        onPress={() => setEditModalVisible(false)}
+                        style={[styles.cancelButton, { flex: 1 }]}
+                      >
+                        <Text style={styles.remindButtonText}>Cancel</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={saveUsername}
+                        disabled={savingUsername}
+                        style={[styles.cancelButton, { flex: 1, backgroundColor: '#0071BC', opacity: savingUsername ? 0.6 : 1 }]}
+                      >
+                        {savingUsername ? (
+                          <ActivityIndicator size="small" color="#fff" />
+                        ) : (
+                          <Text style={styles.remindButtonText}>Save</Text>
+                        )}
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+              </Modal>
             </SafeAreaProvider>
           </Modal>
 
@@ -1674,6 +1851,12 @@ const styles = StyleSheet.create({
     fontFamily: "InterBold",
     height: "100%",
   },
+  editModalLabel: {
+  fontFamily: "InterBold",
+  fontSize: 13,
+  color: "#0071BC",
+  marginBottom: '1%',
+},
   dropdownArrowSmall: {
     fontSize: 16,
     color: "#BDBDBD",
@@ -1808,7 +1991,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   button: {
-    width: "48%",
+    width: "47%",
     height: 120,
     backgroundColor: "#0071BC",
     borderRadius: 10,
@@ -2033,7 +2216,7 @@ const styles = StyleSheet.create({
   alignSelf: "flex-end",
   paddingVertical: 10,
   paddingHorizontal: 16,
-  marginTop: '8%',
+  marginTop: '3%',
 },
   notifyButtonText: {
     fontFamily: "InterBold",
@@ -2045,12 +2228,10 @@ const styles = StyleSheet.create({
   flexDirection: "row",  
   alignItems: "flex-end",
   gap: 8,
-  marginTop: '-3%',
 },
   relScoreButton: {
     backgroundColor: "#0071BC",
     borderRadius: 10,
-    //padding: 15,
     alignSelf: "flex-end",
     paddingVertical: 10,
     paddingHorizontal: 16,
@@ -2103,17 +2284,16 @@ const styles = StyleSheet.create({
     color: "#000",
   },
   roleText: {
-    fontFamily: "InterBold",
-    fontSize: 12,
+    fontFamily: "Inter",
+    fontSize: 10,
     color: "#BDBDBD",
   },
   remindButton: {
     backgroundColor: "#0071BC",
     borderRadius: 8,
     paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     marginHorizontal: '1%',
-    minWidth: 80,
     alignItems: "center",
   },
   remindButtonSent: {
@@ -2226,6 +2406,91 @@ const styles = StyleSheet.create({
     fontFamily: "InterBold",
     fontSize: 16,
     color: "#fff",
+  },
+  teamNumberText: {
+    fontFamily: "InterBold",
+    fontSize: 12,
+    color: "#BDBDBD",
+    marginBottom: 2,
+  },
+  roleButtonRow: {
+    flexDirection: "row",
+    gap: 6,
+    marginRight: "2%",
+  },
+  roleButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  roleButtonDisabled: {
+    opacity: 0.5,
+  },
+  roleButtonIcon: {
+    width: 20,
+    height: 20,
+  },
+  actionButtonRow: {
+    flexDirection: "row",
+    gap: 6,
+  },
+  editButton: {
+    backgroundColor: "#0071BC",
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    marginHorizontal: "1%",
+    alignItems: "center",
+  },
+  cancelButton: {
+    backgroundColor: "#BDBDBD",
+    borderRadius: 8,
+    paddingVertical: 8,
+    alignItems: "center",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  editModalCard: {
+    backgroundColor: "#fff",
+    borderRadius: 14,
+    padding: 24,
+    width: "100%",
+  },
+  editModalTitle: {
+    fontFamily: "InterBold",
+    fontSize: 18,
+    color: "#000",
+    marginBottom: 4,
+  },
+  editModalSubtitle: {
+    fontFamily: "Inter",
+    fontSize: 13,
+    color: "#BDBDBD",
+    marginBottom: '2%',
+  },
+  editModalInput: {
+    borderWidth: 1,
+    borderColor: "#BDBDBD",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    height: 42,
+    fontFamily: "InterBold",
+    fontSize: 14,
+    backgroundColor: "#fff",
+    marginBottom: '3%',
+  },
+  editModalButtonRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: '5%',
+    marginTop: '2%',
   },
 });
 

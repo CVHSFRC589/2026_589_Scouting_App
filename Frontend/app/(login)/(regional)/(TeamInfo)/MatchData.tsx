@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, JSX } from "react";
 import {
   TextInput,
   View,
@@ -13,14 +13,13 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams, useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
 import BackButton from "@/app/backButton";
 import { supabase } from "@/lib/supabase";
 import ErrorModal from '../../../../components/ErrorModal';
 import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
 import AppCache from "@/data/cache";
-import { useGlobalSearchParams } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface MatchReport {
@@ -126,6 +125,7 @@ const MatchData = () => {
   const [matchNumber, setMatchNumber] = useState(0);
   const roles: string[] = user?.app_metadata.roles ?? [];
   const canEdit = (roles.includes('mentor') || roles.includes('scout'));
+  const isMentor = roles.includes('mentor');
   interface RobotComment {
   id: number;
   team_num: number;
@@ -143,7 +143,28 @@ const MatchData = () => {
   loadRegional();
 }, []);
 
-
+const loadRobotComments = useCallback(async (matchNum?: number) => {
+  const numToUse = matchNum ?? matchNumber;
+  if (!team || !regional) return;
+  if(!numToUse) return;
+  try {
+    if(!numToUse) return;
+    const { data, error } = await supabase
+      .from('comments')
+      .select('*')
+      .eq('team_num', Number(team))
+      .eq('regional_code', regional)
+      .eq('match_num', numToUse)
+      .order('created_at', { ascending: false });
+    if (error) {
+      console.error('Error loading robot comments:', error);
+      return;
+    }
+    setRobotComments(data || []);
+  } catch (err) {
+    console.error('Error loading robot comments:', err);
+  }
+}, [team, regional, matchNumber]);
 
   const fetchAllMatches = useCallback(async (teamNum: number, regionalCode: string) => {
     try {
@@ -234,7 +255,7 @@ const MatchData = () => {
       setShowError(true);
       setLoading(false);
     }
-  }, [regional, params.matchNumber]);
+  }, [regional, params.matchNumber, loadRobotComments]);
 
   useEffect(() => {
   const teamNum = params.team ? Number(params.team) : 0;
@@ -448,11 +469,11 @@ const MatchData = () => {
         }
       }
     } catch(err) {
-      console.error(`Error changing tele climb`);
+      console.error(`Error changing tele climb: `, err);
     } finally {
       setIsSavingTele(false);
     }
-  }, [currentMatch, teleL1Fail, teleL1Success, teleL2Fail, teleL2Success, teleL3Fail, teleL3Success, teleL1Status, teleL2Status, teleL3Status, isEditingTele])
+  }, [currentMatch, teleL1Fail, teleL1Success, teleL2Fail, teleL2Success, teleL3Fail, teleL3Success, isEditingTele])
 
   const toggleFuel = useCallback(async () =>{
     if(!currentMatch || !isEditingFuel) return;
@@ -495,7 +516,7 @@ const MatchData = () => {
     } finally {
       setIsSavingFuel(false);
     }
-  }, [isEditingFuel, tempAutoFuelPassed, tempAutoFuelScored, tempTeleFuelPassed, tempTeleFuelScored])
+  }, [isEditingFuel, tempAutoFuelPassed, tempAutoFuelScored, tempTeleFuelPassed, tempTeleFuelScored, autoFuelPassed, autoFuelScored, currentMatch, teleFuelPassed, teleFuelScored, totalFuel])
 
   
   function changeAutoL1(climb: string) {
@@ -559,29 +580,6 @@ const MatchData = () => {
       setIsSubmittingComment(false);
     }
   };
-
-  const loadRobotComments = useCallback(async (matchNum?: number) => {
-    const numToUse = matchNum ?? matchNumber;
-    if (!team || !regional) return;
-    if(!numToUse) return;
-    try {
-      if(!numToUse) return;
-      const { data, error } = await supabase
-        .from('comments')
-        .select('*')
-        .eq('team_num', Number(team))
-        .eq('regional_code', regional)
-        .eq('match_num', numToUse)
-        .order('created_at', { ascending: false });
-      if (error) {
-        console.error('Error loading robot comments:', error);
-        return;
-      }
-      setRobotComments(data || []);
-    } catch (err) {
-      console.error('Error loading robot comments:', err);
-    }
-  }, [team, regional, matchNumber]);
 
   function changeTele(climb: string, status: string, sF: string) 
   {
@@ -651,10 +649,6 @@ const MatchData = () => {
       </View>
     );
   }
-
-  const totalFuelScored = (currentMatch?.auto_fuel_scored || 0) + (currentMatch?.tele_fuel_scored || 0);
-  const totalFuelPassed = (currentMatch?.auto_fuel_passed || 0) + (currentMatch?.tele_fuel_passed || 0);
-  const totalFuelInteractions = totalFuelScored + totalFuelPassed; 
 
 const FuelBarChart = () => {
   const barWidth = 90;
@@ -768,7 +762,7 @@ const FuelBarChart = () => {
             const value = yAxisMax - i * yAxisStep;
             const y = chartPadding.top + (i * (chartHeight - chartPadding.top - chartPadding.bottom)) / 5;
             return (
-              <SvgText key={i} x={chartPadding.left - 15} y={y + 5} fontSize="12" fill="#000" textAnchor="end">
+              <SvgText key={i} x={chartPadding.left - 15} y={y + 15} fontSize="12" fill="#000" textAnchor="end">
                 {Math.round(value)}
               </SvgText>
             );
@@ -839,7 +833,7 @@ const FuelBarChart = () => {
           <Text style={styles.miniSubtitle}>Match Number: {currentMatch?.match_number}</Text>
 
           {
-            canEdit ?
+            isMentor ?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Fuel</Text>
@@ -875,12 +869,12 @@ const FuelBarChart = () => {
             return (
               <>
                 <View style={styles.fuelRow}>
-                  <View style={{ width: 140}}>
+                  <View style={{ width: 140 }}>
                     <FuelBarChart />
                   </View>
                   <View style={styles.fuelStats}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                      <Text style={styles.fuelTotalText}>Total Fuel {tempTotalFuel}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      <Text style={styles.fuelTotalText}>Total Fuel: {tempTotalFuel}</Text>
                     </View>
 
                     <View style={styles.fuelStatLine}>
@@ -889,7 +883,7 @@ const FuelBarChart = () => {
                           <Text style={styles.fuelStatText}>Auto Passed: </Text>
                           <TextInput
                             keyboardType="numeric"
-                            style={isEditingFuel ? styles.fuelStatTextEdit : styles.fuelStatText}
+                            style={[styles.fuelStatTextEdit, !isEditingFuel && {borderColor: 'transparent', paddingHorizontal: 0}]}
                             placeholder={"0"}
                             placeholderTextColor={"#999"}
                             value={String(tempAutoFuelPassed)}
@@ -905,7 +899,7 @@ const FuelBarChart = () => {
                           <Text style={styles.fuelStatText}>Tele Passed: </Text>
                           <TextInput
                             keyboardType="numeric"
-                            style={isEditingFuel ? styles.fuelStatTextEdit : styles.fuelStatText}
+                            style={[styles.fuelStatTextEdit, !isEditingFuel && {borderColor: 'transparent', paddingHorizontal: 0}]}
                             placeholder={"0"}
                             placeholderTextColor={"#999"}
                             value={String(tempTeleFuelPassed)}
@@ -921,7 +915,7 @@ const FuelBarChart = () => {
                           <Text style={styles.fuelStatText}>Auto Scored: </Text>
                           <TextInput
                             keyboardType="numeric"
-                            style={isEditingFuel ? styles.fuelStatTextEdit : styles.fuelStatText}
+                            style={[styles.fuelStatTextEdit, !isEditingFuel && {borderColor: 'transparent', paddingHorizontal: 0}]}
                             placeholder={""}
                             placeholderTextColor={"#999"}
                             value={String(tempAutoFuelScored)}
@@ -937,7 +931,7 @@ const FuelBarChart = () => {
                           <Text style={styles.fuelStatText}>Tele Scored: </Text>
                           <TextInput
                             keyboardType="numeric"
-                            style={isEditingFuel ? styles.fuelStatTextEdit : styles.fuelStatText}
+                            style={[styles.fuelStatTextEdit, !isEditingFuel && {borderColor: 'transparent', paddingHorizontal: 0}]}
                             placeholder={"0"}
                             placeholderTextColor={"#999"}
                             value={String(tempTeleFuelScored)}
@@ -981,7 +975,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit ? 
+          { isMentor ? 
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Climb</Text>
@@ -1066,7 +1060,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit?
+          { isMentor?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Auto L1</Text>
@@ -1156,9 +1150,9 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit ?
+          { isMentor ?
             (
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Starting Position</Text>
                 <TouchableOpacity
                   onPress={() => {
@@ -1169,7 +1163,7 @@ const FuelBarChart = () => {
                       setIsEditingStartingPosition(true);
                     }
                   }}
-                  style={styles.editButtonImage}
+                  style={styles.editButton}
                 >
                   <Image
                     source={require("../../../../assets/images/editpencil4x.png")}
@@ -1251,7 +1245,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit ?
+          { isMentor ?
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
                 <Text style={styles.subtitle}>Driver Rating</Text>
@@ -1264,7 +1258,7 @@ const FuelBarChart = () => {
                       setIsEditingDriverRating(true);
                     }
                   }}
-                  style={styles.editButtonImage}
+                  style={styles.editButton}
                 >
                   <Image
                     source={require("../../../../assets/images/editpencil4x.png")}
@@ -1328,7 +1322,7 @@ const FuelBarChart = () => {
               </>
             )
           })()}
-          { canEdit? 
+          { isMentor? 
             (
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={styles.subtitle}>Quick Tags</Text>
@@ -1462,7 +1456,7 @@ const FuelBarChart = () => {
             <View style={styles.line}></View>
             {robotComments.length === 0 ? (
               <View style={styles.commentBox}>
-                <Text style={styles.textComment}>No comments notes available</Text>
+                <Text style={styles.textComment}>No comments available</Text>
               </View>
             ) : (
               robotComments.map((comment) => (
@@ -1490,7 +1484,7 @@ const FuelBarChart = () => {
             <View style={styles.modalOverlay}>
               <View style={styles.modalContainer}>
                 <Text style={styles.modalTitle}>Add Comment</Text>
-                <Text style={styles.modalSubtitle}>Team  {team}</Text>
+                <Text style={styles.modalSubtitle}>Team {team}</Text>
 
                 <TextInput
                   style={styles.commentInput}
@@ -1640,6 +1634,7 @@ const styles = StyleSheet.create({
     textAlign: "left",
     color: "#000000",
     marginBottom: 12,
+    marginLeft: 20,
   },
   fuelTotalTextEdit: {
     fontFamily: "InterBold",
@@ -1657,7 +1652,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginVertical: 10,
-    marginHorizontal: 10,
+    // marginHorizontal: 10,
+    marginLeft: 20,
   },
   fuelDot: {
     width: 25,
@@ -1680,12 +1676,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     marginRight: 4,
     flexGrow: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
     borderWidth: 2,
     borderColor: '#BDBDBD',
     borderRadius: 10,
-    minWidth: 60,
+    maxWidth: 60,
   },
   climbPanel: {
     flexDirection: "row",
@@ -1869,16 +1865,13 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     borderRadius: 5,
   },
-  commentBox: {
-    width: '100%',
-    minHeight: 60,
-    backgroundColor: '#f8f8f8',
-    borderRadius: 8,
-    padding: 10,
-    borderWidth: 1,
+    commentBox: {
+    backgroundColor: '#FFF',
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 10,
+    borderWidth: 2,
     borderColor: '#BDBDBD',
-    marginTop: 3,
-    marginBottom: 20,
   },
   commentText: {
     fontFamily: "Inter",
@@ -2015,7 +2008,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#0071BC',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 7
+    marginLeft: 10,
+    marginRight: 10,
+    marginTop: 5
   },
   addCommentButtonText: {
     color: '#fff',
