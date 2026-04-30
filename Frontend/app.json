@@ -21,7 +21,7 @@
         "NSCameraUsageDescription": "Camera access is required to take and upload robot photos to scouting reports.",
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "6"
+      "buildNumber": "7"
     },
     "android": {
       "adaptiveIcon": {
