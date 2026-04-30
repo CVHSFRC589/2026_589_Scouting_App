@@ -2,7 +2,8 @@
   "cli": {
     "version": ">= 15.0.12",
     "appVersionSource": "local",
-    "requireCommit": true
+    "requireCommit": true,
+    "promptToConfigurePushNotifications": false
   },
   "build": {
     "development": {
