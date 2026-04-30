@@ -29,7 +29,7 @@
         "backgroundColor": "#0071BC"
       },
       "package": "com.falkonrobotics.scouting.rebuild",
-      "versionCode": 50
+      "versionCode": 51
     },
     "web": {
       "bundler": "metro",
