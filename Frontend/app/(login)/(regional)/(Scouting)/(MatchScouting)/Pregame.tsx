@@ -396,7 +396,7 @@ async function nextButton(
 ) {
     if (!regional || scoutTeamNumber === null) return "Please fill out all fields";
 
-    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp', '2026cascmp'];
+    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp', '2026cascmp', '2026cur'];
     const is589Scout = scoutTeamNumber === 589;
     const isInternal = INTERNAL_REGIONALS.includes(regional);
 
@@ -411,8 +411,8 @@ async function nextButton(
         return "Please fill out all fields";
     }
 
-    // Check if a match report already exists for this team + match + regional
-    const { data: existingReport, error: checkError } = await supabase
+    // Check if a completed match report already exists
+    const { data: existingReport } = await supabase
         .from('scouting_reports')
         .select('id')
         .eq('team_number', team_num)
@@ -421,26 +421,9 @@ async function nextButton(
         .eq('report_type', 'match')
         .limit(1);
 
-    if (checkError) {
-        console.error('Error checking for duplicate match report:', checkError);
-    } else if (existingReport && existingReport.length > 0) {
+    if (existingReport && existingReport.length > 0) {
         return `A match report for Team ${team_num} in Match ${match_number} has already been submitted. Please select a different team or match.`;
     }
-
-    // Check if a match report is currently in progress for selected options
-    const { data: inProgressReports, error: inProgressError } = await supabase
-        .from('in_progress_reports')
-        .select('submitter_username')
-        .eq('match_number', match_number)
-        .eq('team_number', team_num)
-        .eq('regional_code', regional);
-    
-        if (inProgressError) {
-            console.error('Error checking for in-progress match report:', inProgressError);
-        } else if (inProgressReports && inProgressReports.length > 0 && !nextButtonClicked) {
-            nextButtonClicked = true;
-            return `A match report for Team ${team_num} in Match ${match_number} is currently in progress by ${inProgressReports[0].submitter_username}. If you want to continue, click "next" again.`;
-        }
 
     const finalTeamNum = team_num ?? 589;
     const finalMatchNum = match_number ?? 1;
