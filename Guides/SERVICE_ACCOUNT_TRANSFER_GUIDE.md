@@ -3,7 +3,10 @@
 ## Moving Apple, Expo, and Supabase to Falkon Robotics
 
 **Written:** August 30, 2026
-**Target:** complete before December 2026, so nothing is in flux at kickoff
+**Target: complete and tested before November 2026.** These accounts gate every build
+and every database change. Until they move, next season's development has a single
+point of failure, and Apple's side alone can take four to six weeks of waiting on other
+people. Starting in December is starting too late.
 
 ---
 
@@ -41,18 +44,24 @@ each, and the rest of the team can do everything short of signing contracts.
 Every step in this guide is tagged. Read the tag before you start — some steps will
 simply not work for you, and that is by design, not a bug.
 
-| Tag | Who | Why |
-|---|---|---|
-| 🟢 **STUDENT** | Tara, Brianna, or any team member | Do these yourselves |
-| 🟡 **STUDENT + MENTOR** | Student drives, mentor approves in the moment | Needs a click only an admin has |
-| 🔴 **MENTOR ONLY** | Mr. Cooke or Mr. Poole | Legal agreements, payment methods, identity verification |
+The two mentors are **not** interchangeable here, and treating them as one role is how
+these migrations stall. They own different halves:
 
-**Why some steps are mentor-only, honestly:** Apple, Expo, and Supabase all treat the
-account holder as the person legally responsible for the account — they sign the
-distribution agreement, own the payment method, and are the named contact if something
-goes wrong. Apple requires that person to be an authorized representative of the legal
-entity. That is a real legal role, and it is not one a high school student can hold.
-Everything *below* that line, you can and should own.
+| Tag | Who | Why it has to be them |
+|---|---|---|
+| 🟢 **STUDENT** | Tara, Brianna, any team member | Do these yourselves |
+| 🟡 **STUDENT + MENTOR** | Student drives, a mentor clicks | Needs an admin-only button |
+| 🔵 **MR. COOKE** | Outgoing account holder | These accounts are *his*. Only the current owner can convert, invite, or initiate a transfer out. Nobody can do these on his behalf. |
+| 🟠 **MR. POOLE** | Incoming account holder, legal signatory | Signs the distribution agreement, is named on the legal entity, owns the payment method. Apple requires an authorized representative of the organization — that is him, not Mr. Cooke and not a student. |
+| 🟣 **BOTH MENTORS** | A handoff | One hands over, the other accepts. Neither half works alone; get them in the same room or on the same call. |
+
+**Why students stop where they do, honestly:** the account holder is the person legally
+responsible for the account. That is a legal role, not a measure of trust, and it is not
+one a high school student can hold. Everything *below* that line you can and should own —
+and this guide is written to push as much as possible below it.
+
+> **The most common way this stalls:** a step needs Mr. Cooke, someone asks Mr. Poole,
+> and a week disappears. Check the tag before you ask.
 
 ---
 
@@ -81,7 +90,11 @@ Everything *below* that line, you can and should own.
 
 ## Before You Start: One Decision Only Mentors Can Make
 
-🔴 **MENTOR ONLY — do this first, everything else waits on it.**
+🟠 **MR. POOLE — do this first, everything else waits on it.**
+
+He will be the named representative, so this is his call to make and his signature
+behind it. 🟢 **Students:** you can do the legwork — look up whether an entity already
+has a D-U-N-S number and hand him the answer.
 
 Apple requires an **organization** account to be a real legal entity with a
 **D-U-N-S Number**. Team 589 needs to answer: *which legal entity is Falkon Robotics?*
@@ -132,7 +145,7 @@ conversion.
 
 ## 1.2 Path A — Convert Individual to Organization
 
-🔴 **MENTOR ONLY (Mr. Cooke).**
+🔵 **MR. COOKE.** It is his Apple account, so only he can request the conversion.
 
 Apple does not expose this as a button. You have to ask.
 
@@ -159,7 +172,7 @@ sends it and takes the call.
 
 ## 1.3 Path B — New organization account and app transfer
 
-🔴 **MENTOR ONLY.** Only if Path A is declined.
+🟠 **MR. POOLE** enrolls the new account; 🔵 **MR. COOKE** initiates the app transfer out of the old one. Only if Path A is declined.
 
 1. Mr. Poole enrolls a **new Organization** account at
    <https://developer.apple.com/programs/enroll/> using the D-U-N-S Number. $99/yr.
@@ -188,7 +201,7 @@ sends it and takes the call.
 
 ## 1.4 Hand the Account Holder role to Mr. Poole
 
-🔴 **MENTOR ONLY.** After the account is an Organization (either path).
+🟣 **BOTH MENTORS.** After the account is an Organization (either path). Mr. Cooke transfers the role; Mr. Poole must accept it.
 
 The Account Holder is the only person who can sign agreements, renew the membership,
 and approve banking changes — and there is exactly one per account. Moving it to the
@@ -242,7 +255,7 @@ file needs to be regenerated for the new team and **untracked**. See item 5 in
 
 ## Part 1B: Fallback if there is no legal entity
 
-🔴 **MENTOR ONLY — a real decision, not a workaround.**
+🟠 **MR. POOLE — a real decision, not a workaround.**
 
 If 589 has no eligible legal entity and can't get one before the season, an Apple
 Organization account is not available. Options, least to most disruptive:
@@ -267,7 +280,7 @@ The easiest of the three, and the one students can drive almost entirely.
 
 ## 2.1 Convert the personal account to an organization
 
-🔴 **MENTOR ONLY (Mr. Cooke) — one click, but it's his account.**
+🔵 **MR. COOKE — one click, but it is his account.**
 
 Expo supports converting a personal account into an organization directly, and
 [their docs confirm](https://docs.expo.dev/accounts/account-types/) that app updates,
@@ -287,7 +300,7 @@ the `owner: "bcooke"` slug working and doesn't disturb the existing EAS credenti
 
 ## 2.2 Make Mr. Poole the Owner
 
-🔴 **MENTOR ONLY.**
+🟣 **BOTH MENTORS.** Mr. Cooke invites; Mr. Poole accepts.
 
 Organization settings → **Members** → invite Mr. Poole → set role to **Owner**.
 Mr. Cooke stays as **Admin**.
@@ -340,8 +353,8 @@ Where the season's data lives. Move carefully.
 
 ## 3.1 Create the organization
 
-🔴 **MENTOR ONLY (Mr. Cooke)** — the source org owner must initiate the transfer, so
-this starts with him.
+🔵 **MR. COOKE** — a Supabase project transfer must be initiated by an Owner of the
+*source* organization, so this starts with him and cannot be delegated.
 
 1. Sign in at <https://supabase.com/dashboard>
 2. Create a new organization named **Falkon Robotics 589**
@@ -365,7 +378,7 @@ if any of these are true. Go and check each one on project `zrgralboiwmbunmsrehz
 
 ## 3.3 Transfer the project
 
-🔴 **MENTOR ONLY.** Requires Owner on the source organization.
+🔵 **MR. COOKE.** Requires Owner on the source organization.
 
 1. Mr. Poole and the students are added to the new organization first (step 3.4), so
    nobody loses access mid-transfer.
@@ -416,7 +429,7 @@ cd TestData
 SUPABASE_SECRET_KEY=sb_secret_... node export_supabase.mjs
 ```
 
-🔴 **MENTOR:** get the secret key from
+🔵 **MR. COOKE:** get the secret key from
 Supabase → Project Settings → API Keys → `service_role` / secret. **Paste it into the
 terminal, not into a file, not into chat, and not into a commit.**
 
@@ -427,12 +440,13 @@ export does *not* capture — also run a full dump:
 npx supabase db dump --db-url "postgresql://postgres:[PASSWORD]@db.zrgralboiwmbunmsrehz.supabase.co:5432/postgres" -f backup_2026.sql
 ```
 
-🔴 The database password is under Project Settings → Database. Keep `backup_2026.sql`
+🔵 **MR. COOKE:** the database password is under Project Settings → Database. Keep `backup_2026.sql`
 **out of the repo** — it contains auth data.
 
 ## 3.6 Rotate the keys afterward
 
-🔴 **MENTOR ONLY.**
+🟠 **MR. POOLE**, once he holds the project — rotating a key he does not control is not
+much of a handover.
 
 Once the transfer is complete and everyone is added, rotate the **secret / service_role
 key** — it has been in a personal account's dashboard for a year. Rotating it does not
@@ -480,19 +494,34 @@ That last one is the point of this whole document. If it works, we're done.
 
 ## Timeline
 
+**Everything below is done and tested before November.** Not "started" — tested, with a
+student having shipped a build.
+
 | When | What | Who |
 |---|---|---|
-| **September** | Answer the legal-entity / D-U-N-S question | 🔴 Mentors |
-| **September** | Parts 2 and 3 — Expo and Supabase (don't wait on Apple) | 🟡 Both |
-| **Sept–Oct** | Part 1 — Apple conversion request and follow-through | 🔴 Mentors |
-| **October** | Add all students to all three services | 🟡 Both |
-| **November** | Part 4 verification, including a student-run TestFlight build | 🟢 Students |
-| **December** | Fix the hardcoded values in the improvements doc | 🟢 Students |
-| **January 1** | Kickoff. Nothing about accounts is in flux. | 🟢 Everyone |
+| **Week 1** | Answer the legal-entity / D-U-N-S question. Nothing Apple can start until this lands. | 🟠 Mr. Poole |
+| **Week 1** | Two-factor auth on every student Apple ID | 🟢 Students |
+| **Week 1–2** | Part 2 — Expo. About an hour. | 🔵 Mr. Cooke → 🟣 both |
+| **Week 1–2** | Part 3 — Supabase. About an hour. | 🔵 Mr. Cooke → 🟣 both |
+| **Week 2** | Part 1 — send the Apple conversion request | 🔵 Mr. Cooke |
+| **Weeks 2–6** | Chase Apple weekly. They phone, then email a form, and go quiet if nobody replies. | 🟢 Students chase |
+| **On approval** | Hand the Account Holder role to Mr. Poole | 🟣 Both mentors |
+| **Then** | Add all students to all three services | 🟡 Both |
+| **Before November** | Part 4 verification, ending with a student-run TestFlight build | 🟢 Students |
 
-**Do Expo and Supabase first.** They're fast, they're low-risk, they're where students
-actually work — and they don't depend on the Apple answer. Apple is slow and involves
-waiting on other people, so start the request early and let it run in the background.
+**Do Expo and Supabase in the first fortnight.** They are fast, low-risk, where students
+actually work, and — critically — **they do not depend on the Apple answer**. Do not let
+them queue behind the slow one.
+
+**Apple is the long pole and it is mostly waiting.** Four to six weeks is normal, and
+almost all of it is Apple's verification calls and forms rather than anyone's effort.
+That is exactly why it starts in week 2 and not in December: the calendar cost is fixed
+whether you start early or late, so start early.
+
+> **Why before November, not before kickoff.** These accounts gate every build and every
+> schema change. If they are still moving in January, the team is trying to learn a new
+> game *and* chase a D-U-N-S number in the same six weeks, and a build problem during
+> that window has no clear owner. Get it boring before the season needs it.
 
 ---
 
