@@ -74,7 +74,7 @@ deadline.
 9. [`INTERNAL_REGIONALS` is a hardcoded 2026 array](#9-internal_regionals-is-a-hardcoded-2026-array)
 10. [The TBA avatar year is hardcoded in five places](#10-the-tba-avatar-year-is-hardcoded-in-five-places)
 11. [The Supabase project ID is hardcoded in a storage key](#11-the-supabase-project-id-is-hardcoded-in-a-storage-key)
-12. [Two competing `app.json` / `eas.json` pairs](#12-two-competing-appjson-easjson-pairs)
+12. [Two competing `app.json` / `eas.json` pairs](#12-two-competing-appjson--easjson-pairs)
 13. [Game-specific field names are baked into the schema](#13-game-specific-field-names-are-baked-into-the-schema)
 
 **[P2 — Efficiency](#p2--efficiency)**
