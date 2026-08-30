@@ -18,7 +18,7 @@ robot scoring logic, not on hunting for hardcoded strings.
 
 ### 1.1 Accounts and access
 
-- [ ] Apple, Expo and Supabase moved to team accounts — see [`../SERVICE_ACCOUNT_TRANSFER_GUIDE.md`](../SERVICE_ACCOUNT_TRANSFER_GUIDE.md)
+- [ ] Apple, Expo and Supabase moved to team accounts — see [`./SERVICE_ACCOUNT_TRANSFER_GUIDE.md`](./SERVICE_ACCOUNT_TRANSFER_GUIDE.md)
 - [ ] Every returning programmer can pull, branch and push
 - [ ] Every returning programmer can run `eas build --profile preview`
 - [ ] **Rotate the Blue Alliance API key** and untrack `Frontend/.env.local`

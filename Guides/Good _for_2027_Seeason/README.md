@@ -23,6 +23,7 @@ last February.
 | [AUTH_AND_SECURITY.md](./AUTH_AND_SECURITY.md) | Before you let anyone outside the team log in |
 | [BLUE_ALLIANCE_API.md](./BLUE_ALLIANCE_API.md) | Pulling event schedules, teams, rankings |
 | [SHIPPING_TO_APP_STORES.md](./SHIPPING_TO_APP_STORES.md) | Four to six weeks before your first event |
+| **[SERVICE_ACCOUNT_TRANSFER_GUIDE.md](./SERVICE_ACCOUNT_TRANSFER_GUIDE.md)** | **Before November.** Moving Expo and Supabase to team accounts so you can ship builds yourselves. |
 
 ---
 
@@ -64,7 +65,6 @@ Nothing — they are all still in `Guides/`. This is a curated set, not a replac
 | Document | What it is |
 |---|---|
 | [`../SUPABASE_2026_DB_INIT.md`](../SUPABASE_2026_DB_INIT.md) | Copy-paste SQL to rebuild the 2026 database from nothing, annotated from the real captured schema. |
-| [`../SERVICE_ACCOUNT_TRANSFER_GUIDE.md`](../SERVICE_ACCOUNT_TRANSFER_GUIDE.md) | Moving Apple, Expo and Supabase to team-owned accounts. |
 | [`../../TestData/README.md`](../../TestData/README.md) | 1,594 real scouting reports, the captured schema, and both edge functions. Use it for test fixtures. |
 
 ### Status of the security items

@@ -27,7 +27,7 @@ Mac to ship to iOS.
 ## One-Time Setup
 
 Do this once per team, not once per season. If the accounts have moved to Falkon
-Robotics ownership, see [`../SERVICE_ACCOUNT_TRANSFER_GUIDE.md`](../SERVICE_ACCOUNT_TRANSFER_GUIDE.md).
+Robotics ownership, see [`./SERVICE_ACCOUNT_TRANSFER_GUIDE.md`](./SERVICE_ACCOUNT_TRANSFER_GUIDE.md).
 
 | Thing | Cost | Notes |
 |---|---|---|
