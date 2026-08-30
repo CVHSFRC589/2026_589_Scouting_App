@@ -4,6 +4,29 @@ This guide explains how your scouting app's database views work. You'll learn wh
 
 ---
 
+> ## ✅ Verified — August 2026
+>
+> **This guide is correct.** We captured the live schema from the 2026 project on
+> 2026-08-30 and `teams` is exactly what this guide describes: a **view**, built from a
+> `pit_data` CTE using `ROW_NUMBER()` to take the latest pit report, a `match_stats` CTE
+> for the aggregates, and a join between them. Section 3 is accurate.
+>
+> Two details the guide abbreviates, now confirmed:
+>
+> - Both CTEs partition and group by **`(regional_code, team_number)`**, not team number
+>   alone — a team can appear at several events.
+> - The join is a **`FULL JOIN`**, not a `LEFT JOIN`, so a team with match data but no
+>   pit report still appears.
+>
+> The full captured definition is in
+> [`../TestData/2026/schema_2026_public.sql`](../TestData/2026/schema_2026_public.sql)
+> and annotated in [SUPABASE_2026_DB_INIT.md](./SUPABASE_2026_DB_INIT.md), Script 3.
+>
+> *An earlier revision of this note claimed `teams` was a table. That was our mistake,
+> based on a bad inference from exported data, and it has been withdrawn.*
+
+---
+
 ## Table of Contents
 
 1. [What Is a View?](#1-what-is-a-view)

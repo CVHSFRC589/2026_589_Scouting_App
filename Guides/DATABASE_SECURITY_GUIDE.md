@@ -4,6 +4,21 @@ This guide presents four options for securing the scouting database so that anyo
 
 ---
 
+> ## ⚠️ Correction — August 2026
+>
+> This guide consistently calls the column that stores the submitting user's ID
+> **`submitter_id`**. The column that actually shipped is **`submitted_id`** — it is
+> written by `Frontend/services/scoutingService.ts` and it is what every policy below
+> must reference. All 25 occurrences have been corrected in place.
+>
+> Also note: this guide presents several *options* for locking down inserts (team code,
+> whitelist table, identity check, role check). It is a menu, not a description of what
+> was built. For the RLS policies that reproduce the behavior the 2026 project actually
+> had, see [SUPABASE_2026_DB_INIT.md](./SUPABASE_2026_DB_INIT.md), Script 8.
+
+---
+
+
 ## Table of Contents
 ３と４を実行
 1. [The Problem](#the-problem)
@@ -88,7 +103,7 @@ You can implement any combination. The RLS policy simply adds more `AND` conditi
 -- Example combining Options 1 + 3:
 WITH CHECK (
     auth.jwt() -> 'user_metadata' ->> 'team_code' = 'FalkonFly2026'   -- Option 1
-    AND submitter_id = auth.uid()                                       -- Option 3
+    AND submitted_id = auth.uid()                                       -- Option 3
 )
 ```
 
@@ -454,11 +469,11 @@ Their next INSERT attempt will be rejected by the RLS policy.
 
 ### What It Is
 
-Add a `submitter_id` column to `scouting_reports` that stores the authenticated user's UUID. The RLS policy ensures the `submitter_id` must match the actual logged-in user. This means no one can submit a report pretending to be someone else.
+Add a `submitted_id` column to `scouting_reports` that stores the authenticated user's UUID. The RLS policy ensures the `submitted_id` must match the actual logged-in user. This means no one can submit a report pretending to be someone else.
 
 ### Why It Matters
 
-Currently, reports are identified by a `submitter_username` text field. This is just a string -- anyone could type any name. With `submitter_id`, the database **cryptographically proves** who submitted each report using the authentication token.
+Currently, reports are identified by a `submitter_username` text field. This is just a string -- anyone could type any name. With `submitted_id`, the database **cryptographically proves** who submitted each report using the authentication token.
 
 ```
 Current (username text):
@@ -469,7 +484,7 @@ Current (username text):
 
 With auth.uid():
 ┌────────────────────────────────┐
-│ submitter_id: a1b2c3-d4e5-... │  ← Supabase guarantees this
+│ submitted_id: a1b2c3-d4e5-... │  ← Supabase guarantees this
 │ submitter_username: "Alice"    │    matches Alice's login session
 └────────────────────────────────┘
 ```
@@ -492,9 +507,9 @@ For access control (the locked door), combine this with Option 1, 2, or 4.
 Open the **Supabase Dashboard > SQL Editor** and run:
 
 ```sql
--- Add the submitter_id column
+-- Add the submitted_id column
 ALTER TABLE scouting_reports
-ADD COLUMN submitter_id UUID;
+ADD COLUMN submitted_id UUID;
 ```
 
 > **Note**: We don't add `NOT NULL` yet because existing reports don't have this field. You can add `NOT NULL` later once all reports include it, or leave it optional so old data isn't broken.
@@ -505,13 +520,13 @@ ADD COLUMN submitter_id UUID;
 -- Remove the old permissive INSERT policy
 DROP POLICY IF EXISTS "Allow authenticated inserts" ON scouting_reports;
 
--- New policy: submitter_id must match the logged-in user
+-- New policy: submitted_id must match the logged-in user
 CREATE POLICY "Users insert with own identity"
 ON scouting_reports
 FOR INSERT
 TO authenticated
 WITH CHECK (
-    submitter_id = auth.uid()
+    submitted_id = auth.uid()
 );
 ```
 
@@ -523,7 +538,7 @@ ON scouting_reports
 FOR INSERT
 TO authenticated
 WITH CHECK (
-    submitter_id = auth.uid()
+    submitted_id = auth.uid()
     AND auth.jwt() -> 'user_metadata' ->> 'team_code' = 'FalkonFly2026'
 );
 ```
@@ -532,21 +547,21 @@ WITH CHECK (
 
 **File: `Frontend/services/scoutingService.ts`**
 
-Add `submitter_id` to the `MatchScoutingReport` interface and the insert call:
+Add `submitted_id` to the `MatchScoutingReport` interface and the insert call:
 
 ```tsx
 // Add to the MatchScoutingReport interface (around line 3):
 export interface MatchScoutingReport {
     // Required
     submitter_username: string;
-    submitter_id?: string;           // ← Add this line
+    submitted_id?: string;           // ← Add this line
     report_type: 'match';
     team_number: number;
     // ... rest of the interface stays the same
 }
 ```
 
-Update the `submitMatchReport` function to include `submitter_id`:
+Update the `submitMatchReport` function to include `submitted_id`:
 
 ```tsx
 // In the submitMatchReport function, update the insert call:
@@ -567,7 +582,7 @@ export async function submitMatchReport(
             ...report,
             report_type: 'match',
             submitted_at: new Date().toISOString(),
-            submitter_id: user.id,                   // ← Add this line
+            submitted_id: user.id,                   // ← Add this line
         })
         .select('id, submitted_at, team_number, match_number, regional_code')
         .single();
@@ -580,17 +595,17 @@ export async function submitMatchReport(
 
 **File: `Frontend/app/(login)/(regional)/(Scouting)/PitScouting.tsx`**
 
-Find the Supabase insert call for pit scouting and add `submitter_id`. Look for the `.insert({...})` call and add:
+Find the Supabase insert call for pit scouting and add `submitted_id`. Look for the `.insert({...})` call and add:
 
 ```tsx
-submitter_id: user?.id,    // Add this alongside submitter_username
+submitted_id: user?.id,    // Add this alongside submitter_username
 ```
 
 ### How to Test
 
-1. Submit a match report -- it should succeed and the `submitter_id` column should be populated
+1. Submit a match report -- it should succeed and the `submitted_id` column should be populated
 2. Submit a pit scouting report -- same check
-3. In the Supabase Table Editor, verify the `submitter_id` matches your user's UUID in the Authentication > Users list
+3. In the Supabase Table Editor, verify the `submitted_id` matches your user's UUID in the Authentication > Users list
 4. Verify that the `submitter_username` field is still populated (it's kept for display purposes)
 
 ### Pros and Cons
@@ -599,7 +614,7 @@ submitter_id: user?.id,    // Add this alongside submitter_username
 |------|------|
 | Prevents impersonation | Doesn't restrict who can write (need another option for that) |
 | Creates a provable audit trail | Requires a schema change + two file edits |
-| Foundation for per-user dashboards | Existing reports will have NULL submitter_id |
+| Foundation for per-user dashboards | Existing reports will have NULL submitted_id |
 | RLS guarantees identity server-side | |
 
 ---
@@ -805,7 +820,7 @@ FOR INSERT
 TO authenticated
 WITH CHECK (
     auth.jwt() -> 'user_metadata' ->> 'team_code' = 'FalkonFly2026'
-    AND submitter_id = auth.uid()
+    AND submitted_id = auth.uid()
 );
 ```
 
@@ -832,7 +847,7 @@ WITH CHECK (
 ```sql
 WITH CHECK (
     auth.jwt() -> 'user_metadata' ->> 'team_code' = 'FalkonFly2026'
-    AND submitter_id = auth.uid()
+    AND submitted_id = auth.uid()
 )
 ```
 
@@ -840,7 +855,7 @@ WITH CHECK (
 ```sql
 WITH CHECK (
     auth.uid() IN (SELECT user_id FROM approved_scouts)
-    AND submitter_id = auth.uid()
+    AND submitted_id = auth.uid()
 )
 ```
 
@@ -848,7 +863,7 @@ WITH CHECK (
 ```sql
 WITH CHECK (
     auth.jwt() -> 'app_metadata' ->> 'role' IN ('scout', 'mentor')
-    AND submitter_id = auth.uid()
+    AND submitted_id = auth.uid()
 )
 ```
 
@@ -857,7 +872,7 @@ WITH CHECK (
 WITH CHECK (
     auth.jwt() -> 'user_metadata' ->> 'team_code' = 'FalkonFly2026'
     AND auth.jwt() -> 'app_metadata' ->> 'role' IN ('scout', 'mentor')
-    AND submitter_id = auth.uid()
+    AND submitted_id = auth.uid()
 )
 ```
 
@@ -866,4 +881,4 @@ WITH CHECK (
 - The **SELECT policy stays unchanged** -- all authenticated users can read: `USING (true)`
 - Always test with a **non-approved user** first to confirm writes are blocked
 - After changing RLS policies, existing logged-in sessions may still use old JWTs -- log out and back in to test
-- Keep the `submitter_username` field even when using `submitter_id` -- it's useful for human-readable displays
+- Keep the `submitter_username` field even when using `submitted_id` -- it's useful for human-readable displays

@@ -1,0 +1,189 @@
+{
+  "exported_at": "2026-08-30T18:52:11.658Z",
+  "source": "https://zrgralboiwmbunmsrehz.supabase.co",
+  "key_type": "publishable",
+  "tables": {
+    "scouting_reports": {
+      "rows": 1594,
+      "columns": [
+        "id",
+        "submitter_username",
+        "submitted_at",
+        "report_type",
+        "team_number",
+        "regional_code",
+        "match_number",
+        "starting_position",
+        "auto_fuel_scored",
+        "auto_fuel_passed",
+        "auto_climb_level1",
+        "auto_climb_fail",
+        "tele_fuel_scored",
+        "tele_fuel_passed",
+        "tele_climb_level1",
+        "tele_climb_level2",
+        "tele_climb_level3",
+        "tele_climb_fail1",
+        "tele_climb_fail2",
+        "tele_climb_fail3",
+        "driver_rating",
+        "was_disabled",
+        "was_no_show",
+        "played_defense",
+        "had_malfunction",
+        "match_comments",
+        "vision_system",
+        "drivetrain_type",
+        "fuel_capacity",
+        "ground_intake",
+        "outpost_intake",
+        "pit_climb_l1",
+        "pit_climb_l2",
+        "pit_climb_l3",
+        "pit_no_climb",
+        "can_bump",
+        "can_trench",
+        "pit_comments",
+        "robot_photo_url",
+        "submitted_id",
+        "shooter_type"
+      ]
+    },
+    "match_reports": {
+      "rows": 1346,
+      "columns": [
+        "id",
+        "submitter_username",
+        "submitted_at",
+        "report_type",
+        "team_number",
+        "regional_code",
+        "match_number",
+        "starting_position",
+        "auto_fuel_scored",
+        "auto_fuel_passed",
+        "auto_climb_level1",
+        "auto_climb_fail",
+        "tele_fuel_scored",
+        "tele_fuel_passed",
+        "tele_climb_level1",
+        "tele_climb_level2",
+        "tele_climb_level3",
+        "tele_climb_fail1",
+        "tele_climb_fail2",
+        "tele_climb_fail3",
+        "driver_rating",
+        "was_disabled",
+        "was_no_show",
+        "played_defense",
+        "had_malfunction",
+        "match_comments"
+      ]
+    },
+    "pit_reports": {
+      "rows": 248,
+      "columns": [
+        "id",
+        "submitter_username",
+        "submitted_at",
+        "report_type",
+        "team_number",
+        "regional_code",
+        "vision_system",
+        "drivetrain_type",
+        "fuel_capacity",
+        "ground_intake",
+        "outpost_intake",
+        "pit_climb_l1",
+        "pit_climb_l2",
+        "pit_climb_l3",
+        "pit_no_climb",
+        "can_bump",
+        "can_trench",
+        "pit_comments",
+        "robot_photo_url",
+        "shooter_type"
+      ]
+    },
+    "teams": {
+      "rows": 249,
+      "columns": [
+        "team_number",
+        "regional_code",
+        "has_pit_data",
+        "vision_system",
+        "drivetrain_type",
+        "fuel_capacity",
+        "ground_intake",
+        "outpost_intake",
+        "can_climb_l1",
+        "can_climb_l2",
+        "can_climb_l3",
+        "pit_no_climb",
+        "can_bump",
+        "can_trench",
+        "robot_photo_url",
+        "pit_comments",
+        "matches_scouted",
+        "avg_total_fuel_scored",
+        "avg_total_fuel_passed",
+        "auto_l1_accuracy",
+        "tele_l1_accuracy",
+        "tele_l2_accuracy",
+        "tele_l3_accuracy",
+        "avg_driver_rating",
+        "last_updated",
+        "amtdisabled",
+        "amtnoshow",
+        "amtmalfunction",
+        "amtdefense",
+        "avg_auto_fuel",
+        "avg_tele_fuel",
+        "climb_success_rate"
+      ]
+    },
+    "robot_comments": {
+      "rows": 46,
+      "columns": [
+        "id",
+        "team_number",
+        "regional_code",
+        "comment",
+        "submitter_username",
+        "submitted_at"
+      ]
+    },
+    "in_progress_reports": {
+      "rows": 111,
+      "columns": [
+        "id",
+        "regional_code",
+        "match_number",
+        "team_number",
+        "submitter_username"
+      ]
+    },
+    "push_tokens": {
+      "rows": 45,
+      "columns": [
+        "id",
+        "user_id",
+        "token",
+        "updated_at",
+        "username"
+      ]
+    },
+    "profiles": {
+      "rows": 0,
+      "columns": []
+    },
+    "comments": {
+      "rows": 0,
+      "columns": []
+    },
+    "point_wagers": {
+      "rows": 0,
+      "columns": []
+    }
+  }
+}

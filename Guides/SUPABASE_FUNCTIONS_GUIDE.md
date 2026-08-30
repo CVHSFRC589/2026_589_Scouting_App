@@ -299,9 +299,14 @@ First, we need a table to hold our derived data. Run this in the SQL Editor:
 
 ```sql
 -- Create the teams derived table
+-- ⚠️ CORRECTED August 2026 -- see the note below this code block.
+-- The original version of this guide declared:
+--     team_number INTEGER PRIMARY KEY,
+-- which is wrong: it allows a team to exist at only ONE event.
+-- The shipped 2026 schema uses a composite primary key.
 CREATE TABLE IF NOT EXISTS teams (
     -- Primary identification
-    team_number INTEGER PRIMARY KEY,
+    team_number INTEGER NOT NULL,
     regional_code TEXT NOT NULL,
 
     -- Pit scouting data (copied from pit reports)
@@ -329,13 +334,39 @@ CREATE TABLE IF NOT EXISTS teams (
     -- Metadata
     last_updated TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
 
-    -- Constraint: unique team per regional
-    UNIQUE(team_number, regional_code)
+    -- A team can appear at several events, so the key is the PAIR
+    PRIMARY KEY (team_number, regional_code)
 );
 
 -- Add an index for faster lookups by regional
 CREATE INDEX IF NOT EXISTS idx_teams_regional ON teams(regional_code);
 ```
+
+> **⚠️ Note — August 2026: this section was never shipped.**
+>
+> We captured the live 2026 schema and there is **no `teams` table and no
+> `refresh_teams_table` function** in the database. `teams` was built as a **view**
+> instead — see [UNDERSTANDING_DATABASE_VIEWS.md](./UNDERSTANDING_DATABASE_VIEWS.md)
+> and [SUPABASE_2026_DB_INIT.md](./SUPABASE_2026_DB_INIT.md) Script 3.
+>
+> That makes this section a **teaching exercise in the pattern**, not a description of
+> the app. It is still worth reading — `INSERT ... ON CONFLICT ... DO UPDATE`, and the
+> trade-off between a stored rollup and a computed one, are both real and useful. Just
+> don't expect to find these objects in the database.
+>
+> Two things to fix if you ever do build it this way:
+>
+> **1. `team_number INTEGER PRIMARY KEY` is wrong.** It allows a team to exist at
+> exactly one event. In the 2026 data, **33 teams appear at two or more events** — team
+> 589 at six. It needs to be `PRIMARY KEY (team_number, regional_code)`, which is also
+> what every `ON CONFLICT (team_number, regional_code)` clause below assumes.
+>
+> **2. The real rollup has 32 columns, not the 20 here** — including
+> `auto_l1_accuracy`, the three `tele_l*_accuracy` columns, and the four `amt*` counts.
+>
+> And a genuine trap in the shipped view: **`avg_auto_fuel` and `avg_tele_fuel` include
+> *passed* fuel, while `avg_total_fuel_scored` does not.** Similar names, different
+> measurements, and the app uses both.
 
 ### Step 2: Create the Refresh Function
 

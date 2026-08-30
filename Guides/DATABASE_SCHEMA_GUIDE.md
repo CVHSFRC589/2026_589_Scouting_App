@@ -812,4 +812,4 @@ COLUMN THAT DOES NOT EXIST:
 ---
 
 *Last verified against live database: February 2026*
-*For setup instructions, see [SUPABASE_INIT.md](./SUPABASE_INIT.md)*
+*For setup instructions, see [SUPABASE_2026_DB_INIT.md](./SUPABASE_2026_DB_INIT.md)*

@@ -1,0 +1,805 @@
+id,match_num,team_num,regional_code,created_at,commenter,comment
+84c2f817-b350-4d12-ae46-747a9eb4b480,30,4414,2026cascmp,2026-04-18T21:04:01.377Z,Yuya,Test Please work
+1734f8a4-66e5-4375-92cd-267ae86258e4,1,1234,PNW,2026-04-18T19:56:21.267Z,testuser,test comment
+3501a641-f0b7-4a81-8e26-4a178a6c7a5a,1,6560,2026caven,2026-04-18T19:57:21.084Z,Veer,very good shooter and intake
+ce348228-2419-4ee4-bb92-daa3f90b4c34,3,3925,2026caven,2026-04-18T19:57:21.084Z,Veer,shooter works only sometimes and i feel like driver is confused
+8df116d9-62f8-4b5f-8dd0-8f70bf61ce11,0,4414,2026cascmp,2026-04-21T02:34:40.084Z,Yuya,Testing comment
+b4aaf699-f7c9-417a-a06a-337f3a357408,89,3181,2026cur,2026-05-01T18:02:35.889Z,Emmett,"Honestly a very slow robot, got defended really easily (but defense was also just good); same issues with bump as before; auto is so mid bro 😭; pretty accurate shooter overall"
+17624933-169d-4109-aa40-d76ab2de65e8,5,9271,2026caven,2026-04-18T19:57:21.084Z,Brianna,Defense mediocre
+0a9b6e93-d782-4c53-9047-71065d74de49,10,589,Demo,2026-04-18T19:57:21.084Z,scout,test
+1436fc4f-63ad-40e7-a408-03cf67b3328f,7,1661,2026caven,2026-04-18T19:57:21.084Z,Christian,slow shooter
+c6b03878-bbfc-4a80-bbd4-72faccf89c4e,7,1538,2026caven,2026-04-18T19:57:21.084Z,Emmett,Driving + passing good before they disabled (near beginning of tele)
+079cf0cd-80fd-463a-97e5-5634d33da3f5,1,1661,2026caven,2026-04-18T19:57:21.084Z,Sophia,mostly intaked didn’t do much else
+3e244ad3-8f5e-435c-8b26-7fc9728220e6,3,5199,2026caven,2026-04-18T19:57:21.084Z,Emmett,Got stuck on bump once; I think i overcounted fuel scored mb
+74d0b369-3b53-4afb-bfc6-2449e3b352dd,15,589,Demo,2026-04-18T19:57:21.084Z,Tara,pls workkkk
+067991ba-4962-4690-9690-c00c7a23b0d2,123,589,Demo,2026-04-18T19:57:21.084Z,yuHas,123456789
+a7835287-472d-411a-81fb-2d7e6ee38bd8,17,589,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,yay tara!!!
+6b80a52a-fa32-4f76-ba14-3c5ca8a2512e,1,5285,2026caven,2026-04-18T19:57:21.084Z,Tara,"struggled to intake and shoot first half, stopped in neutral zone"
+2da25033-bc5c-48e2-b5b7-ddbf620f0966,3,22,2026caven,2026-04-18T19:57:21.084Z,Christian,no movement
+82484668-06b8-48ea-9824-e7786c479242,4,6060,2026caven,2026-04-18T19:57:21.084Z,Christian,got stuck on bump twice
+564968b9-813d-4acd-894e-054fefb6278d,5,5012,2026caven,2026-04-18T19:57:21.084Z,Tara,good at hauling fuel w bumper
+45be3cfc-b843-4639-b177-16a8b97f7243,6,3309,2026caven,2026-04-18T19:57:21.084Z,Brianna,Beached; Hopper disfigured
+4aa070e7-fbf1-428c-9ba2-535dc026352d,8,9520,2026caven,2026-04-18T19:57:21.084Z,Brianna,Intake not measured correctly; soft wheels
+282cc11d-37db-4e9c-8bbf-dbb45db43f48,67,589,Demo,2026-04-18T19:57:21.084Z,scout,test
+3f35e4ff-62a6-4e05-b91a-804292ce6a0d,2,589,Demo,2026-04-18T19:57:21.084Z,Tara,pls don’t be crazy different
+364c47f6-93f7-49d6-a5fe-f6bdaafed5a8,1,192,2026caven,2026-04-18T19:57:21.084Z,Olivia,"Couldnt score, kept shaking, only collected balls but balls also kept falling out"
+0215a137-1e6d-4b2d-89a9-87e1fe615e4d,2,691,2026caven,2026-04-18T19:57:21.084Z,Veer,robot couldnt shoot and didnt move during auto and kept crashing
+4960c4b6-ed92-438d-9bda-cfb0bb5acff4,3,3512,2026caven,2026-04-18T19:57:21.084Z,Sophia,didn’t shoot in the last 20 seconds
+ea172faf-5019-4e10-9f91-b0f1b8579742,4,4414,2026caven,2026-04-18T19:57:21.084Z,Tara,"insane auto, stopped moving a few seconds before match ended for some reason"
+b7efd22d-f034-4fbf-820f-6422d0f44f13,6,6934,2026caven,2026-04-18T19:57:21.084Z,Tara,shooter inconsistent
+16453074-29bb-4125-85df-eb0e0bd682f0,7,6036,2026caven,2026-04-18T19:57:21.084Z,Sophia,malfunctioned last 30s
+686a6ed2-34b0-4ecb-aae2-b4dcf578f656,9,4711,2026caven,2026-04-18T19:57:21.084Z,Brianna,No shooter; corraling
+526fe753-b1e1-408b-9c2a-8fd3ad4f18ae,9,691,2026caven,2026-04-18T19:57:21.084Z,Chloe,"Intake was working, but robot did not move at all"
+122c1d68-0c7a-4833-b6b4-2060eb7060b4,9,3501,2026caven,2026-04-18T19:57:21.084Z,Emmett,"Shooter got stuck midway thru match, teammate helped it get unstuck near the end"
+649208d7-a985-455f-88a2-d3ab93e05120,10,7327,2026caven,2026-04-18T19:57:21.084Z,Emmett,Very jittery movement (prob not a driver problem tho)
+713c7eef-c224-4683-b022-b8630e65b83a,10,3925,2026caven,2026-04-18T19:57:21.084Z,Angela,A lot of defense basically didn’t shoot
+62a0ba93-6bed-481b-b058-2c952d1dd212,30,4414,2026cascmp,2026-04-18T21:06:34.490Z,Yuya,Yay it worked!
+5eb54d45-c29e-456f-a740-87a0ef08828f,11,3309,2026caven,2026-04-18T19:57:21.084Z,Brianna,Decent Defense drove around
+8d6f4817-8660-431f-8beb-64be966830d1,30,4414,2026cascmp,2026-04-22T01:41:37.891Z,Aaron,Yuya Works
+f48e8819-956d-46f4-84cb-832622c26d96,112,3932,2026cur,2026-05-01T21:20:03.921Z,Yuya,Stopped in the middle of the game 
+475db023-d7ee-43d1-8e22-e6ad5db8b95d,11,6560,2026caven,2026-04-18T19:57:21.084Z,Emmett,Slow to get their flow in transition from auto to tele
+08a915de-36fd-4f9b-8224-3d710bda2eb5,11,6764,2026caven,2026-04-18T19:57:21.084Z,Angela,"Struggled with bump, pushed balls to human players, tried to go under trench and hit it?"
+3af3ef28-a2bd-40ba-95ae-bd6953668dec,12,9271,2026caven,2026-04-18T19:57:21.084Z,Chloe,"Robot didn’t work until a bit into tele, intake didn’t work so it did defense "
+788a7363-5e06-48e4-a94c-63d2a2d33819,12,7415,2026caven,2026-04-18T19:57:21.084Z,Colleen,"Intake seemed to not work as well as it should’ve, went over balls instead of intaking, also they didn’t pass or defense at all"
+9b0bcf08-9c51-4a1b-ab3f-97826002d36a,12,5869,2026caven,2026-04-18T19:57:21.084Z,Ryan,Disabled half the time + struggled to get over bump a lil + intake and shooter was rlly inconsistent
+1ef56155-fce0-4bc0-88ee-78baf772088d,6,7157,2026cascmp,2026-04-18T19:57:21.084Z,Evan,"Trouble aiming doubly turret shooter, can hold 20+ but only shoot about 10 cuz they don’t have anyway to get fuel out of the back of their hopper"
+1d02e4fc-76b8-42bf-9507-561ce2ac0df5,18,7157,2026cascmp,2026-04-18T19:57:21.084Z,Sathvi,Some passing
+a1e52c50-d7b9-4061-a326-abcbc8f60a3d,46,3408,2026cascmp,2026-04-18T19:57:21.084Z,Angela,Intakes from outpost during auto
+5ec49a0f-d0ee-49a5-bb23-319ecd8f51e6,13,11024,2026caven,2026-04-18T19:57:21.084Z,Chloe,Had difficulties with intake 
+517028aa-5720-41bf-92b4-03dae283fd97,13,6060,2026caven,2026-04-18T19:57:21.084Z,Angela,"Got stuck on bump, pushed fuel under trench"
+2bc034ac-2d70-4c52-aaed-53a789b9d49a,14,22,2026caven,2026-04-18T19:57:21.084Z,Emmett,☹️
+0a34f0d2-9e80-447c-9945-0b1044eb808b,14,1160,2026caven,2026-04-18T19:57:21.084Z,Ryan,Hesitant? Went back and forth a lil when they had half full hopper
+5befe043-2651-4b3d-85ac-4bb1a7ec938a,15,4711,2026caven,2026-04-18T19:57:21.084Z,Brianna,No shooter; corraling
+3006b271-8250-414c-89d0-1a8e880048ed,15,192,2026caven,2026-04-18T19:57:21.084Z,Ryan,Sorta just roamed around + did a bunch of hard hits+bumper broke in a way so it can’t move 
+209554e6-5d21-4987-8d6c-27b55c72e1ad,15,7327,2026caven,2026-04-18T19:57:21.084Z,Emmett,Aim is not awesomesauce... 😞
+abb01818-5b07-44e2-b288-322e498e4918,16,599,2026caven,2026-04-18T19:57:21.084Z,Aaron,Pretty Good
+75211145-3876-4d0f-a682-20e22df94076,16,691,2026caven,2026-04-18T19:57:21.084Z,Daniel,Shooter wasn’t working
+07458523-267c-445d-b16d-f860a24151e8,16,1388,2026caven,2026-04-18T19:57:21.084Z,Dahwon,Very fast shooting and a lot of fuel storage
+01052551-d1cc-49f6-ad7f-8ae92dc275ce,16,7415,2026caven,2026-04-18T19:57:21.084Z,James,Intake broke
+21a38f4b-34e1-4689-9f35-c1793ffbc74f,17,9271,2026caven,2026-04-18T19:57:21.084Z,Aaron,Did nothing for auto and stalled for a while during tele 
+44f6933c-7570-4b8f-bfbc-5711255ba85a,17,3925,2026caven,2026-04-18T19:57:21.084Z,James,Got stuck halfway through the match on top of the fuels. Got unstuck from another robot bumping into it.
+3c24d258-5f66-43e3-82f1-c7d87e553532,18,6036,2026caven,2026-04-18T19:57:21.084Z,Aaron,near perfect 🤩
+673b9ee8-a59f-40c8-929f-0435c7526204,19,6060,2026caven,2026-04-18T19:57:21.084Z,Daniel,Shooter didn’t work. Herding and playing defense. Got stuck on balls a few times
+06fa1bd5-fe90-49e5-9a69-8c8cd58999ce,18,1138,2026cascmp,2026-04-18T19:57:21.084Z,Pascal,Seemingly no functional intake but shooter works okay 
+0cf1130e-0bf4-4264-a51e-1bc7c1c98e4d,46,5805,2026cascmp,2026-04-18T19:57:21.084Z,Colleen,more passing/defense then shooting even tho they were capable
+06fecab6-f523-47f6-8bb1-7964fbe79be3,84,4419,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Some defense some shooting
+3029d8d4-faa3-4f30-8bbc-03f3d88b51be,98,3749,2026cascmp,2026-04-18T19:57:21.084Z,Pascal,Inaccurate 
+26e34831-4ca0-4586-b56d-bcb5ab800d9b,20,1388,2026caven,2026-04-18T19:57:21.084Z,Daniel,Shooter was a little inconsistent. Solid at defense
+c7fce210-36f7-4603-a831-8bc0242d017c,21,3309,2026caven,2026-04-18T19:57:21.084Z,Aliya,They disappeared
+07e403ff-bf96-488a-b8f6-66fc21aa8930,21,7323,2026caven,2026-04-18T19:57:21.084Z,Daniel,Climbing in the middle
+b7f2b605-afbf-4fcd-bbf7-0835318eabb5,1,10254,2026cur,2026-04-30T13:04:52.472Z,Emmett,Pretty accurate shooting; had a little trouble getting over bump?
+4fe5cfcd-d873-4ce7-92f1-c6c7bdd246d8,115,8280,2026cur,2026-05-01T21:41:11.153Z,Yuya,Got stuck at trench 
+638797df-4682-49a8-b1fc-d64b320afb92,22,1160,2026caven,2026-04-18T19:57:21.084Z,Veer,great shooting
+38b33001-ca6d-4d0e-bb92-508a223229ce,22,589,2026caven,2026-04-18T19:57:21.084Z,Olivia,didnt move 
+0ba1d629-145d-4191-8e8d-0e20abeddf32,23,1661,2026caven,2026-04-18T19:57:21.084Z,Veer,decent shooter
+0d4f2618-8cbb-408b-83cd-d950e585baea,23,5869,2026caven,2026-04-18T19:57:21.084Z,Olivia,Offense?? Kept trying to block team on opposite alliance while in own alliance zone.. ; unsteady driving
+a1ff449e-ba14-4901-826c-7295152ff7ae,24,9520,2026caven,2026-04-18T19:57:21.084Z,Yerin,very slow
+6552db88-79ff-4299-b270-6f5174ff8767,24,3512,2026caven,2026-04-18T19:57:21.084Z,Olivia,"Would stop sometimes, has consistent flow of ball throwing, not a lot though"
+69acd69d-3221-4458-8d6f-1d7b8bbfacc4,25,3309,2026caven,2026-04-18T19:57:21.084Z,Veer,stuck on ball
+01f23ac7-ec5e-4024-8e4c-9ea7d13e1a4e,25,4711,2026caven,2026-04-18T19:57:21.084Z,Olivia,Didn't score but spent match pushing balls into alliance zone from neutral zone
+38947bd6-9f98-43fe-b0ec-8c27312f37df,25,7415,2026caven,2026-04-18T19:57:21.084Z,Caleb,"The robot is really top heavy when capacity is full, which is like half the time"
+8bf93cd9-15e9-46d6-95ca-8bb6a943f23f,26,973,2026caven,2026-04-18T19:57:21.084Z,Olivia,"Good shooter, very quick shooter and good driving, aiming is a little off at times"
+4ded7730-44df-4dff-b8aa-514c57c86df9,32,22,2026caven,2026-04-18T19:57:21.084Z,Colleen,jittering in place not moving
+35d46801-72f3-4045-b3f9-e66e04b16b8e,7,294,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Kinda slow to start scoring fuel when alliance shift shifts
+645de36e-29db-46cf-a5c9-d14672113c42,28,3925,2026caven,2026-04-18T19:57:21.084Z,Ryan,Intake got clogged —> started bulldozing 
+0032e279-505f-426d-b146-e13bea5c4c3c,28,599,2026caven,2026-04-18T19:57:21.084Z,Chloe,I
+58ecc4be-fcc3-4b33-a7ac-4e0ba9b548c7,29,1160,2026caven,2026-04-18T19:57:21.084Z,Ryan,Insane capacity
+74b16e58-6937-4770-bb6b-10538f7c810a,29,6764,2026caven,2026-04-18T19:57:21.084Z,Angela,"Didn’t move, got stuck"
+c526b558-bd66-4edf-9347-0ea95bbb5219,29,7327,2026caven,2026-04-18T19:57:21.084Z,Colleen,didnt rlly move
+4733e169-9270-490d-aaf2-0e1b8721fc78,29,8533,2026caven,2026-04-18T19:57:21.084Z,Caleb,Driver focused only on choraling and tried defending but robot was too slow or weak. Saved a few teammates but got stuck in the process.
+8906c61a-6658-4d80-a3c3-532c08509d28,29,9520,2026caven,2026-04-18T19:57:21.084Z,Emmett,Disabled almost instantly
+47c42074-23b2-40e3-a53b-789b26a2659b,29,6036,2026caven,2026-04-18T19:57:21.084Z,Chloe,Really good driving
+5b65e3ce-2529-43f2-bcce-9ed38fc59483,30,11024,2026caven,2026-04-18T19:57:21.084Z,Emmett,Herded balls and played defense relatively well; seemed to have some trouble communicating with alliance bc they kept bumping into them
+5bc0a04f-fbcd-42c9-b784-6e759c83037a,31,1661,2026caven,2026-04-18T19:57:21.084Z,Emmett,Idk fs if it was disabled at the end but it stopped moving; shoots a lot but also misses a lot
+5f06968e-594a-4b34-9d5a-6c1527956d8e,32,10936,2026caven,2026-04-18T19:57:21.084Z,Brianna,Took long time to score
+734992b1-8f88-43ee-a3cd-8318d5ab9adc,33,6560,2026caven,2026-04-18T19:57:21.084Z,Emmett,Doesnt really do anything when its not alliance shift (tries to herd but hesitates a LOT); Aim is kinda mid
+a8ed69bc-ef2b-4c4d-8da0-e9094d8a0e56,33,7327,2026caven,2026-04-18T19:57:21.084Z,Colleen,moved a bit in tele then completely stopped
+0e579b1c-cf7c-44b9-bf89-fbf87752cd6a,34,6934,2026caven,2026-04-18T19:57:21.084Z,Brianna,Relatively decent defense; corralled fuel to high tide
+041c4c0b-5a56-4d02-9ef4-9f29d6368878,34,8521,2026caven,2026-04-18T19:57:21.084Z,Colleen,"moved around  did some intake and defense, stood still a lot though"
+8989b1c2-ad23-4bde-bf9e-c01c4e05590a,35,6060,2026caven,2026-04-18T19:57:21.084Z,Brianna,corralled to human players
+67959d42-707a-4592-a5e9-415b7f0bebd7,8,4201,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,"Mostly just herding fuel, seemed a little confused on what to do?"
+4a77b397-f792-4c10-9a8f-40c03a30fcf9,2,2053,2026cur,2026-04-30T13:15:27.397Z,Brianna,Defense for endgame; turret relatively accurate
+507cd287-8aa6-4f5d-9719-36e1a7eef4c2,35,11024,2026caven,2026-04-18T19:57:21.084Z,Chloe,"mainly pushed fuel to alliance zone, did try defense but got Red flag "
+4f60f269-a484-4d58-bdeb-f86d1d6611bd,119,2682,2026cur,2026-05-01T22:15:48.956Z,Yuya,Stopped in the middle of 
+baf66052-e309-41b5-a756-3723b9200e7a,36,5136,2026caven,2026-04-18T19:57:21.084Z,Dahwon,Did a bit of anti defense 
+1247a7b8-56e0-4c63-9691-f8fc52596d5b,37,691,2026caven,2026-04-18T19:57:21.084Z,Aliya,I couldn't see anything people were blocking our view :/
+d93303bb-5015-445d-a309-12a9c725c962,39,6934,2026caven,2026-04-18T19:57:21.084Z,Aaron,missed 85% of the fuel shot
+08455a44-c862-4598-9046-ae0a6f438ac2,39,9520,2026caven,2026-04-18T19:57:21.084Z,Daniel,Broke down mid game. Bumper literally fell off
+b9ebd760-c764-4230-825a-0a9561a0d798,39,10936,2026caven,2026-04-18T19:57:21.084Z,James,Shooting mechanism jammed midway through tele
+92777208-cdfc-41d9-a11c-8099d3c0517d,40,8533,2026caven,2026-04-18T19:57:21.084Z,Aaron,"good defense, corralling, intake broken "
+66547c40-1d7b-4119-90df-f8ae74a25489,40,7415,2026caven,2026-04-18T19:57:21.084Z,James,Got stuck in auto. Another bot had to help push this robot to get unstuck. 
+8f2c94af-5f2e-489a-af41-8e38bc55c0a1,40,6060,2026caven,2026-04-18T19:57:21.084Z,Aliya,They didn't do anything except push balls from neutral zone to alliance zone
+0900d5e9-a41e-4925-8da3-30a0c48e5c78,41,4414,2026caven,2026-04-18T19:57:21.084Z,James,😭
+e8d5e9d4-c9dc-4629-b9f9-4583134b2151,41,192,2026caven,2026-04-18T19:57:21.084Z,Daniel,Completely lost track after 2 minutes  but I don’t think they shot
+9dc863f0-f220-45e7-b1b2-5e055e68aa91,42,8521,2026caven,2026-04-18T19:57:21.084Z,Yerin,fuel got stuck in intake
+8e41291a-ff18-45d6-bf88-55a9fda7de6a,42,6764,2026caven,2026-04-18T19:57:21.084Z,Veer,did nothing all game just moved around randomly 
+61f63312-f025-40ce-8b81-cb9b8d9bea83,42,1160,2026caven,2026-04-18T19:57:21.084Z,Olivia,"Got stuck for a bit but as soon as they got unstuck they locked in again, good shooter and good driver, focused on just scoring"
+4f24b050-f2e5-4491-8fdd-57eb3e76eef7,43,5869,2026caven,2026-04-18T19:57:21.084Z,Ryan,Stuck on a bunch of balls for a chunk of the match 
+a61e80f0-78d0-4cc8-85e1-89de707416fe,43,9271,2026caven,2026-04-18T19:57:21.084Z,Olivia,"Good defense generally but didn't really make that much of a dent, did make other robots miss a few fuels"
+72eb9043-6fd0-4d9e-b949-0fc4bbce064e,44,5012,2026caven,2026-04-18T19:57:21.084Z,Veer,"Decent shooting, nice l1 climb"
+6dd982ed-a1fd-452e-a013-e44f5eb7a95d,45,9520,2026caven,2026-04-18T19:57:21.084Z,Caleb,Bro went left and right for two minutes straight
+141f11e2-c780-4b64-a5b6-0cb251c8dfc3,45,10936,2026caven,2026-04-18T19:57:21.084Z,Olivia,"Good defense, practical (knew when to get out of the way and defend), kept battlinf with one robot"
+09017743-5301-43b6-93fa-af6aebb9aa64,46,6764,2026caven,2026-04-18T19:57:21.084Z,James,Kept getting stuck on bump
+237c9f8f-17b7-4aac-99c6-3e8bc6da0954,44,7415,2026caven,2026-04-18T19:57:21.084Z,Olivia,"Good driving and was able to get a lot of points, hopper was wobbly"
+31c6be8a-b8a1-4472-b660-5657cef97554,47,599,2026caven,2026-04-18T19:57:21.084Z,Aaron,good defense good auto 
+49849379-0fae-4c92-b40e-a0022d1edbb7,47,6934,2026caven,2026-04-18T19:57:21.084Z,Christian,somewhat inactive during match
+4fa41a23-b7e5-4e1f-8894-783a1097a73b,8,3925,2026cascmp,2026-04-18T19:57:21.084Z,Ryan,Passed to enemy alliance for a bit?
+89734c9a-3bf6-4db4-879f-cf0049276d51,41,3512,2026caven,2026-04-18T19:57:21.084Z,Christian,started to slow down throughout match
+3c2feb4f-313e-42c9-8be9-ec7189fbe74c,48,691,2026caven,2026-04-18T19:57:21.084Z,Aaron,no shooter and driver hit obstacles. no auto
+7c4ca0ef-66c3-483e-859a-4d04387e0b17,48,6060,2026caven,2026-04-18T19:57:21.084Z,Olivia,"very unstable, couldnt tell if it was defense, dropped balls all the time, pushed balls everywhere, lowkey flailing around"
+00f66e39-2c0f-4bbb-8e79-b0682b62504d,49,5500,2026caven,2026-04-18T19:57:21.084Z,Dahwon,Did nothing but defense but didn't do that well in it aswell. They did give some balls to HPs
+d7f06b4d-24af-47bf-aab2-c93bc3c082f4,19,1197,2026cascmp,2026-04-18T19:57:21.084Z,Branden,After autonomous purely passed and played defense.
+692c30ba-e355-4c71-8a6b-5eb4c7ae9681,19,3476,2026cascmp,2026-04-18T19:57:21.084Z,Pascal,"Big hopper, huge volleys with great accuracy "
+4260ac6f-fdb2-495a-add9-f8f4d8486bb6,2,5166,2026cur,2026-04-30T13:17:22.897Z,Emmett,Missed a lot of shots into hub
+87c995ed-612c-4337-880c-8a0f858725b6,56,11024,2026cascmp,2026-04-18T19:57:21.084Z,Veer,they didn’t bring robot
+878bfb5c-b9b0-41e3-b4e9-1ed3c2180009,80,4,2026cascmp,2026-04-18T19:57:21.084Z,Veer,sometimes struggled to go ontop of bump. sometimes they corall-pass fuel through shooting with intake as well
+2000338a-18a8-4915-a943-493497180b9e,90,2710,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,ok driving until disable 
+9ae76378-0eaf-4bb0-88b3-15416201be31,90,973,2026cascmp,2026-04-18T19:57:21.084Z,Colleen,blinking light but no movement at all
+b37d3265-2d78-4f31-a50d-2337aab6775e,98,589,2026cascmp,2026-04-18T19:57:21.084Z,Sophia K,I mean we got stuck in the middle but PHENOMENAL DEFENSE oh and climbers broke but wtv 😒😒
+61e3f2d4-52eb-49d5-a4a0-a3d79766cca6,9,9084,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Couldnt escape defense plays very well; hopper broken(?)
+d8e02b5a-bf1a-4134-934f-242e7c92da8e,20,9452,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Nice cycle times; auto collided with another robot (probably no path finder)
+44fd06a0-0597-44c1-a320-5a0710814d43,20,294,2026cascmp,2026-04-18T19:57:21.084Z,Sophia K,Shooter didnt work properly in the middle; seemed to need lot of adjustment to be able to shoot at right angle
+4d01442a-d676-4855-b4ef-fe8520177864,47,1197,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Pretty good defense; spun turret bot 1538 around many times so turret had to realign every time; held bots at trench and bump
+0ea8c42a-d76a-4add-bd7a-8d171a1b2079,56,9084,2026cascmp,2026-04-18T19:57:21.084Z,Penny,driving a little slow
+2aa0c766-60a1-4f36-8564-3348afd069c6,64,3512,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Got stuck on bump in auto; missed a lot of shots into hub; 589 defended them really well so cant blame for not being able to get into alliance zzone :)
+5e052b78-5418-4ad4-8188-3bca35e43d80,71,4079,2026cascmp,2026-04-18T19:57:21.084Z,Angela,Pinned us but didn’t get fouled? Don’t know how aggressively they usually play
+06e1211e-dee6-475d-b4a5-a0a0ce9f3c29,37,1538,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Kept getting fouls for collecting straight from hub 💀
+3ea05a47-62e0-4c23-a5e9-dc0b0edea401,47,973,2026cascmp,2026-04-18T19:57:21.084Z,Daniel,Shooter wasn’t properly working for first half of match
+950ddcef-e679-4f15-8ff7-a032f30fd701,65,4738,2026cascmp,2026-04-18T19:57:21.084Z,Branden,Decent shooting and passing.
+4d51d64c-808f-417d-b847-8b99c41bf664,72,3476,2026cascmp,2026-04-18T19:57:21.084Z,Aliya,Disabled near the end
+90632fef-3111-40ad-b2bc-f84456ce720a,72,2637,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,good 
+26ecf8fb-c37c-4729-ad5a-e22a3bf4974f,72,2485,2026cascmp,2026-04-18T19:57:21.084Z,James,"Was out of sight. Not exactly sure if it was a malfunction or disabled, but I’m assuming it was a malfunction"
+4649daf9-3327-4d5c-9673-c2494d56799f,72,3925,2026cascmp,2026-04-18T19:57:21.084Z,Colleen,wowie zowie they defended two robots at bump at the same time for a good ten seconds 😭😭
+071f7649-4814-4196-b827-6d48be0c5d5a,80,2710,2026cascmp,2026-04-18T19:57:21.084Z,Olivia,stopped at the end for some reason
+4c4eb2c5-b1f0-4150-bfba-536de81219fb,85,5137,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,driver missed some shots
+ab3cddb7-c499-4455-bd95-47b52027a593,90,10586,2026cascmp,2026-04-18T19:57:21.084Z,Angela,Beached opponent on fuel
+4acdd4dd-4b19-4020-9fdb-48ff546c5407,21,3512,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Battery died; shaky
+15dfa72c-2204-4dff-977c-60ec8468553b,21,1388,2026cascmp,2026-04-18T19:57:21.084Z,Pascal,"Big hopper, good shooting and intake"
+b0e18a45-ecb5-4769-941f-9556aa3760a2,21,11024,2026cascmp,2026-04-18T19:57:21.084Z,Jay,"Defensive, but doesn’t pass"
+a623847f-3f0e-409f-8d1d-f4040caeb3d7,21,3647,2026cascmp,2026-04-18T19:57:21.084Z,Branden,Shooter broke so they played purely defense until the end when their shooter started working.
+6809c4e6-83db-4362-9511-de0523caa8bb,30,1197,2026cascmp,2026-04-18T19:57:21.084Z,Olivia,"INSANE DEFENSE, blocked high tide multiple times"
+02814274-8c9f-43e2-a13f-d3257b0d7e67,57,6695,2026cascmp,2026-04-18T19:57:21.084Z,Veer,intake got jammed so they switched to coralling fuel
+4d80ad3a-2f86-4bb2-9b5e-54560c0e1b40,57,1538,2026cascmp,2026-04-18T19:57:21.084Z,Yuya,Their shooter probably got a problem in the middle of the game
+0decb2c3-2dec-4e11-af83-865cce196799,73,3309,2026cascmp,2026-04-18T19:57:21.084Z,Colleen,nice defense but got disabled; depot shoot auto
+662de014-f2bb-4924-9035-bd04af2287e3,85,9452,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Disabled w around 20 sec left in match; fuel keeps falling out of intake
+47d4942b-af0b-4165-a2cb-aca8757baf4a,95,4123,2026cascmp,2026-04-18T19:57:21.084Z,Sophia K,Didnt work for first part of match until 30 sec left; when it did work corralled the balls a lot (didnt use intake)
+1321fd9a-6cbb-4262-9c50-c56c98c6713a,10,812,2026cascmp,2026-04-18T19:57:21.084Z,Sophia B,shooter was very inconsistent/ didn’t really work
+b7104317-bb3f-44e8-9f47-4ccebc100c96,3,5712,2026cur,2026-04-30T13:24:52.836Z,Brianna,Turret takes a little to rev up
+c3c413d9-84e3-42ca-8190-dc3f478ca4ec,66,7042,2026cascmp,2026-04-18T19:57:21.084Z,Branden,Played pure defense.
+32e31f53-292b-40d6-9ea1-8fe1fbaf19c1,66,4322,2026cascmp,2026-04-18T19:57:21.084Z,Yuya,Great driver
+2149c401-692e-473c-a9ec-e6e02b5a7434,73,1148,2026cascmp,2026-04-18T19:57:21.084Z,James,Jittery movement at the last 15 secs (battery??)
+91f6c9ff-e93d-4d82-89bc-07490c47d7c4,85,1197,2026cascmp,2026-04-18T19:57:21.084Z,Sophia B,"defense was very strong, stopped 7042 from scoring many times"
+5440a961-dcab-4166-9d9f-be6af45b226e,22,5805,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Hit by another robot during auto
+11a217a2-a01e-4be4-bd6f-c40af549769d,22,4999,2026cascmp,2026-04-18T19:57:21.084Z,Pascal,"Turret slow but accurate, has frequent jams"
+376b4ef9-efd9-4211-949b-f7ac843ff45d,30,4322,2026cascmp,2026-04-18T19:57:21.084Z,Penny,teal bumpers very easy to track :))
+2270913c-d930-488d-a73f-9e54b56886f2,40,4079,2026cascmp,2026-04-18T19:57:21.084Z,James,Got some penalties for “pinning”
+a294d91a-2d31-48da-8b27-23b2e1fe6736,48,1148,2026cascmp,2026-04-18T19:57:21.084Z,Branden,Both intake and shooter broke.
+82c47831-2eef-4b35-affa-c2a39e8996fd,81,4079,2026cascmp,2026-04-18T19:57:21.084Z,Veer,corall fuel to human players
+96986b24-e295-4a3f-a1d3-5960939188ab,81,7157,2026cascmp,2026-04-18T19:57:21.084Z,Penny,quick smooth driving and bright lights easy to follow
+43a6559d-585a-440b-87f1-e3015fc0cb1c,11,11024,2026cascmp,2026-04-18T19:57:21.084Z,Aliya,"Was on defense, intake doesn't really work"
+65eac8b1-db1e-408e-a05c-08618d83cf60,22,5474,2026cascmp,2026-04-18T19:57:21.084Z,Sathvi,"Nice passing, good shot accuracy"
+b5b74586-1b92-4012-873c-6544c0501fd5,74,3255,2026cascmp,2026-04-18T19:57:21.084Z,Jay,Still able to somewhat score despite defense
+4ff23895-da4e-4248-9f68-735038a016da,95,3128,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Easily defended by spartatronics
+64c01a6e-96d0-4d3a-ab0f-f1a89bfd658e,41,4419,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,connection issue
+b56394be-d870-45b0-b0a3-07085ae66245,1,3863,2026caasv,2026-04-18T19:57:21.084Z,Aarav,good shooter and intake
+7a187b61-fb22-4813-9ec4-55e604a7a425,1,6060,2026caasv,2026-04-18T19:57:21.084Z,Olivia,Disabled until last 15 seconds; shuttled balls into outpost
+73b568e1-197a-47e5-ba21-f42885904490,1,4738,2026caasv,2026-04-18T19:57:21.084Z,Penny,good driving very berry fast but they got blocked alot
+1a18800a-318b-4142-a59f-06f29af75b14,1,2659,2026caasv,2026-04-18T19:57:21.084Z,Brianna,turret shooter shoots from anywhere 
+3fc52cc3-b7a7-4a07-9b8f-a0b2b9a16760,2,7419,2026caasv,2026-04-18T19:57:21.084Z,Brianna,turret shoot from anywhere. couple small jams but no time took more than a couple seconds to fix
+33711ee4-9af2-4398-973d-650847fbc73d,2,1515,2026caasv,2026-04-18T19:57:21.084Z,Olivia,"Slow Coded robot, slow rotation, missed 1/3 of balls shot"
+66a707df-8b9f-48fc-9079-a3df186e94a7,41,3309,2026cascmp,2026-04-18T19:57:21.084Z,Chloe,"Counter defended, had a auto but missed it all"
+5fc1f10e-9c2f-4197-9fad-bc6ab36e471d,12,1538,2026cascmp,2026-04-18T19:57:21.084Z,Angela,Fully offensive
+2a93c9bc-02ab-4e45-934b-854c5c47fd8b,32,3128,2026cascmp,2026-04-18T19:57:21.084Z,Yuya,Got stuck in the trench at one time
+7538c4f1-9f16-401d-85b7-e199f1658f7a,4,6510,2026cur,2026-04-30T13:32:59.621Z,Brianna,Drum shooter stuck multiple times. Hard time reving up shooter
+06e62132-04b3-4b91-a14f-d923cc6a6591,67,2658,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,"Good defense, no fouls, disrupted aiming very well; disabled towards end of match"
+ca897a53-e220-4f73-b5bc-73f7fb3f1092,3,11096,2026caasv,2026-04-18T19:57:21.084Z,Veer,"no auto, they got stuck on balls and could not shoot or intake"
+045be819-2751-42c8-ae29-a6aee3db15a0,3,3341,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Cimbed
+5e8ff13b-2c07-461b-b423-0b35e04d479d,4,8119,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Very good intake and shooter and played defense
+96eaa064-965f-4014-af03-4a4640a117d0,4,846,2026caasv,2026-04-18T19:57:21.084Z,Penny,robot had trouble going over bump
+29abe2ac-259d-4787-96b3-4bf4aaa0306c,4,3749,2026caasv,2026-04-18T19:57:21.084Z,Max,The bumper broke and they got stuck within 5 seconds of teleop
+790b3493-68fd-4527-8dfb-1436b07ce826,4,2073,2026caasv,2026-04-18T19:57:21.084Z,Brianna,smooth driving consistent shooter and uses tower to shoot
+3a3bd84c-4c02-453a-8408-afe779f120cc,4,8768,2026caasv,2026-04-18T19:57:21.084Z,Olivia,Intake broke; slow cycles
+7137b9f8-31b6-40e9-8cef-e0849a263af7,5,9706,2026caasv,2026-04-18T19:57:21.084Z,Olivia,No shooter; Shuttled balls into outpost and alliance zone
+4ac2d76a-10a7-4ddf-b713-19eac08767ca,5,2637,2026caasv,2026-04-18T19:57:21.084Z,Brianna,good passing turret shooter and consistent shots and smooth driving
+fc08950b-9837-4c90-95a9-f6070e3e198b,6,5869,2026caasv,2026-04-18T19:57:21.084Z,Veer,really slow robot could not shoot or intake
+51461973-1746-444c-9717-00230186d4f3,6,294,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Very good intake and shooter
+8f85afce-a25a-4b5c-b0d7-6dd1eea24e8c,6,399,2026caasv,2026-04-18T19:57:21.084Z,Brianna,good passing but needed to ramp up flywheels before shooting
+3f8535ba-eeb7-47e1-badc-8ce527b0d257,7,2659,2026caasv,2026-04-18T19:57:21.084Z,Brianna,turret jammed during auto and they can pass far and they shoot beat closer to the hub
+564886ae-ae76-4866-bbc5-f1de63f1d8db,7,4419,2026caasv,2026-04-18T19:57:21.084Z,Olivia,Good cycles; slow shooting; missed 1/4 of balls shot
+3342e826-1178-41e5-ae6f-9f3b0b568067,8,3863,2026caasv,2026-04-18T19:57:21.084Z,Brianna,broken intake and wasnt able to shoot and easily defended on bump
+61babbbc-b6b6-4f2c-8ff5-a67a3cc9437a,8,846,2026caasv,2026-04-18T19:57:21.084Z,Anna,letting go of fuel
+157bb3d7-4d85-4475-b949-c4bb10a0ac8b,8,8768,2026caasv,2026-04-18T19:57:21.084Z,Veer,"accurate shooter that is slow, good intake"
+543b88be-8576-4f69-a0b2-cab5ca05aa8a,8,980,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Good shioter and intake
+6219972c-2b62-4502-b65c-132ea7aa3807,23,294,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Very good shooter and intake
+0fb4127d-0b23-4031-951a-d0fbf9b83ee0,10,2404,2026caasv,2026-04-18T19:57:21.084Z,Brianna,Coraled lots of fuel; disabled/disconnected for 30 seconds; trouble going over bump
+06eb83b2-a302-45bb-8414-7cc203f71591,10,3749,2026caasv,2026-04-18T19:57:21.084Z,Ryan,Sorta defense? They kinda just wondered around for a bit and passed a lil 
+2eb2758c-a3cd-4410-8b64-bbec52fa9655,10,2543,2026caasv,2026-04-18T19:57:21.084Z,Jay,End of match - intake wasn’t working
+26e21287-3c39-479e-badc-a21e0a85e2c5,11,2073,2026caasv,2026-04-18T19:57:21.084Z,Ryan,Beached a couple times but drove well (prob defendable cuz no turret but they can adjust the shooting angle) - Ryan
+0dbacad6-715f-4803-9d77-5249a08ff94c,11,696,2026caasv,2026-04-18T19:57:21.084Z,Emma,passing and scoring alternating well 
+402e3a04-ab1b-4800-a894-c46a22e86efe,11,5869,2026caasv,2026-04-18T19:57:21.084Z,Jeff,The robot was not good
+c744a121-b402-45fb-b64c-b7cb6833705f,12,1515,2026caasv,2026-04-18T19:57:21.084Z,Emma,A bit slow on moving but shooting is good
+0b4e79d7-9693-4eb5-b27d-36050b368b04,14,11096,2026caasv,2026-04-18T19:57:21.084Z,Ryan,No shooter had intake but defense was ok 
+78b9b1b6-3aa8-4c7e-a31a-8c023b0f5b0a,15,7607,2026caasv,2026-04-18T19:57:21.084Z,Yuya,They only did defense 
+70512289-6668-433f-9585-6c389d89d247,15,2543,2026caasv,2026-04-18T19:57:21.084Z,Angela,Played defense basically the whole time
+081aa548-5965-4376-a8ac-dd5157ed37c1,16,3749,2026caasv,2026-04-18T19:57:21.084Z,Aliya,"Was on defense, bumper almost fell off?"
+182edb59-cb94-4d6c-9ee8-063fa3c6db8d,16,696,2026caasv,2026-04-18T19:57:21.084Z,James,Might’ve been a lil off :(
+07fd0abc-04b8-4809-ba01-a410c68f5e3e,16,6658,2026caasv,2026-04-18T19:57:21.084Z,Chloe,Tried to do defensive driving but it was bad 
+be44a3ce-95c2-44fa-8151-b65f4e74197c,4,6417,2026cur,2026-04-30T13:33:24.005Z,Sathvi,might not have started at the tower
+b1f650f0-9d49-4d78-b7da-9c85c812d727,17,691,2026caasv,2026-04-18T19:57:21.084Z,Chloe,"Got disabled multiple times, tried to go over bump but couldn’t "
+55ee21e7-2e42-4a2a-a1fb-137adaaa340a,17,399,2026caasv,2026-04-18T19:57:21.084Z,Colleen,Crashed under trench in auto and tele; slowish reaction time but shoved a LOT of fuel
+10ed18e9-6a03-4ed0-ab69-2187bde0980f,18,687,2026caasv,2026-04-18T19:57:21.084Z,Colleen,"fast cycles, threw fuel outside of field randomly once, bumper broke near the end and they turned robot off after a little"
+d5bddcb3-15f1-4243-afca-9994f25a2e5f,19,3749,2026caasv,2026-04-18T19:57:21.084Z,Chloe,Shuffled fuel
+718ffa11-6588-44be-8ef8-3e6d088a0bfa,19,846,2026caasv,2026-04-18T19:57:21.084Z,Colleen,was shooting and making it 80% of the time while moving everywhere in the alliance also passing from opposite alliance
+0ce6dc6e-453b-469b-84a9-be9a349d49ab,20,4738,2026caasv,2026-04-18T19:57:21.084Z,Chloe,Had a auto but got stuck in trench 
+2bccf1c8-3aea-4d69-8ef4-29f314ae6068,20,11096,2026caasv,2026-04-18T19:57:21.084Z,Angela,Disabled around half of tele. Didn’t intake
+21c67889-fe0b-42e5-a00b-da7b782ab8cb,20,5869,2026caasv,2026-04-18T19:57:21.084Z,Yuya,The robot barely moved
+50e4e4ba-9760-4910-b319-68d75a0b10fd,20,9471,2026caasv,2026-04-18T19:57:21.084Z,Aliya,Fuel may have gotten stuck in intake? Was mostly just driving around
+020f4278-f05c-4b0d-84b8-c222a4563b2f,21,589,2026caasv,2026-04-18T19:57:21.084Z,Veer,robot shake weird???
+450def9b-a54a-42f2-b2aa-afa5a390d0ba,21,691,2026caasv,2026-04-18T19:57:21.084Z,Max,Got suck on fuel and didnt manage to shoot that much
+7d5b6c62-69df-4c6c-975a-df0c2b101278,22,1622,2026caasv,2026-04-18T19:57:21.084Z,Penny,got stuck under trench
+5b55fd3a-de81-4a57-a150-88e552e818eb,22,2073,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Very good shooter and intake
+f2d32622-431d-44d3-95a6-de6bf14f5d39,20,4419,2026caasv,2026-04-18T19:57:21.084Z,Colleen,camped in alliance when hub wasn’t active a bit; rlly easy to defend
+6b1597b7-1052-4334-881f-f9196a9613f6,23,1452,2026caasv,2026-04-18T19:57:21.084Z,Brianna,beached during auto
+145d2274-c465-4da3-a2c3-6a2f1de36416,23,8768,2026caasv,2026-04-18T19:57:21.084Z,Max,i think theor shooter was bad so that they pushed  sruff to the human players which is ok i guess
+8afde1d3-db21-43fc-89d9-31f6ddbe7c54,23,2658,2026cascmp,2026-04-18T19:57:21.084Z,Sophia K,Realllyyy good defense
+3501276a-39a7-4fa4-9a08-c8d060689990,23,3128,2026cascmp,2026-04-18T19:57:21.084Z,Branden,"Heavily defended, however aiming was really underperforming and costed dozens of points."
+b19df615-40ad-4942-8cbc-ad5b6b9d1490,59,4415,2026cascmp,2026-04-18T19:57:21.084Z,Veer,inconsistent shootwr
+0a9f840e-0208-4013-a9a9-0f2d1fc1ee14,67,6220,2026cascmp,2026-04-18T19:57:21.084Z,Ryan,Went back to score when hopper is half full
+4b7e471c-df4a-451b-b6b6-9360ff8fca81,75,5474,2026cascmp,2026-04-18T19:57:21.084Z,Pascal,Would be better if shooter was more accurate 
+27a96d16-4a82-4207-8914-e9a385acea67,82,4322,2026cascmp,2026-04-18T19:57:21.084Z,Veer,i think the robot could have done way better just unlucy 
+22af5d3e-822e-4214-9348-6b377adbab0f,23,6658,2026caasv,2026-04-18T19:57:21.084Z,Veer,confusing game strategy
+037cc34b-371a-4eed-b7d5-1af78689c88b,24,7607,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Onlt did passing and defense
+2123c8a9-a658-47f5-8035-813d98703d83,25,2073,2026caasv,2026-04-18T19:57:21.084Z,Brianna,mostly shoots from anywhere and passes a lot and very effectively
+9a02cbb8-3200-4e0b-9159-707a0cbd4a7b,25,3749,2026caasv,2026-04-18T19:57:21.084Z,Aarav,mid shooter and intake mainly passed
+540da081-cdbe-4106-a6ef-56dd56a5decf,25,980,2026caasv,2026-04-18T19:57:21.084Z,Veer,really good shooter and intake can hold lots of fuel. robot stopped working for a little towards end but regained control 
+4a87265f-d6d7-4877-84e9-c4b7d2e0b5e2,25,5869,2026caasv,2026-04-18T19:57:21.084Z,Olivia,"Missed almost every shot, shuttled fuel into outpost"
+255e25a1-bea9-40c7-b11c-3de41101bb67,26,9706,2026caasv,2026-04-18T19:57:21.084Z,Penny,played defense but stopped moving halfway through the match
+03327a55-5e48-44f8-8061-da17ac1d7b5e,27,9471,2026caasv,2026-04-18T19:57:21.084Z,Veer,robot intake doesnt work well
+8a14cdf7-f3f9-47ee-b1db-ce9123ab52e1,27,9615,2026caasv,2026-04-18T19:57:21.084Z,Max,the shooter and intake didnt seem to work so they decided to play mediocre defense i give them a 2 !
+2e36eb13-a9d3-401f-a408-cec105c2e491,27,2543,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Good shotoer snd intake
+17147606-2091-4f0c-a9f1-698eca594374,27,1452,2026caasv,2026-04-18T19:57:21.084Z,Brianna,Cycled Slowly and Hopper was extremely unstable
+97af9c6d-4232-4d9f-a3f7-ff8623d466ac,27,1622,2026caasv,2026-04-18T19:57:21.084Z,Olivia,Slow robot and slow shooter; half accurate aim
+26aa8924-2768-45b8-8e34-ca3abc65f4c5,28,2637,2026caasv,2026-04-18T19:57:21.084Z,Brianna,Quick Cycles
+1a2f5f55-ac4a-434a-9c3e-f79e0f72b2ee,28,8119,2026caasv,2026-04-18T19:57:21.084Z,Emma,shooting is good and good at moving balls too
+031ba9a3-2512-4528-bd4a-b5914a5718be,28,7419,2026caasv,2026-04-18T19:57:21.084Z,Ryan,Hard to defend cuz of turret
+6086c884-bb04-49df-9acc-4ea40a62b944,4,125,2026cur,2026-04-30T13:34:03.113Z,Olivia,Fast cycles
+3f1c7ea4-7a49-4ec8-ba1a-f8da360820f1,29,6658,2026caasv,2026-04-18T19:57:21.084Z,Brianna,attempted defense
+2b56a2bf-ed77-4b06-b887-a5314327ce0a,29,2839,2026caasv,2026-04-18T19:57:21.084Z,Jeff,The intake is broken
+5f80ac70-b39c-4f74-9cb0-149bf9ae25f4,29,980,2026caasv,2026-04-18T19:57:21.084Z,Ryan,I think shooter stopped working? No defender for like a good 10 sec but didn’t shoot (rlly defendable tho)
+68d2c533-0c28-4ac6-85c6-0e4269b99244,30,294,2026caasv,2026-04-18T19:57:21.084Z,Jeff,The shooter fell out during ending 
+4848137c-a96b-4e98-af16-117c0086e6ff,30,4738,2026caasv,2026-04-18T19:57:21.084Z,Ryan,Good passing though 10 ish went outside of the field (hard to defend cuz of turret
+4bc37b92-80b7-4bc5-861d-3277bd135e3a,31,9471,2026caasv,2026-04-18T19:57:21.084Z,Brianna,corraled
+1e0a6f50-6acc-4eed-8d12-300a6295eea6,31,3749,2026caasv,2026-04-18T19:57:21.084Z,Ryan,Wonders around and looks lost at the end? Could be malfunction 
+77e8c711-ddb7-477a-a9fc-02ed6705d2d6,32,7607,2026caasv,2026-04-18T19:57:21.084Z,Ryan,I think they played defense?? Wierd slow movement 
+55af8cea-dc30-4a89-a691-ab7f4936e12c,33,1622,2026caasv,2026-04-18T19:57:21.084Z,Jay,"Kept crashing into walls, tower, other robots. Intake broke because of it. "
+42e55134-8511-4b1b-a2e7-200fb721519f,34,2659,2026caasv,2026-04-18T19:57:21.084Z,Aliya,"Lwk lost the robot halfway for a couple seconds, oops"
+1754b3d5-bd7c-48dc-93df-996e2b604145,34,691,2026caasv,2026-04-18T19:57:21.084Z,Colleen,fed human player a lot; tried defending but didn’t do much
+c5fc1814-e166-4c10-980f-4eafca84ed30,35,8119,2026caasv,2026-04-18T19:57:21.084Z,Chloe,Got pushed out by other team
+b1985cb5-e269-429c-a3d9-32c00d0e4a58,35,9706,2026caasv,2026-04-18T19:57:21.084Z,James,"Great defense, although accidentally pushed a lotttt of fuel towards the enemy side"
+024553a3-c2a1-4c26-96c1-10e9fe18338d,36,1515,2026caasv,2026-04-18T19:57:21.084Z,Chloe,"Had an auto but missed everything, had a ground intake but it wasn’t working, js moved onto defense towards the middle"
+09ce450f-9524-45ba-93b4-dd3673f69c4b,36,4738,2026caasv,2026-04-18T19:57:21.084Z,James,Played some defense during inactive hub phases
+592b0879-ac80-4166-9aeb-eb855121ce72,36,2073,2026caasv,2026-04-18T19:57:21.084Z,Colleen,scores near tower where it’s kinda hard to defend them
+a22fda6b-b5fd-43a6-80bd-147ed3d9c5ad,13,9408,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,"good driving, was beached for a bit "
+8629bfb6-eea5-4055-b418-f035dbd81a3b,1,5199,2026cascmp,2026-04-18T19:57:21.084Z,Tara,Able to adapt when other team was playing defense
+5e6eba8a-fd5d-46d8-893c-c905bec4eca5,1,3255,2026cascmp,2026-04-18T19:57:21.084Z,Veer,amazing shooting and intaking offense robot
+4fb466a7-bef2-4bca-bc7b-8a308ee65c30,24,2659,2026cascmp,2026-04-18T19:57:21.084Z,Pascal,Good turret shoots fast
+74520f7f-df80-42db-ac4d-dfbbd731f130,76,1388,2026cascmp,2026-04-18T19:57:21.084Z,Jay,Very higher shooter ability
+127f47e2-08e2-42bb-873c-cc7423e6e8e3,86,589,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,NOOOO THE INTAKE WHAT HAPPENED 😭😭😭; ALSO YAYYY WE SCORED POINTS YAYYY
+6b180f0c-bc46-4c26-a3ab-7da7d207b308,13,7042,2026cascmp,2026-04-18T19:57:21.084Z,Angela,"Shoots one at a time, aligns on side of ladder"
+6e7d4acc-9b2d-4b5a-8654-8c2f35941fbf,51,7042,2026cascmp,2026-04-18T19:57:21.084Z,Sophia K, Broken intake; lot of corralling 
+01193a03-18de-4e67-894e-a983d790d8e1,51,3309,2026cascmp,2026-04-18T19:57:21.084Z,Branden,Spent most of their time stuck on top of balls and played defense after.
+f5d29a26-89b7-4cb1-bd90-db59aec7cfc7,82,1538,2026cascmp,2026-04-18T19:57:21.084Z,Penny,very good shooter :))
+776a0715-af90-46b3-8be5-625a797f3e5d,51,3749,2026caasv,2026-04-18T19:57:21.084Z,Olivia,"Hesitant driver at first, but locked in half way"
+c834f636-6afa-45aa-9475-2c29f99786c3,37,1452,2026caasv,2026-04-18T19:57:21.084Z,Aliya,Intake is broken?? They were shuffling fuel into their alliance zone
+84b17897-0ffa-465a-83e7-ae97646cdcf5,37,3749,2026caasv,2026-04-18T19:57:21.084Z,Chloe,Multiple tries to go over bump 
+a78d6df2-5bd5-4e9e-b2d8-7a8196df873f,37,1622,2026caasv,2026-04-18T19:57:21.084Z,Colleen,"shoveled a lot of fuel, tried to allign and shoot but missed most of the time"
+c0bee0f4-6960-4c68-9b7e-03e00a4a94ba,5,1714,2026cur,2026-04-30T13:40:56.004Z,Brianna,Beached in auto; drum shooter
+1422257e-399c-46cb-9bfa-b69b0006e0a0,38,7607,2026caasv,2026-04-18T19:57:21.084Z,James,Control issues
+bb8d6a01-8aa1-4611-9168-2214d5a36d5c,38,589,2026caasv,2026-04-18T19:57:21.084Z,Colleen,hi drive team 🎺
+150a25c2-1991-432d-8860-e6e9b66241d5,39,980,2026caasv,2026-04-18T19:57:21.084Z,James,Connection / Control issues
+cc1fac4c-4dc7-4a36-ab81-414c94d8ee23,39,691,2026caasv,2026-04-18T19:57:21.084Z,Aliya,"Shuffled some fuel, mostly on defense"
+8c3c044a-66f7-4cef-8ed6-53d878380413,39,294,2026caasv,2026-04-18T19:57:21.084Z,Colleen,fast cycle time wowie zowie
+5d94309e-35cf-46ef-80e1-0fe6a27a9c84,40,3749,2026caasv,2026-04-18T19:57:21.084Z,James,Control issues
+3e03940f-1fb8-4c88-9201-9bb89f93fb1d,40,2543,2026caasv,2026-04-18T19:57:21.084Z,Colleen,no defense just passed a lot
+784b5e98-a0cc-4d6b-a620-d598c011bc47,41,2073,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Got stuck during teleop and didnt do nothing
+e2255dfe-fbb2-443d-88c1-82342d1014a6,41,846,2026caasv,2026-04-18T19:57:21.084Z,Penny,"was driving and shooting well, stopped and came back"
+5937d589-28f7-4109-8053-0508d9b09862,42,696,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Good shooter plastic piece broke
+c129d4f5-1c36-403b-96ed-4c121f662597,42,6658,2026caasv,2026-04-18T19:57:21.084Z,Olivia,Did not intake any balls; shuttled balls
+94a50c1a-6314-4f13-b4a7-328eb417670e,43,5869,2026caasv,2026-04-18T19:57:21.084Z,Olivia,slow robot; missed almost every shot; confident climb
+01ea67f7-8013-4854-b7a5-b633c5dcc111,3,3128,2026cascmp,2026-04-18T19:57:21.084Z,Olivia,quick and accurate shooter
+3083cea4-c285-4306-846c-9e088f840192,33,973,2026cascmp,2026-04-18T19:57:21.084Z,Sophia B,very consistent shooter and passing
+33bc3328-2ef2-4436-9c3d-4405dec9490f,92,3925,2026cascmp,2026-04-18T19:57:21.084Z,Angela,Couldn’t do much to heavier robots
+226da3f9-0a77-4a8f-b470-fd066ab0f99b,45,9471,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Mainly passed
+34502343-e788-47cb-967d-442e9bdb5027,45,3341,2026caasv,2026-04-18T19:57:21.084Z,Olivia,Struggled to shuttle balls; did not shoot until on tower
+791fb56e-8f0c-44d1-ae16-6af0ea397d1f,45,294,2026caasv,2026-04-18T19:57:21.084Z,Penny,very smooth and precise driving
+7a54d1e0-f91e-452d-90c0-028928c78ba6,46,8119,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Did mainly defense
+654913e2-052c-4c36-8dfa-6a0986ee0b7b,46,1452,2026caasv,2026-04-18T19:57:21.084Z,Max,I dont think they were working
+0cbd28af-9236-44ba-8371-52962367c95f,46,8768,2026caasv,2026-04-18T19:57:21.084Z,Veer,really cool turrwt shooter that wasnt very accurate
+4615f4a5-c03b-488f-bfa1-1c2872279058,47,980,2026caasv,2026-04-18T19:57:21.084Z,Max,good defense
+1090e510-8bf2-45cb-89c1-a9e0d88f7e04,47,846,2026caasv,2026-04-18T19:57:21.084Z,Veer,good at everything 
+6906e369-99fe-44c4-8ce2-fc4181ac3b0f,49,7607,2026caasv,2026-04-18T19:57:21.084Z,Veer,only coralling fuel
+1f4f0f85-b918-4004-84e5-ecfadc21b1dd,49,3341,2026caasv,2026-04-18T19:57:21.084Z,Olivia,Just walked around the alliance zone; didn't interract with fuel
+798050fa-d59c-4f3b-8768-ee021cab7dcd,50,4419,2026caasv,2026-04-18T19:57:21.084Z,Max,Tried there best to shoot but their robot got jammed
+6b7d285f-1271-4b22-98dc-456a197a26da,50,5012,2026caasv,2026-04-18T19:57:21.084Z,Veer,consistent good shooter good climber l1 auto and driver made the most of the robot
+05ea4a7d-9363-4ad9-9b5c-6937b26368a2,50,2073,2026caasv,2026-04-18T19:57:21.084Z,Penny,very impressive intake and good shooting!
+98e32ffd-419a-4211-8339-fc158fb5cf4c,51,2839,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Shooter wasnt working
+277a4490-fe68-440f-851b-43b19a59c520,51,294,2026caasv,2026-04-18T19:57:21.084Z,Max,Very good shooting
+a5fb613e-27c5-49a0-a441-51535ff3258a,6,7565,2026cur,2026-04-30T13:49:24.800Z,Brianna,Auto crashed into tower; No path finder? 
+591aeb19-7f89-4c68-8839-1899a788fcdd,52,9706,2026caasv,2026-04-18T19:57:21.084Z,Max,good defense didnt shoot though
+141ab048-83e5-4f8b-9f4e-d404797f5581,52,1452,2026caasv,2026-04-18T19:57:21.084Z,Olivia,shuttled balls to alliance zone; a little bit of defense
+9fdb2b2b-ae5d-46cd-b6a8-9652d282b6b5,53,2543,2026caasv,2026-04-18T19:57:21.084Z,Veer,intake was inconsistent but good turrwt shooter especially auto
+18ac167e-5ffe-4c72-97d3-f3cc233acad4,54,4419,2026caasv,2026-04-18T19:57:21.084Z,Dahwon,Gave some balls to hps
+2b6ad367-d154-4758-88a4-bd826c8ea7e9,55,5869,2026caasv,2026-04-18T19:57:21.084Z,Aarav,Didnt do anything
+031d0d07-7544-41c5-aff0-538658e57f45,56,1515,2026caasv,2026-04-18T19:57:21.084Z,Ryan,Turned off mid match
+002e398c-f6b6-4838-a43e-9164fe2dbd53,57,691,2026caasv,2026-04-18T19:57:21.084Z,Emma,"passed mainly to human player, scored a lot that way"
+11b748c4-27dc-4004-822a-7cb7467af1e3,57,9615,2026caasv,2026-04-18T19:57:21.084Z,Brianna,corralled fuel; beached on bump relatively easily; attempted defense
+36a45b51-e938-4b31-8ef3-1d6e0d67d845,57,2543,2026caasv,2026-04-18T19:57:21.084Z,Jeff,Not accurate shooting 
+5bcbddf0-81a5-4c3e-8a07-a4667eeb647b,57,8768,2026caasv,2026-04-18T19:57:21.084Z,Ryan,Bulldozed but only did 5ish each time
+727ee6c0-072a-4196-abca-84320ff54267,58,1452,2026caasv,2026-04-18T19:57:21.084Z,Jay,Auto completely missed. Shot when hub wasn’t active.
+3ddbda36-f40b-4fc2-b9cb-34124a835aee,59,2637,2026caasv,2026-04-18T19:57:21.084Z,Emma,pass
+eb1b3a67-746b-48b2-a08a-c749cd9efdea,59,687,2026caasv,2026-04-18T19:57:21.084Z,Jooa,A large piece of metal fell off of the robot in the middle of the game
+775b739b-8517-4f77-aede-78955e4b8afd,60,691,2026caasv,2026-04-18T19:57:21.084Z,Brianna,Defense bot; disconnected for 10 seconds
+bd6aadc1-ef23-429f-accf-9b859aed6e5b,60,3749,2026caasv,2026-04-18T19:57:21.084Z,Ryan,Easily defendable + can only shoot well in corners of the field
+026bab09-1339-44f9-b219-9e7dd2e42e26,61,5869,2026caasv,2026-04-18T19:57:21.084Z,Jooa,Robot could barely move 
+4f1effea-e0cf-46d9-8fcb-5de10fd6505c,61,6060,2026caasv,2026-04-18T19:57:21.084Z,Emma,shooter not that good
+0c8a9d76-abf5-49f9-b9e0-0726b95550f7,61,7419,2026caasv,2026-04-18T19:57:21.084Z,Jeff,Auto is super good but tele is bad. The driver can’t shoot
+2c7efdc5-8bad-404d-9330-3231691549c2,61,846,2026caasv,2026-04-18T19:57:21.084Z,Jay,Very efficient. Great passing.
+868ba6e4-46f4-4e72-a243-fa3f15aad53f,63,9706,2026caasv,2026-04-18T19:57:21.084Z,Chloe,"Pretty good defense, helps out alliance members quickly as well"
+8ddc12f3-7447-437f-94a8-6de50e29db7c,63,2659,2026caasv,2026-04-18T19:57:21.084Z,Colleen,got stuck on bump but had decent cycles
+05519e9c-727c-473e-addc-a9aaa5d6b0f1,63,3341,2026caasv,2026-04-18T19:57:21.084Z,James,Gets slowed down by loose fuel really easily. Intake not very efficient.
+3dadd513-8893-47c9-b4f1-d5cbbd13cae8,64,2839,2026caasv,2026-04-18T19:57:21.084Z,Aliya,Idk this one confused me
+baf532fb-834d-46da-9a7a-eb79f2e0d64f,64,1622,2026caasv,2026-04-18T19:57:21.084Z,Chloe,"Shuffled fuel, got beached twice "
+105e6110-0c2a-41ab-9cd4-d93a443ed67b,65,9615,2026caasv,2026-04-18T19:57:21.084Z,Chloe,Mix of defense and shuffling fuel 
+3bb41df6-675c-4aa6-9d63-861b1b0c48f0,65,11096,2026caasv,2026-04-18T19:57:21.084Z,Yuya,They probably have problem with intake
+516909b5-6920-4ae9-8328-f5bdf25b8a23,65,1452,2026caasv,2026-04-18T19:57:21.084Z,Colleen,beached for a bit and didn’t shoot after a bit in tele for some reason
+0de85207-ecdd-4356-93cc-78a420f5069e,66,5869,2026caasv,2026-04-18T19:57:21.084Z,Aliya,"They were driving around the field, didn't do anything"
+679814d0-638b-4b46-8392-b7f507210984,66,4419,2026caasv,2026-04-18T19:57:21.084Z,Chloe,Was only shooting one  
+f2b0fb83-629e-4136-90e3-46fa3e25bf65,56,2839,2026caasv,2026-04-18T19:57:21.084Z,Yuya,???
+30b72a47-3634-40e8-ba86-c632dd269c0b,33,6695,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Missed a lot (fuel to hub)
+97224f1d-8852-40bb-a195-d9b365a4c1ce,33,968,2026cascmp,2026-04-18T19:57:21.084Z,Yuya,Stopped moving in the middle of the game
+a621dc2f-4151-4c1a-846e-0636ccdeb961,42,5136,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,driving a bit innacuratew
+ed572956-eec7-4e5b-b819-384f84cc22e8,52,589,2026cascmp,2026-04-18T19:57:21.084Z,Pascal,"Very cool team, best defense in competition "
+00023b38-72a0-47ca-aeb4-e7440742488f,6,7539,2026cur,2026-04-30T13:49:27.854Z,Colleen,"auto got stuck on bump, lots of passes didn’t shoot when they couldve"
+bcde5e45-6ec5-427c-a4cc-7f3f96422490,3,2984,2026cascmp,2026-04-18T19:57:21.084Z,Penny,mostly did defense
+703b9241-6086-4260-ae2f-6c5de7286ff5,14,6220,2026cascmp,2026-04-18T19:57:21.084Z,James,Multitasking defense + shooting robot 
+7050bf4a-cf8d-4ffb-88bf-d2218764b4a8,4,5136,2026cascmp,2026-04-18T19:57:21.084Z,Veer,alright shooter really large storage and good intake
+66f4c8ed-b2e6-489b-af8e-9664f2eb243e,15,2658,2026cascmp,2026-04-18T19:57:21.084Z,Angela,"Stayed in alliance zone, stopped shooting around last 20-30 seconds"
+4a63e61c-6047-41f4-9fcb-24f05a150008,26,5199,2026cascmp,2026-04-18T19:57:21.084Z,Evan,Played defense when 30 sec left
+d0972288-aad1-4b9e-ac5f-ecfa9a924fe5,34,2710,2026cascmp,2026-04-18T19:57:21.084Z,Christian,stopped during endgame
+10b1f554-d9e7-4570-bd18-7ec792ae1e35,43,5199,2026cascmp,2026-04-18T19:57:21.084Z,James,Switch to defense halfway through 
+0d2e7b4a-0ab0-47f2-9f74-351c3ff27028,53,3255,2026cascmp,2026-04-18T19:57:21.084Z,Branden,Good shooting.
+22415867-d7d5-4fec-98e5-7297ffd18a52,69,1197,2026cascmp,2026-04-18T19:57:21.084Z,Branden,After shooting randomly played defense losing the chance to score many points.
+e4d5fd5c-0414-4b4f-9ca2-2b842c8fde82,69,2404,2026cascmp,2026-04-18T19:57:21.084Z,Angela,"Stopped opponents from entering zone and shooting, pushed fuel to human players towards the end"
+ba757ccd-bb81-4609-8114-f6fa1673d5a7,77,3647,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Corralled and stole fuel from other alliance when not in alliance shift
+7d656342-8629-4758-be42-4a1854154a20,4,7042,2026cascmp,2026-04-18T19:57:21.084Z,Evan,"Barely make shots, climber or chasey  maybe bent mailer to ours at aerospace "
+4d01de8c-ef04-41ff-be89-e5f97c8fe61c,34,4419,2026cascmp,2026-04-18T19:57:21.084Z,Samantha,Couldn’t shoot tried to defend instead 
+27409bb1-81be-48d8-87d3-ae1b906bd509,34,589,2026cascmp,2026-04-18T19:57:21.084Z,Sophia B,"amazing defense, no notes"
+7c527e09-d073-435f-b851-20af06f34b4c,43,589,2026cascmp,2026-04-18T19:57:21.084Z,Angela,"Very good defense, shot into stands 😥"
+3d852647-0918-4933-920e-32ecb5eb9396,53,5805,2026cascmp,2026-04-18T19:57:21.084Z,Pascal,Lot of defense and passing
+0c1f1353-797c-4b7a-a154-ee48382091a7,53,8119,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Cycled fast and passed from other alliance zone; strong drum shooter but intake slightly unstable
+18f17546-0073-4985-9e96-6d4e1bfd81f1,87,8119,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Auto didnt work 😦 got stuck on hub
+e73c0e2d-8ae4-44b0-9a7d-e8f785b8ad48,78,5137,2026cascmp,2026-04-18T19:57:21.084Z,Jay,Missed when shooting / not best aim
+823b0a63-5088-4208-bd44-aa30dc2a182b,35,10586,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Alsp played defense; kinda kept running into teammates at beginning of match
+09bcd7b9-7af3-4948-b9ff-42b0a4d14637,35,1160,2026cascmp,2026-04-18T19:57:21.084Z,Sophia B,hopper was never really full and shooter could’ve been more efficient
+88df2542-e12b-4973-9dd1-868637436408,44,3255,2026cascmp,2026-04-18T19:57:21.084Z,Chloe,High capacity no turret tho
+a33cba8b-65a3-4218-9eda-d616d0000be0,44,3749,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,driver missed many 
+06967144-2915-4dd2-8d83-1f0de66b3c40,44,812,2026cascmp,2026-04-18T19:57:21.084Z,James,"Played a little defense. Gets stuck under fuel easily, but can get unstuck quick"
+927e7ac2-6042-4170-a339-b1fbf1db7f9e,70,3647,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,"Whole robot dead, no indicator light but good driving before death "
+6f65a531-0da9-4e83-9481-e62a5345404b,78,6995,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Nomads
+65ef66bf-b3bf-4fbd-941c-ae4e732bd711,78,2429,2026cascmp,2026-04-18T19:57:21.084Z,Daniel,Some defense when off
+903024ff-fc14-465b-9e86-741ca0e65804,93,1197,2026cascmp,2026-04-18T19:57:21.084Z,Branden,Really good defense.
+252708b9-fa99-4a65-b930-13acb705e1dc,5,2584,2026cascmp,2026-04-18T19:57:21.084Z,Veer,decent nice auto
+0a8a4d41-bc6e-4158-9ba5-08a072426967,44,9452,2026cascmp,2026-04-18T19:57:21.084Z,Colleen,fast cycles/reaction shooter seems rlly accurate
+599446f8-68f2-46f4-9962-c12e2a1530f5,88,2584,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,Driver missed some shots but overall good 
+76cd79ec-d4df-4656-b2fe-acaa2d397222,97,6995,2026cascmp,2026-04-18T19:57:21.084Z,Jay,Very fast and efficient with passing
+eae3986e-8e6d-4b5f-9148-ed6fbbb97dec,7,2443,2026cur,2026-04-30T13:59:24.531Z,Brianna,Triple shooter; Has to align to shoot but relatively accurate
+709e65d2-9a0a-450f-a6ab-0bb97711f724,27,2710,2026cascmp,2026-04-18T19:57:21.084Z,Evan,Got stuck on bump during auto
+8d697f85-227e-4915-a0f8-7d17bf1068dc,45,2485,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,good driving
+17fe21ad-1be6-439a-a8d6-5c9ae8b2b08c,45,2984,2026cascmp,2026-04-18T19:57:21.084Z,Aliya,Got stuck on the bump towards the end?
+ae8f34e3-60d7-479c-96c0-04de008b6977,45,5474,2026cascmp,2026-04-18T19:57:21.084Z,Angela,Slow driving
+df3fd90d-233b-47a9-848f-668675a1bac1,45,599,2026cascmp,2026-04-18T19:57:21.084Z,Chloe,Shoots constantly from corner
+af065f22-8823-4fe3-b3f7-fd07e578b7c3,93,9084,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Cycled quickly; passes in between shifts
+5e5568df-7483-4450-94ec-d6bea41a4f29,97,11024,2026cascmp,2026-04-18T19:57:21.084Z,Brianna,Beached during endgame
+85a07526-14a9-4d86-8dd5-7a7b2d0a12e0,97,3647,2026cascmp,2026-04-18T19:57:21.084Z,Branden,Very good accuracy.
+a0169ea0-7066-4263-8b4f-54d6d7d86969,36,3647,2026cascmp,2026-04-18T19:57:21.084Z,Sophia B,robot could’ve scored more but was being defended almost the whole match
+4e729a72-cb9f-4185-95ef-71ae8717c905,70,2984,2026cascmp,2026-04-18T19:57:21.084Z,Colleen,played defense even with capable shooter
+7933e3f9-ce7e-4e18-ba01-971c49fd0ab2,36,5805,2026cascmp,2026-04-18T19:57:21.084Z,Emmett,Intake broke (?)
+6ce60b39-ffcc-4e00-9c40-cacc5d6007ac,46,2658,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,no comment no show
+96fe267a-c48f-4eb4-8065-dc1bd8f63d2a,55,2710,2026cascmp,2026-04-18T19:57:21.084Z,Evan,"Briefly got beached on fuel, got stuck on bump"
+86acfdc2-c1ae-437c-a6ce-8077f11b6cd6,55,294,2026cascmp,2026-04-18T19:57:21.084Z,Veer,"great autonomous mode, good shooter could have climbed but chose not to"
+0d3c57ad-a6a3-4af7-becd-531288fd011d,71,11024,2026cascmp,2026-04-18T19:57:21.084Z,Aaron,a LOT of missing
+871e5a1d-eb81-44e8-83c7-0158743ba5be,84,3408,2026cascmp,2026-04-18T19:57:21.084Z,Sophia B,shooter was very consistent almost 100% accuracy in auto
+1175542d-0d90-4e96-89a3-8ba9c0a6a053,89,9408,2026cascmp,2026-04-18T19:57:21.084Z,Angela,Got beached by other team blocking bump
+8401988e-d597-48bc-a92b-3e825f28e4c4,4,8,Demo,2026-04-18T19:57:22.775Z,Brianna,emma 
+2052a82c-2bed-4c0b-af6e-31320053064a,4,7415,2026caven,2026-04-18T19:57:22.775Z,Emmett,Kinda inefficient at fuel gathering sometimes..?
+3a43faf2-5e07-4be0-b1b8-53033f314d4a,6,589,2026caven,2026-04-18T19:57:22.775Z,Veer,"really nice defense from saam, shooter not working, robot stopped moving at end"
+53efad95-69e0-40f3-af0d-a81230dee8ab,8,5136,2026caven,2026-04-18T19:57:22.775Z,Ryan,Moved rlly slowly + could’ve climbed during auto
+03da3904-16c8-4647-8d43-9d305c67a6dd,1,9520,2026caven,2026-04-18T19:57:22.775Z,Emmett,Got stuck on bump a lot
+7113e150-c90d-431e-b034-e0fe8b78fa3d,2,8,Demo,2026-04-18T19:57:22.775Z,Aaron,james gerald arroyo yap
+31db962c-55f3-4bb4-aefd-40a066d56af1,3,11024,2026caven,2026-04-18T19:57:22.775Z,Tara,"bumper teeters like a seesaw, fuel always stuck below robot"
+62bcf9e7-aafc-41a2-8860-24cb6325e999,5,4711,2026caven,2026-04-18T19:57:22.775Z,Christian,got stuck ontop of balls multiple times. no shooter
+1e819dea-bab9-46e1-8a99-d5baac301816,8,973,2026caven,2026-04-18T19:57:22.775Z,Chloe,They messed up some earlier intake stuff which took a while but other wise good 
+1d77c70e-b89f-47dc-bad3-3e7a348a9653,3,5,Demo,2026-04-18T19:57:22.775Z,scout,testing teams that do nothing
+e9db258c-de5e-4e09-a1be-c00412732d58,6,1,Demo,2026-04-18T19:57:22.775Z,briannazzzz09,Trying comments again
+44db2b3f-d2a0-4bde-81fd-cb13d8229a8e,5,589,Demo,2026-04-18T19:57:22.775Z,briannazzzz09,:0
+9fadbd28-f0be-4385-b050-bd08b658d8cc,28,2102,2026cascmp,2026-04-18T19:57:22.775Z,Veer,pretty nice shooter and intake
+1971b181-42bc-4105-b84f-32fd81cc9a9e,3,11,Demo,2026-04-18T19:57:22.775Z,Brianna,stayed still for too long. probably as lazy as sam
+40a2a54f-077d-439d-bfee-39b55e25d9a1,5,16,Demo,2026-04-18T19:57:22.775Z,Brianna,bleh
+2e215eb2-dca7-45b6-8252-2c9fcc85a023,1,3501,2026caven,2026-04-18T19:57:22.775Z,Christian,intake broke
+3fd65a61-b891-4bba-9d2f-249fe64dab35,2,5136,2026caven,2026-04-18T19:57:22.775Z,Brianna,Shooter not consistent 
+36083ba6-d631-4a31-96f2-d6fffd40ff57,2,8533,2026caven,2026-04-18T19:57:22.775Z,Emmett,Got stuck on trench during auto
+2ebd1640-75de-4af8-8ea5-8247ac01defd,3,5869,2026caven,2026-04-18T19:57:22.775Z,Olivia,"Didnt score, Good shooter which passes balls well, slightly defended"
+dbf4b6c2-0ab5-48d7-9448-b8ec98869285,8,6773,2026cur,2026-04-30T14:15:51.015Z,Emmett,Fuel pops out of their storage area a lot esp as they go over bump
+8afa27d4-b614-414c-8dcc-fb58fea41dd6,7,3512,2026caven,2026-04-18T19:57:22.775Z,Veer,very good everything
+4a8d3df6-3115-40f8-b883-2347c8c0b01d,7,5199,2026caven,2026-04-18T19:57:22.775Z,Caleb,Robot was really fast but accuracy was bad and intake was slow at times.
+2eab4fbd-fbf9-4e4c-9f55-cb617f8aa023,8,11024,2026caven,2026-04-18T19:57:22.775Z,Emmett,Got a penalty while defending
+80cb8074-de57-4dde-86b1-549ecfc44bf9,1,25,Demo,2026-04-18T19:57:22.775Z,Tara,testing supabase sql edit
+42cd073d-d396-4b2d-9f46-e435aedef992,8,5285,2026caven,2026-04-18T19:57:22.775Z,Angela,Driver drove but didn’t really do anything?
+1fc46bac-6c3e-4383-84c8-2da95f76bc6f,3,589,Demo,2026-04-18T19:57:22.775Z,Brianna,Test scout
+114956bf-cd61-49ea-bee6-6e92806e08d4,2,10936,2026caven,2026-04-18T19:57:22.775Z,Olivia,"Attempted Defense, but failed"
+024424a6-3d8f-4745-9f13-aefe74a1df8c,4,973,2026caven,2026-04-18T19:57:22.775Z,Veer,shooter was not functioning properly sometimes. they passed well and shoot decent
+88c91fa0-2abd-4515-8dea-fca50f63b5a6,5,7327,2026caven,2026-04-18T19:57:22.775Z,Veer,robot not driving properly and could barely do anything
+0754b29b-7313-4e0a-9d32-85d61a7d0ec8,8,192,2026caven,2026-04-18T19:57:22.775Z,Colleen,"Alligned for L 1 then didn’t climb, didn’t travel to opposite alliance to play defense, could intake a few fuel, but didn’t shoot or pass at all"
+1402c5ff-4208-4431-bf4c-932a9688c9c2,9,5012,2026caven,2026-04-18T19:57:22.775Z,Ryan,Mostly bulldozed
+03037abf-2da5-480b-ae73-fbf7f318f870,9,6060,2026caven,2026-04-18T19:57:22.775Z,Colleen,"Moved a lot, tried to shove fuel into alliance, didn’t play much defense"
+1d65647f-342d-46a2-87ee-919a867a9dc9,9,8521,2026caven,2026-04-18T19:57:22.775Z,Angela,Didn’t drive over bumps or under trench
+7436a01e-a608-4bfd-b662-2df9538dab33,10,1388,2026caven,2026-04-18T19:57:22.775Z,Chloe,There was some issues with intake getting jammed.
+4489e157-f8ee-4e72-b5ff-d4e78cdb7900,10,4414,2026caven,2026-04-18T19:57:22.775Z,Colleen,high tide i give up :-C
+7ca339f3-c12d-40cf-b55a-d987adc2dce3,11,5500,2026caven,2026-04-18T19:57:22.775Z,Colleen,noshiwnoshow
+146835f0-e3fd-41ee-a2e3-5ae0f1645dc4,11,8533,2026caven,2026-04-18T19:57:22.775Z,Ryan,Both intake and shooter weren’t working
+0a47eaa7-2558-4b50-a410-32897e787f6a,11,6934,2026caven,2026-04-18T19:57:22.775Z,Chloe,"Got stuck on top of fuel, other robot helped out "
+72c6c6ec-bb81-40f5-936c-cd128c380d92,12,10936,2026caven,2026-04-18T19:57:22.775Z,Brianna,beached
+5a9f5306-afe4-4076-b18f-0e3e53aef560,12,589,2026caven,2026-04-18T19:57:22.775Z,Angela,It’s Tara!!!!!!!!!!!!!!!!
+39d061e1-4151-4c90-a3fb-ab6bcfd20e5a,18,3309,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Hopper and intake was destroyed during the game.
+5de5a56a-1168-4ded-a628-db976b910667,28,2429,2026cascmp,2026-04-18T19:57:22.775Z,Olivia,Quick cycles
+17044201-12b7-401c-9d2d-d7330e13bf59,46,2102,2026cascmp,2026-04-18T19:57:22.775Z,Chloe,Stole fuel and scored. High storage 
+3d1b4989-a367-460a-80d3-82015f2bbea2,13,1538,2026caven,2026-04-18T19:57:22.775Z,Brianna,Turret missaligned? Shot many fuel and had a accuracy of about 60%
+5dd1c0cf-603b-4f79-a6e7-f05336c090b3,13,973,2026caven,2026-04-18T19:57:22.775Z,Colleen,Wowie Zowie never had a moment of hesitation did score a lot when hub wasn’t active though
+3a1b348c-0dc1-4948-9a34-189688bfba7f,14,5285,2026caven,2026-04-18T19:57:22.775Z,Brianna,Storage System and Intake broken during match
+1fbe474f-48f8-48d8-b6b8-cdd2074f17e8,14,5136,2026caven,2026-04-18T19:57:22.775Z,Chloe,Helped other team get unstuck 
+1f5c29ea-9fc7-4389-bcba-7c65cd43c913,6,696,2026cascmp,2026-04-18T19:57:22.775Z,Penny,driving slowed down a bit
+046d4e5f-ac2c-411c-b623-15ce100682d3,15,6934,2026caven,2026-04-18T19:57:22.775Z,Angela,Took fuel from other team but also drove in a circle??
+cf7ce66b-b35d-4af3-966f-a2182ed0b5a0,9,1024,2026cur,2026-04-30T14:23:35.060Z,Emmett,"Maybe smth was broken? But didnt shoot or defend or anything for 90% of match, shoveled a little"
+1effec4d-9e57-41e7-819c-9eea62083885,15,5199,2026caven,2026-04-18T19:57:22.775Z,Colleen,WOW shoved soo much fuel into alliance it was full also good defense very good reaction time
+83135ca0-2079-4991-8488-3bd60a423a56,15,8533,2026caven,2026-04-18T19:57:22.775Z,Chloe,Didn’t drive fast or move much during match
+69cacaf8-1427-4c88-b0d7-dcaefe044edc,17,8521,2026caven,2026-04-18T19:57:22.775Z,Daniel,Stayed on their own zone the whole time. Might have overshot by a little
+a00ccd36-726a-4869-b1b0-11bd146a449f,17,3309,2026caven,2026-04-18T19:57:22.775Z,Dahwon,Intake still broken. Gave balls to HPs and speed enemy from leaving their own alliance zone
+73670090-362f-4bd0-909c-e986c26248c4,18,6764,2026caven,2026-04-18T19:57:22.775Z,Daniel,Continuously got stuck on balls. Shooter not working
+a0661607-8280-4e91-9d72-7078d213d37a,18,4414,2026caven,2026-04-18T19:57:22.775Z,James,I… This was not accurate like at all :((. They were rlly fast
+041deaf4-3513-407b-bcd3-5bd5bfa32da5,18,589,2026caven,2026-04-18T19:57:22.775Z,Aliya,"Popper thingy broke off, also I had to move so the numbers may not be accurate "
+6aadc7d0-11dd-425c-8dc6-53d54732c405,18,5869,2026caven,2026-04-18T19:57:22.775Z,Caleb,"The robot froze at times and stayed on defense at first, really slow shooting"
+73367455-0e48-4272-a887-54f9acd14b0f,18,5012,2026caven,2026-04-18T19:57:22.775Z,Dahwon,Mainly collected from their alliance zone
+23b52947-38aa-4391-a32a-f1d603d30811,19,3501,2026caven,2026-04-18T19:57:22.775Z,Aaron,"Intake malfunctioned, good auto , driver made mistakes"
+22e521c9-add7-4e70-8dec-2224e4cd0cd9,19,7327,2026caven,2026-04-18T19:57:22.775Z,Aliya,Mine did absolutely nothing
+41ad66fe-b368-42bf-9c3d-4568428ae9e0,18,599,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Began to feed the human players balls after and corralled
+459955a4-6e9b-49be-9b2a-d505a614f626,20,5500,2026caven,2026-04-18T19:57:22.775Z,James,Bot malfunctioned a little after the start of tele 
+0e39da70-05c0-46ba-b0b6-0792171aa43a,21,11024,2026caven,2026-04-18T19:57:22.775Z,Caleb,Lots of choraling. Robot is very top heavy and malfunctioned midway
+cd0b2322-6d5a-406c-9623-b3ae13c6c179,21,6560,2026caven,2026-04-18T19:57:22.775Z,Caleb,Forgot to switch between teliop but in auto they scored like 14. It stopped showing during teliop but switched the defense. 
+5270f287-4cec-42ec-a115-4443b5747515,21,4711,2026caven,2026-04-18T19:57:22.775Z,Aaron,Uhh intake is iffy
+19e794d6-a628-466d-8bbc-4f40a6f193d5,22,691,2026caven,2026-04-18T19:57:22.775Z,Yerin,barely moving
+7bf3b3f1-5eef-4feb-86c2-0ac7fba487c4,23,599,2026caven,2026-04-18T19:57:22.775Z,Yerin,fuel got jammed in intake
+190d554c-a19e-4ef5-b712-d33e99e26bb3,23,4414,2026caven,2026-04-18T19:57:22.775Z,Brianna,cycle times were fast
+7b5b219d-bc3f-4d85-80bf-f0009080b057,24,5012,2026caven,2026-04-18T19:57:22.775Z,Veer,amazing at hording fuel and teamwork 
+0c464e47-b2f0-48e0-860d-ff5607297852,24,3925,2026caven,2026-04-18T19:57:22.775Z,Caleb,"Bumper got caught on the tower, driver saved his stuck teammate and defended really well"
+7ab8a0c1-70ec-4658-a86d-6dabe094a28c,24,8521,2026caven,2026-04-18T19:57:22.775Z,Caleb,"The ball would fall out sometimes, it looks like every so often the shooter gets stuck"
+08f528c0-cc8d-48f3-b6fa-6610623379ca,26,10936,2026caven,2026-04-18T19:57:22.775Z,Tara,"drove around slowly in neutral zone, didn’t really pass or defend or intake or shoot"
+02088d27-612a-43dc-8954-166a254f83cf,26,7323,2026caven,2026-04-18T19:57:22.775Z,Caleb,Intake was fast and driving was quick but accuracy was bad. Lots of choraling to outpost
+32ea336e-a11a-4c18-8b2b-3d7899421c24,27,9271,2026caven,2026-04-18T19:57:22.775Z,Brianna,Held HighTide In
+d37e0db6-ff02-4d7a-8fbc-4263402846ec,27,3501,2026caven,2026-04-18T19:57:22.775Z,Veer,very consistent shooting and intaking
+1d662455-07b5-4ad8-acf9-c3fee641eebf,27,1661,2026caven,2026-04-18T19:57:22.775Z,Caleb,"Robot stopped others from moving through the trench, a lot of choraling and even taking balls from the other side, choraled a lot to outpost, unstuck hightide like three times, and stopped robots from moving freely"
+4c1e4969-f3f8-44b9-abce-51b01d5436b6,27,5285,2026caven,2026-04-18T19:57:22.775Z,Olivia,"Hopper broke, aim not as good"
+64abae6d-006f-442d-8e38-bdaa0ca868e4,28,5136,2026caven,2026-04-18T19:57:22.775Z,Caleb,Drivers really good at choraling and robot has really fast intake. Shooting is really slow but accurate
+d2ef3087-4eb3-4e3f-baf8-e937fec4f279,28,6560,2026caven,2026-04-18T19:57:22.775Z,Angela,Can shoot and drive/intake at the same time
+7c645615-904b-441d-90cb-8d35d376ee69,10,3847,2026cur,2026-04-30T14:30:23.382Z,Jeff,An offense robot but somehow was playing defense 
+06c18d82-dbee-4959-b4de-915702e6e8c7,28,1538,2026caven,2026-04-18T19:57:22.775Z,Colleen,shooter might’ve been broken?? lots of standing infront of the hun
+885ea943-7b0d-493f-9c8c-e3015d3bb062,30,3512,2026caven,2026-04-18T19:57:22.775Z,Caleb,"Robot missed a lot, could’ve made climb but teammate bumped into it"
+24ea827f-69cf-44ee-b804-66f5c676bb7b,30,5500,2026caven,2026-04-18T19:57:22.775Z,Ryan,Bulldozed for the other team a lil then tried to do defense?
+1729041f-7726-4b0a-aaf2-06e851890f41,30,8521,2026caven,2026-04-18T19:57:22.775Z,Chloe,Didn’t do anything and only gave a little bit of fuel to human player at end
+0f00735c-66ed-4921-b04f-075d7ce6b13b,30,6934,2026caven,2026-04-18T19:57:22.775Z,Colleen,lots of driving over bump back and forth for seemingly no reason?
+8eac8519-d2d2-4e16-85c9-02a7fcde0d9a,31,5285,2026caven,2026-04-18T19:57:22.775Z,Angela,A little distracted by 589
+97dc2f59-d8b8-43e5-96b3-88b5ec10386a,31,3309,2026caven,2026-04-18T19:57:22.775Z,Caleb,Robot went inside the tower so that nobody could climb
+00722d60-02f2-4482-96bd-3a22633d0c66,31,1388,2026caven,2026-04-18T19:57:22.775Z,Colleen,i was also distracted by 589
+4d2e4c89-cc0d-414d-b232-07bc425b009b,32,691,2026caven,2026-04-18T19:57:22.775Z,Emmett,"Shot 8 in auto, made 1 (?); Has trouble aiming during teleop too"
+bcb6c524-5419-4f16-bddf-72fd9d8a9c5f,33,5869,2026caven,2026-04-18T19:57:22.775Z,Ryan,Tried to do defense but got stuck or disabled on red bump 
+b53cfad1-c028-4f76-8d19-9395b28e291c,33,8533,2026caven,2026-04-18T19:57:22.775Z,Chloe,Js pushed fuel back into alliance area then got disabled 
+c473f09c-8542-46aa-b9fd-3e88368ca132,33,6036,2026caven,2026-04-18T19:57:22.775Z,Brianna,Corraled
+a5f8ec1a-2096-495d-b4cf-49cc00912bc7,34,9520,2026caven,2026-04-18T19:57:22.775Z,Ryan,Lowkey looked lost out on the field then just stopped moving
+4036b606-9abd-4e46-8d36-edd82c768992,34,4414,2026caven,2026-04-18T19:57:22.775Z,Emmett,High tide 😨
+2fa00f8a-dece-475e-8575-bb84e58bd4c1,35,6764,2026caven,2026-04-18T19:57:22.775Z,Daniel,Disabled
+01ce31aa-93bb-48fe-b2e2-464a1bc5206a,35,4711,2026caven,2026-04-18T19:57:22.775Z,Dahwon,Gave balls to HPs all game
+360b79d2-8a50-4ba6-8b7c-c54de5d095c1,35,9271,2026caven,2026-04-18T19:57:22.775Z,Emmett,"Tried to defend a bit, it was ok ish"
+0e606798-bc46-4979-93d6-db25b1cb929f,36,7415,2026caven,2026-04-18T19:57:22.775Z,Brianna,Beached couple of times quick to deal with it
+af8a8114-edf2-4046-ada0-2947ffcf286b,36,5012,2026caven,2026-04-18T19:57:22.775Z,Aliya,Really good defender
+8554da12-4ca3-4f88-8d41-2f30288a2ef6,36,1160,2026caven,2026-04-18T19:57:22.775Z,Daniel,Around 50-70. Couldn’t reallly tell if all the shots went in
+3f7c08fc-b7f4-48f7-86bb-532f59d5f0e1,37,5869,2026caven,2026-04-18T19:57:22.775Z,Daniel,No shooter. Got stuck under fuel for half the match
+132614b5-2766-44fa-86bb-7608f022ea2a,37,599,2026caven,2026-04-18T19:57:22.775Z,Aaron,"shooter broke, good auto, driver rammed in to walls in an attempt to unjam it."
+3639b3c9-8037-4a5b-94d7-11caa7b95dae,37,5199,2026caven,2026-04-18T19:57:22.775Z,Dahwon,Intake got clogged and they started giving balls to HPs. Also they started in trench???
+2dcfee33-8b50-49eb-9892-0f89d967896b,38,973,2026caven,2026-04-18T19:57:22.775Z,Aaron,nearly perfect 🤩🤩🤩
+0dc07384-0f8a-4a97-af6d-41d7833e4483,38,1388,2026caven,2026-04-18T19:57:22.775Z,Daniel,Got disabled mid round
+70d1febc-c22e-4f46-bff5-bef3bde4e2e7,8,8119,2026cascmp,2026-04-18T19:57:22.775Z,Christian,good defense good offense
+090f8941-35c3-4839-a0f2-e8b6fa5118b1,19,4738,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Very good defense; held code orange up from shooting by pressing hopper; held robots at trench; got couple penalties for pinning
+07107883-00b2-41c2-b110-9db6f7424e3d,39,9271,2026caven,2026-04-18T19:57:22.775Z,Christian,weak shooter
+150d8a03-5a6e-4fb2-91c1-10eaea680afc,39,11024,2026caven,2026-04-18T19:57:22.775Z,Aliya,Intake didn't work properly
+1927c54b-46ef-436c-a6cf-adabac6a2b75,41,5500,2026caven,2026-04-18T19:57:22.775Z,Aaron,Poor defense and intake broke. 
+da223411-3d94-4814-860b-da224a9647a3,45,9068,2026cur,2026-04-30T20:45:53.324Z,Yuya,Completely defense bot
+4227e9dd-e01f-4f74-b094-c6b6507ba0d8,42,4711,2026caven,2026-04-18T19:57:22.775Z,Christian,put fuel into outpost didnt shoot at all
+7ff60fec-bd99-4d14-9dcf-fa882c5f54e0,42,3925,2026caven,2026-04-18T19:57:22.775Z,Daniel,Good at herding!
+553643c1-e0f0-438f-83d1-884500ad1d61,43,1388,2026caven,2026-04-18T19:57:22.775Z,Veer,really large storage and good shooter
+430b20a8-cd8a-440e-b3ed-0713cb1ef367,43,11024,2026caven,2026-04-18T19:57:22.775Z,Daniel,Herding. Then bumper fell off and they shut it down
+5c203604-5b22-4454-9bdb-1ebc95385511,43,3309,2026caven,2026-04-18T19:57:22.775Z,Christian,"no intake, no defense, somewhat passing"
+8dbb4fba-af4f-4f1d-831c-5371503f6867,44,7327,2026caven,2026-04-18T19:57:22.775Z,Olivia,they mostly stayed in neutral zone and froze at the end 
+0b3cf44e-f819-4d93-a6f8-86194a896172,45,5500,2026caven,2026-04-18T19:57:22.775Z,Christian,no movement
+d9cbb023-c3df-4528-a48c-168d58738d06,46,8533,2026caven,2026-04-18T19:57:22.775Z,Christian,intake broke then stopped moving
+cfe8ef52-2ce6-4e21-9f34-3bb43387ce00,46,1661,2026caven,2026-04-18T19:57:22.775Z,Caleb,Lots of choraling and feeding outpost
+192afe7c-bc9f-4efc-aeba-e3beacf27e82,46,7323,2026caven,2026-04-18T19:57:22.775Z,Olivia,"Shuttled balls a little bit, shot a little bit, not reliable, attempted a lot but didnt land a lot of balls, inconsistent"
+b8115c70-f635-49a2-81e0-93ed0335d854,47,192,2026caven,2026-04-18T19:57:22.775Z,Caleb,It got stuck in the bump
+ab2c9a0f-c086-4ffe-b6bc-5de3841931d4,47,6036,2026caven,2026-04-18T19:57:22.775Z,Olivia,"Score a lot! Scores while driving and passes while driving, efficient"
+428ca1b1-8878-4e39-8383-95e0cdcbc868,47,973,2026caven,2026-04-18T19:57:22.775Z,Brianna,hybrid offense defense overall amazing
+0c98faaa-738c-45b1-a60c-faced5f23320,48,1160,2026caven,2026-04-18T19:57:22.775Z,Caleb,Really good accuracy. Got stuck at first
+2e76b8db-3f92-4688-9281-826ac5c2737c,49,9271,2026caven,2026-04-18T19:57:22.775Z,Olivia,was running around
+1b5b53ac-fd98-40ff-b631-c03930b51c2a,29,3408,2026cascmp,2026-04-18T19:57:22.775Z,Evan,REALLY slow shooter
+1a1b3afe-9b9f-4da3-a860-ffd43295d50f,19,968,2026cascmp,2026-04-18T19:57:22.775Z,Jay,"Disabled at start, then got abled, but shooter seemed to be broken, so they played defense"
+20ef4128-69da-4f5b-9247-67e24c15b87d,29,687,2026cascmp,2026-04-18T19:57:22.775Z,Veer,they got rammed and then malfunctioned but they did good in beginning
+252c2fd3-c0d7-4df8-aa80-14bb11992667,37,4322,2026cascmp,2026-04-18T19:57:22.775Z,Sophia B,"very good shooting, consistent"
+4fff2b89-1a5d-4321-8971-75af390fe111,94,968,2026cascmp,2026-04-18T19:57:22.775Z,Sathvi,"A few auto shots, then all defense. Pretty good defens"
+b7e328e1-422e-4849-871d-c9c3aab68251,98,4415,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Turret jammed for half the game
+81a60dc6-7de2-46ed-86ad-3b9908c0f4a3,9,2485,2026cascmp,2026-04-18T19:57:22.775Z,Christian,intake jammed
+3c5ad854-9384-4379-97b8-98c3e2e6fb0a,20,8119,2026cascmp,2026-04-18T19:57:22.775Z,Sathvi,"Great passing, struggle to get under trench bcz of height"
+718a5a30-ab63-42dd-964f-bf89a2ba0624,20,9084,2026cascmp,2026-04-18T19:57:22.775Z,Jay,Very efficient with scoring and passing
+0147c27e-47dd-4c85-a984-723e5d324e57,20,4415,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Very accurate shooting and very fast.
+3e67d591-d5d0-45d7-be3e-37ad6948f8ff,47,687,2026cascmp,2026-04-18T19:57:22.775Z,Jay,Good - fast reflexes
+11501d92-c0bd-4651-a6ac-0f9b0d922f85,94,5474,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,double turret not exactly accurate
+2451165c-effd-4987-9ec7-d5d0fa5e5c50,98,2485,2026cascmp,2026-04-18T19:57:22.775Z,Sathvi,Inaccurate shooting/ aim
+6b18f43c-6057-4ecb-a7c7-b6a523484b35,9,5137,2026cascmp,2026-04-18T19:57:22.775Z,Sophia B,shooter was pretty consistent and passing was strong
+72c07e17-b02e-45a9-a24b-ecd5847ac93f,20,812,2026cascmp,2026-04-18T19:57:22.775Z,Pascal,"Good intake, mid shooter"
+4681d35d-c96b-4ee5-b42a-342141fa01fb,66,2682,2026cur,2026-05-01T13:27:55.126Z,Emmett,"Mostly just herded and shoveled balls into alliance zone, shot at tail end of each shift, kinda bad time management? Did nothing a lot"
+212e9591-e43b-4741-974e-82c826b88e9c,47,1538,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Good shooting even with incredible defense from the opposing team.
+41621ed4-a4a3-44be-b18d-3f2ea3e17e2b,65,2485,2026cascmp,2026-04-18T19:57:22.775Z,Veer,shooter accuracy was off in beginning
+6c8ea027-1d0a-4c60-85d6-b1770fadb2e4,72,4999,2026cascmp,2026-04-18T19:57:22.775Z,Chloe,Shuffled fuel too
+08caff7d-491d-44a0-b34e-597f369f7aa0,37,9452,2026cascmp,2026-04-18T19:57:22.775Z,Ryan,Good defense during enemy alliance shift
+46e96f75-c6d2-4be0-a0d3-ec26e2f08e86,7,3512,2026cascmp,2026-04-18T19:57:22.775Z,Emmett,kept missing beginning of alliance shift
+1133ad2c-14e4-4ff4-9370-0e93ca7cca3e,91,1538,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,decent 
+1932052f-322f-411e-88f1-d5870d8cda63,95,2659,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Very consistent good shooting.
+88097731-a35d-455b-84ab-2f4afdbd1fd9,21,7042,2026cascmp,2026-04-18T19:57:22.775Z,Sophia K,Intake broken
+07e2b1db-2a84-49be-928c-c05cae4c78f1,40,4415,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,good driving
+31810ea2-1cf4-424f-af75-7079423a9eb4,48,4738,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Decent cycle time and good passing
+0c4560e1-6d3e-4e6e-b902-a2c0748b653c,58,3647,2026cascmp,2026-04-18T19:57:22.775Z,Yuya,Probably had problem with shooters
+18056833-9ec6-4a3a-b925-257d8fbfd7cb,73,4201,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,great driver 
+47e35880-1c45-4ac1-b7df-30c33f010abb,81,4201,2026cascmp,2026-04-18T19:57:22.775Z,Evan,Couldn’t shoot much on account for defense targeting them
+22bb97ad-7d59-42cc-a57e-45978e57d808,81,3476,2026cascmp,2026-04-18T19:57:22.775Z,Yuya,Got stuck in the middle of the game but came back
+1aa96379-1404-4bef-999e-2fb2f514f8e4,95,696,2026cascmp,2026-04-18T19:57:22.775Z,Sathvi,Great passing and shooting
+a6b35aa4-837f-45e2-8b05-f05d08fdc9fa,1,1,Demo,2026-04-18T19:57:22.775Z,test,pls work
+b6a0f1a7-2c16-47aa-94ad-92e2a9c414e2,30,4414,2026cascmp,2026-04-18T19:57:22.775Z,Evan,Not much could have been done they were getting put up against some crazy defense 
+9a54f85c-87b0-467e-9f6f-9a2613f46aec,22,3255,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Very good passing and accuracy when shooting.
+3d9b27b9-b3bb-486c-a677-486d90ffa393,40,1138,2026cascmp,2026-04-18T19:57:22.775Z,Chloe,No robot there but the drivers are 
+77ce432d-cfb9-4770-88e2-e11db40f7ccb,58,2658,2026cascmp,2026-04-18T19:57:22.775Z,Veer,pretty good defense. no robot functions work. 
+3da3dcd4-717f-4f2d-bbe7-48099d10c85c,8,589,2026caasv,2026-04-18T19:57:22.775Z,Max,"Very good defense , but we got a penalty 🫡"
+2e793ee2-a15e-47c7-8518-1fbceeaafac3,86,1160,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,good driving 
+d3f62259-e6a5-4d96-b1ed-6343dae592ec,11,2659,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,Idle and hesitant during opposite alliance shift
+1c43d264-afd7-4d89-881c-9f8c0bf27ecc,40,687,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,auto hit hub 2nd cycle and driver missed almost all their shots
+c767eec0-d7df-406f-af5a-ee4f1911539d,49,6220,2026cascmp,2026-04-18T19:57:22.775Z,Sophia K,Shooter very inaccurate
+1ca2bd78-cd45-4d62-84e6-8b746aaaac6d,74,4414,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,brrrrro. 😱😓😓😥😥🤗🤗🫢
+4bca45c7-4f57-474d-8fd8-5d22337eaebc,74,2658,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Shot a lot of points and defended High Tide really well.
+89409df4-148b-4569-ac7b-bd70a683b3c1,91,3476,2026cascmp,2026-04-18T19:57:22.775Z,Chloe,Consistent aim 
+b51770a5-e39a-48df-bfb0-332813aa3e9d,67,4256,2026cur,2026-05-01T13:34:42.871Z,Daniel,Passing defense
+9589770a-a8ff-4160-9b2d-a004d399c594,11,3255,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,driver occasionally hit walls
+12d09203-c745-44fd-b992-93460ce730a8,11,2984,2026cascmp,2026-04-18T19:57:22.775Z,Angela,Drive seemed to not work properly towards the end
+efe57daa-2b97-4bf9-953f-e2ef1c824a57,1,696,2026caasv,2026-04-18T19:57:22.775Z,Brianna,good intake and shooter. shooter accuracy 
+7a09655b-bbd5-46a2-8cd2-a6336c2f1e8e,1,399,2026caasv,2026-04-18T19:57:22.775Z,Max,I think there shooter stopped working and also their robot got stuck under the trench alot 🥸
+64d6b301-ccf8-448d-8872-3584b1b56461,2,2839,2026caasv,2026-04-18T19:57:22.775Z,Veer,Lots of storage good intake
+1f935358-7b08-4bee-9e98-2967f10e7465,2,5012,2026caasv,2026-04-18T19:57:22.775Z,Max,Good defense and gathers balled to the other side
+3ac8e77a-2a38-48c3-a942-0cb847bb839f,2,980,2026caasv,2026-04-18T19:57:22.775Z,Aarav,Good shooter stuck a couple times
+739f0d2e-4f96-4dc3-b944-fc397df8b88b,2,2543,2026caasv,2026-04-18T19:57:22.775Z,Penny,malfunction initially then it worked
+0e4decc7-636a-468f-9e73-17e7dec4b824,3,1452,2026caasv,2026-04-18T19:57:22.775Z,Brianna,okay driving looked inexperienced and a little janky
+22de76e2-8b84-4e3a-a328-cf675a19b75f,3,4419,2026caasv,2026-04-18T19:57:22.775Z,Olivia,slow robot
+22cc7d41-cbea-497a-bbbf-728525c652f5,3,687,2026caasv,2026-04-18T19:57:22.775Z,Max,Very good shooting and gathering balls 👌
+2c37544a-6fde-4fa5-9423-81005d4c0526,41,3128,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,Missed half their shots and easily defended but efficient shooter
+43f83b0a-6a91-42c6-bfdb-f7176a5e4e3d,49,4415,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Pretty easily defended; could've trenched but went over bump
+3faa7ac2-1e88-4ea5-adbb-aeceecfc61c6,3,691,2026caasv,2026-04-18T19:57:22.775Z,Penny,"couldn't tell what they were trying to do, robot got stuck on bump frequently"
+05d93600-0009-4474-8da3-52ebc46c810c,12,3128,2026cascmp,2026-04-18T19:57:22.775Z,Aliya,Robot slowed down a LOT towards the end
+2dbaa1b8-c43b-45de-908d-60a97536e2d8,12,6995,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,little to no issues 
+21edc2b1-9fcf-4002-9380-3ff1e406d127,12,4079,2026cascmp,2026-04-18T19:57:22.775Z,James,Not sure if it’s a control issue or a driver skill issue but the robot sometimes made nonsensical moves
+4bcabbaa-9d62-4607-9bfb-56ef581cb827,23,7415,2026cascmp,2026-04-18T19:57:22.775Z,Sathvi,"Great driving, but struggled to get past an even better defense"
+68a21e02-ac4b-4bd6-8f02-38fc10071a16,23,2637,2026cascmp,2026-04-18T19:57:22.775Z,Pascal,Passes a lot
+2e3283eb-06ca-4de0-9eb3-163e9200a95e,49,7157,2026cascmp,2026-04-18T19:57:22.775Z,Jay,Good passing
+83c907fe-f594-424e-aef1-69d005e145ca,49,6995,2026cascmp,2026-04-18T19:57:22.775Z,Branden,"Very good shooting, scored all the team’s points."
+d72ef6de-e0cb-42c6-9722-72905bce54bd,67,4415,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Nice shooting and passing.
+0c230e8e-a68c-4e2e-91a1-25b94b25fb62,75,7042,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Corralled and passed the entire time; very useful
+26e27f98-6996-4791-9b54-5aa2a98e5dd4,75,1538,2026cascmp,2026-04-18T19:57:22.775Z,Sophia K,Corralling > passing
+39e800af-b1e2-4a92-aa27-5a74c5033e46,86,2429,2026cascmp,2026-04-18T19:57:22.775Z,Ryan,Passed a lot out of hopper 
+11770630-37b0-4f14-a228-4ebdbc340aef,91,2658,2026cascmp,2026-04-18T19:57:22.775Z,James,Heavy and slow. Gets stuck. Got multiple penalties.
+5c93e422-3ef2-4d8d-9929-54e5ab16d5da,96,7415,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Shooter did not work properly.
+550af8d4-75d0-413e-9799-2aa3f11e8543,4,589,2026caasv,2026-04-18T19:57:22.775Z,Veer,a little defense. really long passer just kinda slow and shooter has low accuracy
+6d1ece0b-3620-4405-bb44-ddbfdb009d3e,5,6658,2026caasv,2026-04-18T19:57:22.775Z,Veer,beached. It doenst have auto intake and shooter no work
+8548b453-0099-4d3f-8cb0-de7ad9964720,5,7607,2026caasv,2026-04-18T19:57:22.775Z,Max,Helped to push balls but didnt shoot at all and kinda hot pushed around
+781e9c29-f865-4d08-ab5e-857f78ac531a,5,9471,2026caasv,2026-04-18T19:57:22.775Z,Aarav,Loses its balls when intakes
+8672287c-dd2c-4757-b0eb-f37b9a729a71,5,9615,2026caasv,2026-04-18T19:57:22.775Z,Penny,"stayed in same area, didnt pass or score"
+4d1c7b73-c894-4a7c-989f-d6a42044d6fc,6,2404,2026caasv,2026-04-18T19:57:22.775Z,Olivia,Slow Shooter; slow cycles; missed 1/6 of balls
+6563cc3d-361e-4dac-96c1-4b251ca5febe,7,691,2026caasv,2026-04-18T19:57:22.775Z,Aarav,Focused on passing and defence
+25f66771-ebff-42c6-9373-11e55fd2610c,7,2839,2026caasv,2026-04-18T19:57:22.775Z,Veer,intake really good really good storage. shooter not working. gets stuck on bump ez
+d57b594e-e1b5-4f0e-8fdb-fff4b9fe840d,67,9077,2026cur,2026-05-01T13:35:34.416Z,Emmett,"Very inaccurate shooting, intake is pretty bad at intaking, very inaccurate shooting"
+511fe2ee-6f6d-4b40-8004-c5902465f47e,6,1452,2026caasv,2026-04-18T19:57:22.775Z,Max,"i think intake broke , they tried to gather balls sith the body of robot"
+34550ffa-85f8-4521-8ba1-ceb790a2b7cb,8,9615,2026caasv,2026-04-18T19:57:22.775Z,Olivia,Intake & shooter broke; shuttled balls to outpost; slow robot
+17030bf5-9a85-48a9-9fb3-f0c092e33050,9,2637,2026caasv,2026-04-18T19:57:22.775Z,Ryan,Crazy capacity but think their shooter broke so they switched to defense
+2ab1390b-0de9-4b8d-b79e-1153eaa320e3,9,1515,2026caasv,2026-04-18T19:57:22.775Z,Brianna,Disconnected from their robot for a couple seconds. Also intake gets stuck sometimes
+db01106a-0097-4c25-9a02-3817f981d476,11,6658,2026caasv,2026-04-18T19:57:22.775Z,Brianna,intake broken; attempted defense
+ce2dc353-508a-418f-8159-5ced0951abbe,12,9615,2026caasv,2026-04-18T19:57:22.775Z,Brianna,disabled for a most of the game and can barely drive
+9e0c3ad6-2a87-4b28-a364-f5fff6fbaae5,12,687,2026caasv,2026-04-18T19:57:22.775Z,Ryan,Godly intake and shooter but VERY EASILY defendable 
+0e3686e7-8a0f-4dbc-8b3a-4db360ce8d4d,12,8119,2026caasv,2026-04-18T19:57:22.775Z,Jay,Shoots a ton of balls really really fast
+d8683aa0-b278-4b12-a00a-dea31c30b905,14,9471,2026caasv,2026-04-18T19:57:22.775Z,Emma,"intake was broken, driving was uncoordinated, and robot just wandered around field"
+b24a5e3a-abe8-462d-922e-bd2a680559d1,15,980,2026caasv,2026-04-18T19:57:22.775Z,James,Possible shooter malfunction
+d455bf94-b619-4bbd-b76d-28f560fe599b,16,3341,2026caasv,2026-04-18T19:57:22.775Z,Colleen,climb L1 auto and was stuck until the end 1 prong on the side one in the middle
+8467ee92-4871-4b9a-93d1-53baa57f3ad7,17,9706,2026caasv,2026-04-18T19:57:22.775Z,Angela,Robot broken can’t shoot/intake
+6ad058d5-f010-4717-881f-fc936982fb8d,17,2073,2026caasv,2026-04-18T19:57:22.775Z,Aliya,"May not be most accurate, someone was standing in front of me for a bit :/ "
+8a7c736e-81c7-4fad-a967-bd2637c5e04e,18,2659,2026caasv,2026-04-18T19:57:22.775Z,Angela,Got stuck under trench sometimes 
+29521c48-4d45-44ed-b76b-539958319206,19,9615,2026caasv,2026-04-18T19:57:22.775Z,Aliya,Was on defense
+55461a1e-0859-4a94-ba5a-e24734bf3caf,21,6060,2026caasv,2026-04-18T19:57:22.775Z,Olivia,"slow cycles, misses most of the balls thrown"
+42b88c3e-6705-4d82-afb5-0a59104eb502,22,980,2026caasv,2026-04-18T19:57:22.775Z,Brianna,slow over bump 
+447b8a78-a1ec-4307-a7b7-63084ded2e35,22,2543,2026caasv,2026-04-18T19:57:22.775Z,Olivia,stopped shooting and shuttled fuel into outpost 15 seconds into teleop
+56c470c9-45c3-4d26-afb1-ebd389cacd05,22,8119,2026caasv,2026-04-18T19:57:22.775Z,Max,Great scoring and moving balls with body of robot 🤖 
+ad1a89ec-b3e5-4042-a4ce-f805854c8459,22,696,2026caasv,2026-04-18T19:57:22.775Z,Veer,really good intake and shooter very consistent
+c1c7a09e-5147-46f8-9015-ec40edf7ff74,23,9706,2026caasv,2026-04-18T19:57:22.775Z,Penny,can push lots of fuel to alliance
+07c9a28f-f088-4979-b48b-60e2327f8663,23,2839,2026caasv,2026-04-18T19:57:22.775Z,Olivia,Missed most balls shot; shuttled fuel into outpost at end
+be2fdbd9-98e8-4e86-970e-aa08ead1a944,12,3647,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,fast but less consistent shooter
+6442c38d-fa25-4ada-9477-99e037287b60,68,589,2026cur,2026-05-01T13:46:09.232Z,Emmett,YAYYY WE SHOT AWESOME MATCH GJ
+61365038-11e3-46f9-87a3-0eae3ac4c3fb,41,968,2026cascmp,2026-04-18T19:57:22.775Z,Angela,"Tried to disrupt opponent shooting but didn’t really do much, pushed to human players towards the end of the match"
+0aac0d00-cd01-4a40-909a-23d40d878bb0,50,1138,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Very good defense.
+53e36f53-afff-4c71-b0de-de446439d504,75,4415,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Good shooting and passing.
+2f791eb3-8936-4fd7-b56f-466bce789c3b,91,3255,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,insane shooter nice cycles
+6b2c30d9-9382-403d-a219-5d5566696533,24,11096,2026caasv,2026-04-18T19:57:22.775Z,Penny,good defense!
+38ddfe92-bc81-4595-a97f-88d487ff6861,24,589,2026caasv,2026-04-18T19:57:22.775Z,Olivia,Missed most balls shot; passed ball out of bounds
+04e8511f-a752-4e86-a208-69165142b31e,24,3341,2026caasv,2026-04-18T19:57:22.775Z,Veer,shooter wasny working properly. decent intake 
+2270b3bb-f8fa-4ba7-8638-b8554bbc9666,24,399,2026caasv,2026-04-18T19:57:22.775Z,Brianna,stuck on bump during auto on second cycle
+958c7956-998c-4b25-9c0a-90c26011f2c0,26,5012,2026caasv,2026-04-18T19:57:22.775Z,Max,didnt shoot at all and played mediocre defense
+3f4dfc7e-51d3-48db-b2a0-bf49ad3e6157,26,294,2026caasv,2026-04-18T19:57:22.775Z,Brianna,uses tower and trench to shoot even though they have a turret
+8199a3fc-ad09-4fea-a26b-58d57ed8f8b8,26,2659,2026caasv,2026-04-18T19:57:22.775Z,Aarav,Good intake andshooterstopped for like 30 seconds midway the match
+06fd96c4-f285-43a3-ad26-282bb04c9b92,26,4419,2026caasv,2026-04-18T19:57:22.775Z,Olivia,"Decent driving; pretty good accuracy and aim, shuttled balls into outpost during non-alliance shifts"
+4c8f4e55-2947-4def-99ff-088521bd2873,27,687,2026caasv,2026-04-18T19:57:22.775Z,Penny,very good shooter :0
+9cb2e9be-3378-4980-ad91-a13995987e8f,28,846,2026caasv,2026-04-18T19:57:22.775Z,Jooa,Good at shooting
+6bafdacc-7286-4e0b-b952-a3a5f7e7a124,29,8768,2026caasv,2026-04-18T19:57:22.775Z,Jooa,Not really good at aiming when shooting 
+50dd65d5-0b38-4b1f-bc5e-a6e4b4abc7e7,30,687,2026caasv,2026-04-18T19:57:22.775Z,Jooa,Really fast at retrieving fuels
+8bfe6a53-b110-4c6b-9c38-c072a54eea0d,30,2073,2026caasv,2026-04-18T19:57:22.775Z,Brianna,Cycled fast
+44fecd37-1b4b-4b77-b337-fc8380b10abf,31,2543,2026caasv,2026-04-18T19:57:22.775Z,Emma,brought a lot of fuel by moving robot
+45e40ae2-3609-490c-9804-91ab0e1618c7,32,8119,2026caasv,2026-04-18T19:57:22.775Z,Brianna,Quick cycle time intake ended up tilted
+33eda641-2571-4907-8589-7cc94de5f543,33,5012,2026caasv,2026-04-18T19:57:22.775Z,Ryan,Good bulldozing and passed to human players but it’s a kit bot (with a net) so easily defendable 
+15281441-f130-4f01-8bff-35f0bf9ad342,34,5869,2026caasv,2026-04-18T19:57:22.775Z,Angela,"Still most of the game, had fuel but didn’t shoot or pass"
+2e460b8f-4dc3-4dde-8e03-c64b1b28014a,34,3863,2026caasv,2026-04-18T19:57:22.775Z,Chloe,Malfunctioned towards endgame 
+7117b365-91f1-4165-9c3e-9a8b4067c878,35,6060,2026caasv,2026-04-18T19:57:22.775Z,Aliya,They were shuffling fuel into their alliance zone
+d6428bc2-c053-4a64-820b-d9172f4cc4d0,35,2404,2026caasv,2026-04-18T19:57:22.775Z,Angela,Played defensive and passed fuel under trench/over bump
+784bcf46-8359-4fad-bf00-5ed031cfa8db,36,8768,2026caasv,2026-04-18T19:57:22.775Z,Aliya,On defense the whole time
+56e3931a-cec6-4ddd-9777-3ea9376ff0c7,36,9471,2026caasv,2026-04-18T19:57:22.775Z,Angela,Janky movements and got stuck on bump
+1baec4c2-7671-4241-b9a2-5e78382f8a2e,71,2992,2026cur,2026-05-01T14:15:07.086Z,Emmett,Passes fuel by doing the reversing your intake thingy
+279d1876-488c-4cb9-8a62-d24fcba1ab23,13,4419,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,big hopper but struggled to shoot efficiently
+812c44c4-8030-4eff-8d49-fd7db0d40eba,24,4419,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Had to shake robot to get the balls into turret
+61c33559-1dae-40a0-a9f6-c893b191a25a,24,2485,2026cascmp,2026-04-18T19:57:22.775Z,Sathvi,"Something broke, driving turned shaky and slow"
+31ad1565-1a1a-4f34-995f-c95ab0ff6e81,32,3749,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,"Good defense, no auto"
+5f41564c-c95d-46e0-baa9-42d545e134fe,42,9408,2026cascmp,2026-04-18T19:57:22.775Z,Chloe,Good intake 
+a07c211b-b80e-4c97-9a88-453916e0366d,50,6695,2026cascmp,2026-04-18T19:57:22.775Z,Jay,Beached themselves twice
+3fa8c412-77ac-423c-9ba8-a2eacf486c62,68,5136,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Good shooting and collecting of balls.
+9a56fed2-1a3e-4339-8481-35867d1c223d,76,3408,2026cascmp,2026-04-18T19:57:22.775Z,Sophia K,"Slow driving, got stuck a lot, alright shooting"
+2c8d7811-1dde-460d-9ffe-2ae113ee30ce,92,3408,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,slow shooter 
+5fe1523f-a29e-40f4-bbc0-216a6886163d,2,687,2026cascmp,2026-04-18T19:57:22.775Z,Veer,reallu hood all around
+2b06cc77-6458-4bc6-ac9c-dcddf9e81b3d,24,1148,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Good passing and shooting.
+0ebed640-b963-49bb-ae92-38524d703cc5,51,812,2026cascmp,2026-04-18T19:57:22.775Z,Jay,Poor shooting. Pinned in corner.
+99b67ecc-d0e6-4aec-843f-a267757eafdc,51,3476,2026cascmp,2026-04-18T19:57:22.775Z,Daniel,Defendable by blocking bump
+2f774b77-e488-424e-ad30-d3389000e3e0,60,5199,2026cascmp,2026-04-18T19:57:22.775Z,Yuya,Defense at the final shift
+6ac9db8b-facb-4ff4-81d8-6f691cc31479,76,968,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Defense; not very useful kept pinning
+08028234-bf48-49a0-a87b-0fcb63cf3b89,76,2404,2026cascmp,2026-04-18T19:57:22.775Z,Pascal,Played defense against the enemy defense 
+b5e5212d-660e-45f3-bf30-8c57cb47ac6d,76,6220,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Good shooting and passing however shooter overshot a lot.
+550ed36e-dfd6-4c41-81ff-1627caddaa07,87,6695,2026cascmp,2026-04-18T19:57:22.775Z,Sophia B,shooter was extremely inconsistent
+34581473-6c37-4db3-921d-64b107d9c957,87,4,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,4 fuel for team 4 😜 switched to defense after something happened with
+012bc8b0-dbe9-4760-9b4c-9ddd91c5a053,2,2637,2026cascmp,2026-04-18T19:57:22.775Z,Tara,Passing mostly didn’t shoot that much
+226afb9a-b930-4b1a-bcef-f46d3bd1b0bd,38,5869,2026caasv,2026-04-18T19:57:22.775Z,Aliya,Passed a bit
+04eb3ea7-398a-436f-aabf-27acd16f0466,39,3341,2026caasv,2026-04-18T19:57:22.775Z,Yuya,Had a problem with shooter then stopped moving. Also climbed at the start of auto and climbed in the side
+02505cd5-b727-49cd-8311-52d5fef4c781,40,8119,2026caasv,2026-04-18T19:57:22.775Z,Chloe,Mix of defensive plays and shooting
+13489c82-b105-4e3f-b70b-d70b9499e9d2,41,9706,2026caasv,2026-04-18T19:57:22.775Z,Veer,no shooter or intake very good defense played and coralling
+2288d494-16df-4b8d-b8ac-05075d6fb03f,41,4419,2026caasv,2026-04-18T19:57:22.775Z,Brianna,turret fell off 
+87f14b86-6a06-4551-8b2e-124a38f8be6a,41,7607,2026caasv,2026-04-18T19:57:22.775Z,Max,horrible. didnt shoot or pass and didnt even get teamate off the bump
+8e476f8e-cd1e-4b8c-8997-658e2d3e7b0e,42,1452,2026caasv,2026-04-18T19:57:22.775Z,Veer,a little defense could not shoot or intake
+6032872b-c98e-494e-a99b-1e2a71b01c1e,43,2404,2026caasv,2026-04-18T19:57:22.775Z,Veer,defensw only bot
+3cc43c78-2e3c-4224-a204-5b8077932ba3,43,980,2026caasv,2026-04-18T19:57:22.775Z,Aarav,Fuel got dislodged in robot could not do anything the entire round
+3e933a01-1900-4965-b1fe-4188c962c008,43,2637,2026caasv,2026-04-18T19:57:22.775Z,Max,was not there
+06cee42f-5a01-4339-81bb-f4118e78de2f,44,9615,2026caasv,2026-04-18T19:57:22.775Z,Aarav,didnt really do anything
+2961b7fc-8413-4cc1-b852-40ee0d2156ad,44,589,2026caasv,2026-04-18T19:57:22.775Z,Max,Good defense for 10 seconds and then got beached
+0dca4efa-7438-4c5d-bc63-40d0fb9a1d9f,44,2543,2026caasv,2026-04-18T19:57:22.775Z,Olivia,Good shooting; missed a bit of balls when shooting
+12119c22-d65c-41d1-88cf-30c952698331,3,9408,2026cascmp,2026-04-18T19:57:22.775Z,Veer,good robot shooting and intake wise but they got locked down by 2984s insane defense. they almodt got beached
+5a73dda6-0c03-42d9-8f69-c578b6b995aa,33,696,2026cascmp,2026-04-18T19:57:22.775Z,Christian,intake smashed in
+7bad5dd4-2d92-4d0a-aba7-2a95450c2921,70,1477,2026cur,2026-05-01T14:30:26.841Z,Emmett,"Kinda slow shooter, takes a bit to align before shooting; maybe not their fault but bumps into and is obstructed by teammates a lot"
+26444fee-00e7-498f-aa61-b20817bea461,42,4999,2026cascmp,2026-04-18T19:57:22.775Z,Angela,Got fouled 1-2
+562dc284-9cfa-4256-a824-3a44bd2698f0,51,10586,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Decent Defense; held clark up for a little but should've hit the robot when they were shooting as they have drum shooter
+cfaf68f7-5a94-404f-a616-26d610f41ebb,96,3309,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,defense; didn't disrupt shooters (all drum) but could've thrown off a couple of streamlines if they hit hard enough; too hesitant 
+5459bf2f-a8b6-4e7a-a821-047ecc8bea5b,44,1622,2026caasv,2026-04-18T19:57:22.775Z,Veer,consistent but slow shooter alright intake
+130ca580-c18e-46e7-b6b2-eff1169dd0fb,45,3863,2026caasv,2026-04-18T19:57:22.775Z,Veer,alright driving decent shooter decent intake
+1f042082-3c4e-4b2e-8115-85cb5f05ba59,45,6060,2026caasv,2026-04-18T19:57:22.775Z,Max,couldnt shoot but helped gather balls to its alliance zone 👌
+1523450e-b437-4330-8734-0d2a5988f85a,46,2637,2026caasv,2026-04-18T19:57:22.775Z,Penny,very fast efficient shooter
+980d4b09-1f75-459f-8169-48bdca080291,46,5012,2026caasv,2026-04-18T19:57:22.775Z,Olivia,Slow shooter; hesitant driver
+19c45ff4-2a3f-4173-a2b4-de73ecd19ddd,47,6658,2026caasv,2026-04-18T19:57:22.775Z,Penny,kept sliding back and forth but no block
+6625f0fd-f63c-4460-a137-a52088178a82,47,1622,2026caasv,2026-04-18T19:57:22.775Z,Olivia,Didn't intake much fuel in teleop
+0036221e-4f7e-4d7a-9a4c-86394c0b862d,49,9471,2026caasv,2026-04-18T19:57:22.775Z,Yerin,choppy driving
+63f4965b-792d-414a-9b63-108c76689acd,49,2659,2026caasv,2026-04-18T19:57:22.775Z,Aarav,very good shooter and intake good at shooting and passing
+0d0628fd-4124-46ac-a197-6cdcece0331a,49,8768,2026caasv,2026-04-18T19:57:22.775Z,Max,gave balls to outpost and played ok defense
+216671d0-4d71-41fb-87cc-33f8a2668dfd,50,2404,2026caasv,2026-04-18T19:57:22.775Z,Aarav,Mainly played defense
+33158d19-3c8c-4c9d-99b3-4f09686ad89d,50,691,2026caasv,2026-04-18T19:57:22.775Z,Yerin,stuck on bump half the match
+4d38e7d4-8b05-4694-8af8-6a3db407a308,51,11096,2026caasv,2026-04-18T19:57:22.775Z,Penny,strategically pushed fuel away from opponent and towards alliance. fast smooth driving even on top of fuel
+4347c35f-7be6-416d-9a95-8921ea582e00,52,7419,2026caasv,2026-04-18T19:57:22.775Z,Aarav,Very good turret shooter
+4ce01f23-120a-40f7-8709-1aac77834e4a,53,6658,2026caasv,2026-04-18T19:57:22.775Z,Max,played ok defense 
+0324bc12-302a-46a3-b7da-b5a9abdd7750,53,2404,2026caasv,2026-04-18T19:57:22.775Z,Olivia,shuttled balls
+483302d4-ccb5-49b7-aa78-d89bcc81f7e6,53,4738,2026caasv,2026-04-18T19:57:22.775Z,Aarav,Good shooter
+2a01d7cc-9737-4087-b77a-561cc199e2b7,53,9471,2026caasv,2026-04-18T19:57:22.775Z,Penny,mostly pushed fuel to human players at outpost
+3dd65b17-d5c7-4794-af2a-d3be42a4bb70,54,11096,2026caasv,2026-04-18T19:57:22.775Z,Max,"for the first 20 seconds rhey didnt move, then they played bad defense and didnt shoot"
+3d78f269-adf5-4ac3-8ffd-157ae52dd1a4,54,3863,2026caasv,2026-04-18T19:57:22.775Z,Aarav,good shooter
+0a174f4f-1cce-4762-853a-3352316824a9,55,7607,2026caasv,2026-04-18T19:57:22.775Z,Olivia,shuttled balls
+3d0759e5-1c1f-4c40-ae30-9a23cb209b06,55,687,2026caasv,2026-04-18T19:57:22.775Z,Dahwon,Stole balls
+97597598-c9d2-4040-a819-3357d082c352,56,8119,2026caasv,2026-04-18T19:57:22.775Z,Veer,the game glitxhed all of red disabled
+ac67979d-6102-4bad-abb1-c7b86762bf34,41,2839,2026caasv,2026-04-18T19:57:22.775Z,Jay,Missed a lot of shots.
+1ac8d41d-648d-4bd7-88a4-f951f2b607d5,57,3341,2026caasv,2026-04-18T19:57:22.775Z,Jay,Slow intake and shooting
+b2feacd5-cc01-4dcc-b34e-6049dde783a1,59,3863,2026caasv,2026-04-18T19:57:22.775Z,Brianna,Has to press up to hub to shoot
+2239f09a-3427-4751-ad53-0cd1d184cfe2,59,2839,2026caasv,2026-04-18T19:57:22.775Z,Jeff,I believe the shooter doesn’t work 
+7c60a02d-fe7f-427c-b530-b43c0d152fc6,74,9200,2026cur,2026-05-01T14:38:15.441Z,Emmett,"I think their robot got turned off near the beginning-middleish of the match by another robot; pretty decent shooter, but easily defended(?) Missed a whole volley bc defense pushed them to the side a bit"
+259bb6f4-2966-4cc5-93bb-d848ffa85e42,61,7607,2026caasv,2026-04-18T19:57:22.775Z,Ryan,Chassis bot
+cbe23e95-2fbf-4c27-be33-4c6fe596e5d9,62,4419,2026caasv,2026-04-18T19:57:22.775Z,Emma,faced 589 defense
+5200a3c9-1706-48dc-9320-325c4789b9d2,62,294,2026caasv,2026-04-18T19:57:22.775Z,Brianna,Turret
+0c3fc280-e8e4-46b7-8434-48c61da59002,63,2404,2026caasv,2026-04-18T19:57:22.775Z,Angela,"Took fuel from other teams zone, couldn’t really push the bigger robots"
+909bbae1-cbd0-43c6-a325-ccc730fa21cc,64,691,2026caasv,2026-04-18T19:57:22.775Z,Colleen,got stuck on bump near the end; played aggressive defense
+843f5c0f-7fef-4bbf-9858-70276810ad8c,66,399,2026caasv,2026-04-18T19:57:22.775Z,Colleen,missed like half their shots for some reason
+6b615613-c6e1-4d87-a180-55caa25f6f7d,66,8768,2026caasv,2026-04-18T19:57:22.775Z,Angela,"Pushed balls to human player, disrupted opponent shooting"
+12de9d27-013f-4b0a-99b0-cbcf84ddb804,67,9471,2026caasv,2026-04-18T19:57:22.775Z,Aliya,"Didn't do anything, intake MAY be broken?? Idk"
+963c980b-3b09-4990-8ac5-80f3770d067c,68,6658,2026caasv,2026-04-18T19:57:22.775Z,Yuya,They mainly pushed balls into their area and also did defense. Stopped moving at the end
+d9d3e46d-046f-4ca4-85e5-3a803e45e27c,68,3749,2026caasv,2026-04-18T19:57:22.775Z,Angela,Got a little stuck under trench and spent first 10 seconds struggling to get fuel
+11ab0279-6537-447c-9274-3217648e040e,68,1515,2026caasv,2026-04-18T19:57:22.775Z,Aliya,Didn't move at all
+17931490-307b-484c-9b6d-1e77785a62d1,14,7415,2026cascmp,2026-04-18T19:57:22.775Z,Angela,Robot got stuck on bump during auto
+262b4acd-39af-45f0-8806-d70334d3faf8,25,589,2026cascmp,2026-04-18T19:57:22.775Z,Olivia,Shooter inconsitent
+2a7f3113-fabb-415c-ab8d-5991b23bea50,25,2584,2026cascmp,2026-04-18T19:57:22.775Z,Veer,pretty good
+146d8132-23c4-42f2-9b98-08e2b94486fc,33,4201,2026cascmp,2026-04-18T19:57:22.775Z,Ryan,Because it’s tall and wide it can’t drive too fast 
+5ec8b8e1-ecba-43b5-82e3-a62329aeb4d1,52,3925,2026cascmp,2026-04-18T19:57:22.775Z,Daniel,Solid defense and counter defense
+607c6d53-a7e7-4bc2-84f2-9051b6513103,52,4322,2026cascmp,2026-04-18T19:57:22.775Z,Brianna,Outaking fuel through their intake system
+85114e96-c6cc-4319-8687-de431a90f2b3,52,5474,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Good shooting.
+5198f5be-019c-419d-b460-ed8b3f405643,14,3512,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,"passing,"
+8d8dd955-2511-4887-bead-d660183bafe4,25,3309,2026cascmp,2026-04-18T19:57:22.775Z,Penny,robot didn't move the entire time so cant properly judge
+488de720-4a7d-482b-801c-8736454b3f68,43,1160,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,they came then left
+5ad9f456-489e-402e-95d2-d0e8c9015d7f,52,9408,2026cascmp,2026-04-18T19:57:22.775Z,Sophia K,"Good shooter, corralling"
+061e746f-f332-4622-9d8c-e5b77c3c2242,61,696,2026cascmp,2026-04-18T19:57:22.775Z,Veer,towards end one swerve module started acting weird
+8a73e628-8873-430d-9bb0-ff89e18157d9,15,687,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,great driving 
+2f0b077e-4718-4ba7-9001-339d8b030848,15,2710,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,"really susceptible to defense, gets caught on bump in both tele and auto"
+010fc52d-ffef-4ee3-866d-6a04c3ce9c82,26,968,2026cascmp,2026-04-18T19:57:22.775Z,Veer,coralling fuel
+9781678c-8a70-43d0-ad36-be2a1b6ffe23,26,4201,2026cascmp,2026-04-18T19:57:22.775Z,Olivia,"Good at moving around, needs more accuracy in aim, but massive fuel count and good driving"
+cfb419b8-3e02-4084-8680-81ab6b5b3839,34,3309,2026cascmp,2026-04-18T19:57:22.775Z,Yuya,One of the plastic cover on the robot came off 
+26d4041f-1c4b-4a90-9530-03b34601c59e,69,2429,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,slow shooting 
+4bfd771c-c2cf-4f49-8775-56bf338cf7f5,69,812,2026cascmp,2026-04-18T19:57:22.775Z,Chloe,"kinda got in way of other alliance partners, missed a lot of shots "
+b90a0189-0d17-4389-bb19-57c69e7b6184,96,1388,2026cascmp,2026-04-18T19:57:22.775Z,Sathvi,"Fast to intake! Lots of capacity, fast to shoot"
+b817fd16-59e6-473a-9ff8-90862475f08c,71,987,2026cur,2026-05-01T17:43:13.025Z,Emmett,"Passes by reversing their intake; tends to shoot from the corner, and from what i saw, were easily pushed around, making them miss lots of shots; auto was just depot to hub shooting"
+660e3ab2-1521-4b86-889a-acd3e376a07c,61,9452,2026cascmp,2026-04-18T19:57:22.775Z,Yuya,Good offense
+335a41e1-19b7-4de5-8a1d-4080da69ae66,61,687,2026cascmp,2026-04-18T19:57:22.775Z,Penny,was getting blocked by other side's defense
+14f2f09c-6436-4181-af90-6264e017249e,69,6695,2026cascmp,2026-04-18T19:57:22.775Z,James,Robot gets stuck under fuel very easily. Kept bumping into ally robots
+25217e10-8e4a-40fd-b9f2-587990a8b6b1,77,4419,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Decent shooting.
+78b56569-718e-4d3c-8e53-2361185324af,7,3476,2026cascmp,2026-04-18T19:57:22.775Z,Penny,very efficient and smooth
+09f2383e-44ac-4a4b-be78-6434c3ea7000,35,6220,2026cascmp,2026-04-18T19:57:22.775Z,Yuya,Didn’t do anything at the start
+3b7ada8f-2b46-427d-bec5-e2f4cf810684,44,4322,2026cascmp,2026-04-18T19:57:22.775Z,Angela,Good aim and consistent shooting
+2328c59a-5969-4012-86ca-f560bdf8022f,70,4419,2026cascmp,2026-04-18T19:57:22.775Z,James,Played defense when inactive
+8c0ef6cc-2697-463e-9a11-624c7f181b2e,78,973,2026cascmp,2026-04-18T19:57:22.775Z,Jay,High points
+015bae00-2c1f-42aa-87e2-cdc65f83cc53,88,4738,2026cascmp,2026-04-18T19:57:22.775Z,Emmett,Defense not that good...but didnt get many penalties
+4a9e7e24-a527-4728-897b-41ff29bb4047,5,2658,2026cascmp,2026-04-18T19:57:22.775Z,Evan,"Robot couldn’t move, turret was able to move, didn’t see much intake if any"
+213e094e-1815-4dcf-ab8a-a05e20b9365e,16,4201,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,got beached during auto 
+09dea17d-e6a2-4f5d-b39e-51ccee0ae9c4,35,9408,2026cascmp,2026-04-18T19:57:22.775Z,Samantha,Fuel got stuck in robot so shooter stopped 
+25fc3ea5-e970-40b8-ac38-f43ea03ccc4b,70,3128,2026cascmp,2026-04-18T19:57:22.775Z,Aliya,Slowed down towards the end
+57d4a75e-5416-418d-a120-905ee1c392ad,83,2404,2026cascmp,2026-04-18T19:57:22.775Z,Penny,defended other robots from coming in to their alliance zone?
+3c993a38-f6ff-4b49-aa11-dae1f2c55b0e,88,4123,2026cascmp,2026-04-18T19:57:22.775Z,Sophia B,robot was continuously intaking while shooting 
+602cf5d8-1cb5-4816-8542-cf9442b30b18,93,6220,2026cascmp,2026-04-18T19:57:22.775Z,Jay,Not a powerful / strong shooter
+9fcd0004-90a9-478c-abfb-d2c5dd493691,5,4999,2026cascmp,2026-04-18T19:57:22.775Z,Penny,"kinda slow driving, got stuck going over fuel and bump"
+b6edc861-c363-4179-8987-74cc6397f60e,16,4414,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,was NOT susceptible to defense 🫩
+07613c7d-bab3-4c76-82d8-b49f295acb45,27,9452,2026cascmp,2026-04-18T19:57:22.775Z,Veer,beached. really good otherwise in terms of shooting and intaking
+55c5e190-caaf-416e-8dc3-fbe0d67a2534,54,973,2026cascmp,2026-04-18T19:57:22.775Z,Olivia,"Prefires well, good shooter"
+06aad01b-8d21-4630-b0db-0cff11a205c4,70,294,2026cascmp,2026-04-18T19:57:22.775Z,Angela,Susceptible to defense
+233f7521-1c4e-4659-99ec-f7a3621fb74a,27,6995,2026cascmp,2026-04-18T19:57:22.775Z,Penny,shooter not entirely accurate
+0f447f68-5caf-4920-9e7e-7e8067441bc5,36,5199,2026cascmp,2026-04-18T19:57:22.775Z,Ryan,No intake?
+44f6ac59-6107-495d-9cc9-7e9a31246911,45,4201,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,shoveled a lot; intake got stuck on bump?
+3af9f035-7f3e-48a6-b0bf-5050e871b096,55,2404,2026cascmp,2026-04-18T19:57:22.775Z,Yuya,Good defense but got stuck on the bump 
+0ac184e1-f0af-4bde-b8e5-c47e035eafca,79,294,2026cascmp,2026-04-18T19:57:22.775Z,Veer,had to carry their alliance
+70400e5f-070b-4540-bdb4-57185cfdde64,79,5136,2026cascmp,2026-04-18T19:57:22.775Z,Olivia,Shooter not so accurate
+2a3d35a0-599c-4fb0-a903-793fea087f40,89,3749,2026cascmp,2026-04-18T19:57:22.775Z,Colleen,At first defense then tried intaking but it didn’t get anywhere
+09145a7c-3beb-497b-b06a-daa40d97b7aa,93,4419,2026cascmp,2026-04-18T19:57:22.775Z,Sathvi,"Passing throughout, ok defense "
+33187f8c-2b07-43ef-8db0-bb162921f00f,97,10586,2026cascmp,2026-04-18T19:57:22.775Z,Sathvi,"Great defense, no shown shooting/ passing abilities, small robot"
+8039f9ec-f603-49da-955f-b8d171ad7ffa,17,1148,2026cascmp,2026-04-18T19:57:22.775Z,Angela,"Hesitant, pushed some to human"
+41804a6b-d0a9-49f2-b7e2-81c1a5d7dbfb,29,3181,2026cur,2026-05-01T17:52:53.962Z,Emmett,"Effecient at gathering fuel from neutral/alliance zone; kinda gets stuck on bump/beached on fuel kinda easily, but mostly able to get themselves unstuck; auto is pretty weak tho"
+6ba713f9-c05f-49bf-90d2-185af636f9a0,89,3309,2026cascmp,2026-04-18T19:57:22.775Z,Aaron,GREAT defense stopped like two bots from getting into their zone entirely for 30 seconds
+9db4ef71-b08a-45d0-a88d-3c287cbf1a09,94,812,2026cascmp,2026-04-18T19:57:22.775Z,Branden,Good shooting.
