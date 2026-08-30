@@ -23,8 +23,7 @@ Two of the services the scouting app depends on are still registered under Mr. C
 | **GitHub**          | ✅ Team-controlled (`CVHSFRC589`)       | —                                         | No                |
 
 **Apple is already sorted.** It is a 589 organization account with Mr. Poole as the legal
-account holder and Mr. Cooke as Admin. There is nothing to transfer and no D-U-N-S number
-to chase — which removes what would otherwise have been the slowest part of this by four
+account holder. There is nothing to transfer and no D-U-N-S number to chase — which removes what would otherwise have been the slowest part of this by four
 to six weeks. The only Apple work left is adding the students to the team, in
 [Part 1](#part-1-apple--already-done-just-add-the-students).
 
@@ -59,8 +58,10 @@ and financially responsible. That is a legal role, not a measure of trust, and i
 one a high school student can hold. Everything _below_ that line you can and should own —
 and this guide is written to push as much as possible below it.
 
-> **The most common way this stalls:** a step needs Mr. Cooke, someone asks Mr. Poole,
-> and a week disappears. Check the tag before you ask.
+> **The most common way this stalls:** you ask the wrong mentor and a week disappears.
+> It cuts both ways — **Expo and Supabase are Mr. Cooke's** and he is the only one who
+> can move them, while **Apple is Mr. Poole's** and Mr. Cooke has no access to it at
+> all. Check the tag before you ask.
 
 ---
 
@@ -90,13 +91,18 @@ and this guide is written to push as much as possible below it.
 # Part 1: Apple — already done, just add the students
 
 **Nothing to transfer.** The Apple Developer Program account is already a Falkon Robotics
-organization account: Mr. Poole is the legal account holder, Mr. Cooke is Admin. Skip
-straight to giving the students access.
+organization account, with Mr. Poole as the legal account holder. Skip straight to giving
+the students access.
+
+> **Apple is Mr. Poole's alone.** Unlike Expo and Supabase, Mr. Cooke has no role on this
+> account, so every step in this Part goes through Mr. Poole. Asking the wrong mentor
+> here costs a week — and this is the one Part where that mistake is easy to make,
+> because he is the right person to ask everywhere else.
 
 ## 1.1 Add the students
 
-🟡 **STUDENT + MENTOR.** Students supply the Apple IDs; Mr. Cooke or Mr. Poole clicks
-Invite.
+🟢 **STUDENT** + 🟠 **MR. POOLE.** Students supply the Apple IDs; **only Mr. Poole** can
+send the invitations.
 
 App Store Connect → **Users and Access** → **+**
 
@@ -367,7 +373,7 @@ afternoon is scheduling two mentors.
 | When            | What                                                            | Who                    |
 | --------------- | --------------------------------------------------------------- | ---------------------- |
 | **Week 1**      | Two-factor auth on every student Apple ID                       | 🟢 Students            |
-| **Week 1**      | Part 1 — invite the students to the Apple team                  | 🟡 Both                |
+| **Week 1**      | Part 1 — invite the students to the Apple team                  | 🟠 Mr. Poole           |
 | **Week 1–2**    | Part 2 — Expo. About an hour.                                   | 🔵 Mr. Cooke → 🟣 both |
 | **Week 1–2**    | Part 3 — Supabase. About an hour.                               | 🔵 Mr. Cooke → 🟣 both |
 | **Week 2**      | Add all students to Expo and Supabase                           | 🟡 Both                |
