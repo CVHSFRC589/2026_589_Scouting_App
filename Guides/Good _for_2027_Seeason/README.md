@@ -15,7 +15,8 @@ last February.
 
 | Read this | When |
 |---|---|
-| **[SEASON_ROLLOVER_CHECKLIST.md](./SEASON_ROLLOVER_CHECKLIST.md)** | **December, before kickoff.** The single most useful document in this folder. |
+| **[SUGGESTED_IMPROVEMENTS_FOR_2027.md](./SUGGESTED_IMPROVEMENTS_FOR_2027.md)** | **First.** 41 audited findings in the shipped code, each with a file, a line number and a prompt. Your work list. Item 7 is a live security fix awaiting one command. |
+| **[SEASON_ROLLOVER_CHECKLIST.md](./SEASON_ROLLOVER_CHECKLIST.md)** | **December, before kickoff.** What to change when the game is announced. |
 | [GIT_WORKFLOW.md](./GIT_WORKFLOW.md) | First week, every new programmer |
 | [APP_SETUP.md](./APP_SETUP.md) | Getting the app running on your own machine |
 | [DATABASE_DESIGN.md](./DATABASE_DESIGN.md) | Designing the 2027 schema, after kickoff |
@@ -58,15 +59,22 @@ Nothing — they are all still in `Guides/`. This is a curated set, not a replac
 
 ---
 
-## The Other Three Documents You Should Know About
-
-These live one level up, in `Guides/` or the repo root:
+## Related Documents Outside This Folder
 
 | Document | What it is |
 |---|---|
-| [`../../SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../../SUGGESTED_IMPROVEMENTS_FOR_2027.md) | 38 audited findings in the 2026 code, each with a file, a line number, and a prompt to start from. Your December work list. |
-| [`../SUPABASE_2026_DB_INIT.md`](../SUPABASE_2026_DB_INIT.md) | Copy-paste SQL to rebuild the 2026 database from nothing. Also the only complete written record of the 2026 schema. |
+| [`../SUPABASE_2026_DB_INIT.md`](../SUPABASE_2026_DB_INIT.md) | Copy-paste SQL to rebuild the 2026 database from nothing, annotated from the real captured schema. |
 | [`../SERVICE_ACCOUNT_TRANSFER_GUIDE.md`](../SERVICE_ACCOUNT_TRANSFER_GUIDE.md) | Moving Apple, Expo and Supabase to team-owned accounts. |
+| [`../../TestData/README.md`](../../TestData/README.md) | 1,594 real scouting reports, the captured schema, and both edge functions. Use it for test fixtures. |
+
+### One task is outstanding and worth doing this week
+
+**Item 7** in the improvements document is a live security exposure, not a 2027
+problem: an RLS policy lets anyone holding the app's publishable key modify any
+scouting report. It was confirmed against the live database with a non-destructive
+probe. The fix is written and tested —
+`TestData/fix_rls_update_policy.mjs` — and needs one command from a mentor who has the
+database password.
 
 ---
 

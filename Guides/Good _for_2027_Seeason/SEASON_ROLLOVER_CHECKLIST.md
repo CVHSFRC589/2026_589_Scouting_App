@@ -54,7 +54,7 @@ Then replace every hardcoded season value. In the 2026 code these were:
 
 ### 1.3 Kill the things that will bite you
 
-From [`../../SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../../SUGGESTED_IMPROVEMENTS_FOR_2027.md),
+From [`./SUGGESTED_IMPROVEMENTS_FOR_2027.md`](./SUGGESTED_IMPROVEMENTS_FOR_2027.md),
 these specifically matter at rollover time:
 
 - [ ] **Item 6** — the `regional_code_check` constraint in the *database* hardcodes the

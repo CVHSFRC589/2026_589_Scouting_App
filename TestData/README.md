@@ -45,7 +45,7 @@ TestData/
 > almost certainly the job that invokes `resolve-wagers`.
 >
 > Three things surfaced in the capture that are not in any source file — see items 6
-> and 7 of [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../SUGGESTED_IMPROVEMENTS_FOR_2027.md):
+> and 7 of [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../Guides/Good _for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md):
 > a CHECK constraint that will reject every 2027 event code, an RLS policy that lets
 > anyone update any report, and a points-awarding trigger that matches scouters by
 > username string.
@@ -111,7 +111,7 @@ That is RLS working exactly as designed — the anon key genuinely cannot read t
 
 This is real production data, warts and all. That is what makes it useful for testing —
 but you should know what you're looking at. Each of these is written up properly in
-[`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../SUGGESTED_IMPROVEMENTS_FOR_2027.md).
+[`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../Guides/Good _for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md).
 
 | What you'll see | Why | Write-up |
 |---|---|---|

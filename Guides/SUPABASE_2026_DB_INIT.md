@@ -620,7 +620,7 @@ CREATE TABLE in_progress_reports (
 > **`match_locks` is intentionally absent.** `Post.tsx` deletes from a table by that
 > name after every submission, but it never existed in production — we confirmed it
 > returns HTTP 404 on the live API. Don't create it to make the code happy; fix the
-> code. See item 2 in `SUGGESTED_IMPROVEMENTS_FOR_2027.md`.
+> code. See item 2 in `Good _for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md`.
 
 ---
 
@@ -828,7 +828,7 @@ $$;
 -- means the client could send any value it liked. This version
 -- keeps the parameter for call-site compatibility but IGNORES it
 -- and computes the multiplier server-side. See item 35 in
--- SUGGESTED_IMPROVEMENTS_FOR_2027.md.
+-- Good _for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md.
 CREATE OR REPLACE FUNCTION place_wager(
     p_user_id            UUID,
     p_username           TEXT,
@@ -1226,7 +1226,7 @@ EXPO_PUBLIC_TBA_API_KEY=[your Blue Alliance key]
    that string no longer matches, and the app will **wipe the user's session every time
    a scout starts or finishes a report.** It looks like a random logout bug and it is
    miserable to debug at an event. Fix it before you ship — item 11 in
-   `SUGGESTED_IMPROVEMENTS_FOR_2027.md`.
+   `Good _for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md`.
 
 4. Restart with a clean cache: `npx expo start -c`
 

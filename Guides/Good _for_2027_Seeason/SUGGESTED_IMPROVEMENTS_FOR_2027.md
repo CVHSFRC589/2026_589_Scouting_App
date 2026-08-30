@@ -336,16 +336,23 @@ ALTER TABLE scouting_reports ADD CONSTRAINT regional_code_check
 ```
 
 **Prompt to get started:**
-> Our Supabase `scouting_reports` table has a CHECK constraint `regional_code_check` that hardcodes the 2026 event codes, so no 2027 event can be inserted until it is changed. It is not referenced anywhere in our TypeScript. Read `TestData/2026/schema_2026_public.sql` for the current definition, then show me two options: (a) update the constraint for 2027, (b) replace it with a foreign key to a new `events` table that also feeds the login dropdown. Include the migration SQL for whichever you recommend, and explain how to keep this from being invisible next time.
+> Our Supabase `scouting_reports` table has a CHECK constraint `regional_code_check` that hardcodes the 2026 event codes, so no 2027 event can be inserted until it is changed. It is not referenced anywhere in our TypeScript. Read `../../TestData/2026/schema_2026_public.sql` for the current definition, then show me two options: (a) update the constraint for 2027, (b) replace it with a foreign key to a new `events` table that also feeds the login dropdown. Include the migration SQL for whichever you recommend, and explain how to keep this from being invisible next time.
 
 ---
 
 ## 7. Anyone with the app's key can rewrite any report
 
+> ### 🔧 STATUS: fix prepared, awaiting one command — see [The Fix](#the-fix) below
+>
+> This is the only item in this document that was an **active exposure** rather than a
+> 2027 problem. Everything needed to close it is in the repo.
+
 **Where:** `scouting_reports`, RLS policy `"Allow updates for service role"`
 
-**What's wrong:** Despite the name, this policy is granted to `public` — which includes
-anonymous requests using the publishable key that ships inside the app:
+### What's wrong
+
+Despite the name, this policy is granted to `public` — which includes anonymous
+requests using the publishable key that ships inside the app:
 
 ```
 policy   Allow updates for service role
@@ -356,32 +363,114 @@ CHECK    true
 ```
 
 `USING (true) WITH CHECK (true)` for `public` means **any UPDATE on any row is allowed,
-by anyone**, without signing in. Someone with the app's key — which is extractable from
-the published app — could rewrite every scouting report in the database.
+by anyone**, without signing in. The name suggests the author believed it applied only
+to the service role. It does not — the service role **bypasses RLS entirely** and never
+needed a policy at all.
 
-The name suggests the author believed it applied only to the service role. It does not;
-the service role bypasses RLS entirely and never needed a policy.
+The `anon` role also holds the table-level `UPDATE` grant, so nothing else stands in
+the way:
 
-Nothing bad appears to have happened. The exposure is real regardless.
-
-**Recommendation:** drop it, and add a policy that matches what the app actually needs —
-`updatePitReport()` in `scoutingService.ts` is the only client-side update path.
-
-```sql
-DROP POLICY "Allow updates for service role" ON scouting_reports;
-
-CREATE POLICY "mentors and owners can update" ON scouting_reports
-    FOR UPDATE TO authenticated
-    USING (
-        COALESCE(auth.jwt() -> 'app_metadata' -> 'roles', '[]'::jsonb) ? 'mentor'
-        OR submitted_id = auth.uid()
-    );
+```
+GRANTS on scouting_reports
+  anon           DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE
 ```
 
-Then re-test pit report editing on the Robot Data screen.
+### How we confirmed it, without touching any data
+
+A permissive policy is harmless if the role lacks the grant, so we tested rather than
+assumed. The probe sets `regional_code` to a value the `regional_code_check` constraint
+forbids. The constraint aborts the write either way, so **no row is ever modified** —
+but the error code tells you which layer stopped it:
+
+| Response | Meaning |
+|---|---|
+| `42501` / HTTP 403 | RLS refused the write. Safe. |
+| `23514` / HTTP 400 | RLS **allowed** it; only the CHECK constraint stopped it. Exposed. |
+
+```bash
+curl -s -X PATCH "https://<ref>.supabase.co/rest/v1/scouting_reports?id=eq.985"   -H "apikey: <publishable>" -H "Authorization: Bearer <publishable>"   -H "Content-Type: application/json" -d '{"regional_code":"ZZZ_RLS_PROBE"}'
+```
+
+Run on 2026-08-30 it returned:
+
+```json
+{"code":"23514","message":"new row for relation \"scouting_reports\" violates check constraint \"regional_code_check\""}
+```
+
+**`23514`. RLS let it through.** The same probe against the `pit_reports` view gave the
+same result — the view writes to the same base table, so it is not a separate hole, but
+it is a second route to the same one. The target row was verified unchanged afterwards.
+
+Any value that satisfies the CHECK constraints would have been written. That includes
+every scoring number, every comment, and the scouter's name on any of the 1,594 reports.
+
+### The Fix
+
+`../../TestData/fix_rls_update_policy.mjs` drops the bad policy and replaces it with one that
+matches what the app actually needs. The only client-side update path is
+`updatePitReport()`, called from the pit-report edit button in `RobotData.tsx` — and
+that button is already gated behind `isMentor` in the UI. So the policy simply enforces
+in the database what the interface already assumes:
+
+```sql
+DROP POLICY "Allow updates for service role" ON public.scouting_reports;
+
+CREATE POLICY "mentors can update reports" ON public.scouting_reports
+    FOR UPDATE TO authenticated
+    USING      (COALESCE(auth.jwt() -> 'app_metadata' -> 'roles', '[]'::jsonb) ? 'mentor')
+    WITH CHECK (COALESCE(auth.jwt() -> 'app_metadata' -> 'roles', '[]'::jsonb) ? 'mentor');
+```
+
+**To apply it** (mentor task — needs the database password):
+
+```bash
+cd TestData
+npm install --no-save pg                                    # once
+
+SUPABASE_DB_PASSWORD='...' node fix_rls_update_policy.mjs --dry-run
+SUPABASE_DB_PASSWORD='...' node fix_rls_update_policy.mjs --apply
+```
+
+`--dry-run` runs the whole change inside a transaction and rolls back, printing the
+before and after policy lists so you can see exactly what will change. Neither mode
+touches scouting data — only policies.
+
+**Then verify both directions:**
+
+1. Re-run the probe above. It should now return **`42501` / HTTP 403** instead of
+   `23514`. That is the whole point of the fix.
+2. Sign in as a mentor and edit a pit report — Robot Data → pencil icon → change a
+   field → Save. It should still work.
+
+Check the second one. A security fix that quietly breaks a feature at the first
+competition is not an improvement.
+
+### Two related things the fix deliberately leaves alone
+
+**The `anon` role holds `INSERT`, `DELETE`, `TRUNCATE` and `UPDATE` grants** on every
+public table. That is Supabase's default for tables created through the dashboard, not
+something the team did. RLS is what actually gates those, and `TRUNCATE` is not
+reachable through PostgREST at all. Revoking the write grants from `anon` would be
+sound defence-in-depth — but it is a wider change than closing this hole, so it belongs
+in a deliberate hardening pass with a full app test after it, not in a same-day fix.
+
+**The other tables were checked and are fine.** `profiles` allows UPDATE only to the
+row's owner or a mentor. `push_tokens` restricts writes to `auth.uid() = user_id`.
+`point_wagers` has no INSERT policy at all — writes go exclusively through the
+`place_wager` function. This policy was the outlier.
+
+### The lesson worth keeping
+
+**A policy's name is a comment. It enforces nothing.** "Allow updates for service role"
+described an intention that the SQL underneath contradicted, and it sat in production
+for a season because nobody read past the name.
+
+When you write RLS, say the role out loud — `TO authenticated`, not the default
+`TO public` — and write a test that proves the policy refuses what it should refuse. A
+policy nobody has attacked is a policy nobody has tested.
 
 **Prompt to get started:**
-> Our `scouting_reports` table has an RLS policy named "Allow updates for service role" that is actually granted to the `public` role with `USING (true) WITH CHECK (true)`, so anyone holding our publishable key can UPDATE any row without signing in. Explain why the service role never needed a policy in the first place, then replace this one with a policy allowing updates only by mentors or the report's own submitter. Afterwards, walk me through testing that pit report editing in `RobotData.tsx` still works and that an anonymous update is now refused.
+> Read `../../TestData/fix_rls_update_policy.mjs` and explain, line by line, what the old policy allowed and why `TO public` with `USING (true)` is dangerous when the anon key ships inside a mobile app. Then explain why the service role never needed a policy in the first place. Finally, go through every remaining policy in `../../TestData/2026/schema_2026_public.sql` and tell me which ones use the default `TO public` where they should name a role.
 
 ---
 ---
@@ -518,7 +607,7 @@ app logs the user out every time a scout starts or finishes a match report.** It
 look like a random, un-debuggable auth bug at the first event of 2027.
 
 Fix it either way. Don't leave a landmine whose safety depends on which path the
-account migration happens to take. See `Guides/SERVICE_ACCOUNT_TRANSFER_GUIDE.md`,
+account migration happens to take. See `../SERVICE_ACCOUNT_TRANSFER_GUIDE.md`,
 Part 3.
 
 There's a second problem: "delete everything except two keys" also destroys
@@ -555,7 +644,7 @@ Two different EAS projects. Running `eas build` from the repo root instead of
 `ascAppId`.
 
 `"owner": "bcooke"` is a personal Expo account, which is exactly what the account
-transfer is meant to fix. See `Guides/SERVICE_ACCOUNT_TRANSFER_GUIDE.md`.
+transfer is meant to fix. See `../SERVICE_ACCOUNT_TRANSFER_GUIDE.md`.
 
 **Recommendation:** Delete the root `app.json` and `eas.json`. They are leftovers from
 an early project layout. Root `package.json` should go with them (see item 25).
@@ -1088,11 +1177,11 @@ codebase that decide real things and would be genuinely worth testing:
 | `isMatchLocked` | `WagerPanel.tsx:32` | Time-based logic, easy to get wrong |
 | `computeClimbStats` | `TeamData.tsx:290` | Percentage math with a `|| 1` divide-by-zero guard |
 
-And you now have **1,594 real scouting reports** committed in `TestData/2026/` to test
+And you now have **1,594 real scouting reports** committed in `../../TestData/2026/` to test
 them against.
 
 **Prompt to get started:**
-> We have jest, ts-jest and react-test-renderer installed in `Frontend/package.json` but zero test files. I don't want UI tests — I want tests for the pure functions that compute things. Start with `computeAllianceAvg` and `computeAllianceTotalAvg` in `home.tsx:571`: extract them into a testable module and write tests using the real data in `TestData/2026/json/`. Note these functions are named "Avg" but actually return a sum, and they exclude teams with zero matches scouted — before writing tests, tell me whether you think that's a bug or intentional.
+> We have jest, ts-jest and react-test-renderer installed in `Frontend/package.json` but zero test files. I don't want UI tests — I want tests for the pure functions that compute things. Start with `computeAllianceAvg` and `computeAllianceTotalAvg` in `home.tsx:571`: extract them into a testable module and write tests using the real data in `../../TestData/2026/json/`. Note these functions are named "Avg" but actually return a sum, and they exclude teams with zero matches scouted — before writing tests, tell me whether you think that's a bug or intentional.
 
 ---
 
@@ -1306,7 +1395,7 @@ job at a sane interval, add auth, and check the response. If no: delete the job,
 functions, and the `point_wagers` table rather than leaving them switched off.
 
 **Prompt to get started:**
-> Our Supabase project has a pg_cron job `resolve-wagers-cron` that calls the `resolve-wagers` edge function every minute, and it is currently disabled. The captured definition is in `TestData/2026/schema_2026_public.sql` under SCHEDULED JOBS, and the function source is in `TestData/2026/functions/resolve-wagers/`. Read both, then: (1) explain what breaks if we ship the wager feature in 2027 without re-enabling this, (2) propose a sensible schedule instead of `* * * * *`, (3) show me how to add an Authorization header so the endpoint is not publicly invokable, and (4) show how to check the HTTP status rather than treating "1 row" as success.
+> Our Supabase project has a pg_cron job `resolve-wagers-cron` that calls the `resolve-wagers` edge function every minute, and it is currently disabled. The captured definition is in `../../TestData/2026/schema_2026_public.sql` under SCHEDULED JOBS, and the function source is in `TestData/2026/functions/resolve-wagers/`. Read both, then: (1) explain what breaks if we ship the wager feature in 2027 without re-enabling this, (2) propose a sensible schedule instead of `* * * * *`, (3) show me how to add an Authorization header so the endpoint is not publicly invokable, and (4) show how to check the HTTP status rather than treating "1 row" as success.
 
 ---
 ---

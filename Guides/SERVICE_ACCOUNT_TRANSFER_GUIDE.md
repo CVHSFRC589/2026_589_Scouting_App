@@ -236,7 +236,7 @@ key on a former student's Mac:
 That path hasn't existed on any machine we build from for a year, and the file contains
 account identifiers that shouldn't be in git at all. Once the account move is done, this
 file needs to be regenerated for the new team and **untracked**. See item 5 in
-[`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../SUGGESTED_IMPROVEMENTS_FOR_2027.md).
+[`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](./Good _for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md).
 
 ---
 
@@ -316,7 +316,7 @@ Once the org slug is final:
 2. While you're in there, note that the repo has **two** `app.json` files with **two
    different EAS project IDs**. The one in `Frontend/` is the real one. The root one is
    a leftover and should be deleted — item 12 in
-   [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../SUGGESTED_IMPROVEMENTS_FOR_2027.md).
+   [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](./Good _for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md).
 3. Verify from a clean checkout:
 
 ```bash
@@ -381,7 +381,7 @@ if any of these are true. Go and check each one on project `zrgralboiwmbunmsrehz
 > migrate the data instead, the reference changes — and there is hardcoded project-ref
 > string in `Pregame.tsx:440` and `Post.tsx:67` that will silently log users out.
 > Fix that regardless of which path we take. Item 11 in
-> [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../SUGGESTED_IMPROVEMENTS_FOR_2027.md).
+> [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](./Good _for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md).
 
 ## 3.4 Add everyone to the organization
 
