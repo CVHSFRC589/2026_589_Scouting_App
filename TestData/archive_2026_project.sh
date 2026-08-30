@@ -99,13 +99,22 @@ else
   bad "functions list (check your access token)"
 fi
 
-# --use-api unbundles server-side, so Docker is not required.
-if (cd "$OUT/functions" && $SB functions download smart-task \
-      --project-ref "$PROJECT_REF" --use-api); then
-  good "functions/smart-task"
-else
-  bad "functions/smart-task  (try without --use-api if Docker is available)"
-fi
+# --use-api unbundles server-side, so Docker is NOT required here.
+# TWO functions exist. resolve-wagers was discovered by `functions list` --
+# it is referenced nowhere in the repo or any guide.
+for fn in smart-task resolve-wagers; do
+  if (cd "$OUT/functions" && $SB functions download "$fn"         --project-ref "$PROJECT_REF" --use-api); then
+    # The CLI writes to supabase/functions/<name>/ -- flatten it to <name>/
+    if [ -d "$OUT/functions/supabase/functions/$fn" ]; then
+      rm -rf "${OUT:?}/functions/$fn"
+      mv "$OUT/functions/supabase/functions/$fn" "$OUT/functions/$fn"
+    fi
+    good "functions/$fn"
+  else
+    bad "functions/$fn"
+  fi
+done
+rm -rf "${OUT:?}/functions/supabase"
 
 # --- summary ---------------------------------------------------------------
 step "Done"

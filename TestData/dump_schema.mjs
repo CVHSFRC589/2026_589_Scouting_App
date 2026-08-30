@@ -222,9 +222,9 @@ await client.end();
 // --- write schema_2026_public.sql ------------------------------------------
 
 const byTable = {};
-for (const c of cat.columns) (byTable[c.relname] ??= []).push(c);
+for (const c of cat.columns) (byTable[c.table_name] ??= []).push(c);
 const tableNames = Object.keys(byTable).filter(
-  (n) => cat.columns.find((c) => c.relname === n).relkind === 'r'
+  (n) => cat.columns.find((c) => c.table_name === n)?.relkind === 'r'
 );
 
 const rlsOn = new Map(cat.rls.map((r) => [r.table_name, r.rls_enabled]));
