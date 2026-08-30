@@ -26,10 +26,9 @@
 #
 #      This project's verified pooler host is
 #          aws-1-us-east-2.pooler.supabase.com   (NOT us-west-1)
-#      and the direct host db.<ref>.supabase.co is IPv6-only, so it will not
-#      work on an IPv4 network. The --project-ref flag below lets the CLI
-#      resolve the right host itself; if that ever fails, fall back to:
-#          --db-url "postgresql://postgres.<ref>:<pw>@aws-1-us-east-2.pooler.supabase.com:5432/postgres"
+#      port 5432, user postgres.<project-ref>.
+#      Do NOT use db.<ref>.supabase.co -- it is IPv6-only and fails with
+#      ENOTFOUND on an IPv4 network regardless of the password.
 #
 # ---------------------------------------------------------------------------
 # USAGE
@@ -69,44 +68,24 @@ echo "    project ref: $PROJECT_REF"
 echo "    output dir : $OUT"
 
 # --- 1. schema DDL ---------------------------------------------------------
-# This is the authoritative answer to "what was the 2026 schema?" and it
-# supersedes the reconstruction in Guides/SUPABASE_2026_DB_INIT.md.
+# NOTE: `supabase db dump` shells out to pg_dump inside a Docker container,
+# even when the target is a REMOTE database. Docker Desktop is not installed
+# here, so we read the Postgres catalog directly instead. Same information,
+# no Docker. See TestData/dump_schema.mjs.
 if [ -n "${SUPABASE_DB_PASSWORD:-}" ]; then
-  step "Dumping public schema (tables, views, functions, triggers, RLS)"
-  if $SB db dump --project-ref "$PROJECT_REF" -p "$SUPABASE_DB_PASSWORD" \
-        --schema public --keep-comments -f "$OUT/schema_2026_public.sql"; then
-    good "schema_2026_public.sql"
-  else
-    bad "schema_2026_public.sql"
+  step "Dumping schema from the Postgres catalog (no Docker needed)"
+  if [ ! -d "$HERE/node_modules/pg" ]; then
+    echo "    installing the pg driver..."
+    (cd "$HERE" && npm install --no-save --silent pg) || true
   fi
-
-  step "Dumping auth + storage schemas (bucket config, auth triggers)"
-  if $SB db dump --project-ref "$PROJECT_REF" -p "$SUPABASE_DB_PASSWORD" \
-        --schema auth,storage --keep-comments -f "$OUT/schema_2026_auth_storage.sql"; then
-    good "schema_2026_auth_storage.sql"
+  if (cd "$HERE" && node dump_schema.mjs); then
+    good "schema_2026_public.sql + schema_2026_raw.json"
+    good "profiles / comments / point_wagers exported to json+csv"
   else
-    bad "schema_2026_auth_storage.sql (often restricted - not critical)"
-  fi
-
-  step "Dumping cluster roles"
-  if $SB db dump --project-ref "$PROJECT_REF" -p "$SUPABASE_DB_PASSWORD" \
-        --role-only -f "$OUT/roles_2026.sql"; then
-    good "roles_2026.sql"
-  else
-    bad "roles_2026.sql"
-  fi
-
-  # Data-only dump of the three tables the anon-key REST export could not read.
-  step "Dumping RLS-protected tables (profiles, comments, point_wagers)"
-  if $SB db dump --project-ref "$PROJECT_REF" -p "$SUPABASE_DB_PASSWORD" \
-        --data-only --use-copy --schema public \
-        -f "$OUT/data_2026_full.sql"; then
-    good "data_2026_full.sql  (all tables, including the RLS-protected three)"
-  else
-    bad "data_2026_full.sql"
+    bad "dump_schema.mjs"
   fi
 else
-  step "Schema dumps SKIPPED (no SUPABASE_DB_PASSWORD)"
+  step "Schema dump SKIPPED (no SUPABASE_DB_PASSWORD)"
 fi
 
 # --- 2. edge functions -----------------------------------------------------

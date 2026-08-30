@@ -6,3 +6,6 @@ node_modules
 **/.DS_Store
 **/.expo/cache
 backend/
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/

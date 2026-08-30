@@ -1,0 +1,7 @@
+
+  
+   ID                                   | NAME           | SLUG           | STATUS | VERSION | UPDATED_AT (UTC)    
+  --------------------------------------|----------------|----------------|--------|---------|---------------------
+   a8e8c066-ba8d-4da9-b61c-ceb055ba340e | smart-task     | smart-task     | ACTIVE | 12      | 2026-04-08 02:20:00 
+   f65adddb-29fb-4cb1-8f94-8920f635c438 | resolve-wagers | resolve-wagers | ACTIVE | 8       | 2026-04-17 03:03:55 
+
