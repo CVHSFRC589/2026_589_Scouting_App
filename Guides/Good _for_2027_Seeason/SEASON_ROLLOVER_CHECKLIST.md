@@ -21,7 +21,10 @@ robot scoring logic, not on hunting for hardcoded strings.
 - [ ] Apple, Expo and Supabase moved to team accounts — see [`../SERVICE_ACCOUNT_TRANSFER_GUIDE.md`](../SERVICE_ACCOUNT_TRANSFER_GUIDE.md)
 - [ ] Every returning programmer can pull, branch and push
 - [ ] Every returning programmer can run `eas build --profile preview`
-- [ ] New API keys issued where the old ones leaked
+- [ ] **Rotate the Blue Alliance API key** and untrack `Frontend/.env.local`
+      (improvements item 5). Deliberately deferred from August 2026 — rotating it
+      breaks the shipped app until every device updates, which costs nothing at
+      kickoff and a lot mid-season. **Do it before the first 2027 build.**
 
 ### 1.2 Make the season a variable, not a constant
 
@@ -57,7 +60,7 @@ Then replace every hardcoded season value. In the 2026 code these were:
 From [`./SUGGESTED_IMPROVEMENTS_FOR_2027.md`](./SUGGESTED_IMPROVEMENTS_FOR_2027.md),
 these specifically matter at rollover time:
 
-- [ ] **Item 6** — the `regional_code_check` constraint in the *database* hardcodes the
+- [ ] **Item 6 (assigned to the students)** — the `regional_code_check` constraint in the *database* hardcodes the
       2026 event codes. Until it is changed, Postgres rejects every 2027 report. Nothing
       in the TypeScript mentions it, so nobody will find it by searching the app.
 - [ ] **Item 11** — the hardcoded Supabase project ref in `Pregame.tsx:440` and

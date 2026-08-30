@@ -204,6 +204,11 @@ If nobody has it, click **Reset database password**. **Resetting is safe** — t
 authenticates with the publishable key, not this password, so nothing in production
 breaks.
 
+> **Note:** the password was reset on 2026-08-30. Any value you find written down from
+> before that date is stale. These scripts all read it from `SUPABASE_DB_PASSWORD` at
+> run time and none of them store it, so nothing needs updating — just use the current
+> one.
+
 ### 3. Test the password first — ten seconds
 
 Don't find out the password is wrong halfway through a dump. `test_db_password.mjs`

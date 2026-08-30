@@ -288,6 +288,17 @@ The repo is private, which limits the blast radius — but it is about to be sha
 more people as part of the account handover, and these keys are in the git *history*,
 so simply deleting the files does not remove them.
 
+> ### STATUS, August 2026
+>
+> **Deferred to the 2027 offseason by decision, not oversight.** Rotating the TBA key
+> breaks the shipped v2.1.1 app until a new build reaches every device, so it is not
+> something to do between seasons of active use. The repo is private, which bounds the
+> exposure.
+>
+> **Do it as part of the 2027 rollover**, before the first build of the new season —
+> that is the moment when a forced app update costs nothing. It is on the December list
+> in [SEASON_ROLLOVER_CHECKLIST.md](./SEASON_ROLLOVER_CHECKLIST.md).
+
 **Recommendation — this one is a mentor task, not a student task:**
 
 1. Rotate the TBA key at <https://www.thebluealliance.com/account>. **Note:** the
@@ -324,6 +335,17 @@ dumping the live schema in August 2026.
 
 It also means adding a late event mid-season needs a database migration, not just an app
 update — which is a second, independent copy of the problem in item 8's `EVENTS` array.
+
+> ### STATUS, August 2026
+>
+> **Assigned to the students as a 2027 task.** It is a good one to own: the failure is
+> invisible from the app code, the diagnosis requires reading the database rather than
+> the TypeScript, and the fix is a real design decision rather than a rename.
+>
+> **It must be done before the first 2027 event or no report can be submitted at all.**
+> Whoever takes it should read the constraint in
+> [`../../TestData/2026/schema_2026_public.sql`](../../TestData/2026/schema_2026_public.sql)
+> first.
 
 **Recommendation:** replace the CHECK with a foreign key to an `events` table, so adding
 an event is an INSERT rather than a schema change. If you keep the constraint, put it in
@@ -480,13 +502,31 @@ teams GET                       -> 200
 
 Writes refused, reads intact.
 
-### ⚠️ Still outstanding
+### Closed out — the real workflow was never on this path
 
-**Nobody has confirmed a mentor can still edit a pit report.** That needs a signed-in
-mentor in the app: Robot Data → pencil icon → change a field → Save. Do it before the
-next competition. A security fix that quietly breaks a feature is not an improvement,
-and this one narrows a policy that was previously wide open to everyone — including,
-until now, mentors by accident rather than by rule.
+The obvious worry with narrowing an UPDATE policy is breaking a legitimate edit. It
+does not apply here, for a reason worth writing down:
+
+**Mentors do not edit submitted reports. A bad report is deleted and re-scouted** — and
+even that is rare. That workflow uses two policies, and the fix touched **neither**:
+
+| Step | Policy | Changed? |
+|---|---|---|
+| Mentor deletes the bad report | `Allow mentors to delete scouting reports` — DELETE, `authenticated`, mentor-only | ❌ untouched |
+| Scout resubmits | `Scouts and mentors can insert2` — INSERT, `authenticated` | ❌ untouched |
+
+The fix ran exactly two statements: `DROP POLICY` on the old UPDATE policy and
+`CREATE POLICY ... FOR UPDATE`. Nothing else on the table was modified — the count went
+from five policies to five.
+
+Verified from the outside after the fix: an anonymous DELETE returns `[]` and the row
+survives, so the mentor-only delete rule is intact and still enforced.
+
+**The pit-report edit button in `RobotData.tsx` is therefore untested against the new
+policy, and that is a deliberate, accepted risk.** If someone tries to use it in 2027
+and it fails, the fix is a one-line policy change — the mentor role check is already
+written, it just has never been exercised. Do not let that unknown talk you into
+re-widening the policy.
 
 ### Two related things the fix deliberately leaves alone
 

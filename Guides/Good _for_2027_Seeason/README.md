@@ -67,15 +67,18 @@ Nothing — they are all still in `Guides/`. This is a curated set, not a replac
 | [`../SERVICE_ACCOUNT_TRANSFER_GUIDE.md`](../SERVICE_ACCOUNT_TRANSFER_GUIDE.md) | Moving Apple, Expo and Supabase to team-owned accounts. |
 | [`../../TestData/README.md`](../../TestData/README.md) | 1,594 real scouting reports, the captured schema, and both edge functions. Use it for test fixtures. |
 
-### One loose end
+### Status of the security items
 
-**Item 7** was a live security exposure — an RLS policy that let anyone holding the
-app's publishable key modify any scouting report. It was **fixed on 2026-08-30** and
-verified from the outside.
+**Item 7 — fixed and closed.** An RLS policy let anyone holding the app's publishable
+key modify any scouting report. Fixed 2026-08-30 and verified from the outside. The
+delete-and-resubmit workflow the team actually uses runs through different policies,
+which the fix did not touch.
 
-What still needs doing: **sign in as a mentor and edit a pit report** (Robot Data →
-pencil icon → Save) to confirm the narrowed policy didn't break the one legitimate
-update path. Five minutes, and worth doing before the next competition.
+**Items 5 and 6 are open by decision, not by oversight.** Item 5 (rotate the TBA key)
+waits for the 2027 rollover, because rotating it breaks the shipped app until every
+device updates — harmless at kickoff, disruptive mid-season. Item 6 (a database
+constraint that rejects every 2027 event code) is a student task, and **it must be done
+before the first 2027 event or no report can be submitted at all.**
 
 ---
 
