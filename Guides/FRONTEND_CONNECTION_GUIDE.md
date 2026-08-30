@@ -872,7 +872,8 @@ export default function TeamData({ teamNumber }: { teamNumber: number }) {
 
 **Solutions**:
 1. Ask the Scouting Team Lead to verify the database is set up
-2. They should run the schema creation SQL from `SUPABASE_INIT.md`
+2. They should run the schema creation SQL from
+   [`SUPABASE_2026_DB_INIT.md`](./SUPABASE_2026_DB_INIT.md)
 
 ### "Permission denied" or Empty Results
 
@@ -880,7 +881,19 @@ export default function TeamData({ teamNumber }: { teamNumber: number }) {
 
 **Solutions**:
 1. Ask the Scouting Team Lead to check RLS policies
-2. For development, they should run the "Allow all access" policy from `SUPABASE_INIT.md`
+2. Confirm you are actually signed in — most tables only grant read access to
+   authenticated users, and `profiles` and `point_wagers` are authenticated-only by design
+
+> ⚠️ **This section used to recommend an "Allow all access" policy for development.
+> Don't.** That advice produced a real hole: a policy called *"Allow updates for service
+> role"* was granted to `public` with `USING (true)`, which let anyone holding the app's
+> publishable key rewrite any scouting report. It shipped and sat in production for a
+> season. Fixed 2026-08-30 — see item 7 of
+> [`Good _for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md`](./Good%20_for_2027_Seeason/SUGGESTED_IMPROVEMENTS_FOR_2027.md).
+>
+> Write the policy you actually want from the start. `USING (true)` is never a
+> placeholder — it is a decision to let everyone in, and placeholders do not get
+> revisited.
 
 ### Network Request Failed (on physical device)
 
