@@ -19,6 +19,18 @@
 #      If nobody has it, click "Reset database password". Resetting is safe:
 #      the app uses the publishable key, not the database password.
 #
+#      TEST THE PASSWORD FIRST -- it takes ten seconds and isolates a bad
+#      password from a bad token:
+#          cd TestData && npm install --no-save pg
+#          SUPABASE_DB_PASSWORD='...' node test_db_password.mjs
+#
+#      This project's verified pooler host is
+#          aws-1-us-east-2.pooler.supabase.com   (NOT us-west-1)
+#      and the direct host db.<ref>.supabase.co is IPv6-only, so it will not
+#      work on an IPv4 network. The --project-ref flag below lets the CLI
+#      resolve the right host itself; if that ever fails, fall back to:
+#          --db-url "postgresql://postgres.<ref>:<pw>@aws-1-us-east-2.pooler.supabase.com:5432/postgres"
+#
 # ---------------------------------------------------------------------------
 # USAGE
 #

@@ -16,8 +16,9 @@ live database connection or a competition.
 TestData/
 ├── README.md                  <- you are here
 ├── export_supabase.mjs        <- produced the data below; re-runnable
+├── test_db_password.mjs       <- checks a DB password in ~10s, changes nothing
 ├── archive_2026_project.sh    <- NOT YET RUN. Grabs the schema DDL and the
-│                                 edge function source. See "Unfinished" below.
+│                                 edge function source. See below.
 └── 2026/
     ├── manifest.json          <- row counts + column lists for every table
     ├── json/                  <- one .json array per table
@@ -206,7 +207,43 @@ If nobody has it, click **Reset database password**. **Resetting is safe** — t
 authenticates with the publishable key, not this password, so nothing in production
 breaks.
 
-### 3. Run it
+### 3. Test the password first — ten seconds
+
+Don't find out the password is wrong halfway through a dump. `test_db_password.mjs`
+opens a real Postgres connection, runs a few read-only counts, and changes nothing. It
+does **not** need the access token, so it isolates "is the password right" from "is the
+token right."
+
+```bash
+cd TestData
+npm install --no-save pg          # once
+SUPABASE_DB_PASSWORD='...' node test_db_password.mjs
+```
+
+What it tells you:
+
+| Output | Means |
+|---|---|
+| `CONNECTED` + a table of counts | Password is good. Go to step 4. |
+| `WRONG PASSWORD` | You reached the right server. The password is wrong — reset it (step 2). |
+| `not this region` | Right password possibly, wrong host. Paste the URI from **Dashboard → Connect → Session pooler** as an argument. |
+| `DNS` / `NETWORK UNREACHABLE` | You're pointed at the IPv6-only direct host — see below. |
+
+> **Connection details for this project, verified by probing:**
+>
+> | | |
+> |---|---|
+> | Host | `aws-1-us-east-2.pooler.supabase.com` — **not** us-west-1 |
+> | Port | `5432` (session pooler; 6543 is the transaction pooler and won't work for `pg_dump`) |
+> | User | `postgres.zrgralboiwmbunmsrehz` — the project ref is part of the username |
+> | Database | `postgres` |
+>
+> **Do not use `db.zrgralboiwmbunmsrehz.supabase.co`.** That host has an AAAA record
+> and no A record — it is IPv6-only, and on an IPv4 network it fails with `ENOTFOUND`
+> regardless of whether your password is correct. That failure looks exactly like a bad
+> password if you don't know to expect it.
+
+### 4. Run the archive
 
 ```bash
 export SUPABASE_ACCESS_TOKEN='sbp_...'
@@ -216,7 +253,7 @@ bash TestData/archive_2026_project.sh
 
 Paste the values into the terminal. Don't put them in a file, and don't commit them.
 
-### 4. What you'll get
+### 5. What you'll get
 
 | File | Contents | Commit it? |
 |---|---|---|
@@ -230,7 +267,7 @@ Paste the values into the terminal. Don't put them in a file, and don't commit t
 passwords and device tokens. If in doubt, keep them off the repo and store them
 wherever the team keeps its backups.
 
-### 5. Then reconcile
+### 6. Then reconcile
 
 Diff `schema_2026_public.sql` against
 [`../Guides/SUPABASE_2026_DB_INIT.md`](../Guides/SUPABASE_2026_DB_INIT.md) and correct
