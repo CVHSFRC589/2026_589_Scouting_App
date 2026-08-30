@@ -27,7 +27,8 @@
  * OUTPUT  (all under TestData/2026/)
  *
  *   schema_2026_public.sql    Readable DDL: tables, constraints, indexes,
- *                             views, functions, triggers, RLS, buckets.
+ *                             views, functions, triggers, RLS, buckets, and
+ *                             pg_cron schedules (secrets redacted).
  *   schema_2026_raw.json      Every catalog row, unformatted, for diffing.
  *   json/profiles.json        The three RLS-protected tables the anon-key
  *   json/comments.json        REST export could not read.
@@ -153,7 +154,33 @@ const Q = {
     FROM information_schema.role_table_grants
     WHERE table_schema = 'public' AND grantee IN ('anon','authenticated','service_role')
     GROUP BY table_name, grantee ORDER BY table_name, grantee`,
+
+  // Scheduled jobs. pg_cron is installed, and this is where anything that runs
+  // on a timer lives -- notably whatever invokes the resolve-wagers edge
+  // function. Nothing about these schedules exists anywhere in the repo.
+  cron_jobs: `
+    SELECT jobid, jobname, schedule, command, database, username, active
+    FROM cron.job ORDER BY jobid`,
+
+  // Recent outcomes, so you can see whether a job is actually succeeding.
+  cron_recent_runs: `
+    SELECT jobid, status, return_message, start_time, end_time
+    FROM cron.job_run_details
+    ORDER BY start_time DESC LIMIT 25`,
 };
+
+// Scheduled commands routinely embed an Authorization: Bearer <service_role JWT>
+// header to call an edge function. Strip anything secret-shaped before it is
+// written to a file that lands in git.
+function redact(text) {
+  if (typeof text !== 'string') return text;
+  return text
+    .replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, '<REDACTED_JWT>')
+    .replace(/sb_secret_[A-Za-z0-9_-]+/g, '<REDACTED_SECRET_KEY>')
+    .replace(/sbp_[A-Za-z0-9]{20,}/g, '<REDACTED_ACCESS_TOKEN>')
+    .replace(/(Bearer\s+)[A-Za-z0-9._-]{20,}/gi, '$1<REDACTED>')
+    .replace(/((?:password|apikey|api_key|secret|token)\s*[=:]\s*'?)[^'\s,)]{12,}/gi, '$1<REDACTED>');
+}
 
 // --- DDL rendering ---------------------------------------------------------
 
@@ -198,6 +225,20 @@ for (const [key, sql] of Object.entries(Q)) {
     cat[key] = [];
     console.log(`  ${key.padEnd(14)} FAILED: ${e.message}`);
   }
+}
+
+// Redact secrets out of the scheduled-job commands before anything is written.
+let redactedCount = 0;
+for (const job of cat.cron_jobs ?? []) {
+  const clean = redact(job.command);
+  if (clean !== job.command) redactedCount++;
+  job.command = clean;
+}
+for (const run of cat.cron_recent_runs ?? []) {
+  run.return_message = redact(run.return_message);
+}
+if (redactedCount) {
+  console.log(`\n  NOTE: redacted secrets from ${redactedCount} cron command(s) before writing.`);
 }
 
 // Complete the data export: the three tables RLS hid from the anon key.
@@ -271,6 +312,28 @@ for (const p of cat.policies) {
   if (p.qual) sql += `    USING (${p.qual})\n`;
   if (p.with_check) sql += `    WITH CHECK (${p.with_check})\n`;
   sql = sql.replace(/\n$/, ';\n');
+}
+
+sql += H('SCHEDULED JOBS (pg_cron)');
+if (!cat.cron_jobs?.length) {
+  sql += '-- No cron jobs found, or the connecting role cannot read cron.job.\n';
+} else {
+  for (const j of cat.cron_jobs) {
+    sql += `\n-- job ${j.jobid} "${j.jobname ?? ''}"  schedule: ${j.schedule}  active: ${j.active}  runs as: ${j.username}\n`;
+    sql += `-- SELECT cron.schedule('${j.jobname ?? j.jobid}', '${j.schedule}', $job$\n`;
+    sql += String(j.command).split('\n').map((l) => `--   ${l}`).join('\n') + '\n';
+    sql += '-- $job$);\n';
+  }
+  sql += '\n-- Secret-shaped values above are replaced with <REDACTED_*>.\n';
+  sql += '-- The real values are in the dashboard under Database > Cron Jobs.\n';
+}
+
+if (cat.cron_recent_runs?.length) {
+  sql += '\n-- Recent runs, newest first:\n';
+  for (const r of cat.cron_recent_runs.slice(0, 10)) {
+    const t = r.start_time instanceof Date ? r.start_time.toISOString() : String(r.start_time);
+    sql += `--   job ${r.jobid}  ${r.status}  ${t}  ${String(r.return_message ?? '').slice(0, 60)}\n`;
+  }
 }
 
 sql += H('STORAGE BUCKETS');

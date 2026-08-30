@@ -31,7 +31,7 @@ TestData/
 >
 > | | |
 > |---|---|
-> | `2026/schema_2026_public.sql` | The real schema, read from `pg_catalog`: 7 tables, 3 views, 14 functions, 4 triggers, 22 RLS policies, constraints, indexes, grants, buckets |
+> | `2026/schema_2026_public.sql` | The real schema, read from `pg_catalog`: 7 tables, 3 views, 14 functions, 4 triggers, 22 RLS policies, constraints, indexes, grants, buckets, **and pg_cron schedules** |
 > | `2026/schema_2026_raw.json` | The same catalog rows unformatted, for diffing |
 > | `2026/functions/smart-task/` | Push notifications via Expo |
 > | `2026/functions/resolve-wagers/` | Settles wagers from TBA results — **nobody knew this existed** until `functions list` reported it |
@@ -39,6 +39,10 @@ TestData/
 >
 > `schema_2026_public.sql` is now the **authority** on the 2026 schema.
 > `Guides/SUPABASE_2026_DB_INIT.md` is the annotated, runnable version of it.
+>
+> **Re-run `archive_2026_project.sh` once more** to pick up the pg_cron schedules,
+> added after the first capture. They are the only record of what runs on a timer —
+> almost certainly the job that invokes `resolve-wagers`.
 >
 > Three things surfaced in the capture that are not in any source file — see items 6
 > and 7 of [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../SUGGESTED_IMPROVEMENTS_FOR_2027.md):
