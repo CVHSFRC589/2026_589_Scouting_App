@@ -4,6 +4,45 @@ This guide explains how your scouting app's database views work. You'll learn wh
 
 ---
 
+> ## ⚠️ Correction — August 2026
+>
+> **`teams` is not a view. It is a regular table, kept up to date by a trigger.**
+>
+> This guide was written in January 2026, when `teams` was planned as a view. The
+> implementation went a different way, and the guide was never updated. Section 3,
+> "How the teams View Works," describes a design that was never shipped.
+>
+> **How we know:** the production `teams` table has 249 rows with **249 distinct
+> `last_updated` timestamps**, spread across February, March and April. A view
+> computing `NOW()` would return the same timestamp for every row, at query time. Only
+> a stored table can hold 249 different ones.
+>
+> **What is actually true:**
+>
+> | | Real implementation |
+> |---|---|
+> | `match_reports` | ✅ A view over `scouting_reports WHERE report_type = 'match'` — this guide is correct |
+> | `pit_reports` | ✅ A view over `scouting_reports WHERE report_type = 'pit'` — this guide is correct |
+> | `teams` | ❌ A **table**, written by the `trigger_refresh_team()` trigger on every insert |
+>
+> Everything this guide teaches about what views are, how they work, when to use them,
+> and the CTE and window-function patterns in Section 3 is still worth reading — those
+> are real techniques and the `pit_data` / `match_stats` shape is genuinely how you'd
+> build this as a view. Just don't go looking for a `teams` view in the database,
+> because there isn't one.
+>
+> For the actual `teams` table definition and the exact aggregate formulas — all fifteen
+> of them verified against the 2026 production data — see
+> [SUPABASE_2026_DB_INIT.md](./SUPABASE_2026_DB_INIT.md), Scripts 3 and 5.
+>
+> **Which design is better is a genuinely good question**, and a good one to argue about
+> before the 2027 season. A view is always correct and never goes stale, but recomputes
+> on every read. A trigger-maintained table reads instantly but goes stale if the
+> trigger misses an event — which is exactly what happened in 2026, where the trigger
+> fired only on `INSERT`, so deleting a report left the rollup wrong.
+
+---
+
 ## Table of Contents
 
 1. [What Is a View?](#1-what-is-a-view)
