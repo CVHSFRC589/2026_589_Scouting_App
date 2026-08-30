@@ -118,8 +118,8 @@ but you should know what you're looking at. Each of these is written up properly
 | 14 pit reports have non-zero `auto_fuel_scored`, and `match_number` values like `123` and `64` | Pit submission spread the whole match context into the insert | Item 3 |
 | Every pit report has `driver_rating = 1` | Hardcoded in `PitScouting.tsx:519` | Item 3 |
 | 111 rows in `in_progress_reports`, none ever cleaned up | The cleanup code targeted a table that doesn't exist | Item 2 |
-| Scouters named `test`, `scout`, `spral`, `yuHas`; a `Scrimmage` regional | Test data in the production database | Item 37 |
-| Names like `Sophia`, `Sophia K`, `Sophia B`, `Brianna`, `briannazzzz09` | No enforced username uniqueness | Item 18 |
+| Scouters named `test`, `scout`, `spral`, `yuHas`; a `Scrimmage` regional | Test data in the production database | Item 39 |
+| Names like `Sophia`, `Sophia K`, `Sophia B`, `Brianna`, `briannazzzz09` | No enforced username uniqueness | Item 20 |
 
 **One thing that is *not* wrong:** we recomputed `teams.matches_scouted` and
 `teams.avg_driver_rating` from the raw reports for all 34 teams at `2026caasv` and got an
@@ -145,7 +145,7 @@ const venturaOnly = matches.filter(r => r.regional_code === '2026caven');
 
 ### As test fixtures
 
-This is the point. The pure functions listed in item 31 of the improvements document —
+This is the point. The pure functions listed in item 33 of the improvements document —
 `computeAllianceAvg`, `getMultiplier`, `computeClimbStats` — can all be tested against
 real reports instead of made-up numbers. 1,594 rows is enough to find edge cases you
 would never think to invent: teams with one match scouted, matches with a missing robot,
@@ -156,7 +156,7 @@ climb attempts with contradictory flags.
 `scouting_reports` is the only table you need to load; recreate `match_reports` and
 `pit_reports` as views over it. The 2027 schema will have different scoring columns, so
 expect to map or drop the game-specific fields — which is itself a useful exercise in
-seeing how tightly the 2026 schema was coupled to the 2026 game (item 11).
+seeing how tightly the 2026 schema was coupled to the 2026 game (item 13).
 
 ---
 

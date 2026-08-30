@@ -827,7 +827,7 @@ $$;
 -- NOTE: production accepted p_multiplier from the client, which
 -- means the client could send any value it liked. This version
 -- keeps the parameter for call-site compatibility but IGNORES it
--- and computes the multiplier server-side. See item 33 in
+-- and computes the multiplier server-side. See item 35 in
 -- SUGGESTED_IMPROVEMENTS_FOR_2027.md.
 CREATE OR REPLACE FUNCTION place_wager(
     p_user_id            UUID,
@@ -1225,7 +1225,7 @@ EXPO_PUBLIC_TBA_API_KEY=[your Blue Alliance key]
    contain the literal string `'sb-zrgralboiwmbunmsrehz-auth-token'`. On a new project
    that string no longer matches, and the app will **wipe the user's session every time
    a scout starts or finishes a report.** It looks like a random logout bug and it is
-   miserable to debug at an event. Fix it before you ship — item 9 in
+   miserable to debug at an event. Fix it before you ship — item 11 in
    `SUGGESTED_IMPROVEMENTS_FOR_2027.md`.
 
 4. Restart with a clean cache: `npx expo start -c`

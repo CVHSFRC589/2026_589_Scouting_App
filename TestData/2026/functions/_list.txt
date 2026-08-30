@@ -1,5 +1,5 @@
 [?25l│
-[?25h
+◒  Fetching functions[1G[J◐  Fetching functions[1G[J◓  Fetching functions[1G[J[?25h
   
    ID                                   | NAME           | SLUG           | STATUS | VERSION | UPDATED_AT (UTC)    
   --------------------------------------|----------------|----------------|--------|---------|---------------------

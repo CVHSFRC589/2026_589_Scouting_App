@@ -315,7 +315,7 @@ Once the org slug is final:
 1. Edit `Frontend/app.json` and change `"owner": "bcooke"` to the new org slug.
 2. While you're in there, note that the repo has **two** `app.json` files with **two
    different EAS project IDs**. The one in `Frontend/` is the real one. The root one is
-   a leftover and should be deleted — item 10 in
+   a leftover and should be deleted — item 12 in
    [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../SUGGESTED_IMPROVEMENTS_FOR_2027.md).
 3. Verify from a clean checkout:
 
@@ -380,7 +380,7 @@ if any of these are true. Go and check each one on project `zrgralboiwmbunmsrehz
 > **This is only true for a transfer.** If we ever have to create a fresh project and
 > migrate the data instead, the reference changes — and there is hardcoded project-ref
 > string in `Pregame.tsx:440` and `Post.tsx:67` that will silently log users out.
-> Fix that regardless of which path we take. Item 9 in
+> Fix that regardless of which path we take. Item 11 in
 > [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../SUGGESTED_IMPROVEMENTS_FOR_2027.md).
 
 ## 3.4 Add everyone to the organization
@@ -440,7 +440,7 @@ affect the app, which only uses the publishable key.
 
 While you're there, this is a good moment to review the RLS policies. We noticed during
 the audit that the `place_wager` RPC trusts a payout multiplier calculated on the phone
-(item 33) — worth a look.
+(item 35) — worth a look.
 
 ---
 
@@ -501,7 +501,7 @@ waiting on other people, so start the request early and let it run in the backgr
 | Symptom | Likely cause | What to do |
 |---|---|---|
 | EAS build fails right after the Expo conversion | `owner` in `app.json` doesn't match the new org slug | Fix `app.json`, commit (`requireCommit` is on), rebuild |
-| App can't reach Supabase after the transfer | Should not happen on a transfer — the ref is preserved | Check `Frontend/.env` against Project Settings → API. If the ref genuinely changed, the project was recreated, not transferred — now item 9 matters |
+| App can't reach Supabase after the transfer | Should not happen on a transfer — the ref is preserved | Check `Frontend/.env` against Project Settings → API. If the ref genuinely changed, the project was recreated, not transferred — now item 11 matters |
 | Supabase transfer button is greyed out | GitHub integration, log drains, or the destination org is at its 2-project free limit | Work through the 3.2 checklist |
 | Apple conversion request goes quiet | Apple emailed a form and is waiting on us | Check the Account Holder's email including spam; reply through **Contact Us** |
 | Push notifications stop after an Apple app transfer | APNs keys don't transfer | Generate a new APNs key on the receiving team, rebuild, test on a real device |

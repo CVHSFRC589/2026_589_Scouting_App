@@ -70,45 +70,46 @@ deadline.
 
 **[P1 — 2027 rollover blockers](#p1--2027-rollover-blockers)**
 
-8. [The competition list is a hardcoded if/else chain](#6-the-competition-list-is-a-hardcoded-ifelse-chain)
-7. [`INTERNAL_REGIONALS` is a hardcoded 2026 array](#7-internal_regionals-is-a-hardcoded-2026-array)
-8. [The TBA avatar year is hardcoded in five places](#8-the-tba-avatar-year-is-hardcoded-in-five-places)
-9. [The Supabase project ID is hardcoded in a storage key](#9-the-supabase-project-id-is-hardcoded-in-a-storage-key)
-10. [Two competing `app.json` / `eas.json` pairs](#10-two-competing-appjson--easjson-pairs)
-11. [Game-specific field names are baked into the schema](#11-game-specific-field-names-are-baked-into-the-schema)
+8. [The competition list is a hardcoded if/else chain](#8-the-competition-list-is-a-hardcoded-ifelse-chain)
+9. [`INTERNAL_REGIONALS` is a hardcoded 2026 array](#9-internal_regionals-is-a-hardcoded-2026-array)
+10. [The TBA avatar year is hardcoded in five places](#10-the-tba-avatar-year-is-hardcoded-in-five-places)
+11. [The Supabase project ID is hardcoded in a storage key](#11-the-supabase-project-id-is-hardcoded-in-a-storage-key)
+12. [Two competing `app.json` / `eas.json` pairs](#12-two-competing-appjson-easjson-pairs)
+13. [Game-specific field names are baked into the schema](#13-game-specific-field-names-are-baked-into-the-schema)
 
 **[P2 — Efficiency](#p2--efficiency)**
 
-12. [The same `teams` query runs twice in a row](#12-the-same-teams-query-runs-twice-in-a-row)
-13. [No caching on Blue Alliance responses](#13-no-caching-on-blue-alliance-responses)
-14. [Robot photos upload one at a time](#14-robot-photos-upload-one-at-a-time)
-15. [`select('*')` in 14 places](#15-select-in-14-places)
-16. [Fonts are loaded six separate times](#16-fonts-are-loaded-six-separate-times)
-17. [The wager panel polls every 10 seconds, forever](#17-the-wager-panel-polls-every-10-seconds-forever)
-18. [Reports are joined to profiles by lowercased username](#18-reports-are-joined-to-profiles-by-lowercased-username)
-19. [Every cold start is padded with 2.5 seconds of splash](#19-every-cold-start-is-padded-with-25-seconds-of-splash)
+14. [The same `teams` query runs twice in a row](#14-the-same-teams-query-runs-twice-in-a-row)
+15. [No caching on Blue Alliance responses](#15-no-caching-on-blue-alliance-responses)
+16. [Robot photos upload one at a time](#16-robot-photos-upload-one-at-a-time)
+17. [`select('*')` in 14 places](#17-select-in-14-places)
+18. [Fonts are loaded six separate times](#18-fonts-are-loaded-six-separate-times)
+19. [The wager panel polls every 10 seconds, forever](#19-the-wager-panel-polls-every-10-seconds-forever)
+20. [Reports are joined to profiles by lowercased username](#20-reports-are-joined-to-profiles-by-lowercased-username)
+21. [Every cold start is padded with 2.5 seconds of splash](#21-every-cold-start-is-padded-with-25-seconds-of-splash)
 
 **[P3 — Dead code and cleanup](#p3--dead-code-and-cleanup)**
 
-20. [Two back buttons that are the same back button](#20-two-back-buttons-that-are-the-same-back-button)
-21. [Unused dependencies](#21-unused-dependencies)
-22. [Broken npm scripts](#22-broken-npm-scripts)
-23. [A second, conflicting `package.json` at the repo root](#23-a-second-conflicting-packagejson-at-the-repo-root)
-24. [Write-only state and unread variables](#24-write-only-state-and-unread-variables)
-25. [A search box with no search box](#25-a-search-box-with-no-search-box)
-26. [The counter buttons are copy-pasted six times](#26-the-counter-buttons-are-copy-pasted-six-times)
-27. [`Post.tsx` keeps every answer twice](#27-posttsx-keeps-every-answer-twice)
-28. [`loadStreage`](#28-loadstreage)
-29. [Magic AsyncStorage key strings](#29-magic-asyncstorage-key-strings)
-30. [Two tables for comments](#30-two-tables-for-comments)
-31. [There are no tests](#31-there-are-no-tests)
-32. [ESLint isn't checking hook dependencies](#32-eslint-isnt-checking-hook-dependencies)
-33. [The wager multiplier is calculated on the phone](#33-the-wager-multiplier-is-calculated-on-the-phone)
-34. [Push token registration fails silently](#34-push-token-registration-fails-silently)
-35. [`predictedNotAuto` is inverted twice](#35-predictednotauto-is-inverted-twice)
-36. [Duplicate lock logic in WagerPanel](#36-duplicate-lock-logic-in-wagerpanel)
-37. [Test data in the production database](#37-test-data-in-the-production-database)
-38. [`app/` contains files that aren't screens](#38-app-contains-files-that-arent-screens)
+22. [Two back buttons that are the same back button](#22-two-back-buttons-that-are-the-same-back-button)
+23. [Unused dependencies](#23-unused-dependencies)
+24. [Broken npm scripts](#24-broken-npm-scripts)
+25. [A second, conflicting `package.json` at the repo root](#25-a-second-conflicting-packagejson-at-the-repo-root)
+26. [Write-only state and unread variables](#26-write-only-state-and-unread-variables)
+27. [A search box with no search box](#27-a-search-box-with-no-search-box)
+28. [The counter buttons are copy-pasted six times](#28-the-counter-buttons-are-copy-pasted-six-times)
+29. [`Post.tsx` keeps every answer twice](#29-posttsx-keeps-every-answer-twice)
+30. [`loadStreage`](#30-loadstreage)
+31. [Magic AsyncStorage key strings](#31-magic-asyncstorage-key-strings)
+32. [Two tables for comments](#32-two-tables-for-comments)
+33. [There are no tests](#33-there-are-no-tests)
+34. [ESLint isn't checking hook dependencies](#34-eslint-isnt-checking-hook-dependencies)
+35. [The wager multiplier is calculated on the phone](#35-the-wager-multiplier-is-calculated-on-the-phone)
+36. [Push token registration fails silently](#36-push-token-registration-fails-silently)
+37. [`predictedNotAuto` is inverted twice](#37-predictednotauto-is-inverted-twice)
+38. [Duplicate lock logic in WagerPanel](#38-duplicate-lock-logic-in-wagerpanel)
+39. [Test data in the production database](#39-test-data-in-the-production-database)
+40. [`app/` contains files that aren't screens](#40-app-contains-files-that-arent-screens)
+41. [The wager cron job is disabled, and used to run every minute](#41-the-wager-cron-job-is-disabled-and-used-to-run-every-minute)
 
 ---
 ---
@@ -322,7 +323,7 @@ mentions it**. You can grep the entire frontend and never find it. It was discov
 dumping the live schema in August 2026.
 
 It also means adding a late event mid-season needs a database migration, not just an app
-update — which is a second, independent copy of the problem in item 6's `EVENTS` array.
+update — which is a second, independent copy of the problem in item 8's `EVENTS` array.
 
 **Recommendation:** replace the CHECK with a foreign key to an `events` table, so adding
 an event is an INSERT rather than a schema change. If you keep the constraint, put it in
@@ -394,7 +395,7 @@ hardcoded strings.
 
 ---
 
-## 6. The competition list is a hardcoded if/else chain
+## 8. The competition list is a hardcoded if/else chain
 
 **Where:** `Frontend/app/index.tsx:33` and `:59-79`
 
@@ -442,7 +443,7 @@ last year.
 
 ---
 
-## 7. `INTERNAL_REGIONALS` is a hardcoded 2026 array
+## 9. `INTERNAL_REGIONALS` is a hardcoded 2026 array
 
 **Where:** `Frontend/app/(login)/(regional)/(Scouting)/(MatchScouting)/Pregame.tsx:399`
 
@@ -458,7 +459,7 @@ reports at all** until someone finds this line.
 Note it also lists `2026cacmp`, which does not appear in the login dropdown, and is
 declared *inside* the `nextButton` function so it is rebuilt on every call.
 
-**Recommendation:** Move it next to the `EVENTS` array from item 6 — make it a flag on
+**Recommendation:** Move it next to the `EVENTS` array from item 8 — make it a flag on
 each event (`{ code, label, internal: true }`) so there's exactly one list of events in
 the codebase.
 
@@ -467,7 +468,7 @@ the codebase.
 
 ---
 
-## 8. The TBA avatar year is hardcoded in five places
+## 10. The TBA avatar year is hardcoded in five places
 
 **Where:**
 
@@ -492,7 +493,7 @@ sites replaced.
 
 ---
 
-## 9. The Supabase project ID is hardcoded in a storage key
+## 11. The Supabase project ID is hardcoded in a storage key
 
 **Where:** `Frontend/app/(login)/(regional)/(Scouting)/(MatchScouting)/Pregame.tsx:440`
 and `.../Post.tsx:67`
@@ -532,7 +533,7 @@ logic — keep an explicit list of the draft keys you own and remove only those.
 
 ---
 
-## 10. Two competing `app.json` / `eas.json` pairs
+## 12. Two competing `app.json` / `eas.json` pairs
 
 **Where:** repo root vs `Frontend/`
 
@@ -557,14 +558,14 @@ Two different EAS projects. Running `eas build` from the repo root instead of
 transfer is meant to fix. See `Guides/SERVICE_ACCOUNT_TRANSFER_GUIDE.md`.
 
 **Recommendation:** Delete the root `app.json` and `eas.json`. They are leftovers from
-an early project layout. Root `package.json` should go with them (see item 23).
+an early project layout. Root `package.json` should go with them (see item 25).
 
 **Prompt to get started:**
 > This repo has two `app.json` files and two `eas.json` files — one pair at the root and one in `Frontend/`. They point at two different EAS project IDs and use different `appVersionSource` settings. Confirm which pair is actually used by our production builds by checking `eas.json`'s submit config and the git history of both files, then remove the unused pair. Explain how you determined which was which before deleting anything.
 
 ---
 
-## 11. Game-specific field names are baked into the schema
+## 13. Game-specific field names are baked into the schema
 
 **Where:** `scouting_reports` (41 columns), `Frontend/data/schema.tsx`,
 `Frontend/app/_ScoutingReportContext.tsx`, `Frontend/data/types.ts`
@@ -612,7 +613,7 @@ wifi, which is exactly where the app has to work.
 
 ---
 
-## 12. The same `teams` query runs twice in a row
+## 14. The same `teams` query runs twice in a row
 
 **Where:** `Frontend/app/(login)/home.tsx:505-512` and `:545-549`
 
@@ -631,7 +632,7 @@ query already selects all three columns.
 
 ---
 
-## 13. No caching on Blue Alliance responses
+## 15. No caching on Blue Alliance responses
 
 **Where:** `Frontend/data/tbaService.ts` — every method
 
@@ -654,7 +655,7 @@ it and is genuinely worth learning.
 
 ---
 
-## 14. Robot photos upload one at a time
+## 16. Robot photos upload one at a time
 
 **Where:** `Frontend/app/(login)/(regional)/(Scouting)/PitScouting.tsx:488-491` and
 `Frontend/app/(login)/(regional)/(TeamInfo)/(tabs)/RobotData.tsx:470-473`
@@ -680,7 +681,7 @@ succeeded.
 
 ---
 
-## 15. `select('*')` in 14 places
+## 17. `select('*')` in 14 places
 
 **Where:** `RobotData.tsx` (3), `TeamData.tsx` (2), `Leaderboard.tsx` (3),
 `MatchData.tsx` (2), `home.tsx` (2), `WagerPanel.tsx` (1), `scoutingService.ts` (1)
@@ -702,7 +703,7 @@ already does this correctly — use it as the model. Add the missing
 
 ---
 
-## 16. Fonts are loaded six separate times
+## 18. Fonts are loaded six separate times
 
 **Where:** `index.tsx:87`, `PitScouting.tsx:31`, `RobotData.tsx:59`, `TeamData.tsx:109`,
 `MatchData.tsx:58`, `StatsAccordion.tsx:96`
@@ -723,7 +724,7 @@ places to edit if a font ever changes.
 
 ---
 
-## 17. The wager panel polls every 10 seconds, forever
+## 19. The wager panel polls every 10 seconds, forever
 
 **Where:** `Frontend/components/WagerPanel.tsx:139-150`
 
@@ -751,7 +752,7 @@ Supabase Realtime can push you the update instead of you asking 360 times an hou
 
 ---
 
-## 18. Reports are joined to profiles by lowercased username
+## 20. Reports are joined to profiles by lowercased username
 
 **Where:** `Frontend/components/MatchReportsModal.tsx:63-88`
 
@@ -776,7 +777,7 @@ one query instead of two and no client-side join at all.
 
 ---
 
-## 19. Every cold start is padded with 2.5 seconds of splash
+## 21. Every cold start is padded with 2.5 seconds of splash
 
 **Where:** `Frontend/app/_layout.tsx:26-45`
 
@@ -810,7 +811,7 @@ you didn't write.
 
 ---
 
-## 20. Two back buttons that are the same back button
+## 22. Two back buttons that are the same back button
 
 **Where:** `Frontend/app/backButton.tsx` (58 lines), `Frontend/app/backButton2.tsx` (73 lines)
 
@@ -831,7 +832,7 @@ delete the `buttonName` prop, change `isHome` to a real boolean.
 
 ---
 
-## 21. Unused dependencies
+## 23. Unused dependencies
 
 We checked every dependency against actual imports.
 
@@ -843,7 +844,7 @@ We checked every dependency against actual imports.
 | `react-native-keyboard-aware-scroll-view` | You used `KeyboardAvoidingView` instead. |
 | `expo-web-browser` | No imports. |
 | `react-native-worklets-core` | Reanimated 4 uses `react-native-worklets`, not `-core`. |
-| `jest`, `ts-jest`, `@types/jest`, `react-test-renderer`, `@types/react-test-renderer` | There are no tests (see item 31). |
+| `jest`, `ts-jest`, `@types/jest`, `react-test-renderer`, `@types/react-test-renderer` | There are no tests (see item 33). |
 
 **Check before removing** — these are peer dependencies of `expo-router` /
 `react-native-reanimated` and may be required at runtime even with no direct import:
@@ -861,7 +862,7 @@ time, not in Metro.
 
 ---
 
-## 22. Broken npm scripts
+## 24. Broken npm scripts
 
 **Where:** `Frontend/package.json`
 
@@ -881,7 +882,7 @@ season.
 
 ---
 
-## 23. A second, conflicting `package.json` at the repo root
+## 25. A second, conflicting `package.json` at the repo root
 
 **Where:** repo root `package.json`
 
@@ -895,7 +896,7 @@ builds with, plus two Express dependencies left over from the `backend/` folder 
 is gitignored and no longer part of the app). It also drags a 463 KB
 `package-lock.json` along with it.
 
-Combined with the duplicate `app.json`/`eas.json` (item 10), the repo root looks like a
+Combined with the duplicate `app.json`/`eas.json` (item 12), the repo root looks like a
 second, half-built copy of the project. That is genuinely confusing for a new student
 trying to work out where to run `npm install`.
 
@@ -908,7 +909,7 @@ everything from there."
 
 ---
 
-## 24. Write-only state and unread variables
+## 26. Write-only state and unread variables
 
 | Where | What |
 |---|---|
@@ -931,7 +932,7 @@ error somewhere (a "details" expander for mentors) or stop storing it.
 
 ---
 
-## 25. A search box with no search box
+## 27. A search box with no search box
 
 **Where:** `Frontend/app/index.tsx:29, 55, 189-197`
 
@@ -958,7 +959,7 @@ competitions in the list, delete it.
 
 ---
 
-## 26. The counter buttons are copy-pasted six times
+## 28. The counter buttons are copy-pasted six times
 
 **Where:** `Frontend/app/(login)/(regional)/(Scouting)/(MatchScouting)/Auto.tsx:119-290`
 and `Tele.tsx`
@@ -982,7 +983,7 @@ scoring element becomes a three-line change.
 
 ---
 
-## 27. `Post.tsx` keeps every answer twice
+## 29. `Post.tsx` keeps every answer twice
 
 **Where:** `Frontend/app/(login)/(regional)/(Scouting)/(MatchScouting)/Post.tsx:47-58, 117-134`
 
@@ -1011,7 +1012,7 @@ Four state variables, zero effects.
 
 ---
 
-## 28. `loadStreage`
+## 30. `loadStreage`
 
 **Where:** `Pregame.tsx:66`, `Auto.tsx:52`, `Post.tsx:76`, `Tele.tsx`,
 `backButton.tsx:17`, `backButton2.tsx:18`
@@ -1030,7 +1031,7 @@ request for a new programmer — low risk, touches several files, teaches the re
 
 ---
 
-## 29. Magic AsyncStorage key strings
+## 31. Magic AsyncStorage key strings
 
 **Where:** everywhere in the scouting flow
 
@@ -1040,7 +1041,7 @@ any one of them silently loses a scout's draft — no error, the value just neve
 back.
 
 **Recommendation:** One `Frontend/data/storageKeys.ts` exporting a frozen object.
-Autocomplete finds them, TypeScript catches typos, and item 9's allowlist fix needs this
+Autocomplete finds them, TypeScript catches typos, and item 11's allowlist fix needs this
 file to exist anyway.
 
 **Prompt to get started:**
@@ -1048,7 +1049,7 @@ file to exist anyway.
 
 ---
 
-## 30. Two tables for comments
+## 32. Two tables for comments
 
 **Where:** `RobotData.tsx:207, 227, 359, 402`, `MatchData.tsx:153, 556`
 
@@ -1067,7 +1068,7 @@ scouting notes, rename them so the distinction is obvious (`driver_notes` /
 
 ---
 
-## 31. There are no tests
+## 33. There are no tests
 
 **Where:** the whole repo
 
@@ -1095,7 +1096,7 @@ them against.
 
 ---
 
-## 32. ESLint isn't checking hook dependencies
+## 34. ESLint isn't checking hook dependencies
 
 **Where:** `Frontend/eslint.config.js`
 
@@ -1119,7 +1120,7 @@ point at real staleness bugs.
 
 ---
 
-## 33. The wager multiplier is calculated on the phone
+## 35. The wager multiplier is calculated on the phone
 
 **Where:** `Frontend/components/WagerPanel.tsx:25-30, 178-187`
 
@@ -1144,7 +1145,7 @@ it server-side from the same alliance averages. Drop `p_multiplier` from the sig
 
 ---
 
-## 34. Push token registration fails silently
+## 36. Push token registration fails silently
 
 **Where:** `Frontend/contexts/AuthContext.tsx:36-51`
 
@@ -1179,7 +1180,7 @@ Uncomment the error log. Empty catch blocks are how a bug hides for a season.
 
 ---
 
-## 35. `predictedNotAuto` is inverted twice
+## 37. `predictedNotAuto` is inverted twice
 
 **Where:** `Frontend/app/(login)/home.tsx:625-630` and `:1294-1320`
 
@@ -1205,7 +1206,7 @@ render conditions to match. Same output, obvious on first read.
 
 ---
 
-## 36. Duplicate lock logic in WagerPanel
+## 38. Duplicate lock logic in WagerPanel
 
 **Where:** `Frontend/components/WagerPanel.tsx:32-50` and `:88-93`
 
@@ -1222,7 +1223,7 @@ used.
 
 ---
 
-## 37. Test data in the production database
+## 39. Test data in the production database
 
 **Where:** the `scouting_reports` table
 
@@ -1244,7 +1245,7 @@ second is less work and easier to get right.
 
 ---
 
-## 38. `app/` contains files that aren't screens
+## 40. `app/` contains files that aren't screens
 
 **Where:** `Frontend/app/backButton.tsx`, `Frontend/app/backButton2.tsx`
 
@@ -1256,10 +1257,56 @@ app that render a lone back arrow on a blank screen.
 router.
 
 **Recommendation:** Move both to `Frontend/components/` (where they belong anyway) as
-part of the merge in item 20.
+part of the merge in item 22.
 
 **Prompt to get started:**
 > Expo Router treats every non-underscore file in `app/` as a route, which means `Frontend/app/backButton.tsx` and `backButton2.tsx` are navigable screens in our shipped app. Move them to `Frontend/components/` and update all imports. Then check the rest of `Frontend/app/` for any other file that isn't meant to be a screen, and explain the underscore convention that `_ScoutingReportContext.tsx` and `_layout.tsx` are using.
+
+---
+
+## 41. The wager cron job is disabled, and used to run every minute
+
+**Where:** the `cron` schema — **not in the repo, not in the app, not in any guide**
+
+**What's wrong:** The wager feature has a server-side half nobody documented. The
+`resolve-wagers` edge function reads pending wagers, asks The Blue Alliance who won, and
+calls a `resolve_match_wagers` RPC to settle them. It was driven by a pg_cron job:
+
+```
+job 8  "resolve-wagers-cron"   schedule: * * * * *   active: FALSE
+    select extensions.http_post(
+      'https://<project>.supabase.co/functions/v1/resolve-wagers',
+      '{}'::varchar, 'application/json'::varchar);
+```
+
+Three separate problems:
+
+**1. It is switched off.** `active: false`. All 117 wagers from 2026 did resolve, so it
+worked during the season — but if 2027 reuses the feature, **nobody will notice it is
+disabled** until scouts complain that their predictions never settle. There is no
+alert, and nothing in the app can tell.
+
+**2. `* * * * *` is every minute.** That's 1,440 invocations a day, each making a TBA
+API call per unresolved match. The captured run history shows it firing every 60 seconds
+on 2026-07-12 — **72 days after the last scouting report of the season**. It ran for
+months against a database with nothing to do. Once every 5 or 10 minutes during
+competition weekends is plenty.
+
+**3. The call is unauthenticated.** No `Authorization` header, which means the function
+has JWT verification turned off — anyone who knows the URL can invoke it. It is
+close to harmless (it only settles matches TBA has already scored), but it is an open
+endpoint nobody knew existed.
+
+Also worth knowing: `return_message` is `"1 row"` on every run. That is the result of
+the SQL `http_post` call, **not** the HTTP status of the function. A run recorded as
+`succeeded` proves the request was sent, not that anything worked.
+
+**Recommendation:** decide whether the wager game exists in 2027. If yes: re-enable the
+job at a sane interval, add auth, and check the response. If no: delete the job, the two
+functions, and the `point_wagers` table rather than leaving them switched off.
+
+**Prompt to get started:**
+> Our Supabase project has a pg_cron job `resolve-wagers-cron` that calls the `resolve-wagers` edge function every minute, and it is currently disabled. The captured definition is in `TestData/2026/schema_2026_public.sql` under SCHEDULED JOBS, and the function source is in `TestData/2026/functions/resolve-wagers/`. Read both, then: (1) explain what breaks if we ship the wager feature in 2027 without re-enabling this, (2) propose a sensible schedule instead of `* * * * *`, (3) show me how to add an Authorization header so the endpoint is not publicly invokable, and (4) show how to check the HTTP status rather than treating "1 row" as success.
 
 ---
 ---
@@ -1269,10 +1316,10 @@ part of the merge in item 20.
 **December (before kickoff)** — clear the runway so January is spent on the new game:
 
 1. Item 5 — rotate and untrack the keys *(mentor)*
-2. Items 6, 7, 8, 9 — everything hardcoded to 2026
-3. Items 10, 23 — delete the duplicate root project files
-4. Item 11 — **decide** the schema strategy (discussion, not code)
-5. Item 26 — extract `<CounterControl>`, so new game elements are cheap
+2. Items 10, 9, 10, 11 — everything hardcoded to 2026
+3. Items 14, 25 — delete the duplicate root project files
+4. Item 13 — **decide** the schema strategy (discussion, not code)
+5. Item 28 — extract `<CounterControl>`, so new game elements are cheap
 
 **January (kickoff week)** — the new game logic lands on clean ground.
 
@@ -1295,7 +1342,7 @@ Two habits worth keeping:
 
 - **Ask it to prove its claim.** When Claude says "this is unused," ask it to show you
   the search it ran. We found real dead code in this audit and we also found code that
-  *looked* dead and wasn't (item 35 — two bugs cancelling out). The difference only
+  *looked* dead and wasn't (item 37 — two bugs cancelling out). The difference only
   showed up because we traced it by hand.
 - **One item per branch.** These are 38 separate changes. They are not one change.
 

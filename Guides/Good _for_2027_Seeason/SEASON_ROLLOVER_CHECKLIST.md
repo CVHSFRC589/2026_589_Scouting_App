@@ -57,19 +57,22 @@ Then replace every hardcoded season value. In the 2026 code these were:
 From [`../../SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../../SUGGESTED_IMPROVEMENTS_FOR_2027.md),
 these specifically matter at rollover time:
 
-- [ ] **Item 9** — the hardcoded Supabase project ref in `Pregame.tsx:440` and
+- [ ] **Item 6** — the `regional_code_check` constraint in the *database* hardcodes the
+      2026 event codes. Until it is changed, Postgres rejects every 2027 report. Nothing
+      in the TypeScript mentions it, so nobody will find it by searching the app.
+- [ ] **Item 11** — the hardcoded Supabase project ref in `Pregame.tsx:440` and
       `Post.tsx:67`. If the database moves, this silently logs scouts out mid-report.
-- [ ] **Item 10 & 23** — delete the duplicate root `package.json`, `app.json`, `eas.json`
-- [ ] **Item 26** — extract a `<CounterControl>` component. A new game means new
+- [ ] **Items 12 & 25** — delete the duplicate root `package.json`, `app.json`, `eas.json`
+- [ ] **Item 28** — extract a `<CounterControl>` component. A new game means new
       counters; right now adding one means copy-pasting 85 lines of JSX.
-- [ ] **Item 11** — decide the schema strategy (see 2.2 below). Decide in December,
+- [ ] **Item 13** — decide the schema strategy (see 2.2 below). Decide in December,
       implement in January.
 
 ### 1.4 Archive the season that just ended
 
 - [ ] Export the production database — `TestData/README.md` has the script
 - [ ] Download any edge functions: `npx supabase functions download <name>`
-- [ ] Run the schema dump in `../SUPABASE_2026_DB_INIT.md` Appendix A and commit it
+- [ ] Run `TestData/archive_2026_project.sh` — schema, edge functions and cron schedules
 - [ ] Tag the final shipped commit: `git tag v2026-final && git push --tags`
 - [ ] Screenshot the store listings before you replace them
 
@@ -128,7 +131,7 @@ When the field names change, these all change together:
 
 - [ ] `scouting_reports` columns (SQL migration)
 - [ ] `match_reports` / `pit_reports` views
-- [ ] `teams` aggregate columns **and the trigger that computes them**
+- [ ] The `teams` **view** definition — its CTEs name every scoring column
 - [ ] `Frontend/data/schema.tsx`
 - [ ] `Frontend/app/_ScoutingReportContext.tsx` (interface **and** defaults)
 - [ ] `Frontend/data/types.ts`

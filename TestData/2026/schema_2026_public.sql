@@ -1,6 +1,6 @@
 -- Schema of the 2026 Falkon Scouting Supabase project
 -- Project ref : zrgralboiwmbunmsrehz
--- Captured    : 2026-08-30T21:03:54.086Z
+-- Captured    : 2026-08-30T21:23:52.947Z
 -- Method      : read from the Postgres catalog by TestData/dump_schema.mjs
 --               (supabase db dump needs Docker; this does not)
 --
@@ -919,6 +919,36 @@ CREATE POLICY "Allow authenticated uploads to pit images" ON storage.objects
 CREATE POLICY "Allow public to view pit images" ON storage.objects
     AS PERMISSIVE FOR SELECT TO {public}
     USING ((bucket_id = 'Pit Scouting Robot Images'::text));
+
+-- ========================================================================
+-- SCHEDULED JOBS (pg_cron)
+-- ========================================================================
+
+-- job 8 "resolve-wagers-cron"  schedule: * * * * *  active: false  runs as: postgres
+-- SELECT cron.schedule('resolve-wagers-cron', '* * * * *', $job$
+--   
+--     select extensions.http_post(
+--       'https://zrgralboiwmbunmsrehz.supabase.co/functions/v1/resolve-wagers',
+--       '{}'::varchar,
+--       'application/json'::varchar
+--     );
+--     
+-- $job$);
+
+-- Secret-shaped values above are replaced with <REDACTED_*>.
+-- The real values are in the dashboard under Database > Cron Jobs.
+
+-- Recent runs, newest first:
+--   job 8  succeeded  2026-07-12T04:43:00.239Z  1 row
+--   job 8  succeeded  2026-07-12T04:42:00.015Z  1 row
+--   job 8  succeeded  2026-07-12T04:41:00.015Z  1 row
+--   job 8  succeeded  2026-07-12T04:40:00.015Z  1 row
+--   job 8  succeeded  2026-07-12T04:39:00.017Z  1 row
+--   job 8  succeeded  2026-07-12T04:38:00.015Z  1 row
+--   job 8  succeeded  2026-07-12T04:37:00.016Z  1 row
+--   job 8  succeeded  2026-07-12T04:36:00.125Z  1 row
+--   job 8  succeeded  2026-07-12T04:35:00.018Z  1 row
+--   job 8  succeeded  2026-07-12T04:34:00.026Z  1 row
 
 -- ========================================================================
 -- STORAGE BUCKETS

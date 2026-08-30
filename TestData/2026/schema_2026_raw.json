@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-08-30T21:03:54.087Z",
+  "captured_at": "2026-08-30T21:23:52.952Z",
   "project_ref": "zrgralboiwmbunmsrehz",
   "data_exported": {
     "profiles": 55,
@@ -2690,6 +2690,194 @@
         "table_name": "teams",
         "grantee": "service_role",
         "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      }
+    ],
+    "cron_jobs": [
+      {
+        "jobid": "8",
+        "jobname": "resolve-wagers-cron",
+        "schedule": "* * * * *",
+        "command": "\n  select extensions.http_post(\n    'https://zrgralboiwmbunmsrehz.supabase.co/functions/v1/resolve-wagers',\n    '{}'::varchar,\n    'application/json'::varchar\n  );\n  ",
+        "database": "postgres",
+        "username": "postgres",
+        "active": false
+      }
+    ],
+    "cron_recent_runs": [
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:43:00.239Z",
+        "end_time": "2026-07-12T04:43:01.066Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:42:00.015Z",
+        "end_time": "2026-07-12T04:42:00.395Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:41:00.015Z",
+        "end_time": "2026-07-12T04:41:00.486Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:40:00.015Z",
+        "end_time": "2026-07-12T04:40:00.320Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:39:00.017Z",
+        "end_time": "2026-07-12T04:39:00.355Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:38:00.015Z",
+        "end_time": "2026-07-12T04:38:00.346Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:37:00.016Z",
+        "end_time": "2026-07-12T04:37:00.475Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:36:00.125Z",
+        "end_time": "2026-07-12T04:36:01.190Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:35:00.018Z",
+        "end_time": "2026-07-12T04:35:00.409Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:34:00.026Z",
+        "end_time": "2026-07-12T04:34:00.933Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:33:00.016Z",
+        "end_time": "2026-07-12T04:33:00.421Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:32:00.021Z",
+        "end_time": "2026-07-12T04:32:00.458Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:31:00.144Z",
+        "end_time": "2026-07-12T04:31:00.793Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:30:00.016Z",
+        "end_time": "2026-07-12T04:30:00.555Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:29:00.019Z",
+        "end_time": "2026-07-12T04:29:00.685Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:28:00.014Z",
+        "end_time": "2026-07-12T04:28:00.676Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:27:00.016Z",
+        "end_time": "2026-07-12T04:27:00.441Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:26:00.015Z",
+        "end_time": "2026-07-12T04:26:00.791Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:25:00.017Z",
+        "end_time": "2026-07-12T04:25:00.310Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:24:00.174Z",
+        "end_time": "2026-07-12T04:24:00.844Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:23:00.016Z",
+        "end_time": "2026-07-12T04:23:00.216Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:22:00.016Z",
+        "end_time": "2026-07-12T04:22:00.404Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:21:00.018Z",
+        "end_time": "2026-07-12T04:21:00.308Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:20:00.058Z",
+        "end_time": "2026-07-12T04:20:00.722Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:19:00.021Z",
+        "end_time": "2026-07-12T04:19:00.425Z"
       }
     ]
   }
