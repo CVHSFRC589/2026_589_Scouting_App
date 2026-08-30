@@ -128,16 +128,27 @@ try {
 await client.end();
 
 console.log(`
-Next: verify from the outside with the publishable key. This probe is safe --
-a CHECK constraint aborts the write either way, so no row is modified:
+Next: verify from the outside with the publishable key.
 
-  curl -s -w "\\n[HTTP %{http_code}]\\n" -X PATCH \\
-    "https://${REF}.supabase.co/rest/v1/scouting_reports?id=eq.985" \\
-    -H "apikey: <publishable>" -H "Authorization: Bearer <publishable>" \\
-    -H "Content-Type: application/json" -d '{"regional_code":"ZZZ_RLS_PROBE"}'
+  curl -s -i -X PATCH \
+    "https://${REF}.supabase.co/rest/v1/scouting_reports?id=eq.985" \
+    -H "apikey: <publishable>" -H "Authorization: Bearer <publishable>" \
+    -H "Content-Type: application/json" -H "Prefer: return=representation" \
+    -d '{"pit_comments":"rls probe"}'
 
-  BEFORE the fix: 400 / 23514  (RLS allowed it; only the constraint stopped it)
-  AFTER  the fix: 403 / 42501  (RLS refused it)   <-- what you want to see
+  BEFORE the fix: the row comes back in the response, modified.
+  AFTER  the fix: []  and HTTP 200/204  <-- what you want to see
+
+IMPORTANT -- do NOT expect a 403. A restrictive USING clause makes
+non-matching rows INVISIBLE to the UPDATE, so the statement affects zero
+rows and succeeds silently. 42501 only appears when WITH CHECK rejects a row
+you were already allowed to touch. An empty result IS the refusal.
+
+Sanity check that the row is still readable, which proves the empty result
+came from RLS on UPDATE and not from the row being missing:
+
+  curl -s "https://${REF}.supabase.co/rest/v1/scouting_reports?id=eq.985&select=id,pit_comments" \
+    -H "apikey: <publishable>" -H "Authorization: Bearer <publishable>"
 
 Then confirm a mentor can still edit a pit report in the app: Robot Data ->
 pencil icon -> change a field -> Save.

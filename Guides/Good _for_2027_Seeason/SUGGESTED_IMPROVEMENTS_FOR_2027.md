@@ -342,10 +342,11 @@ ALTER TABLE scouting_reports ADD CONSTRAINT regional_code_check
 
 ## 7. Anyone with the app's key can rewrite any report
 
-> ### 🔧 STATUS: fix prepared, awaiting one command — see [The Fix](#the-fix) below
+> ### ✅ STATUS: FIXED — applied to production 2026-08-30
 >
-> This is the only item in this document that was an **active exposure** rather than a
-> 2027 problem. Everything needed to close it is in the repo.
+> This was the only item in this document that was an **active exposure** rather than a
+> 2027 problem. It is closed. The write-up is kept in full because the mistake is an
+> easy one to repeat, and because the verification method is worth learning.
 
 **Where:** `scouting_reports`, RLS policy `"Allow updates for service role"`
 
@@ -421,29 +422,71 @@ CREATE POLICY "mentors can update reports" ON public.scouting_reports
     WITH CHECK (COALESCE(auth.jwt() -> 'app_metadata' -> 'roles', '[]'::jsonb) ? 'mentor');
 ```
 
-**To apply it** (mentor task — needs the database password):
+**Applied 2026-08-30** with:
 
 ```bash
 cd TestData
 npm install --no-save pg                                    # once
-
 SUPABASE_DB_PASSWORD='...' node fix_rls_update_policy.mjs --dry-run
 SUPABASE_DB_PASSWORD='...' node fix_rls_update_policy.mjs --apply
 ```
 
 `--dry-run` runs the whole change inside a transaction and rolls back, printing the
-before and after policy lists so you can see exactly what will change. Neither mode
-touches scouting data — only policies.
+before and after policy lists. Neither mode touches scouting data — only policies.
 
-**Then verify both directions:**
+The run also confirmed something worth knowing: all three views report
+`security_invoker=on`, so writes through `pit_reports` are evaluated with the caller's
+privileges and obey base-table RLS. Had they been `off`, the view would have executed
+as its owner and this fix would not have covered that route.
 
-1. Re-run the probe above. It should now return **`42501` / HTTP 403** instead of
-   `23514`. That is the whole point of the fix.
-2. Sign in as a mentor and edit a pit report — Robot Data → pencil icon → change a
-   field → Save. It should still work.
+### Verifying it — and a trap in how RLS refuses
 
-Check the second one. A security fix that quietly breaks a feature at the first
-competition is not an improvement.
+**Do not expect a 403.** We originally wrote that down, and it was wrong.
+
+A restrictive `USING` clause makes non-matching rows **invisible** to the UPDATE. The
+statement then affects zero rows and **succeeds silently**. `42501` only appears when
+`WITH CHECK` rejects a row you were already permitted to touch. So:
+
+| Attempt | Before the fix | After the fix |
+|---|---|---|
+| Anonymous PATCH | Row is updated | **Zero rows affected** |
+| With `Prefer: return=representation` | `[{...}]` — the modified row | **`[]`** |
+| HTTP status | 200 / 204 | 200 / 204 — *unchanged* |
+
+**The status code does not move. The empty result set is the refusal.** Ask for the
+rows back, or you cannot tell success from silent no-op:
+
+```bash
+curl -s -i -X PATCH "https://<ref>.supabase.co/rest/v1/scouting_reports?id=eq.985"   -H "apikey: <publishable>" -H "Authorization: Bearer <publishable>"   -H "Content-Type: application/json" -H "Prefer: return=representation"   -d '{"pit_comments":"rls probe"}'
+```
+
+Then prove the empty result came from RLS and not from a missing row, by reading it
+back — a `SELECT` still returns it, because the read policy is unchanged:
+
+```bash
+curl -s "https://<ref>.supabase.co/rest/v1/scouting_reports?id=eq.985&select=id,pit_comments"   -H "apikey: <publishable>" -H "Authorization: Bearer <publishable>"
+```
+
+**Results on 2026-08-30, after applying:**
+
+```
+anonymous PATCH  (base table)   -> []   row unchanged
+anonymous PATCH  (pit_reports)  -> []   row unchanged
+anonymous DELETE                -> []   row unchanged
+anonymous SELECT                -> [{"id":985,"pit_comments":"testing usernames"}]
+scouting_reports GET            -> 200
+teams GET                       -> 200
+```
+
+Writes refused, reads intact.
+
+### ⚠️ Still outstanding
+
+**Nobody has confirmed a mentor can still edit a pit report.** That needs a signed-in
+mentor in the app: Robot Data → pencil icon → change a field → Save. Do it before the
+next competition. A security fix that quietly breaks a feature is not an improvement,
+and this one narrows a policy that was previously wide open to everyone — including,
+until now, mentors by accident rather than by rule.
 
 ### Two related things the fix deliberately leaves alone
 

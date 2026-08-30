@@ -15,7 +15,7 @@ last February.
 
 | Read this | When |
 |---|---|
-| **[SUGGESTED_IMPROVEMENTS_FOR_2027.md](./SUGGESTED_IMPROVEMENTS_FOR_2027.md)** | **First.** 41 audited findings in the shipped code, each with a file, a line number and a prompt. Your work list. Item 7 is a live security fix awaiting one command. |
+| **[SUGGESTED_IMPROVEMENTS_FOR_2027.md](./SUGGESTED_IMPROVEMENTS_FOR_2027.md)** | **First.** 41 audited findings in the shipped code, each with a file, a line number and a prompt. Your work list. |
 | **[SEASON_ROLLOVER_CHECKLIST.md](./SEASON_ROLLOVER_CHECKLIST.md)** | **December, before kickoff.** What to change when the game is announced. |
 | [GIT_WORKFLOW.md](./GIT_WORKFLOW.md) | First week, every new programmer |
 | [APP_SETUP.md](./APP_SETUP.md) | Getting the app running on your own machine |
@@ -67,14 +67,15 @@ Nothing — they are all still in `Guides/`. This is a curated set, not a replac
 | [`../SERVICE_ACCOUNT_TRANSFER_GUIDE.md`](../SERVICE_ACCOUNT_TRANSFER_GUIDE.md) | Moving Apple, Expo and Supabase to team-owned accounts. |
 | [`../../TestData/README.md`](../../TestData/README.md) | 1,594 real scouting reports, the captured schema, and both edge functions. Use it for test fixtures. |
 
-### One task is outstanding and worth doing this week
+### One loose end
 
-**Item 7** in the improvements document is a live security exposure, not a 2027
-problem: an RLS policy lets anyone holding the app's publishable key modify any
-scouting report. It was confirmed against the live database with a non-destructive
-probe. The fix is written and tested —
-`TestData/fix_rls_update_policy.mjs` — and needs one command from a mentor who has the
-database password.
+**Item 7** was a live security exposure — an RLS policy that let anyone holding the
+app's publishable key modify any scouting report. It was **fixed on 2026-08-30** and
+verified from the outside.
+
+What still needs doing: **sign in as a mentor and edit a pit report** (Robot Data →
+pencil icon → Save) to confirm the narrowed policy didn't break the one legitimate
+update path. Five minutes, and worth doing before the next competition.
 
 ---
 
