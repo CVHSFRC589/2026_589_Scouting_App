@@ -19,13 +19,12 @@ schema and copy-paste SQL, see [`../SUPABASE_2026_DB_INIT.md`](../SUPABASE_2026_
         ┌──────────────────┼──────────────────┐
         ▼                  ▼                  ▼
   match_reports      pit_reports           teams
-     (VIEW)            (VIEW)             (TABLE)
+     (VIEW)            (VIEW)              (VIEW)
   report_type=      report_type=       per-team rollup,
-    'match'            'pit'          kept current by a
-                                          trigger
+    'match'            'pit'           computed on read
 ```
 
-**One base table, two filtered views, one aggregate table.** It held 1,594 reports
+**One base table, three views. No stored aggregates at all.** It held 1,594 reports
 across five events without trouble. Start here in 2027.
 
 ### Why one table instead of separate match and pit tables
@@ -114,38 +113,37 @@ You need per-team rollups — matches scouted, average score, climb accuracy. Tw
 | Complexity | One query | A table, a function, and a trigger |
 | Failure mode | Slow | **Silently wrong** |
 
-2026 used a trigger-maintained `teams` table. That was a reasonable call — the
-leaderboard is read constantly and the aggregate query is expensive.
+**2026 used a view**, and it was the right call. The whole rollup — latest pit report
+per team, match averages, climb accuracies, event counts — is one query over
+`scouting_reports`, recomputed on read. It never went stale, never needed a refresh
+job, and never had to be reconciled after someone deleted a bad report.
 
-> **But it shipped with a real bug, and it's the instructive kind.** The trigger fired
-> on `AFTER INSERT` only. Deleting a report through the mentor screen left `teams`
-> holding numbers computed from a report that no longer existed.
->
-> **If you choose a trigger-maintained table, the trigger must fire on INSERT, UPDATE
-> *and* DELETE.** That is the entire difference between this design being right and
-> being quietly wrong.
+The shape is worth copying: a `pit_data` CTE using `ROW_NUMBER()` to pick the latest pit
+report per `(regional_code, team_number)`, a `match_stats` CTE for the aggregates, and a
+`FULL JOIN` between them so a team shows up with pit data, match data, or both. The
+captured definition is in
+[`../SUPABASE_2026_DB_INIT.md`](../SUPABASE_2026_DB_INIT.md), Script 3.
 
-**Recommendation:** start with a view. It cannot go stale. Move to a trigger-maintained
-table only when you can measure that the view is too slow — and when you do, write the
-DELETE path on the same day you write the INSERT path.
+**Recommendation: start with a view, and probably stay there.** It cannot go stale.
+Move to a stored table only when you can *measure* that the view is too slow — and when
+you do, the trigger must fire on INSERT, UPDATE **and** DELETE, plus you need a
+`refresh_all()` function for after bulk loads and data fixes. That is three ways to get
+it wrong in exchange for read speed you may not need.
 
-### Always provide a full rebuild
-
-Whatever you choose, write a function that recomputes everything from scratch:
-
-```sql
-SELECT refresh_all_teams();
-```
-
-You will need it after a bulk import, after fixing bad data, and the first time someone
-asks "are these numbers right?" The 2026 version is in
-[`../SUPABASE_2026_DB_INIT.md`](../SUPABASE_2026_DB_INIT.md), Script 5.
+> **A caution about stored rollups, from the same codebase.** The triggers that *do*
+> exist on `scouting_reports` are all `INSERT`-only — including one that awards a
+> scouter a point per report. Delete a report and the point stays awarded. That is the
+> failure mode a stored `teams` table would have had too.
 
 ---
 
 ## 5. Triggers
 
 A trigger runs a function automatically when a table changes.
+
+The example below is **hypothetical** — it is what a stored `teams` table *would*
+need. The 2026 database has no such trigger, because `teams` is a view. Read it for
+the mechanics of `NEW`/`OLD`/`TG_OP`, not as a description of the app.
 
 ```sql
 CREATE OR REPLACE FUNCTION trigger_refresh_team()
@@ -183,6 +181,19 @@ CREATE TRIGGER on_scouting_report_changed
    ALTER TABLE scouting_reports ENABLE TRIGGER on_scouting_report_changed;
    SELECT refresh_all_teams();
    ```
+
+**What 2026 actually used triggers for** — three, all on `scouting_reports`, all
+`INSERT`-only:
+
+| Trigger | Does |
+|---|---|
+| `on_scouting_report_insert` (BEFORE) | Overwrites `submitter_username` from the profile owning `submitted_id`, so the stored name always matches the account |
+| `on_match_report_inserted` (AFTER) | Adds 1 to the scouter's `points` |
+| `trigger_sync_comment` (AFTER) | Copies a non-empty `match_comments` into the `comments` table |
+
+That third one explains something confusing: `comments` has **804 rows** while
+`robot_comments` has 46. `comments` is fed automatically from every match report that
+has a comment; `robot_comments` is hand-entered driver notes.
 
 The other big use for triggers: creating a `profiles` row automatically when someone
 signs up. See [AUTH_AND_SECURITY.md](./AUTH_AND_SECURITY.md).
@@ -339,9 +350,9 @@ rebuilding it required reverse-engineering the formulas from exported data.
 
 - [ ] `scouting_reports` with the 2027 scoring fields
 - [ ] `match_reports` and `pit_reports` views
-- [ ] `teams` rollup — **view first**, table only if measurably too slow
-- [ ] If a table: trigger on INSERT **and** UPDATE **and** DELETE
-- [ ] `refresh_all_teams()` full-rebuild function
+- [ ] `teams` rollup — **a view**, as in 2026; a table only if measurably too slow
+- [ ] If you do use a table: trigger on INSERT **and** UPDATE **and** DELETE, plus a
+      `refresh_all()` function for bulk loads
 - [ ] `profiles` + a trigger to create rows on signup
 - [ ] Indexes on `(team_number, regional_code)` and `report_type`
 - [ ] Constraints: `NOT NULL`, `CHECK`, real foreign keys, correct primary key

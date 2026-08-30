@@ -342,26 +342,31 @@ CREATE TABLE IF NOT EXISTS teams (
 CREATE INDEX IF NOT EXISTS idx_teams_regional ON teams(regional_code);
 ```
 
-> **⚠️ Two corrections to this section, August 2026.**
+> **⚠️ Note — August 2026: this section was never shipped.**
 >
-> **1. The primary key must be composite.** `team_number INTEGER PRIMARY KEY` would let
-> a team exist at exactly one event. In the real 2026 data, **33 teams appear at two or
-> more events** — team 589 appears at six. Every `ON CONFLICT (team_number,
-> regional_code)` clause later in this guide depends on the composite key existing, so
-> the original version would not even have run.
+> We captured the live 2026 schema and there is **no `teams` table and no
+> `refresh_teams_table` function** in the database. `teams` was built as a **view**
+> instead — see [UNDERSTANDING_DATABASE_VIEWS.md](./UNDERSTANDING_DATABASE_VIEWS.md)
+> and [SUPABASE_2026_DB_INIT.md](./SUPABASE_2026_DB_INIT.md) Script 3.
 >
-> **2. This table grew.** The shipped `teams` table has **32 columns**, not the 20 here.
-> Added during the season: `pit_no_climb`, `avg_total_fuel_scored`,
-> `avg_total_fuel_passed`, `auto_l1_accuracy`, `tele_l1_accuracy`, `tele_l2_accuracy`,
-> `tele_l3_accuracy`, `amtdisabled`, `amtnoshow`, `amtmalfunction`, `amtdefense`.
+> That makes this section a **teaching exercise in the pattern**, not a description of
+> the app. It is still worth reading — `INSERT ... ON CONFLICT ... DO UPDATE`, and the
+> trade-off between a stored rollup and a computed one, are both real and useful. Just
+> don't expect to find these objects in the database.
 >
-> And a genuine trap: **`avg_auto_fuel` and `avg_tele_fuel` include *passed* fuel, while
-> `avg_total_fuel_scored` does not.** They are different measurements with similar
-> names, and the app uses both. We confirmed this by recomputing every formula against
-> all 200 teams that have match data.
+> Two things to fix if you ever do build it this way:
 >
-> For the complete, verified definition see
-> [SUPABASE_2026_DB_INIT.md](./SUPABASE_2026_DB_INIT.md), Scripts 3 and 5.
+> **1. `team_number INTEGER PRIMARY KEY` is wrong.** It allows a team to exist at
+> exactly one event. In the 2026 data, **33 teams appear at two or more events** — team
+> 589 at six. It needs to be `PRIMARY KEY (team_number, regional_code)`, which is also
+> what every `ON CONFLICT (team_number, regional_code)` clause below assumes.
+>
+> **2. The real rollup has 32 columns, not the 20 here** — including
+> `auto_l1_accuracy`, the three `tele_l*_accuracy` columns, and the four `amt*` counts.
+>
+> And a genuine trap in the shipped view: **`avg_auto_fuel` and `avg_tele_fuel` include
+> *passed* fuel, while `avg_total_fuel_scored` does not.** Similar names, different
+> measurements, and the app uses both.
 
 ### Step 2: Create the Refresh Function
 

@@ -35,8 +35,10 @@ your instincts to keep.
 - **The TypeScript compiles clean under `strict: true`.** Zero errors. That is rare
   and it is not an accident.
 - **ESLint reports 5 warnings and 0 errors** across the whole codebase.
-- **Zero duplicate match reports** in 1,346 submitted reports. The duplicate-check in
-  `Pregame.tsx` worked, all season, at five events.
+- **Zero duplicate match reports** in 1,346 submitted reports — enforced by a
+  `UNIQUE (regional_code, team_number, match_number, report_type)` constraint in the
+  database. The check in `Pregame.tsx` is a friendly error message in front of it. Good
+  layering: the app explains, the database guarantees.
 - **Zero reports with a missing scouter name.** Your submission validation held.
 - **The server-side aggregation is correct.** We recomputed `teams.matches_scouted`
   and `teams.avg_driver_rating` from the raw 1,594 reports for every team at
@@ -63,9 +65,12 @@ deadline.
 4. [Total Score Prediction bolds the wrong alliance](#4-total-score-prediction-bolds-the-wrong-alliance)
 5. [Live API keys are committed to git](#5-live-api-keys-are-committed-to-git)
 
+6. [The database rejects every 2027 event code](#6-the-database-rejects-every-2027-event-code)
+7. [Anyone with the app's key can rewrite any report](#7-anyone-with-the-apps-key-can-rewrite-any-report)
+
 **[P1 — 2027 rollover blockers](#p1--2027-rollover-blockers)**
 
-6. [The competition list is a hardcoded if/else chain](#6-the-competition-list-is-a-hardcoded-ifelse-chain)
+8. [The competition list is a hardcoded if/else chain](#6-the-competition-list-is-a-hardcoded-ifelse-chain)
 7. [`INTERNAL_REGIONALS` is a hardcoded 2026 array](#7-internal_regionals-is-a-hardcoded-2026-array)
 8. [The TBA avatar year is hardcoded in five places](#8-the-tba-avatar-year-is-hardcoded-in-five-places)
 9. [The Supabase project ID is hardcoded in a storage key](#9-the-supabase-project-id-is-hardcoded-in-a-storage-key)
@@ -294,6 +299,88 @@ so simply deleting the files does not remove them.
 
 **Prompt to get started (for the mentor, after rotating the key):**
 > `Frontend/.env.local` and `Frontend/credentials.json` are tracked in git and contain a TBA API key and Apple credentials. I have already rotated the TBA key. Untrack both files without deleting them from my working directory, verify `.gitignore` covers them, and tell me exactly what remains exposed in git history so I can decide whether history rewriting is worth it.
+
+---
+
+## 6. The database rejects every 2027 event code
+
+**Where:** `scouting_reports`, constraint `regional_code_check` — **not in any source file**
+
+**What's wrong:**
+
+```sql
+CONSTRAINT regional_code_check CHECK (regional_code = ANY (ARRAY[
+    '2026caasv', '2026caven', '2026cascmp', '2026cmptx', '2026cur', 'Demo', 'Scrimmage']))
+```
+
+The list of permitted events is hardcoded **in the database**. On January 1, every
+insert carrying a 2027 event code is rejected by Postgres before the app is involved.
+The scout sees a generic submission failure.
+
+This is the nastiest item in this document, because **nothing in the TypeScript
+mentions it**. You can grep the entire frontend and never find it. It was discovered by
+dumping the live schema in August 2026.
+
+It also means adding a late event mid-season needs a database migration, not just an app
+update — which is a second, independent copy of the problem in item 6's `EVENTS` array.
+
+**Recommendation:** replace the CHECK with a foreign key to an `events` table, so adding
+an event is an INSERT rather than a schema change. If you keep the constraint, put it in
+a committed migration file so it is visible in the repo.
+
+```sql
+ALTER TABLE scouting_reports DROP CONSTRAINT regional_code_check;
+ALTER TABLE scouting_reports ADD CONSTRAINT regional_code_check
+    CHECK (regional_code = ANY (ARRAY['2027caasv','2027caven','Demo','Scrimmage']));
+```
+
+**Prompt to get started:**
+> Our Supabase `scouting_reports` table has a CHECK constraint `regional_code_check` that hardcodes the 2026 event codes, so no 2027 event can be inserted until it is changed. It is not referenced anywhere in our TypeScript. Read `TestData/2026/schema_2026_public.sql` for the current definition, then show me two options: (a) update the constraint for 2027, (b) replace it with a foreign key to a new `events` table that also feeds the login dropdown. Include the migration SQL for whichever you recommend, and explain how to keep this from being invisible next time.
+
+---
+
+## 7. Anyone with the app's key can rewrite any report
+
+**Where:** `scouting_reports`, RLS policy `"Allow updates for service role"`
+
+**What's wrong:** Despite the name, this policy is granted to `public` — which includes
+anonymous requests using the publishable key that ships inside the app:
+
+```
+policy   Allow updates for service role
+cmd      UPDATE
+roles    {public}
+USING    true
+CHECK    true
+```
+
+`USING (true) WITH CHECK (true)` for `public` means **any UPDATE on any row is allowed,
+by anyone**, without signing in. Someone with the app's key — which is extractable from
+the published app — could rewrite every scouting report in the database.
+
+The name suggests the author believed it applied only to the service role. It does not;
+the service role bypasses RLS entirely and never needed a policy.
+
+Nothing bad appears to have happened. The exposure is real regardless.
+
+**Recommendation:** drop it, and add a policy that matches what the app actually needs —
+`updatePitReport()` in `scoutingService.ts` is the only client-side update path.
+
+```sql
+DROP POLICY "Allow updates for service role" ON scouting_reports;
+
+CREATE POLICY "mentors and owners can update" ON scouting_reports
+    FOR UPDATE TO authenticated
+    USING (
+        COALESCE(auth.jwt() -> 'app_metadata' -> 'roles', '[]'::jsonb) ? 'mentor'
+        OR submitted_id = auth.uid()
+    );
+```
+
+Then re-test pit report editing on the Robot Data screen.
+
+**Prompt to get started:**
+> Our `scouting_reports` table has an RLS policy named "Allow updates for service role" that is actually granted to the `public` role with `USING (true) WITH CHECK (true)`, so anyone holding our publishable key can UPDATE any row without signing in. Explain why the service role never needed a policy in the first place, then replace this one with a policy allowing updates only by mentors or the report's own submitter. Afterwards, walk me through testing that pit report editing in `RobotData.tsx` still works and that an anonymous update is now refused.
 
 ---
 ---

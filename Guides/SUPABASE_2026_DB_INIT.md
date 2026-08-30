@@ -19,38 +19,25 @@ from the 2026 season.
 
 ---
 
-## How This Was Reconstructed — Read This First
+## Where This Came From
 
-The 2026 project's real DDL was never checked into the repo. This document was rebuilt
-from two sources, and you should know which parts are which.
+**Everything below was captured from the live 2026 project on 2026-08-30** by
+`TestData/dump_schema.mjs`, which reads the Postgres catalog directly. The raw capture
+is in `TestData/2026/schema_2026_public.sql` and `schema_2026_raw.json`. **Those files
+are the authority.** This document is the runnable, annotated version of them.
 
-**Verified against the exported production data in `TestData/2026/`:**
+An earlier draft of this file was reconstructed from exported data before we had catalog
+access. Most of it held up — the column lists were exact, and 14 of the 15 `teams`
+aggregate formulas were correctly reverse-engineered. Two things were wrong, and both
+are corrected below:
 
-| What | How it was confirmed |
+| We said | Actually |
 |---|---|
-| Every column name in `scouting_reports`, `teams`, `robot_comments`, `in_progress_reports`, `push_tokens` | Read directly from the exported rows |
-| Every column type, nullability, and observed value range | Profiled across all 1,594 reports and 249 team rows |
-| **All 15 `teams` aggregate formulas** | Recomputed from raw reports and matched against stored values for **all 200 teams that have match data — exact match, zero discrepancies** |
-| `teams` is a real table, not a view | 249 distinct `last_updated` timestamps; a view would produce one |
-| `teams` primary key is composite | 33 teams appear under 2+ regional codes |
-| Pit data merge rule (latest pit report wins) | Confirmed across all 248 pit groups |
-| Which tables anonymous users can read | Probed the live REST API table by table |
-| Storage bucket name and public URL format | Extracted from 240 stored `robot_photo_url` values |
-| `report_type`, `driver_rating`, `starting_position` value domains | Distinct-value scan of all rows |
+| `teams` is a table maintained by a trigger | **`teams` is a view.** We inferred "table" from 249 distinct `last_updated` values, assuming a view would compute `NOW()`. It computes `GREATEST(pit_submitted_at, match_submitted_at)` instead — naturally distinct per team. Wrong premise, wrong conclusion. |
+| There is a `teams` refresh trigger | There is not, and there never was. The three triggers on `scouting_reports` do other jobs (Script 5). |
 
-**Reconstructed from the app code and the older guides — verify before you rely on it:**
-
-| What | Why it couldn't be verified |
-|---|---|
-| Exact `NOT NULL` and `DEFAULT` clauses | Not observable through the REST API |
-| RLS policy wording | Only the *effect* is observable, not the policy text |
-| `profiles`, `comments`, `point_wagers` columns | RLS blocked the export; inferred from app queries |
-| The four RPC function bodies | Inferred from their call sites in the app |
-| The `smart-task` edge function | Deno source lives in Supabase, not in this repo |
-
-> **Do this before the 2026 project goes away.** Run [Appendix A](#appendix-a-dump-the-real-schema)
-> against the live project and commit the output. It takes two minutes and it turns
-> every "reconstructed" row above into a verified one.
+The other correction worth knowing: the database enforces far more than we could see
+from outside — see the constraints in Script 1, one of which will stop 2027 dead.
 
 ---
 
@@ -92,7 +79,7 @@ After each script, confirm you get `Success. No rows returned` before moving on.
 
 ### Script 1 of 9 — Core table: `scouting_reports`
 
-Everything else in the database derives from this table.
+Everything else in the database derives from this table. Captured verbatim.
 
 ```sql
 -- ============================================================
@@ -100,87 +87,99 @@ Everything else in the database derives from this table.
 -- The single source of truth. Every match and pit report.
 -- ============================================================
 
-DROP TABLE IF EXISTS scouting_reports CASCADE;
+CREATE SEQUENCE IF NOT EXISTS scouting_reports_id_seq;
 
-CREATE TABLE scouting_reports (
-    id                  SERIAL PRIMARY KEY,
-
-    -- Submission metadata -------------------------------------
-    submitter_username  TEXT        NOT NULL,
-    submitted_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    submitted_id        UUID        REFERENCES auth.users(id) ON DELETE SET NULL,
-    report_type         TEXT        NOT NULL
-                                    CHECK (report_type IN ('pit', 'match')),
-
-    -- Identification ------------------------------------------
-    team_number         INTEGER     NOT NULL,
-    regional_code       TEXT        NOT NULL,
-    match_number        INTEGER     DEFAULT 0,
-    starting_position   TEXT        DEFAULT ''
-                                    CHECK (starting_position IN ('', 'outpost', 'tower', 'depot')),
-
-    -- Autonomous (match reports) ------------------------------
-    auto_fuel_scored    INTEGER     NOT NULL DEFAULT 0,
-    auto_fuel_passed    INTEGER     NOT NULL DEFAULT 0,
-    auto_climb_level1   BOOLEAN     NOT NULL DEFAULT FALSE,
-    auto_climb_fail     BOOLEAN     NOT NULL DEFAULT FALSE,
-
-    -- Teleop (match reports) ----------------------------------
-    tele_fuel_scored    INTEGER     NOT NULL DEFAULT 0,
-    tele_fuel_passed    INTEGER     NOT NULL DEFAULT 0,
-    tele_climb_level1   BOOLEAN     NOT NULL DEFAULT FALSE,
-    tele_climb_level2   BOOLEAN     NOT NULL DEFAULT FALSE,
-    tele_climb_level3   BOOLEAN     NOT NULL DEFAULT FALSE,
-    tele_climb_fail1    BOOLEAN     NOT NULL DEFAULT FALSE,
-    tele_climb_fail2    BOOLEAN     NOT NULL DEFAULT FALSE,
-    tele_climb_fail3    BOOLEAN     NOT NULL DEFAULT FALSE,
-
-    -- Post-game (match reports) -------------------------------
-    driver_rating       INTEGER     CHECK (driver_rating BETWEEN 1 AND 5),
-    was_disabled        BOOLEAN     NOT NULL DEFAULT FALSE,
-    was_no_show         BOOLEAN     NOT NULL DEFAULT FALSE,
-    played_defense      BOOLEAN     NOT NULL DEFAULT FALSE,
-    had_malfunction     BOOLEAN     NOT NULL DEFAULT FALSE,
-    match_comments      TEXT        DEFAULT '',
-
-    -- Pit reports ---------------------------------------------
-    vision_system       TEXT        DEFAULT '',
-    drivetrain_type     TEXT        DEFAULT '',
-    fuel_capacity       TEXT        DEFAULT '',
-    shooter_type        TEXT,
-    ground_intake       BOOLEAN     NOT NULL DEFAULT FALSE,
-    outpost_intake      BOOLEAN     NOT NULL DEFAULT FALSE,
-    pit_climb_l1        BOOLEAN     NOT NULL DEFAULT FALSE,
-    pit_climb_l2        BOOLEAN     NOT NULL DEFAULT FALSE,
-    pit_climb_l3        BOOLEAN     NOT NULL DEFAULT FALSE,
-    pit_no_climb        BOOLEAN     NOT NULL DEFAULT FALSE,
-    can_bump            BOOLEAN     NOT NULL DEFAULT FALSE,
-    can_trench          BOOLEAN     NOT NULL DEFAULT FALSE,
-    pit_comments        TEXT        DEFAULT '',
-    robot_photo_url     TEXT        DEFAULT ''
+CREATE TABLE public.scouting_reports (
+    id                  integer NOT NULL DEFAULT nextval('scouting_reports_id_seq'::regclass),
+    submitter_username  text NOT NULL,
+    submitted_at        timestamp with time zone DEFAULT now(),
+    report_type         text NOT NULL,
+    team_number         integer NOT NULL,
+    regional_code       text NOT NULL DEFAULT 'CAFR'::text,
+    match_number        integer,
+    starting_position   text,
+    auto_fuel_scored    integer DEFAULT 0,
+    auto_fuel_passed    integer DEFAULT 0,
+    auto_climb_level1   boolean DEFAULT false,
+    auto_climb_fail     boolean DEFAULT false,
+    tele_fuel_scored    integer DEFAULT 0,
+    tele_fuel_passed    integer DEFAULT 0,
+    tele_climb_level1   boolean DEFAULT false,
+    tele_climb_level2   boolean DEFAULT false,
+    tele_climb_level3   boolean DEFAULT false,
+    tele_climb_fail1    boolean DEFAULT false,
+    tele_climb_fail2    boolean DEFAULT false,
+    tele_climb_fail3    boolean DEFAULT false,
+    driver_rating       integer,
+    was_disabled        boolean DEFAULT false,
+    was_no_show         boolean DEFAULT false,
+    played_defense      boolean DEFAULT false,
+    had_malfunction     boolean DEFAULT false,
+    match_comments      text,
+    vision_system       text,
+    drivetrain_type     text,
+    fuel_capacity       text,
+    ground_intake       boolean DEFAULT false,
+    outpost_intake      boolean DEFAULT false,
+    pit_climb_l1        boolean DEFAULT false,
+    pit_climb_l2        boolean DEFAULT false,
+    pit_climb_l3        boolean DEFAULT false,
+    pit_no_climb        boolean DEFAULT false,
+    can_bump            boolean DEFAULT false,
+    can_trench          boolean DEFAULT false,
+    pit_comments        text,
+    robot_photo_url     text,
+    submitted_id        uuid,
+    shooter_type        text,
+    CONSTRAINT scouting_reports_pkey PRIMARY KEY (id),
+    CONSTRAINT scouting_reports_unique_match UNIQUE (regional_code, team_number, match_number, report_type),
+    CONSTRAINT chk_driver_rating CHECK (((driver_rating IS NULL) OR ((driver_rating >= 1) AND (driver_rating <= 5)))),
+    CONSTRAINT chk_match_has_match_number CHECK (((report_type <> 'match'::text) OR (match_number IS NOT NULL))),
+    CONSTRAINT chk_report_type CHECK ((report_type = ANY (ARRAY['match'::text, 'pit'::text]))),
+    CONSTRAINT chk_team_number_positive CHECK ((team_number > 0)),
+    CONSTRAINT regional_code_check CHECK ((regional_code = ANY (ARRAY['2026caasv'::text, '2026caven'::text, '2026cascmp'::text, '2026cmptx'::text, '2026cur'::text, 'Demo'::text, 'Scrimmage'::text]))),
+    CONSTRAINT regional_code_not_empty CHECK (((regional_code <> ''::text) AND (TRIM(BOTH FROM regional_code) <> ''::text))),
+    CONSTRAINT scouting_reports_driver_rating_check CHECK (((driver_rating >= 1) AND (driver_rating <= 5))),
+    CONSTRAINT scouting_reports_report_type_check CHECK ((report_type = ANY (ARRAY['pit'::text, 'match'::text]))),
+    CONSTRAINT submitter_username_not_empty CHECK (((submitter_username <> ''::text) AND (submitter_username IS NOT NULL)))
 );
-
-COMMENT ON TABLE scouting_reports IS
-  'Unified scouting data for FRC 2026 REBUILT. Match and pit reports in one table; '
-  'columns not applicable to a report type are left at their defaults.';
 
 CREATE INDEX idx_scouting_team_regional ON scouting_reports (team_number, regional_code);
 CREATE INDEX idx_scouting_report_type   ON scouting_reports (report_type);
-CREATE INDEX idx_scouting_submitted_at  ON scouting_reports (submitted_at DESC);
-CREATE INDEX idx_scouting_submitted_id  ON scouting_reports (submitted_id);
 ```
 
-**Three things that differ from the old `SUPABASE_INIT.md`, deliberately:**
+> ### 🚨 `regional_code_check` will stop the 2027 season on day one
+>
+> ```sql
+> CONSTRAINT regional_code_check CHECK (regional_code = ANY (ARRAY[
+>     '2026caasv', '2026caven', '2026cascmp', '2026cmptx', '2026cur', 'Demo', 'Scrimmage']))
+> ```
+>
+> **The list of valid events is hardcoded in the database.** On January 1, every insert
+> for a 2027 event code is rejected by Postgres before the app ever sees it. The error
+> surfaces in the app as a generic submission failure, and **nothing in the frontend
+> mentions this constraint**, so searching the TypeScript will never find it.
+>
+> Adding a mid-season event also requires a migration, not just an app update:
+> ```sql
+> ALTER TABLE scouting_reports DROP CONSTRAINT regional_code_check;
+> ALTER TABLE scouting_reports ADD CONSTRAINT regional_code_check
+>     CHECK (regional_code = ANY (ARRAY['2027caasv','2027caven','Demo','Scrimmage']));
+> ```
+> Consider dropping it entirely in favour of a foreign key to an `events` table.
 
-- **No `alliance` column.** The January schema had one; production does not. It was
-  dropped during the season and never used. `Frontend/data/schema.tsx` still declares
-  it — that's stale frontend code, not a missing column.
-- **`submitted_id`, not `submitter_id`.** `DATABASE_SECURITY_GUIDE.md` uses the second
-  spelling throughout. The production column is `submitted_id`. The app writes it in
-  `services/scoutingService.ts`.
-- **`shooter_type` exists.** Added mid-season; 105 of 1,594 rows have a value.
+**Other things the real DDL reveals:**
 
----
+| Constraint | What it means |
+|---|---|
+| `scouting_reports_unique_match UNIQUE (regional_code, team_number, match_number, report_type)` | **This** is why the 2026 data has zero duplicate match reports — the database refused them. The check in `Pregame.tsx` is a friendlier error message in front of it, not the thing enforcing it. |
+| `chk_match_has_match_number` | A match report must have a match number. Pit reports need not. |
+| `chk_team_number_positive` | `team_number > 0` |
+| `regional_code DEFAULT 'CAFR'` | Left over from January. No row in the data uses it, and `regional_code_check` would now reject it. |
+| `chk_driver_rating` **and** `scouting_reports_driver_rating_check` | The same rule, twice. Same for `chk_report_type` / `scouting_reports_report_type_check`. Harmless duplication worth cleaning up. |
+
+Note `submitted_at`, `match_comments`, the pit text columns and the booleans are all
+**nullable** in reality — the app supplies values, the schema does not insist.
 
 ### Script 2 of 9 — Views: `match_reports` and `pit_reports`
 
@@ -230,73 +229,305 @@ different numbers, you added or missed a column.
 
 ---
 
-### Script 3 of 9 — Aggregate table: `teams`
+### Script 3 of 9 — The `teams` view
 
-This is the table that feeds every leaderboard and every team stats screen.
+`teams` is a **VIEW**, not a table. It is recomputed on every read from
+`scouting_reports`, which is why it can never go stale and why there is no refresh
+trigger anywhere in the database.
+
+This is the definition captured verbatim from the live project on 2026-08-30, lightly
+reformatted. Every aggregate in it was independently reverse-engineered from the
+exported data before we had the source, and **14 of the 15 formulas matched exactly
+across all 200 teams with match data.**
 
 ```sql
 -- ============================================================
--- SCRIPT 3: teams
--- Per-team, per-event rollup. Maintained by the trigger in Script 5.
+-- SCRIPT 3: the teams view
+-- Per-team, per-event rollup. Computed live -- nothing to refresh.
 -- ============================================================
 
-DROP TABLE IF EXISTS teams CASCADE;
+DROP VIEW IF EXISTS teams CASCADE;
 
-CREATE TABLE teams (
-    team_number             INTEGER     NOT NULL,
-    regional_code           TEXT        NOT NULL,
-
-    -- Copied from the most recent pit report --------------
-    has_pit_data            BOOLEAN     NOT NULL DEFAULT FALSE,
-    vision_system           TEXT,
-    drivetrain_type         TEXT,
-    fuel_capacity           TEXT,
-    ground_intake           BOOLEAN,
-    outpost_intake          BOOLEAN,
-    can_climb_l1            BOOLEAN,
-    can_climb_l2            BOOLEAN,
-    can_climb_l3            BOOLEAN,
-    pit_no_climb            BOOLEAN,
-    can_bump                BOOLEAN,
-    can_trench              BOOLEAN,
-    robot_photo_url         TEXT,
-    pit_comments            TEXT,
-
-    -- Computed from match reports -------------------------
-    matches_scouted         INTEGER     NOT NULL DEFAULT 0,
-    avg_total_fuel_scored   NUMERIC(8,2) NOT NULL DEFAULT 0,
-    avg_total_fuel_passed   NUMERIC(8,2) NOT NULL DEFAULT 0,
-    avg_auto_fuel           NUMERIC(8,2) NOT NULL DEFAULT 0,
-    avg_tele_fuel           NUMERIC(8,2) NOT NULL DEFAULT 0,
-    avg_driver_rating       NUMERIC(4,2) NOT NULL DEFAULT 0,
-    auto_l1_accuracy        NUMERIC(5,2),
-    tele_l1_accuracy        NUMERIC(5,2),
-    tele_l2_accuracy        NUMERIC(5,2),
-    tele_l3_accuracy        NUMERIC(5,2),
-    climb_success_rate      NUMERIC(5,2),
-    amtdisabled             INTEGER     NOT NULL DEFAULT 0,
-    amtnoshow               INTEGER     NOT NULL DEFAULT 0,
-    amtmalfunction          INTEGER     NOT NULL DEFAULT 0,
-    amtdefense              INTEGER     NOT NULL DEFAULT 0,
-
-    last_updated            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-
-    PRIMARY KEY (team_number, regional_code)
-);
-
-CREATE INDEX idx_teams_regional ON teams (regional_code);
+CREATE VIEW teams AS
+WITH pit_data AS (
+         SELECT ranked.team_number,
+            ranked.vision_system,
+            ranked.drivetrain_type,
+            ranked.fuel_capacity,
+            ranked.ground_intake,
+            ranked.outpost_intake,
+            ranked.pit_climb_l1,
+            ranked.pit_climb_l2,
+            ranked.pit_climb_l3,
+            ranked.pit_no_climb,
+            ranked.can_bump,
+            ranked.can_trench,
+            ranked.robot_photo_url,
+            ranked.pit_comments,
+            COALESCE(ranked.regional_code, 'UNKNOWN'::text) AS regional_code,
+            ranked.submitted_at AS pit_submitted_at
+           FROM ( SELECT sr.id,
+                    sr.submitter_username,
+                    sr.submitted_at,
+                    sr.report_type,
+                    sr.team_number,
+                    sr.regional_code,
+                    sr.match_number,
+                    sr.starting_position,
+                    sr.auto_fuel_scored,
+                    sr.auto_fuel_passed,
+                    sr.auto_climb_level1,
+                    sr.auto_climb_fail,
+                    sr.tele_fuel_scored,
+                    sr.tele_fuel_passed,
+                    sr.tele_climb_level1,
+                    sr.tele_climb_level2,
+                    sr.tele_climb_level3,
+                    sr.tele_climb_fail1,
+                    sr.tele_climb_fail2,
+                    sr.tele_climb_fail3,
+                    sr.driver_rating,
+                    sr.was_disabled,
+                    sr.was_no_show,
+                    sr.played_defense,
+                    sr.had_malfunction,
+                    sr.match_comments,
+                    sr.vision_system,
+                    sr.drivetrain_type,
+                    sr.fuel_capacity,
+                    sr.ground_intake,
+                    sr.outpost_intake,
+                    sr.pit_climb_l1,
+                    sr.pit_climb_l2,
+                    sr.pit_climb_l3,
+                    sr.pit_no_climb,
+                    sr.can_bump,
+                    sr.can_trench,
+                    sr.pit_comments,
+                    sr.robot_photo_url,
+                    row_number() OVER (PARTITION BY sr.regional_code, sr.team_number ORDER BY sr.submitted_at DESC, sr.id DESC) AS rn
+                   FROM scouting_reports sr
+                  WHERE sr.report_type = 'pit'::text) ranked
+          WHERE ranked.rn = 1
+        ), match_stats AS (
+         SELECT sr.regional_code,
+            sr.team_number,
+            count(*)::integer AS matches_scouted,
+            round(avg(COALESCE(sr.auto_fuel_scored, 0) + COALESCE(sr.tele_fuel_scored, 0)), 2) AS avg_total_fuel_scored,
+            round(avg(COALESCE(sr.auto_fuel_passed, 0) + COALESCE(sr.tele_fuel_passed, 0)), 2) AS avg_total_fuel_passed,
+                CASE
+                    WHEN sum(
+                    CASE
+                        WHEN sr.auto_climb_level1 OR sr.auto_climb_fail THEN 1
+                        ELSE 0
+                    END) = 0 THEN NULL::numeric
+                    ELSE round(100.0 * sum(
+                    CASE
+                        WHEN sr.auto_climb_level1 THEN 1
+                        ELSE 0
+                    END)::numeric / NULLIF(sum(
+                    CASE
+                        WHEN sr.auto_climb_level1 OR sr.auto_climb_fail THEN 1
+                        ELSE 0
+                    END), 0)::numeric, 2)
+                END AS auto_l1_accuracy,
+                CASE
+                    WHEN sum(
+                    CASE
+                        WHEN sr.tele_climb_level1 OR sr.tele_climb_fail1 THEN 1
+                        ELSE 0
+                    END) = 0 THEN NULL::numeric
+                    ELSE round(100.0 * sum(
+                    CASE
+                        WHEN sr.tele_climb_level1 THEN 1
+                        ELSE 0
+                    END)::numeric / NULLIF(sum(
+                    CASE
+                        WHEN sr.tele_climb_level1 OR sr.tele_climb_fail1 THEN 1
+                        ELSE 0
+                    END), 0)::numeric, 2)
+                END AS tele_l1_accuracy,
+                CASE
+                    WHEN sum(
+                    CASE
+                        WHEN sr.tele_climb_level2 OR sr.tele_climb_fail2 THEN 1
+                        ELSE 0
+                    END) = 0 THEN NULL::numeric
+                    ELSE round(100.0 * sum(
+                    CASE
+                        WHEN sr.tele_climb_level2 THEN 1
+                        ELSE 0
+                    END)::numeric / NULLIF(sum(
+                    CASE
+                        WHEN sr.tele_climb_level2 OR sr.tele_climb_fail2 THEN 1
+                        ELSE 0
+                    END), 0)::numeric, 2)
+                END AS tele_l2_accuracy,
+                CASE
+                    WHEN sum(
+                    CASE
+                        WHEN sr.tele_climb_level3 OR sr.tele_climb_fail3 THEN 1
+                        ELSE 0
+                    END) = 0 THEN NULL::numeric
+                    ELSE round(100.0 * sum(
+                    CASE
+                        WHEN sr.tele_climb_level3 THEN 1
+                        ELSE 0
+                    END)::numeric / NULLIF(sum(
+                    CASE
+                        WHEN sr.tele_climb_level3 OR sr.tele_climb_fail3 THEN 1
+                        ELSE 0
+                    END), 0)::numeric, 2)
+                END AS tele_l3_accuracy,
+            round(avg(COALESCE(sr.driver_rating, 3)), 2) AS avg_driver_rating,
+            max(sr.submitted_at) AS match_submitted_at,
+            round(avg(COALESCE(sr.auto_fuel_scored, 0) + COALESCE(sr.auto_fuel_passed, 0)), 2) AS avg_auto_fuel,
+            round(avg(COALESCE(sr.tele_fuel_scored, 0) + COALESCE(sr.tele_fuel_passed, 0)), 2) AS avg_tele_fuel,
+                CASE
+                    WHEN (sum(
+                    CASE
+                        WHEN sr.auto_climb_level1 OR sr.auto_climb_fail THEN 1
+                        ELSE 0
+                    END) + sum(
+                    CASE
+                        WHEN sr.tele_climb_level1 OR sr.tele_climb_fail1 THEN 1
+                        ELSE 0
+                    END) + sum(
+                    CASE
+                        WHEN sr.tele_climb_level2 OR sr.tele_climb_fail2 THEN 1
+                        ELSE 0
+                    END) + sum(
+                    CASE
+                        WHEN sr.tele_climb_level3 OR sr.tele_climb_fail3 THEN 1
+                        ELSE 0
+                    END)) = 0 THEN NULL::numeric
+                    ELSE round(100.0 * (sum(
+                    CASE
+                        WHEN sr.auto_climb_level1 THEN 1
+                        ELSE 0
+                    END) + sum(
+                    CASE
+                        WHEN sr.tele_climb_level1 THEN 1
+                        ELSE 0
+                    END) + sum(
+                    CASE
+                        WHEN sr.tele_climb_level2 THEN 1
+                        ELSE 0
+                    END) + sum(
+                    CASE
+                        WHEN sr.tele_climb_level3 THEN 1
+                        ELSE 0
+                    END))::numeric / NULLIF(sum(
+                    CASE
+                        WHEN sr.auto_climb_level1 OR sr.auto_climb_fail THEN 1
+                        ELSE 0
+                    END) + sum(
+                    CASE
+                        WHEN sr.tele_climb_level1 OR sr.tele_climb_fail1 THEN 1
+                        ELSE 0
+                    END) + sum(
+                    CASE
+                        WHEN sr.tele_climb_level2 OR sr.tele_climb_fail2 THEN 1
+                        ELSE 0
+                    END) + sum(
+                    CASE
+                        WHEN sr.tele_climb_level3 OR sr.tele_climb_fail3 THEN 1
+                        ELSE 0
+                    END), 0)::numeric, 2)
+                END AS climb_success_rate
+           FROM scouting_reports sr
+          WHERE sr.report_type = 'match'::text
+          GROUP BY sr.regional_code, sr.team_number
+        ), event_counts AS (
+         SELECT sr.regional_code,
+            sr.team_number,
+            sum(
+                CASE
+                    WHEN sr.was_disabled THEN 1
+                    ELSE 0
+                END)::integer AS amtdisabled,
+            sum(
+                CASE
+                    WHEN sr.was_no_show THEN 1
+                    ELSE 0
+                END)::integer AS amtno_show,
+            sum(
+                CASE
+                    WHEN sr.had_malfunction THEN 1
+                    ELSE 0
+                END)::integer AS amtmalf,
+            sum(
+                CASE
+                    WHEN sr.played_defense THEN 1
+                    ELSE 0
+                END)::integer AS amtdefense
+           FROM scouting_reports sr
+          WHERE sr.report_type = 'match'::text
+          GROUP BY sr.regional_code, sr.team_number
+        )
+ SELECT COALESCE(p.team_number, m.team_number) AS team_number,
+    COALESCE(p.regional_code, m.regional_code) AS regional_code,
+    p.team_number IS NOT NULL AS has_pit_data,
+    p.vision_system,
+    p.drivetrain_type,
+    p.fuel_capacity,
+    p.ground_intake,
+    p.outpost_intake,
+    p.pit_climb_l1 AS can_climb_l1,
+    p.pit_climb_l2 AS can_climb_l2,
+    p.pit_climb_l3 AS can_climb_l3,
+    p.pit_no_climb,
+    p.can_bump,
+    p.can_trench,
+    p.robot_photo_url,
+    p.pit_comments,
+    COALESCE(m.matches_scouted, 0) AS matches_scouted,
+    COALESCE(m.avg_total_fuel_scored, 0.00) AS avg_total_fuel_scored,
+    COALESCE(m.avg_total_fuel_passed, 0.00) AS avg_total_fuel_passed,
+    m.auto_l1_accuracy,
+    m.tele_l1_accuracy,
+    m.tele_l2_accuracy,
+    m.tele_l3_accuracy,
+    COALESCE(m.avg_driver_rating, 0.00) AS avg_driver_rating,
+    GREATEST(COALESCE(p.pit_submitted_at, '1970-01-01 00:00:00+00'::timestamp with time zone), COALESCE(m.match_submitted_at, '1970-01-01 00:00:00+00'::timestamp with time zone)) AS last_updated,
+    COALESCE(e.amtdisabled, 0) AS amtdisabled,
+    COALESCE(e.amtno_show, 0) AS amtnoshow,
+    COALESCE(e.amtmalf, 0) AS amtmalfunction,
+    COALESCE(e.amtdefense, 0) AS amtdefense,
+    COALESCE(m.avg_auto_fuel, 0.00) AS avg_auto_fuel,
+    COALESCE(m.avg_tele_fuel, 0.00) AS avg_tele_fuel,
+    m.climb_success_rate
+   FROM pit_data p
+     FULL JOIN match_stats m ON p.regional_code = m.regional_code AND p.team_number = m.team_number
+     LEFT JOIN event_counts e ON COALESCE(p.regional_code, m.regional_code) = e.regional_code AND COALESCE(p.team_number, m.team_number) = e.team_number
+  ORDER BY (COALESCE(p.team_number, m.team_number));
 ```
 
-**The primary key is composite, and it has to be.** `SUPABASE_FUNCTIONS_GUIDE.md` shows
-`team_number INTEGER PRIMARY KEY`, which is wrong — 33 teams in the 2026 data appear at
-more than one event (team 589 appears at six). A single-column key would have made that
-impossible.
+**Things worth understanding in that definition:**
 
-**Naming trap, verified in the data:** `avg_auto_fuel` and `avg_tele_fuel` include
-**passed** fuel. `avg_total_fuel_scored` does **not**. They measure different things
-despite the similar names, and the app uses both.
+| Detail | Why it matters |
+|---|---|
+| `row_number() OVER (PARTITION BY regional_code, team_number ORDER BY submitted_at DESC, id DESC)` then `WHERE rn = 1` | The **latest** pit report wins. Re-scouting a robot overwrites the old answers. |
+| `FULL JOIN` between pit and match stats | A team appears if it has pit data, match data, or both. |
+| `avg_auto_fuel` = `avg(auto_scored + auto_passed)` | Includes **passed** fuel. `avg_total_fuel_scored` does **not**. Two similar names, two different measurements, both used by the app. |
+| `avg_driver_rating` = `avg(COALESCE(driver_rating, 3))` | A missing rating counts as 3, not 0. No match report in the 2026 data actually has a null rating, so this never fired — but it would matter in 2027. |
+| `climb_success_rate` | Counts **every** level flag individually, auto included. A match with two flags set contributes two attempts. |
+| `last_updated` = `GREATEST(pit_submitted_at, match_submitted_at)` | The newest report for that team, **not** the time the row was written. |
 
----
+> ### ⚠️ Correction — this document previously got this wrong
+>
+> An earlier version of this file declared `teams` as a **table** maintained by a
+> trigger, and Script 5 contained that trigger. That was our error.
+>
+> We inferred "table" because the exported data had 249 distinct `last_updated`
+> timestamps, reasoning that a view computing `NOW()` would return one identical value
+> for every row. The premise was wrong: the view computes `last_updated` from
+> `GREATEST(pit_submitted_at, match_submitted_at)`, which is naturally different for
+> every team. Wrong assumption, wrong conclusion.
+>
+> `Guides/UNDERSTANDING_DATABASE_VIEWS.md` described `teams` as a view all along and
+> was right.
+
 
 ### Script 4 of 9 — Supporting tables
 
@@ -393,207 +624,99 @@ CREATE TABLE in_progress_reports (
 
 ---
 
-### Script 5 of 9 — The `teams` refresh trigger
+### Script 5 of 9 — Triggers
 
-This is the most important script in the document. **Every formula below was verified
-against all 200 teams in the 2026 data and reproduces the stored values exactly.**
+There is **no `teams` refresh trigger** — `teams` is a view (Script 3). The three
+triggers that do exist on `scouting_reports` do other jobs, and all three are
+`INSERT`-only. Captured verbatim from the live project.
 
 ```sql
 -- ============================================================
--- SCRIPT 5: keep `teams` in sync with scouting_reports
+-- SCRIPT 5: triggers on scouting_reports
 -- ============================================================
 
-CREATE OR REPLACE FUNCTION refresh_team_row(p_team INTEGER, p_regional TEXT)
-RETURNS void
-LANGUAGE plpgsql
-AS $$
-BEGIN
-    -- Make sure the row exists ------------------------------
-    INSERT INTO teams (team_number, regional_code)
-    VALUES (p_team, p_regional)
-    ON CONFLICT (team_number, regional_code) DO NOTHING;
-
-    -- Merge in the most recent pit report --------------------
-    UPDATE teams t
-    SET has_pit_data   = TRUE,
-        vision_system   = p.vision_system,
-        drivetrain_type = p.drivetrain_type,
-        fuel_capacity   = p.fuel_capacity,
-        ground_intake   = p.ground_intake,
-        outpost_intake  = p.outpost_intake,
-        can_climb_l1    = p.pit_climb_l1,
-        can_climb_l2    = p.pit_climb_l2,
-        can_climb_l3    = p.pit_climb_l3,
-        pit_no_climb    = p.pit_no_climb,
-        can_bump        = p.can_bump,
-        can_trench      = p.can_trench,
-        robot_photo_url = p.robot_photo_url,
-        pit_comments    = p.pit_comments,
-        last_updated    = NOW()
-    FROM (
-        SELECT *
-        FROM scouting_reports
-        WHERE report_type   = 'pit'
-          AND team_number   = p_team
-          AND regional_code = p_regional
-        ORDER BY submitted_at DESC
-        LIMIT 1                      -- latest pit report wins
-    ) p
-    WHERE t.team_number = p_team AND t.regional_code = p_regional;
-
-    -- Recompute every match statistic ------------------------
-    UPDATE teams t
-    SET matches_scouted       = s.matches_scouted,
-        avg_total_fuel_scored = s.avg_total_fuel_scored,
-        avg_total_fuel_passed = s.avg_total_fuel_passed,
-        avg_auto_fuel         = s.avg_auto_fuel,
-        avg_tele_fuel         = s.avg_tele_fuel,
-        avg_driver_rating     = s.avg_driver_rating,
-        auto_l1_accuracy      = s.auto_l1_accuracy,
-        tele_l1_accuracy      = s.tele_l1_accuracy,
-        tele_l2_accuracy      = s.tele_l2_accuracy,
-        tele_l3_accuracy      = s.tele_l3_accuracy,
-        climb_success_rate    = s.climb_success_rate,
-        amtdisabled           = s.amtdisabled,
-        amtnoshow             = s.amtnoshow,
-        amtmalfunction        = s.amtmalfunction,
-        amtdefense            = s.amtdefense,
-        last_updated          = NOW()
-    FROM (
-        SELECT
-            COUNT(*)::INTEGER AS matches_scouted,
-
-            -- "scored" columns are scored only
-            ROUND(AVG(auto_fuel_scored + tele_fuel_scored), 2) AS avg_total_fuel_scored,
-            ROUND(AVG(auto_fuel_passed + tele_fuel_passed), 2) AS avg_total_fuel_passed,
-
-            -- but avg_auto_fuel / avg_tele_fuel include PASSED fuel too
-            ROUND(AVG(auto_fuel_scored + auto_fuel_passed), 2)  AS avg_auto_fuel,
-            ROUND(AVG(tele_fuel_scored + tele_fuel_passed), 2)  AS avg_tele_fuel,
-
-            ROUND(AVG(COALESCE(driver_rating, 0)), 2)           AS avg_driver_rating,
-
-            -- Per-level climb accuracy: NULL when never attempted
-            CASE WHEN COUNT(*) FILTER (WHERE auto_climb_level1 OR auto_climb_fail) = 0
-                 THEN NULL
-                 ELSE ROUND(100.0 * COUNT(*) FILTER (WHERE auto_climb_level1)
-                          / COUNT(*) FILTER (WHERE auto_climb_level1 OR auto_climb_fail), 2)
-            END AS auto_l1_accuracy,
-
-            CASE WHEN COUNT(*) FILTER (WHERE tele_climb_level1 OR tele_climb_fail1) = 0
-                 THEN NULL
-                 ELSE ROUND(100.0 * COUNT(*) FILTER (WHERE tele_climb_level1)
-                          / COUNT(*) FILTER (WHERE tele_climb_level1 OR tele_climb_fail1), 2)
-            END AS tele_l1_accuracy,
-
-            CASE WHEN COUNT(*) FILTER (WHERE tele_climb_level2 OR tele_climb_fail2) = 0
-                 THEN NULL
-                 ELSE ROUND(100.0 * COUNT(*) FILTER (WHERE tele_climb_level2)
-                          / COUNT(*) FILTER (WHERE tele_climb_level2 OR tele_climb_fail2), 2)
-            END AS tele_l2_accuracy,
-
-            CASE WHEN COUNT(*) FILTER (WHERE tele_climb_level3 OR tele_climb_fail3) = 0
-                 THEN NULL
-                 ELSE ROUND(100.0 * COUNT(*) FILTER (WHERE tele_climb_level3)
-                          / COUNT(*) FILTER (WHERE tele_climb_level3 OR tele_climb_fail3), 2)
-            END AS tele_l3_accuracy,
-
-            -- Overall climb rate: EVERY attempt at EVERY level, auto included,
-            -- counted flag by flag (a match can contribute more than one).
-            CASE WHEN ( COUNT(*) FILTER (WHERE auto_climb_level1) + COUNT(*) FILTER (WHERE auto_climb_fail)
-                      + COUNT(*) FILTER (WHERE tele_climb_level1) + COUNT(*) FILTER (WHERE tele_climb_fail1)
-                      + COUNT(*) FILTER (WHERE tele_climb_level2) + COUNT(*) FILTER (WHERE tele_climb_fail2)
-                      + COUNT(*) FILTER (WHERE tele_climb_level3) + COUNT(*) FILTER (WHERE tele_climb_fail3)) = 0
-                 THEN NULL
-                 ELSE ROUND(
-                        100.0 * ( COUNT(*) FILTER (WHERE auto_climb_level1)
-                                + COUNT(*) FILTER (WHERE tele_climb_level1)
-                                + COUNT(*) FILTER (WHERE tele_climb_level2)
-                                + COUNT(*) FILTER (WHERE tele_climb_level3) )
-                        / ( COUNT(*) FILTER (WHERE auto_climb_level1) + COUNT(*) FILTER (WHERE auto_climb_fail)
-                          + COUNT(*) FILTER (WHERE tele_climb_level1) + COUNT(*) FILTER (WHERE tele_climb_fail1)
-                          + COUNT(*) FILTER (WHERE tele_climb_level2) + COUNT(*) FILTER (WHERE tele_climb_fail2)
-                          + COUNT(*) FILTER (WHERE tele_climb_level3) + COUNT(*) FILTER (WHERE tele_climb_fail3)), 2)
-            END AS climb_success_rate,
-
-            COUNT(*) FILTER (WHERE was_disabled)::INTEGER    AS amtdisabled,
-            COUNT(*) FILTER (WHERE was_no_show)::INTEGER     AS amtnoshow,
-            COUNT(*) FILTER (WHERE had_malfunction)::INTEGER AS amtmalfunction,
-            COUNT(*) FILTER (WHERE played_defense)::INTEGER  AS amtdefense
-        FROM scouting_reports
-        WHERE report_type   = 'match'
-          AND team_number   = p_team
-          AND regional_code = p_regional
-    ) s
-    WHERE t.team_number = p_team
-      AND t.regional_code = p_regional
-      AND s.matches_scouted > 0;
-END;
-$$;
-
-
--- Trigger wrapper. Fires on INSERT, UPDATE and DELETE so that
--- edits and deletions keep the rollup honest.
-CREATE OR REPLACE FUNCTION trigger_refresh_team()
+-- 1. BEFORE INSERT: overwrite submitter_username from the profile that
+--    owns submitted_id, so the stored name always matches the account.
+CREATE OR REPLACE FUNCTION public.fill_submitter_username()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $$
+SECURITY DEFINER
+AS $function$
 BEGIN
-    IF TG_OP = 'DELETE' THEN
-        PERFORM refresh_team_row(OLD.team_number, OLD.regional_code);
-        RETURN OLD;
-    END IF;
-
-    PERFORM refresh_team_row(NEW.team_number, NEW.regional_code);
-
-    -- If an edit moved the report to a different team or event,
-    -- refresh the row it left behind too.
-    IF TG_OP = 'UPDATE'
-       AND (OLD.team_number   IS DISTINCT FROM NEW.team_number
-         OR OLD.regional_code IS DISTINCT FROM NEW.regional_code) THEN
-        PERFORM refresh_team_row(OLD.team_number, OLD.regional_code);
-    END IF;
-
-    RETURN NEW;
+  SELECT username INTO NEW.submitter_username
+  FROM profiles
+  WHERE id = NEW.submitted_id;
+  RETURN NEW;
 END;
-$$;
+$function$;
 
-DROP TRIGGER IF EXISTS on_scouting_report_changed ON scouting_reports;
-CREATE TRIGGER on_scouting_report_changed
-    AFTER INSERT OR UPDATE OR DELETE ON scouting_reports
-    FOR EACH ROW
-    EXECUTE FUNCTION trigger_refresh_team();
+DROP TRIGGER IF EXISTS on_scouting_report_insert ON public.scouting_reports;
+CREATE TRIGGER on_scouting_report_insert
+    BEFORE INSERT ON public.scouting_reports
+    FOR EACH ROW EXECUTE FUNCTION fill_submitter_username();
 
 
--- Full rebuild. Run after a bulk data load, or any time you
--- suspect the rollup has drifted.
-CREATE OR REPLACE FUNCTION refresh_all_teams()
-RETURNS integer
+-- 2. AFTER INSERT: award the scouter one point.
+CREATE OR REPLACE FUNCTION public.award_point_for_match_report()
+RETURNS trigger
 LANGUAGE plpgsql
-AS $$
-DECLARE
-    r     RECORD;
-    total INTEGER := 0;
+SECURITY DEFINER
+AS $function$
 BEGIN
-    FOR r IN
-        SELECT DISTINCT team_number, regional_code FROM scouting_reports
-    LOOP
-        PERFORM refresh_team_row(r.team_number, r.regional_code);
-        total := total + 1;
-    END LOOP;
-    RETURN total;
+  UPDATE profiles
+  SET points = points + 1
+  WHERE username = NEW.submitter_username;
+  RETURN NEW;
 END;
-$$;
+$function$;
+
+DROP TRIGGER IF EXISTS on_match_report_inserted ON public.scouting_reports;
+CREATE TRIGGER on_match_report_inserted
+    AFTER INSERT ON public.scouting_reports
+    FOR EACH ROW EXECUTE FUNCTION award_point_for_match_report();
+
+
+-- 3. AFTER INSERT: copy a non-empty match comment into the comments table.
+CREATE OR REPLACE FUNCTION public.sync_comment_to_comments()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+  IF NEW.match_comments IS NOT NULL AND NEW.match_comments <> '' THEN
+    INSERT INTO comments (
+      match_num, team_num, regional_code, commenter, comment
+    ) VALUES (
+      NEW.match_number, NEW.team_number, NEW.regional_code,
+      NEW.submitter_username, NEW.match_comments
+    );
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trigger_sync_comment ON public.scouting_reports;
+CREATE TRIGGER trigger_sync_comment
+    AFTER INSERT ON public.scouting_reports
+    FOR EACH ROW EXECUTE FUNCTION sync_comment_to_comments();
 ```
 
-> **One deliberate improvement over production.** The 2026 trigger fired on `AFTER
-> INSERT` only. That meant deleting a report through the mentor's Match Reports screen
-> left `teams` holding stale numbers until the next insert for that team. This version
-> fires on INSERT, UPDATE **and** DELETE. If you want a byte-exact replica of the 2026
-> behavior including that bug, change the trigger to `AFTER INSERT` — but there is no
-> good reason to.
+**This answers a question the code audit could not.** `comments` and `robot_comments`
+looked like duplicate features. They are not:
 
----
+- **`comments`** is fed automatically by `trigger_sync_comment` from every match
+  report's `match_comments` field, *plus* manual entries from the app. That is why it
+  has **804 rows** while `robot_comments` has 46.
+- **`robot_comments`** is driver notes, entered by hand on the Robot Data screen.
+
+**Three things to fix in 2027, all visible above:**
+
+1. `award_point_for_match_report` matches `profiles` **by username string**, not by
+   `submitted_id`. Two scouts with names differing only by whitespace or case get each
+   other's points. The 2026 profiles table contains `"sam "` with a trailing space.
+2. It fires on **every** insert, including pit reports, despite the name.
+3. All three are `INSERT`-only. Editing or deleting a report does not un-award the
+   point or remove the synced comment.
+
 
 ### Script 6 of 9 — Auth: profiles and roles
 
@@ -942,11 +1065,11 @@ existing photo link.
 Run this. Every number is what production had.
 
 ```sql
-SELECT 'tables' AS check, COUNT(*)::text AS got, '8'  AS expect
+SELECT 'tables' AS check, COUNT(*)::text AS got, '7'  AS expect
 FROM information_schema.tables
 WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
 UNION ALL
-SELECT 'views', COUNT(*)::text, '2'
+SELECT 'views', COUNT(*)::text, '3'
 FROM information_schema.views WHERE table_schema = 'public'
 UNION ALL
 SELECT 'scouting_reports columns', COUNT(*)::text, '41'
@@ -958,10 +1081,10 @@ UNION ALL
 SELECT 'pit_reports columns', COUNT(*)::text, '20'
 FROM information_schema.columns WHERE table_name = 'pit_reports'
 UNION ALL
-SELECT 'teams columns', COUNT(*)::text, '32'
+SELECT 'teams columns (view)', COUNT(*)::text, '32'
 FROM information_schema.columns WHERE table_name = 'teams'
 UNION ALL
-SELECT 'triggers on scouting_reports', COUNT(*)::text, '1'
+SELECT 'triggers on scouting_reports', COUNT(*)::text, '3'
 FROM information_schema.triggers WHERE event_object_table = 'scouting_reports';
 ```
 
@@ -980,10 +1103,13 @@ FROM teams WHERE regional_code = 'TEST';
 -- Expect: 589 | 1 | 50.00 | 5.00 | 100.00
 
 DELETE FROM scouting_reports WHERE regional_code = 'TEST';
-DELETE FROM teams            WHERE regional_code = 'TEST';
+-- No teams cleanup needed: it is a view, so the row disappears with the report.
 ```
 
-If `teams` populated itself, the trigger works and the schema is sound.
+If the `teams` row appeared, the view is right and the schema is sound.
+
+> The smoke-test insert uses `regional_code = 'TEST'`, which **`regional_code_check`
+> will reject**. Either add `'TEST'` to the constraint first, or use `'Demo'`.
 
 ---
 
@@ -991,14 +1117,16 @@ If `teams` populated itself, the trigger works and the schema is sound.
 
 Skip this if you want an empty database.
 
-### 4.1 Turn the trigger off first
+### 4.1 Turn the triggers off first
 
-Loading 1,594 rows with the trigger live means 1,594 full recomputations. Disable it,
-load, then rebuild once.
+The three triggers on `scouting_reports` would fire 1,594 times — awarding ~1,594
+bogus points and duplicating every comment into `comments`. Disable them for the load.
 
 ```sql
-ALTER TABLE scouting_reports DISABLE TRIGGER on_scouting_report_changed;
+ALTER TABLE scouting_reports DISABLE TRIGGER USER;
 ```
+
+(`teams` needs no special handling; it is a view.)
 
 ### 4.2 Import the CSVs
 
@@ -1015,8 +1143,9 @@ CSV**. Load these files from `TestData/2026/csv/`, in this order:
 `scouting_reports` and their rows are already loaded by step 1. Importing them would
 duplicate all 1,594 reports.
 
-**Do not import `teams.csv`** — step 4.4 regenerates it, which also proves your trigger
-math is right.
+**Do not import `teams.csv`** — `teams` is a view. It has no storage of its own and
+populates itself the moment `scouting_reports` is loaded. Comparing it against
+`teams.csv` afterwards is a free check that your view definition is correct.
 
 **`push_tokens.csv`, `profiles.csv`, `point_wagers.csv`:** skip. Push tokens are dead
 device registrations, and the other two exported empty (RLS). All three reference
@@ -1040,11 +1169,11 @@ SELECT setval('robot_comments_id_seq',     (SELECT MAX(id) FROM robot_comments))
 SELECT setval('in_progress_reports_id_seq',(SELECT MAX(id) FROM in_progress_reports));
 ```
 
-### 4.4 Re-enable the trigger and rebuild `teams`
+### 4.4 Re-enable the triggers
 
 ```sql
-ALTER TABLE scouting_reports ENABLE TRIGGER on_scouting_report_changed;
-SELECT refresh_all_teams();     -- expect 249
+ALTER TABLE scouting_reports ENABLE TRIGGER USER;
+SELECT COUNT(*) FROM teams;     -- expect 249, computed live by the view
 ```
 
 ### 4.5 Confirm the data matches production
@@ -1058,7 +1187,7 @@ UNION ALL SELECT 'robot_comments',COUNT(*)::text, '46'   FROM robot_comments
 UNION ALL SELECT 'in_progress',   COUNT(*)::text, '111'  FROM in_progress_reports;
 ```
 
-Then check the rollup against known-good production values:
+Then check the view's output against known-good production values:
 
 ```sql
 SELECT team_number, matches_scouted, avg_total_fuel_scored,
@@ -1076,9 +1205,8 @@ Expected, straight from the 2026 production database:
 | 589 | 11 | | |
 | 687 | 12 | | |
 
-Open `TestData/2026/csv/teams.csv`, find those rows, and compare every column. **If they
-match, your reconstruction is exact.** These formulas were verified this way against all
-200 teams that have match data.
+Open `TestData/2026/csv/teams.csv`, find those rows, and compare every column. **If they match, your view definition is exact.** The formulas were verified this way
+against all 200 teams that have match data before the catalog capture confirmed them.
 
 ---
 
@@ -1202,7 +1330,7 @@ document beats an actual `pg_dump`.**
 |---|---|---|
 | `relation "auth.users" does not exist` | Running scripts before the project finished provisioning | Wait for the dashboard to go green, re-run |
 | `duplicate key value violates unique constraint "scouting_reports_pkey"` | The ID sequence wasn't advanced after the CSV load | Run Step 4.3 |
-| `teams` stays empty after loading data | Trigger still disabled, or never re-enabled | Step 4.4, then `SELECT refresh_all_teams();` |
+| `teams` is empty after loading data | `teams` is a view over `scouting_reports` — if it is empty, the base table is empty or the view definition is wrong | Check `SELECT COUNT(*) FROM scouting_reports` first |
 | `new row violates row-level security policy` | Signed-in user has no `scout`/`mentor` role | Promote them (Step 6), then sign out and back in — the JWT caches roles |
 | App shows "Missing Supabase credentials" | `.env` not picked up | `npx expo start -c` |
 | App logs you out on every report | Hardcoded old project ref | Step 5.3 |
@@ -1218,8 +1346,8 @@ fixed above.
 
 | Guide | Says | Actually |
 |---|---|---|
-| `SUPABASE_FUNCTIONS_GUIDE.md` | `teams.team_number INTEGER PRIMARY KEY` | Composite key `(team_number, regional_code)`. 33 teams appear at multiple events. |
-| `UNDERSTANDING_DATABASE_VIEWS.md` | `teams` is a view | `teams` is a **table** maintained by a trigger. 249 distinct `last_updated` values prove it. |
+| `SUPABASE_FUNCTIONS_GUIDE.md` | Build `teams` as a table with `refresh_teams_table()` | Never shipped. `teams` is a view. The section is a pattern exercise; its `team_number INTEGER PRIMARY KEY` would also be wrong, since 33 teams appear at multiple events. |
+| `UNDERSTANDING_DATABASE_VIEWS.md` | `teams` is a view | ✅ **Correct.** Confirmed against the live catalog. An earlier revision of *this* document said otherwise; that was our error. |
 | `DATABASE_SECURITY_GUIDE.md` | Column `submitter_id` | The column is `submitted_id`. |
 | `SUPABASE_INIT.md` | Table has an `alliance` column | Production has no `alliance` column; it was dropped mid-season. |
 | `SUPABASE_INIT.md` | "Reefscape 2026" | Reefscape was **2025**. 2026 is **REBUILT**. |

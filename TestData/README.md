@@ -25,19 +25,26 @@ TestData/
     └── csv/                   <- the same data as .csv, for Excel / Sheets
 ```
 
-> ## ⚠️ This archive is not complete yet
+> ## ✅ Archive complete — captured 2026-08-30
 >
-> The data is here. Two things are not, and both live only inside the Supabase
-> project — if that project is deleted or reset, they are gone permanently:
+> Everything that existed only inside the Supabase project is now in this repo:
 >
-> | Missing | Why it matters |
+> | | |
 > |---|---|
-> | **The real schema DDL** | `Guides/SUPABASE_2026_DB_INIT.md` reconstructs it from evidence, and the tables match production column-for-column — but the exact RLS policy text, the RPC function bodies, and the `DEFAULT` clauses are inferred, not read. |
-> | **The `smart-task` edge function** | Sends the scouting-shift push notifications. Its source has never existed anywhere but the Supabase dashboard. |
+> | `2026/schema_2026_public.sql` | The real schema, read from `pg_catalog`: 7 tables, 3 views, 14 functions, 4 triggers, 22 RLS policies, constraints, indexes, grants, buckets |
+> | `2026/schema_2026_raw.json` | The same catalog rows unformatted, for diffing |
+> | `2026/functions/smart-task/` | Push notifications via Expo |
+> | `2026/functions/resolve-wagers/` | Settles wagers from TBA results — **nobody knew this existed** until `functions list` reported it |
+> | `2026/json/` + `csv/` | All ten tables, including the three RLS-protected ones |
 >
-> **`archive_2026_project.sh` collects both.** It needs two credentials a mentor
-> has to supply — see [Finishing the Archive](#finishing-the-archive) at the
-> bottom of this file. It takes about five minutes.
+> `schema_2026_public.sql` is now the **authority** on the 2026 schema.
+> `Guides/SUPABASE_2026_DB_INIT.md` is the annotated, runnable version of it.
+>
+> Three things surfaced in the capture that are not in any source file — see items 6
+> and 7 of [`SUGGESTED_IMPROVEMENTS_FOR_2027.md`](../SUGGESTED_IMPROVEMENTS_FOR_2027.md):
+> a CHECK constraint that will reject every 2027 event code, an RLS policy that lets
+> anyone update any report, and a points-awarding trigger that matches scouters by
+> username string.
 
 Every table is exported twice — JSON for code, CSV for opening in a spreadsheet. Both
 contain identical data.
@@ -55,9 +62,9 @@ contain identical data.
 | `in_progress_reports` | 111 | Partially-started reports (see note below) |
 | `robot_comments` | 46 | Free-text notes on individual robots |
 | `push_tokens` | 45 | Expo push notification tokens |
-| `profiles` | **0** | *Not exported* — see "What's Missing" |
-| `comments` | **0** | *Not exported* — see "What's Missing" |
-| `point_wagers` | **0** | *Not exported* — see "What's Missing" |
+| `comments` | **804** | Match comments, auto-copied from `scouting_reports` by a trigger, plus manual entries |
+| `profiles` | 55 | One per account: username, team number, points |
+| `point_wagers` | 117 | The scouter prediction game, all resolved won/lost |
 
 Note that `1,346 + 248 = 1,594` exactly. `match_reports` and `pit_reports` are views,
 not separate tables — every row in them also appears in `scouting_reports`. If you're
@@ -79,28 +86,14 @@ the two views.
 
 ---
 
-## What's Missing, and Why
+## How the Three Protected Tables Were Obtained
 
-Three tables came back empty. They are protected by Row Level Security, and the export
-ran with the app's **publishable (anon) key**, which by design cannot read them:
+`profiles`, `comments` and `point_wagers` are protected by Row Level Security, so the
+REST export using the app's **publishable key** correctly returned nothing for them.
+They were captured later by `dump_schema.mjs`, which connects as the database user and
+is not subject to RLS.
 
-- `profiles` — usernames, points, team numbers, role assignments
-- `comments`
-- `point_wagers`
-
-This is RLS working correctly, not a bug. To include them you need the project's
-**secret key**, which is a mentor-level credential and is deliberately not in this repo.
-
-**To complete the export** (mentor task — see step 6 of
-`Guides/SERVICE_ACCOUNT_TRANSFER_GUIDE.md`):
-
-```bash
-cd TestData
-SUPABASE_SECRET_KEY=sb_secret_... node export_supabase.mjs
-```
-
-The script overwrites the existing files and updates `manifest.json`. Everything already
-exported will come back identical; the three empty tables will fill in.
+That is RLS working exactly as designed — the anon key genuinely cannot read them.
 
 > **Before you do:** `profiles` contains student names and team numbers, and `push_tokens`
 > contains device push tokens. This repo is private, which is why the data is stored raw.
