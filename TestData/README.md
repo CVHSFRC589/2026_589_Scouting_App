@@ -14,13 +14,29 @@ live database connection or a competition.
 
 ```
 TestData/
-├── README.md              <- you are here
-├── export_supabase.mjs    <- the script that produced this; re-runnable
+├── README.md                  <- you are here
+├── export_supabase.mjs        <- produced the data below; re-runnable
+├── archive_2026_project.sh    <- NOT YET RUN. Grabs the schema DDL and the
+│                                 edge function source. See "Unfinished" below.
 └── 2026/
-    ├── manifest.json      <- row counts + column lists for every table
-    ├── json/              <- one .json array per table
-    └── csv/               <- the same data as .csv, for Excel / Sheets
+    ├── manifest.json          <- row counts + column lists for every table
+    ├── json/                  <- one .json array per table
+    └── csv/                   <- the same data as .csv, for Excel / Sheets
 ```
+
+> ## ⚠️ This archive is not complete yet
+>
+> The data is here. Two things are not, and both live only inside the Supabase
+> project — if that project is deleted or reset, they are gone permanently:
+>
+> | Missing | Why it matters |
+> |---|---|
+> | **The real schema DDL** | `Guides/SUPABASE_2026_DB_INIT.md` reconstructs it from evidence, and the tables match production column-for-column — but the exact RLS policy text, the RPC function bodies, and the `DEFAULT` clauses are inferred, not read. |
+> | **The `smart-task` edge function** | Sends the scouting-shift push notifications. Its source has never existed anywhere but the Supabase dashboard. |
+>
+> **`archive_2026_project.sh` collects both.** It needs two credentials a mentor
+> has to supply — see [Finishing the Archive](#finishing-the-archive) at the
+> bottom of this file. It takes about five minutes.
 
 Every table is exported twice — JSON for code, CSV for opening in a spreadsheet. Both
 contain identical data.
@@ -167,3 +183,66 @@ writes `manifest.json` with row counts and column lists so you can diff two expo
 **Heads up:** once the Supabase project moves to the Falkon Robotics organization
 account, the URL and keys in the script's defaults will be stale. Pass `SUPABASE_URL`
 explicitly, or update the defaults, whichever the team prefers.
+
+---
+
+## Finishing the Archive
+
+🔴 **Mentor task. About five minutes. Do it before the account migration.**
+
+`archive_2026_project.sh` pulls the two things the REST export cannot reach: the real
+schema DDL and the edge function source.
+
+### 1. Get a Supabase access token
+
+<https://supabase.com/dashboard/account/tokens> → **Generate new token** → name it
+`archive-2026` → copy it. It starts with `sbp_`.
+
+### 2. Get the database password
+
+Dashboard → **Project Settings** → **Database** → *Database password*.
+
+If nobody has it, click **Reset database password**. **Resetting is safe** — the app
+authenticates with the publishable key, not this password, so nothing in production
+breaks.
+
+### 3. Run it
+
+```bash
+export SUPABASE_ACCESS_TOKEN='sbp_...'
+export SUPABASE_DB_PASSWORD='...'
+bash TestData/archive_2026_project.sh
+```
+
+Paste the values into the terminal. Don't put them in a file, and don't commit them.
+
+### 4. What you'll get
+
+| File | Contents | Commit it? |
+|---|---|---|
+| `2026/schema_2026_public.sql` | Every table, view, function, trigger and RLS policy | ✅ Yes — this is the prize |
+| `2026/roles_2026.sql` | Database roles | ✅ Yes |
+| `2026/functions/smart-task/` | The push-notification edge function source | ✅ Yes |
+| `2026/schema_2026_auth_storage.sql` | Auth and storage schema | ⚠️ Review first |
+| `2026/data_2026_full.sql` | Full data dump **including `profiles`** | ⚠️ **Review first** — contains user rows and push tokens |
+
+**Look at the last two before committing them.** A full data dump can include hashed
+passwords and device tokens. If in doubt, keep them off the repo and store them
+wherever the team keeps its backups.
+
+### 5. Then reconcile
+
+Diff `schema_2026_public.sql` against
+[`../Guides/SUPABASE_2026_DB_INIT.md`](../Guides/SUPABASE_2026_DB_INIT.md) and correct
+anything that document marks as *reconstructed*. The tables and the `teams` aggregate
+math are already verified exact; what the dump settles is the RLS policy wording, the
+RPC bodies, and the `DEFAULT` clauses.
+
+### If it fails
+
+| Error | Fix |
+|---|---|
+| `Access token not provided` | `SUPABASE_ACCESS_TOKEN` not exported, or run `npx supabase login` |
+| `failed to connect` / timeout | This network is IPv4-only and Supabase's direct host is IPv6-only. `--project-ref` routes through the IPv4 pooler, which is why the script uses it rather than `--db-url`. |
+| `Docker not running` on the function download | The script already passes `--use-api` to avoid Docker. If you removed that flag, put it back. |
+| Wrong password | Reset it in the dashboard — safe, see step 2 |

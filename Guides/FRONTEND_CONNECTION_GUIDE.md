@@ -83,16 +83,46 @@ The Scouting Team Lead (database owner) will provide you with two values:
 | **Project URL** | `https://...supabase.co` | https://zrgralboiwmbunmsrehz.supabase.co
 | **Publishable Key** | `sb_publishable...` | sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJKB0
 
+> ### ⚠️ These example values belong to one specific database
+>
+> The URL and key above are the **2026 production project** (`zrgralboiwmbunmsrehz`).
+> They are examples of the *shape* of the values, not values you should copy.
+>
+> **If your team is on any other Supabase project — a new Falkon Robotics organization
+> account, a fresh 2027 project, a staging copy, or a database you rebuilt from
+> [SUPABASE_2026_DB_INIT.md](./SUPABASE_2026_DB_INIT.md) — both values will be
+> different, and the ones above will not work.** Every Supabase project gets its own
+> project reference and its own keys.
+>
+> Symptoms of using the wrong pair: `Invalid API key`, or the app connects but every
+> query returns an empty array because you are talking to someone else's empty database.
+
 ### Where These Come From
 
-The Team Lead finds these in the Supabase dashboard:
-1. **Project Settings** (gear icon) → **API** section
-2. Or via the **Connect** button in the project dashboard
+Find them in the Supabase dashboard, for **your** project:
 
-**For new publishable keys:**
-- Dashboard → **Project Settings** → **API Keys** tab
-- Click "Create new API Keys" if none exist
-- Copy the **Publishable key**
+1. <https://supabase.com/dashboard> → select the project
+2. **Project Settings** (the gear icon at the bottom of the left sidebar)
+3. **API Keys** tab
+
+Copy these two:
+
+| What to copy | Looks like | Goes in |
+|---|---|---|
+| **Project URL** | `https://<ref>.supabase.co` | `EXPO_PUBLIC_SUPABASE_URL` |
+| **Publishable key** | `sb_publishable_...` | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
+
+**On older projects** the same two values live under **Project Settings → API**, named
+**Project URL** and the **`anon` / public** key — and the key is a long JWT starting
+`eyJ...` instead of `sb_publishable_...`. Same two roles, older naming. Either format
+works in the same slot.
+
+If the **API Keys** tab is empty, click **Create new API keys**.
+
+> 🚫 **Never copy the Secret key** (`sb_secret_...`, or the `service_role` JWT on older
+> projects) into `.env`. It bypasses every Row Level Security policy you have, and
+> `EXPO_PUBLIC_` variables are compiled into the shipped app where anyone can read them.
+> See [Good _for_2027_Seeason/AUTH_AND_SECURITY.md](./Good%20_for_2027_Seeason/AUTH_AND_SECURITY.md).
 
 
 You don't need dashboard access yourself - just the two values from your Team Lead.
@@ -160,6 +190,10 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_jAhPv5RtLmwgz_5VNXLdtg_83DTJ
 ```
 
 > **Important**: The `EXPO_PUBLIC_` prefix is required! Expo only exposes environment variables that start with this prefix to your app code.
+
+> **Reminder**: the URL and key above are the 2026 project's. Use the pair from *your*
+> project — **Project Settings → API Keys** — not these. See
+> [Where These Come From](#where-these-come-from).
 
 ### Step 3: Verify .gitignore
 
