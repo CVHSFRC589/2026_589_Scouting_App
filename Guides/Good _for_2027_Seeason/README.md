@@ -17,6 +17,7 @@ last February.
 |---|---|
 | **[SUGGESTED_IMPROVEMENTS_FOR_2027.md](./SUGGESTED_IMPROVEMENTS_FOR_2027.md)** | **First.** 41 audited findings in the shipped code, each with a file, a line number and a prompt. Your work list. |
 | **[SEASON_ROLLOVER_CHECKLIST.md](./SEASON_ROLLOVER_CHECKLIST.md)** | **December, before kickoff.** What to change when the game is announced. |
+| **[APP_ARCHITECTURE_GUIDE.md](./APP_ARCHITECTURE_GUIDE.md)** | **Day one for anyone new.** How the app is built, what the stack is, and how data moves through it. Technical and complete, assumes no prior knowledge. |
 | [GIT_WORKFLOW.md](./GIT_WORKFLOW.md) | First week, every new programmer |
 | [APP_SETUP.md](./APP_SETUP.md) | Getting the app running on your own machine |
 | [DATABASE_DESIGN.md](./DATABASE_DESIGN.md) | Designing the 2027 schema, after kickoff |

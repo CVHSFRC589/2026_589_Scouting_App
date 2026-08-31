@@ -94,11 +94,6 @@ and this guide is written to push as much as possible below it.
 organization account, with Mr. Poole as the legal account holder. Skip straight to giving
 the students access.
 
-> **Apple is Mr. Poole's alone.** Unlike Expo and Supabase, Mr. Cooke has no role on this
-> account, so every step in this Part goes through Mr. Poole. Asking the wrong mentor
-> here costs a week — and this is the one Part where that mistake is easy to make,
-> because he is the right person to ask everywhere else.
-
 ## 1.1 Add the students
 
 🟢 **STUDENT** + 🟠 **MR. POOLE.** Students supply the Apple IDs; **only Mr. Poole** can
