@@ -23,6 +23,7 @@ import AppCache from "@/data/cache";
 import { supabase } from "@/lib/supabase";
 import { tbaService } from "@/data/tbaService";
 import * as Notifications from 'expo-notifications';
+import { season } from "@/data/season"; // <-- add this import
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
@@ -852,7 +853,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
       );
     }
 
-    const tbaAvatarUrl = `https://www.thebluealliance.com/avatar/2026/frc${team.team_number}.png`;
+    const tbaAvatarUrl = `https://www.thebluealliance.com/avatar/${season}/frc${team.team_number}.png`;
     return (
       <Image
         source={{ uri: tbaAvatarUrl }}
@@ -1242,7 +1243,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                                         avatarErrors[teamKey]
                                           ? require("../../assets/images/FIRST-Icon1.png")
                                           : {
-                                              uri: `https://www.thebluealliance.com/avatar/2026/${teamKey}.png`,
+                                              uri: `https://www.thebluealliance.com/avatar/${season}/${teamKey}.png`,
                                             }
                                       }
                                       style={styles.teamStatAvatar}
@@ -2207,7 +2208,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingHorizontal: 3,
     lineHeight: 14,
-    marginTop: -20,
+    marginBottom: -20,
   },
   notifyButton: {
   backgroundColor: "#4FB2F4",
