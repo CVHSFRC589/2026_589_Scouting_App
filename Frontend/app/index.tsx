@@ -70,6 +70,9 @@ const Login: React.FC = () => {
         else if (value === "Ventura District Competition") {
             setRegional('2026caven')  
         }
+        else if (value === "SoCal Showdown") {
+            setRegional('2026cass')
+        }
         // else if (value === "San Francisco") {
         //     setRegional('2026casnf')
         // }

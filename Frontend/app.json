@@ -1,6 +1,5 @@
 {
   "expo": {
-    "sdkVersion": "54.0.0",
     "name": "Falkon Scouting",
     "slug": "589REBUILTScoutingApp",
     "version": "2.1.1",
@@ -8,12 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "falkonscouting",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0071BC"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.falkonrobotics.scouting.rebuild",
@@ -39,7 +32,15 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0071BC"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
