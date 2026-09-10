@@ -1,32 +1,24 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useGlobalSearchParams, useRouter, useFocusEffect } from "expo-router";
-import BackButton from '../../../../backButton';
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
+import BackButton from '@/components/BackButton';
+import React, { useState, useRef, useCallback } from "react";
 import { View, Text, Pressable, StyleSheet, ScrollView, Animated } from "react-native";
 import * as Haptics from 'expo-haptics';
-import { useScoutingReport } from '../../../../_ScoutingReportContext';
+import { useScoutingReport } from '@/components/ScoutingReportContext';
 import { useAuth } from '@/contexts/AuthContext';
 import ProgressBar from '../../../../../components/ProgressBar'
 
 
 
-type Data = {
-    key: string,
-    value: number,
-}
-
 const Auto = () => {
     const router = useRouter();
     const { user } = useAuth();
-    const {team} = useGlobalSearchParams<{ team:string } > ();
-    const {regional: regional_code} = useGlobalSearchParams<{ regional:string } > ();
-    const {match} = useGlobalSearchParams<{ match:string } > ();
+    const { team, regional: regional_code, match } = useLocalSearchParams<{
+        team: string;
+        regional: string;
+        match: string;
+    }>();
    
-    const [aFS, setAFS] = useState<number>(0);
-    const [aFP, setAFP] = useState<number>(0);
-    const [aL1, setAL1] = useState<number>(0);
-    const [aF1, setAF1] = useState<number>(0);
-    const [data, setData] = useState<Data[]>([]);
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
     const fuelPassedMinus1 = useRef(new Animated.Value(0)).current;
@@ -38,7 +30,12 @@ const Auto = () => {
 
     const { setScoutingReport } = useScoutingReport();
     
-    const [counts, setCounts] = useState<{ [key: string]: number }>({});
+    const [counts, setCounts] = useState<{ [key: string]: number }>({
+        FuelScored: 0,
+        FuelPassed: 0,
+        Level1: 0,
+        Fail1: 0,
+    });
 
     const saveStorage = async (key: string, value: number) => {
         try {
@@ -48,18 +45,23 @@ const Auto = () => {
         }
     }
 
-    const loadStreage = async () => {
+    const loadStorage = async () => {
         try {
-            const aFS1 = await AsyncStorage.getItem('aFS');
-            const aFP1 = await AsyncStorage.getItem('aFP');
-            const aL11 = await AsyncStorage.getItem('aL1');
-            const aF11 = await AsyncStorage.getItem('aF1');
-            if(aFS1) setAFS((Number(JSON.parse(aFS1))) ?? 0);
-            if(aFP1) setAFP((Number(JSON.parse(aFP1))) ?? 0);
-            if(aL11) setAL1((Number(JSON.parse(aL11))) ?? 0);
-            if(aF11) setAF1((Number(JSON.parse(aF11))) ?? 0);
+            const stored = Object.fromEntries(await AsyncStorage.multiGet(['aFS', 'aFP', 'aL1', 'aF1']));
+            const readNumber = (key: string) => {
+                const value = stored[key];
+                if (value === null || value === undefined) return 0;
+                const parsed = Number(JSON.parse(value));
+                return Number.isFinite(parsed) ? parsed : 0;
+            };
+            setCounts({
+                FuelScored: readNumber('aFS'),
+                FuelPassed: readNumber('aFP'),
+                Level1: readNumber('aL1'),
+                Fail1: readNumber('aF1'),
+            });
         } catch(error) {
-            console.log(error);
+            console.error('Unable to restore autonomous draft:', error);
         }
     }
 
@@ -76,41 +78,28 @@ const Auto = () => {
 
     useFocusEffect(
         useCallback(() => {
-            loadStreage();
+            void loadStorage();
         }, [])
     );
-
-    useEffect(() => {
-        setCounts({
-            FuelScored: aFS,
-            FuelPassed: aFP,
-            Level1: aL1,
-            Fail1: aF1,
-        });
-        setData([
-            {key: 'aFS', value: aFS},
-            {key: 'aFP', value: aFP},
-            {key: 'aL1', value: aL1},
-            {key: 'aF1', value: aF1},
-        ]);
-    }, [aFS, aFP, aL1, aF1])
    
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
         if (isDisabled) return;
         Animated.sequence([
-            Animated.timing(animatedValue, { toValue: 1, duration: 150, useNativeDriver: false }),
-            Animated.timing(animatedValue, { toValue: 0, duration: 150, useNativeDriver: false }),
+            Animated.timing(animatedValue, { toValue: 1, duration: 150, useNativeDriver: true }),
+            Animated.timing(animatedValue, { toValue: 0, duration: 150, useNativeDriver: true }),
         ]).start();
     };
 
     const bubblyPop = () => {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {
+            // Haptics are optional on unsupported devices and web.
+        });
     };
 
     return (
         <ScrollView>
         <View style={styles.container}>
-            <BackButton buttonName="Home Page" datas={data} isHome="!true" />
+            <BackButton buttonName="Previous step" />
             <ProgressBar currentStep="Auto" />
 
             <Text style={styles.title}>Autonomous</Text>
@@ -352,7 +341,7 @@ const Auto = () => {
                             submitter_username: user?.user_metadata?.username ?? '',
                             report_type: "match",
                             team: team,
-                            regional_code: regional_code,
+                            regional: regional_code,
                             match: match,
                         }
                     });

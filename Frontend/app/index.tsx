@@ -19,44 +19,37 @@ const Login: React.FC = () => {
     const [teamNumber, setTeamNumber] = useState<string>('');
     const [isSignUp, setIsSignUp] = useState<boolean>(false);
     const [authError, setAuthError] = useState<string | null>(null);
+    const [authSubmitting, setAuthSubmitting] = useState(false);
 
     const [justSignedUp, setJustSignedUp] = useState<boolean>(false);
     const [showSignUpSuccess, setShowSignUpSuccess] = useState(false);
-
-    const [, setText] = useState<string>('');
-    const [, setSelectedValue] = useState<string | null>(null);
 
     const [isSecondDropdownVisible, setSecondDropdownVisible] = useState<boolean>(false);
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
-    const secondOptions: string[] = [ 'FIRST Championship Curie Division','Socal District Championship','Ventura District Competition', 'Aerospace District Competition',];
+    const secondOptions: string[] = [ 'FIRST Championship Curie Division','Socal District Championship','Ventura District Competition', 'Aerospace District Competition', 'SoCal Showdown'];
     const [regional, setRegional] = useState<string>('')
 
-    // State for password mismatch tracking
-    const [passwordMismatch, setPasswordMismatch] = useState<boolean>(false);
+    const passwordMismatch = isSignUp && confirmPassword.length > 0 && password !== confirmPassword;
+    const formIncomplete =
+        !email.trim() ||
+        !password ||
+        (isSignUp && (!username.trim() || !confirmPassword)) ||
+        (!isSignUp && !regional);
 
     useEffect(() => {
-        if (session && !justSignedUp) {
+        if (session && !justSignedUp && !isSignUp) {
             router.replace("/(login)/home");
         }
-    }, [session, justSignedUp]);
+    }, [session, justSignedUp, isSignUp]);
 
-    // useEffect for live password mismatch checking
-    useEffect(() => {
-        if (isSignUp && confirmPassword.length > 0) {
-            setPasswordMismatch(password !== confirmPassword);
-        } else {
-            setPasswordMismatch(false);
-        }
-    }, [password, confirmPassword, isSignUp]);
-
-    const toggleSecondDropdown = async (): Promise<void> => {
-        setSecondDropdownVisible(!isSecondDropdownVisible);
+    const toggleSecondDropdown = (): void => {
+        setSecondDropdownVisible((visible) => !visible);
         setSearchSecondQuery('');
     };
 
-    const handleSecondSelect = async (value: string): Promise<void> => {
+    const handleSecondSelect = (value: string): void => {
         setSelectedSecondValue(value);
         if (value === "FIRST Championship Curie Division") {
         setRegional('2026cur')
@@ -84,7 +77,93 @@ const Login: React.FC = () => {
         // }
 
         setSecondDropdownVisible(false);
-        setSelectedValue(null);
+    };
+
+    const handleAuthSubmit = async () => {
+        if (authSubmitting || authLoading) return;
+
+        const normalizedEmail = email.trim();
+        const normalizedUsername = username.trim();
+        setAuthError(null);
+
+        if (!normalizedEmail || !password) {
+            setAuthError('Please enter your email and password.');
+            return;
+        }
+        if (!isSignUp && !regional) {
+            setAuthError('Please select a competition first.');
+            return;
+        }
+
+        let parsedTeamNumber: number | null = null;
+        if (isSignUp) {
+            if (!normalizedUsername) {
+                setAuthError('Please enter a username.');
+                return;
+            }
+            if (!confirmPassword || password !== confirmPassword) {
+                setAuthError('Passwords do not match.');
+                return;
+            }
+            if (teamNumber.trim()) {
+                if (!/^\d+$/.test(teamNumber.trim()) || Number(teamNumber) <= 0) {
+                    setAuthError('Team number must be a positive whole number.');
+                    return;
+                }
+                parsedTeamNumber = Number(teamNumber);
+            }
+        }
+
+        setAuthSubmitting(true);
+        if (isSignUp) {
+            // Set this before calling Supabase so an immediate SIGNED_IN event cannot
+            // navigate away before the account-created message is shown.
+            setJustSignedUp(true);
+        } else {
+            setJustSignedUp(false);
+        }
+
+        try {
+            if (isSignUp) {
+                const { error } = await signUp(
+                    normalizedEmail,
+                    password,
+                    normalizedUsername,
+                    parsedTeamNumber,
+                );
+                if (error) {
+                    setJustSignedUp(false);
+                    setAuthError(error.message);
+                    return;
+                }
+
+                setShowSignUpSuccess(true);
+                setIsSignUp(false);
+                setPassword('');
+                setConfirmPassword('');
+                setUsername('');
+                setTeamNumber('');
+                return;
+            }
+
+            const { error } = await signIn(normalizedEmail, password);
+            if (error) {
+                setAuthError(error.message);
+                return;
+            }
+
+            const { data, error: userError } = await supabase.auth.getUser();
+            if (userError) throw userError;
+            const teamNum = data.user?.user_metadata?.team_number;
+
+            await AppCache.saveData(Number(teamNum) || 0, regional);
+            router.replace({ pathname: "/(login)/home", params: { regionalCode: regional } });
+        } catch (error) {
+            setJustSignedUp(false);
+            setAuthError(error instanceof Error ? error.message : 'Authentication failed. Please try again.');
+        } finally {
+            setAuthSubmitting(false);
+        }
     };
 
     const [fontLoaded] = useFonts({
@@ -99,7 +178,6 @@ const Login: React.FC = () => {
 
     const handleOutsidePress = () => {
         Keyboard.dismiss();
-        setText('');
     }
     return (
         <TouchableWithoutFeedback onPress={handleOutsidePress}>
@@ -109,6 +187,7 @@ const Login: React.FC = () => {
             >
                 <ScrollView
                     contentContainerStyle={styles.container3}
+                    keyboardShouldPersistTaps="handled"
                 >
                     <View style={styles.container}>
                         <Image source={require('../assets/images/589_logo.png')} style={styles.logo} />
@@ -123,6 +202,7 @@ const Login: React.FC = () => {
                             value={email}
                             onChangeText={setEmail}
                             autoCapitalize="none"
+                            autoComplete="email"
                             keyboardType="email-address"
                         />
 
@@ -136,6 +216,7 @@ const Login: React.FC = () => {
                                     value={username}
                                     onChangeText={setUsername}
                                     autoCapitalize="none"
+                                    autoComplete="username-new"
                                 />
                             </>
                         )}
@@ -147,6 +228,7 @@ const Login: React.FC = () => {
                             placeholderTextColor="#BDBDBD"
                             value={password}
                             onChangeText={setPassword}
+                            autoComplete={isSignUp ? "new-password" : "current-password"}
                             secureTextEntry
                         />
 
@@ -159,6 +241,7 @@ const Login: React.FC = () => {
                                     placeholderTextColor="#BDBDBD"
                                     value={confirmPassword}
                                     onChangeText={setConfirmPassword}
+                                    autoComplete="new-password"
                                     secureTextEntry
                                 />
                                 {/* Live mismatch indicator */}
@@ -206,10 +289,8 @@ const Login: React.FC = () => {
                                             ) : (
                                                 secondOptions.filter(option =>
                                                     option.toLowerCase().includes(searchSecondQuery.toLowerCase())
-                                                ).map((item, index) => (
-                                                    <TouchableOpacity key={index} style={styles.option} onPress={async () => {
-                                                        await handleSecondSelect(item)
-                                                    }}>
+                                                ).map((item) => (
+                                                    <TouchableOpacity key={item} style={styles.option} onPress={() => handleSecondSelect(item)}>
                                                         <Text style={styles.optionText}>{item}</Text>
                                                     </TouchableOpacity>
                                                 ))
@@ -224,53 +305,13 @@ const Login: React.FC = () => {
                         <Pressable
                             style={[
                                 styles.buttonLogin,
-                                (!email || !password || (isSignUp && !username) || (!isSignUp && !regional)) && styles.buttonLoginDisabled
+                                (formIncomplete || authSubmitting || authLoading) && styles.buttonLoginDisabled
                             ]}
-                            onPress={async () => {
-                                setAuthError(null);
-
-                                if (!isSignUp && !regional) {
-                                    setAuthError('Please select a competition first.');
-                                    return;
-                                }
-
-                                if (isSignUp) {
-                                    if (passwordMismatch) {
-                                        setAuthError('Passwords do not match.');
-                                        return;
-                                    }
-                                    const { error } = await signUp(email, password, username, teamNumber ? Number(teamNumber) : null);
-                                    if (error) {
-                                        setAuthError(error.message);
-                                    } else {
-                                        setJustSignedUp(true);
-                                        setShowSignUpSuccess(true);
-                                        setIsSignUp(false);
-
-                                        setPassword('');
-                                        setConfirmPassword('');
-                                        setUsername('');
-                                        setTeamNumber('');
-                                    }
-                                } else {
-                                    setJustSignedUp(false);
-
-                                    const { error } = await signIn(email, password);
-                                    if (error) {
-                                        setAuthError(error.message);
-                                    } else {
-                                        const { data: { user: signedInUser } } = await supabase.auth.getUser();
-                                        const teamNum = signedInUser?.user_metadata?.team_number;
-                                    
-                                        await AppCache.saveData(Number(teamNum) || 0, regional);
-                                        router.replace({ pathname: "/(login)/home", params: { regionalCode: regional } });
-                                    }
-                                }
-                            }}
-                            disabled={!email || !password || (isSignUp && !username) || (!isSignUp && !regional) || authLoading}
+                            onPress={handleAuthSubmit}
+                            disabled={formIncomplete || authSubmitting || authLoading}
                         >
                             <Text style={styles.buttonText}>
-                                {authLoading ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}
+                                {authLoading || authSubmitting ? 'Loading...' : (isSignUp ? 'Sign Up' : 'Log In')}
                             </Text>
                         </Pressable>
 
@@ -278,8 +319,11 @@ const Login: React.FC = () => {
                             style={styles.buttonLogin}
                             onPress={() => {
                                 if (isSignUp) setJustSignedUp(false);
-                                setIsSignUp(!isSignUp);
+                                setAuthError(null);
+                                setConfirmPassword('');
+                                setIsSignUp((value) => !value);
                             }}
+                            disabled={authSubmitting}
                         >
                             <Text style={styles.buttonText}>{isSignUp ? 'Back to Login' : 'Create Account'}</Text>
                         </Pressable>
@@ -320,7 +364,7 @@ const styles = StyleSheet.create({
         marginBottom: -10,
     },
     subtitle: {
-        fontFamily: 'BPoppins',
+        fontFamily: 'InterBold',
         fontSize: 15,
         color: 'rgba(127, 127, 127, 255)',
         marginBottom: 10,
@@ -343,7 +387,7 @@ const styles = StyleSheet.create({
     buttonText: {
         fontSize: 16,
         color: 'white',
-        fontFamily: 'BPoppins',
+        fontFamily: 'InterBold',
         fontWeight: 'bold',
         marginRight: 5,
     },

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   View,
   Text,
@@ -46,22 +46,27 @@ export default function MatchReportsModal({
   const [pageInputVisible, setPageInputVisible] = useState(false);
   const [pageInputValue, setPageInputValue] = useState("");
   const [pendingDelete, setPendingDelete] = useState<MatchReport | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const loadRequestId = useRef(0);
 
-  const filteredReports = allReports.filter((r) => {
+  const filteredReports = useMemo(() => allReports.filter((r) => {
     if (filters.submitter && !r.submitter_username.toLowerCase().includes(filters.submitter.toLowerCase())) return false;
     if (filters.scouterTeam && !String(r.submitter_team_number ?? "").includes(filters.scouterTeam)) return false;
     if (filters.match && String(r.match_number) !== filters.match) return false;
     if (filters.robot && String(r.team_number) !== filters.robot) return false;
     return true;
-  });
+  }), [allReports, filters]);
 
   const totalPages = Math.ceil(filteredReports.length / PAGE_SIZE);
   const pagedReports = filteredReports.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
 
   const loadReports = useCallback(async () => {
+  const requestId = ++loadRequestId.current;
   setLoading(true);
+  setLoadError(null);
   try {
-    const [{ data, error }, { data: profiles }] = await Promise.all([
+    const [{ data, error }, { data: profiles, error: profilesError }] = await Promise.all([
       supabase
         .from("match_reports")
         .select(
@@ -73,6 +78,7 @@ export default function MatchReportsModal({
     ]);
 
     if (error) throw error;
+    if (profilesError) throw profilesError;
 
     const profileMap: Record<string, number | null> = {};
     for (const p of profiles ?? []) {
@@ -81,7 +87,7 @@ export default function MatchReportsModal({
 
     const mapped: MatchReport[] = (data ?? []).map((r: any) => ({
       id: r.id,
-      submitter_username: r.submitter_username,
+      submitter_username: r.submitter_username || "Unknown",
       submitter_team_number: profileMap[r.submitter_username?.toLowerCase().trim()] ?? null,
       match_number: r.match_number,
       team_number: r.team_number,
@@ -89,11 +95,15 @@ export default function MatchReportsModal({
       tele_fuel: (r.tele_fuel_scored ?? 0) + (r.tele_fuel_passed ?? 0),
     }));
 
-    setAllReports(mapped);
+    if (requestId === loadRequestId.current) setAllReports(mapped);
   } catch (err) {
     console.error("Failed to load match reports:", err);
+    if (requestId === loadRequestId.current) {
+      setAllReports([]);
+      setLoadError("Unable to load match reports. Check your connection and try again.");
+    }
   } finally {
-    setLoading(false);
+    if (requestId === loadRequestId.current) setLoading(false);
   }
 }, [regionalCode]);
 
@@ -102,11 +112,19 @@ export default function MatchReportsModal({
     setPage(0);
     setAllReports([]);
     setFilters({ submitter: "", scouterTeam: "", match: "", robot: "" });
-    loadReports();
+    void loadReports();
+  } else {
+    loadRequestId.current += 1;
   }
+  return () => {
+    loadRequestId.current += 1;
+  };
 }, [visible, regionalCode, loadReports]);
 
 const deleteReport = async (id: string) => {
+  if (deletingId) return;
+  setDeletingId(id);
+  setLoadError(null);
   const { error } = await supabase
   .from("scouting_reports")
   .delete()
@@ -114,25 +132,36 @@ const deleteReport = async (id: string) => {
   .eq("report_type", "match");
   if (error) {
     console.error("Failed to delete report:", error);
+    setLoadError("Unable to delete that report. Please try again.");
   } else {
     setAllReports((prev) => prev.filter((r) => r.id !== id));
   }
+  setDeletingId(null);
 };
 
 useEffect(() => {
   setPage(0);
 }, [filters]);
 
+useEffect(() => {
+  setPage((current) => Math.min(current, Math.max(totalPages - 1, 0)));
+}, [totalPages]);
+
 const handlePageChange = (newPage: number) => {
-  setPage(newPage);
+  setPage(Math.max(0, Math.min(newPage, Math.max(totalPages - 1, 0))));
 };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <Modal
+      accessibilityViewIsModal
+      visible={visible}
+      animationType="slide"
+      onRequestClose={onClose}
+    >
       <SafeAreaProvider style={styles.container}>
         <View style={styles.header}>
         <Text style={styles.title}>Match Reports</Text>
-        <TouchableOpacity onPress={onClose}>
+        <TouchableOpacity accessibilityLabel="Close match reports" accessibilityRole="button" onPress={onClose}>
           <Text style={styles.closeBtn}>✕</Text>
         </TouchableOpacity>
       </View>
@@ -156,6 +185,8 @@ const handlePageChange = (newPage: number) => {
           />
         ))}
       </View>
+
+      {loadError && <Text accessibilityRole="alert" style={styles.error}>{loadError}</Text>}
 
       <View style={styles.columnHeader}>
         <Text style={[styles.colText, { flex: 1.2 }]}>Submitter</Text>
@@ -186,6 +217,8 @@ const handlePageChange = (newPage: number) => {
             <Text style={styles.fuelText}>T: {item.tele_fuel}</Text>
           </View>
           <TouchableOpacity
+            accessibilityLabel={`Delete Team ${item.team_number}, Match ${item.match_number} report`}
+            accessibilityRole="button"
             onPress={() => setPendingDelete(item)}
             style={{
               width: 28,
@@ -260,6 +293,7 @@ const handlePageChange = (newPage: number) => {
   )}
 </KeyboardAvoidingView>
 <Modal
+  accessibilityViewIsModal
   visible={pendingDelete !== null}
   transparent
   animationType="fade"
@@ -312,9 +346,12 @@ const handlePageChange = (newPage: number) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={async () => {
-            if (pendingDelete) await deleteReport(pendingDelete.id);
-            setPendingDelete(null);
+            if (pendingDelete) {
+              await deleteReport(pendingDelete.id);
+              setPendingDelete(null);
+            }
           }}
+          disabled={deletingId !== null}
           style={{
             flex: 1,
             paddingVertical: 12,
@@ -323,7 +360,11 @@ const handlePageChange = (newPage: number) => {
             alignItems: "center",
           }}
         >
-          <Text style={{ fontFamily: "InterBold", fontSize: 14, color: "#fff" }}>Delete</Text>
+          {deletingId ? (
+            <ActivityIndicator color="#fff" size="small" />
+          ) : (
+            <Text style={{ fontFamily: "InterBold", fontSize: 14, color: "#fff" }}>Delete</Text>
+          )}
         </TouchableOpacity>
       </View>
     </View>
@@ -400,6 +441,14 @@ const styles = StyleSheet.create({
     color: "#949494",
     textAlign: "center",
     marginTop: 40,
+  },
+  error: {
+    color: "#BF1414",
+    fontFamily: "InterBold",
+    fontSize: 13,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    textAlign: "center",
   },
   pagination: {
     flexDirection: "row",

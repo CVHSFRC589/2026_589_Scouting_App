@@ -1,21 +1,30 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useRouter } from "expo-router";
-import BackButton from '../../../../backButton';
+import BackButton from '@/components/BackButton';
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, Pressable, TouchableOpacity, TextInput, ScrollView, Image } from "react-native";
 import ErrorModal from '../../../../../components/ErrorModal';
 import ProgressBar from '../../../../../components/ProgressBar'
-import { useScoutingReport } from '../../../../_ScoutingReportContext';
+import {
+    type ScoutingReport,
+    useScoutingReport,
+} from '@/components/ScoutingReportContext';
 import AppCache from "@/data/cache";
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from '@/lib/supabase';
-
-let nextButtonClicked = false; // flag to track if next button has been clicked once for in-progress report warning
+import { getAuthenticatedUsername } from '@/services/scoutingService';
 
 type Data = {
     key: string,
     value: number,
 }
+
+const MATCH_DRAFT_KEYS = [
+    'tM', 'mN', 'sTP',
+    'aFS', 'aFP', 'aL1', 'aF1',
+    'tFS', 'tFP', 'tL1', 'tL2', 'tL3', 'tF1', 'tF2', 'tF3',
+    'dr', 'dis', 'nS', 'mal', 'def', 'cm',
+];
 
 interface RobotOption {
     value: string;
@@ -66,19 +75,18 @@ const Pregame = () => {
     const [errorMessage, setErrorMessage] = useState('Please fill out all fields');
     const [isNextActive, setIsNextActive] = useState(false);
 
-    const loadStreage = async () => {
+    const loadStorage = async () => {
         try {
             const tM1 = await AsyncStorage.getItem('tM');
             const mN1 = await AsyncStorage.getItem('mN');
             const sTP1 = await AsyncStorage.getItem('sTP');
-            nextButtonClicked = false; // reset the next button click flag when loading storage
             if(tM1) setTM(Number(JSON.parse(tM1)));
             if(mN1) setMN(Number(JSON.parse(mN1)));
             if(sTP1) setSTP(Number(JSON.parse(sTP1)));
         } catch(error) { console.log(error); }
     }           
 
-    useEffect(() => { loadStreage(); }, [])
+    useEffect(() => { void loadStorage(); }, [])
 
     useEffect(() => {
         setData([
@@ -90,6 +98,10 @@ const Pregame = () => {
 
     const handleTeamSelect = (value: number) => {
         setSelectedTeam(value);
+        setSelectedMatch(null);
+        setMatchSearchQuery('');
+        setTbaMatches([]);
+        setFilteredMatches([]);
         setSearchQuery('');
         setDropdownVisible(false);
     };
@@ -108,6 +120,12 @@ const Pregame = () => {
 
     useEffect(() => {
         if (!regional) return;
+        if (regional.toLowerCase() === 'demo') {
+            setTbaTeams([]);
+            return;
+        }
+
+        let isCurrent = true;
         const loadTBATeams = async () => {
             try {
                 let teams = await tbaService.getEventTeams(regional);
@@ -116,17 +134,21 @@ const Pregame = () => {
                     city: 'La Crescenta', state_prov: 'California', country: 'USA' 
                 };
                 if (!teams.some(team => team.team_number === 589)) teams = [...teams, team589];
-                setTbaTeams(teams);
+                if (isCurrent) setTbaTeams(teams);
             } catch (error) {
                 console.error('Failed to load TBA teams:', error);
-                setTbaTeams([]);
+                if (isCurrent) setTbaTeams([]);
             }
         };
-        loadTBATeams();
+        void loadTBATeams();
+        return () => {
+            isCurrent = false;
+        };
     }, [regional]);
 
     useEffect(() => {
         if (regional === 'Demo' || regional === 'demo') {
+            let isCurrent = true;
             const loadDemoMatches = async () => {
                 let demoMatches = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => ({
                     key: `demo_qm${num}`,
@@ -143,7 +165,8 @@ const Pregame = () => {
                         .from('scouting_reports')
                         .select('match_number')
                         .eq('team_number', selectedTeam)
-                        .eq('regional_code', regional);
+                        .eq('regional_code', regional)
+                        .eq('report_type', 'match');
 
                     if (existingReports && existingReports.length > 0) {
                         const scoutedMatchNumbers = existingReports.map(r => r.match_number);
@@ -152,10 +175,15 @@ const Pregame = () => {
                     if (error) console.error('Error fetching existing reports:', error);
                 }
 
-                setTbaMatches(demoMatches);
-                setFilteredMatches(demoMatches);
+                if (isCurrent) {
+                    setTbaMatches(demoMatches);
+                    setFilteredMatches(demoMatches);
+                }
             };
-            loadDemoMatches();
+            void loadDemoMatches();
+            return () => {
+                isCurrent = false;
+            };
         }
     }, [regional, selectedTeam]);
 
@@ -167,6 +195,7 @@ const Pregame = () => {
             return;
         }
 
+        let isCurrent = true;
         const loadTBAMatches = async () => {
             try {
                 const matches = await tbaService.getEventMatches(regional);
@@ -180,7 +209,8 @@ const Pregame = () => {
                     .from('scouting_reports')
                     .select('match_number')
                     .eq('team_number', selectedTeam)
-                    .eq('regional_code', regional);
+                    .eq('regional_code', regional)
+                    .eq('report_type', 'match');
 
                 if (existingReports && existingReports.length > 0) {
                     const scoutedMatchNumbers = existingReports.map(r => r.match_number);
@@ -189,34 +219,42 @@ const Pregame = () => {
                 if (error) console.error('Error fetching existing reports:', error);
 
                 teamMatches.sort((a, b) => a.match_number - b.match_number);
-                setTbaMatches(teamMatches);
-                setFilteredMatches(teamMatches);
+                if (isCurrent) {
+                    setTbaMatches(teamMatches);
+                    setFilteredMatches(teamMatches);
+                }
             } catch (error) {
                 console.error('Failed to load TBA matches:', error);
-                setTbaMatches([]);
-                setFilteredMatches([]);
+                if (isCurrent) {
+                    setTbaMatches([]);
+                    setFilteredMatches([]);
+                }
             }
         };
-        loadTBAMatches();
+        void loadTBAMatches();
+        return () => {
+            isCurrent = false;
+        };
     }, [regional, selectedTeam]);
 
     useEffect(() => {
-        const robots: RobotOption[] = [
-            ...tbaTeams.map(team => ({
+        const robots: RobotOption[] = regional.toLowerCase() === 'demo'
+          ? fakeTeams
+          : tbaTeams.map(team => ({
                 value: String(team.team_number ?? ''),
                 label: `Team ${team.team_number ?? ''} - ${team.nickname || 'Unknown'}`
-            })),
-            ...(regional.toLowerCase() !== 'demo' && tbaTeams.length === 0 ? fakeTeams : [])
-        ];
+            }));
         setFilteredTeams(robots);
     }, [tbaTeams, regional]);
 
     const handleTeamSearch = (query: string) => {
         setSearchQuery(query);
-        const allRobots: RobotOption[] = tbaTeams.map(team => ({
-            value: String(team.team_number ?? ''),
-            label: `Team ${team.team_number ?? ''} - ${team.nickname || 'Unknown'}`
-        }));
+        const allRobots: RobotOption[] = regional.toLowerCase() === 'demo'
+          ? fakeTeams
+          : tbaTeams.map(team => ({
+              value: String(team.team_number ?? ''),
+              label: `Team ${team.team_number ?? ''} - ${team.nickname || 'Unknown'}`
+          }));
         if(query.trim() === '') {
             setFilteredTeams(allRobots);
         } else {
@@ -231,7 +269,7 @@ const Pregame = () => {
     return (
         <ScrollView keyboardShouldPersistTaps="handled">
         <View style={styles.container}>
-            <BackButton buttonName="Home Page" datas={data} isHome="!true" />
+            <BackButton buttonName="Home Page" datas={data} saveDraft />
             <ProgressBar currentStep="Pre" />
             <Text style={styles.title}>Pregame</Text>
             <Text style={styles.Smallsubtitle}>Team</Text>
@@ -350,22 +388,33 @@ const Pregame = () => {
             </View>
 
             <View style={styles.buttonContainer}>
-                <Pressable style={[styles.button, isNextActive && styles.buttonContainerSelected]} onPress={async () => {
-                    if (!isNextActive) {
+                <Pressable
+                    style={[styles.button, isNextActive && styles.buttonContainerSelected]}
+                    disabled={isNextActive}
+                    onPress={async () => {
+                        if (isNextActive) return;
                         setIsNextActive(true);
-                        const error = await nextButton(
+                        try {
+                            const validationError = await nextButton(
                             selectedTeam, tM, selectedMatch, mN,
                             auto_starting_position, sTP, regional,
                             false, setScoutingReport, router, scoutTeamNumber
                         );
-                        setIsNextActive(false);
-                        if (error) {
-                            setIsNextActive(false);
-                            setErrorMessage(error);
+                            if (validationError) {
+                                setErrorMessage(validationError);
+                                setShowError(true);
+                            }
+                        } catch (error) {
+                            console.error('Unable to start the scouting report:', error);
+                            setErrorMessage(
+                                'Unable to start this report. Check your connection and try again.',
+                            );
                             setShowError(true);
+                        } finally {
+                            setIsNextActive(false);
                         }
-                    }
-                }}>
+                    }}
+                >
                     <Text style={styles.buttonText}>Next</Text>
                 </Pressable>
             </View>
@@ -390,13 +439,13 @@ async function nextButton(
     sTP: number,
     regional: string,
     skipValidation: boolean = false,
-    setScoutingReport: any,
-    router: any,
+    setScoutingReport: React.Dispatch<React.SetStateAction<ScoutingReport>>,
+    router: ReturnType<typeof useRouter>,
     scoutTeamNumber: number | null,
-) {
+): Promise<string | undefined> {
     if (!regional || scoutTeamNumber === null) return "Please fill out all fields";
 
-    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp', '2026cascmp', '2026cur'];
+    const INTERNAL_REGIONALS = ['Demo', '2026caven', '2026caasv', '2026cacmp', '2026cascmp', '2026cur', '2026cass'];
     const is589Scout = scoutTeamNumber === 589;
     const isInternal = INTERNAL_REGIONALS.includes(regional);
 
@@ -411,22 +460,26 @@ async function nextButton(
         return "Please fill out all fields";
     }
 
-    // Check if a completed match report already exists
-    const { data: existingReport } = await supabase
+    const finalTeamNum = team_num ?? 589;
+    const finalMatchNum = match_number ?? 1;
+
+    // Check if a completed match report already exists.
+    const { data: existingReport, error: checkError } = await supabase
         .from('scouting_reports')
         .select('id')
-        .eq('team_number', team_num)
-        .eq('match_number', match_number)
+        .eq('team_number', finalTeamNum)
+        .eq('match_number', finalMatchNum)
         .eq('regional_code', regional)
         .eq('report_type', 'match')
         .limit(1);
 
-    if (existingReport && existingReport.length > 0) {
-        return `A match report for Team ${team_num} in Match ${match_number} has already been submitted. Please select a different team or match.`;
+    if (checkError) {
+        console.error('Error checking for an existing report:', checkError);
+        return 'Unable to verify this match right now. Check your connection and try again.';
     }
-
-    const finalTeamNum = team_num ?? 589;
-    const finalMatchNum = match_number ?? 1;
+    if (existingReport && existingReport.length > 0) {
+        return `A match report for Team ${finalTeamNum} in Match ${finalMatchNum} has already been submitted. Please select a different team or match.`;
+    }
 
     let startingPositionStr = '';
     if (auto_starting_position === 0) startingPositionStr = 'outpost';
@@ -435,11 +488,7 @@ async function nextButton(
 
     if (!(team_num === tM && match_number === mN && auto_starting_position === sTP)) {
         try {
-            const keys = await AsyncStorage.getAllKeys();
-            for (const a of keys) {
-                if (!(a === 'sb-zrgralboiwmbunmsrehz-auth-token' || a === 'app_cache_data'))
-                    await AsyncStorage.removeItem(a);
-            }
+            await AsyncStorage.multiRemove(MATCH_DRAFT_KEYS);
         } catch(error) { console.log(error); }
         try {
             await AsyncStorage.setItem('tM', JSON.stringify(team_num));
@@ -448,7 +497,7 @@ async function nextButton(
         } catch(error) { console.log(error); }
     }
 
-    setScoutingReport((prev: any) => ({
+    setScoutingReport((prev) => ({
         ...prev,
         team_number: finalTeamNum,
         regional_code: regional,
@@ -456,17 +505,26 @@ async function nextButton(
         starting_position: startingPositionStr,
         report_type: 'match',
     }));
-    const { data: { user } } = await supabase.auth.getUser();
-    await supabase
+    let submitterUsername: string;
+    try {
+        submitterUsername = await getAuthenticatedUsername();
+    } catch {
+        return 'Your session has expired. Please log in again.';
+    }
+
+    const { error: inProgressError } = await supabase
     .from('in_progress_reports')
     .insert({
             regional_code: regional,
             team_number: finalTeamNum,
             match_number: finalMatchNum,
-            submitter_username: user?.identities?.[0]?.identity_data?.username || 'Unknown',
+            submitter_username: submitterUsername,
         })
     .select('id, regional_code, team_number, match_number, submitter_username')
     .single();
+    if (inProgressError) {
+        console.error('Unable to record the in-progress report:', inProgressError);
+    }
     router.push(`./Auto?team=${finalTeamNum.toString()}&regional=${regional}&match=${finalMatchNum.toString()}`);
 }
 

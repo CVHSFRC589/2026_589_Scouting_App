@@ -1,4 +1,14 @@
 {
-  "compilerOptions": {},
-  "extends": "expo/tsconfig.base"
+  "extends": "./Frontend/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": [
+      "./Frontend/node_modules/@types"
+    ]
+  },
+  "include": [
+    "Frontend/**/*.ts",
+    "Frontend/**/*.tsx",
+    "Frontend/.expo/types/**/*.ts",
+    "Frontend/expo-env.d.ts"
+  ]
 }

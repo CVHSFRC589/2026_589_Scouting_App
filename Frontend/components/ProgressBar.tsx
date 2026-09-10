@@ -1,25 +1,32 @@
 import React from "react";
-import { View, Text, StyleSheet, Dimensions } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 
 interface ProgressBarProps {
   currentStep: "Pre" | "Auto" | "Tele" | "Post";
 }
 
 const steps = ["Pre", "Auto", "Tele", "Post"];
-const screenWidth = Dimensions.get("window").width;
 
 const ProgressBar: React.FC<ProgressBarProps> = ({ currentStep }) => {
+  const currentIndex = steps.indexOf(currentStep);
+
   return (
-    <View style={styles.container}>
+    <View
+      style={styles.container}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Scouting progress"
+      accessibilityValue={{ min: 1, max: steps.length, now: currentIndex + 1, text: currentStep }}
+    >
       {steps.map((step, index) => {
         const isActive = step === currentStep;
-        const isCompleted = index < steps.indexOf(currentStep) || (isActive && currentStep === step);
+        const isCompleted = index <= currentIndex;
 
         return (
           <View key={step} style={styles.stepContainer}>
             {index !== 0 && (
               <View
-                style={[styles.line, isCompleted && styles.activeLine, { width: screenWidth * 0.25 }]}
+                style={[styles.line, isCompleted && styles.activeLine]}
               />
             )}
 
@@ -40,7 +47,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    width: screenWidth * 1.1,
+    width: "100%",
     alignSelf: "center",
   },
   stepContainer: {
@@ -53,9 +60,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     height: 2,
     backgroundColor: "#ccc",
-    width: screenWidth * 0.3,
+    width: "100%",
     top: 7,
-    left: "-45%",
+    left: "-50%",
     zIndex: -1,
   },
   activeLine: {

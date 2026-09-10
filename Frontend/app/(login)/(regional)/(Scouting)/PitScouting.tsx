@@ -1,16 +1,16 @@
 import { useRouter } from "expo-router";
-import BackButton from '../../../backButton';
+import BackButton from '@/components/BackButton';
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Platform, TouchableOpacity, KeyboardAvoidingView, Modal, Dimensions } from "react-native";
+import { View, Text, Pressable, Image, StyleSheet, TextInput, ScrollView, Platform, TouchableOpacity, KeyboardAvoidingView, Modal, Dimensions, ActivityIndicator } from "react-native";
 import { useFonts } from "expo-font";
 import AppCache from "@/data/cache";
 import * as ImagePicker from 'expo-image-picker';
-import { useScoutingReport } from '../../../_ScoutingReportContext';
 import SuccessModal from '../../../../components/SuccessModal';
 import ErrorModal from '../../../../components/ErrorModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from "@/lib/supabase";
+import { submitPitReport } from '@/services/scoutingService';
 
 interface RobotOption {
     value: string;
@@ -22,7 +22,6 @@ const PitScouting = () => {
     const screenWidth = Dimensions.get('window').width;
     const screenHeight = Dimensions.get('window').height;
     const squareSize = Math.min(screenWidth - 40, screenHeight - 200);
-    const { scoutingReport, setScoutingReport } = useScoutingReport();
     const [photos, setPhotos] = useState<string[]>([]);
     const router = useRouter();
     const scrollViewRef = useRef<ScrollView>(null);
@@ -58,6 +57,7 @@ const PitScouting = () => {
     const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
     const [showPhotoModal, setShowPhotoModal] = useState(false);
     const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     
     const [isDropdownVisible, setDropdownVisible] = useState(false);
@@ -66,16 +66,6 @@ const PitScouting = () => {
     const [tbaTeams, setTbaTeams] = useState<TBATeamSimple[]>([]);
 
     
-    useEffect(() => {
-        const getPermission = async () => {
-            const { status } = await ImagePicker.requestCameraPermissionsAsync();
-            if (status !== 'granted') {
-                // console.log('Camera permission denied');
-            }
-        };
-        getPermission();
-    }, []);
-
     useEffect(() => {
         const getRegional = async () => {
             let cache = await AppCache.getData();
@@ -95,7 +85,7 @@ const PitScouting = () => {
       let teams: TBATeamSimple[];
 
       if (regional === 'Demo' || regional === 'Test') {
-        teams = await tbaService.getTeamsInYear(2025);
+        teams = await tbaService.getTeamsInYear(2026);
         const team589: TBATeamSimple = { team_number: 589, nickname: 'Falkon Robotics', key: 'frc589', city: 'La Crescenta', state_prov: 'California', country: 'USA' };
         if (!teams.some(t => t.team_number === 589)) {
           teams = [...teams, team589];
@@ -173,6 +163,15 @@ const PitScouting = () => {
         }
 
         try {
+            if (Platform.OS !== 'web') {
+                const { status } = await ImagePicker.requestCameraPermissionsAsync();
+                if (status !== 'granted') {
+                    setErrorMessage('Camera permission is required to take a robot photo.');
+                    setShowError(true);
+                    return;
+                }
+            }
+
             const result = await ImagePicker.launchCameraAsync({
                 allowsEditing: true,
                 aspect: [1, 1],
@@ -180,7 +179,7 @@ const PitScouting = () => {
             });
 
             if (!result.canceled && result.assets && result.assets.length > 0) {
-                setPhotos([...photos, result.assets[0].uri]);
+                setPhotos((current) => [...current, result.assets[0].uri]);
                 // console.log("Picture taken:", result.assets[0].uri);
             }
         } catch (error) {
@@ -189,7 +188,7 @@ const PitScouting = () => {
     };
 
     const deletePhoto = (index: number) => {
-        setPhotos(photos.filter((_, i) => i !== index));
+        setPhotos((current) => current.filter((_, i) => i !== index));
     };
 
     const uploadImageToSupabase = async (imageUri: string, teamNumber: number) => {
@@ -200,6 +199,9 @@ const PitScouting = () => {
             const fileName = `team_${teamNumber}_${timestamp}.jpg`;
             
             const response = await fetch(imageUri);
+            if (!response.ok) {
+                throw new Error(`Unable to read the selected image (${response.status}).`);
+            }
             const blob = await response.blob();
             
             const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
@@ -230,6 +232,78 @@ const PitScouting = () => {
         } catch (error) {
             console.error('Failed to upload image:', error);
             throw error;
+        }
+    };
+
+    const handleSubmit = async () => {
+        if (isSubmitting) return;
+        if (!user) {
+            setErrorMessage('Your session has expired. Please log in again.');
+            setShowError(true);
+            return;
+        }
+        if (!team) {
+            setErrorMessage('Please select a team before submitting.');
+            setShowError(true);
+            return;
+        }
+        if (!regional) {
+            setErrorMessage(
+                'Regional code is not loaded. Please wait a moment and try again.',
+            );
+            setShowError(true);
+            return;
+        }
+
+        setIsSubmitting(true);
+
+        try {
+            const uploadedUrls: string[] = [];
+            for (const photoUri of photos) {
+                uploadedUrls.push(await uploadImageToSupabase(photoUri, team));
+            }
+
+            await submitPitReport({
+                report_type: 'pit',
+                team_number: team,
+                regional_code: regional,
+                vision_system: vision,
+                drivetrain_type: driveTrain,
+                fuel_capacity: fuelCapacity,
+                ground_intake,
+                outpost_intake,
+                pit_climb_l1: L1,
+                pit_climb_l2: L2,
+                pit_climb_l3: L3,
+                pit_no_climb: no_climb,
+                shooter_type: shooterType,
+                can_bump: bump,
+                can_trench: trench,
+                pit_comments: comments,
+                robot_photo_url: uploadedUrls.join(','),
+            });
+
+            setShowSuccess(true);
+        } catch (error: unknown) {
+            console.error('Failed to submit pit report:', error);
+            const message = error instanceof Error
+                ? error.message
+                : 'Failed to submit report.';
+            const normalizedMessage = message.toLowerCase();
+            const isPermissionError =
+                normalizedMessage.includes('row-level') ||
+                normalizedMessage.includes('unauthorized') ||
+                normalizedMessage.includes('security policy') ||
+                normalizedMessage.includes('permission denied');
+
+            setErrorMessage(
+                isPermissionError
+                    ? 'You do not have permission to submit a report. Please contact a member of 589 if you believe this is an error.'
+                    : `Submission Error: ${message}`,
+            );
+            setShowError(true);
+        } finally {
+            setIsSubmitting(false);
         }
     };
     
@@ -463,108 +537,16 @@ const PitScouting = () => {
                         </View>
                     </View>
 
-                    <Pressable 
-                        style={styles.buttonSubmit}
-                        onPress={async () => {
-                            
-                            if (!team) {
-                                setErrorMessage('Please select a team before submitting.');
-                                setShowError(true);
-                                return;
-                            }
-
-                            if (!regional || regional === '') {
-                                setErrorMessage('Regional code is not loaded. Please wait a moment and try again.');
-                                setShowError(true);
-                                return;
-                            }
-
-                            let imageUrl = '';
-
-                            try {
-                                
-                                if (photos.length > 0) {
-                                    const uploadedUrls: string[] = [];
-                                    for (const photoUri of photos) {
-                                        const url = await uploadImageToSupabase(photoUri, team);
-                                        uploadedUrls.push(url);
-                                    }
-                                    imageUrl = uploadedUrls.join(',');
-                                }
-                                const { data: profile } = await supabase
-                                .from('profiles')
-                                .select('username')
-                                .eq('id', user?.id)
-                                .single();
-
-                                
-                                const reportData = {
-                                    submitter_username: profile?.username ?? 'unknown',
-                                    team_number: team,
-                                    regional_code: regional,
-                                    vision_system: vision,
-                                    drivetrain_type: driveTrain,
-                                    fuel_capacity: fuelCapacity,
-                                    ground_intake: ground_intake,
-                                    outpost_intake: outpost_intake,
-                                    pit_climb_l1: L1,
-                                    pit_climb_l2: L2,
-                                    pit_climb_l3: L3,
-                                    pit_no_climb: no_climb,
-                                    shooter_type: shooterType,  
-                                    can_bump: bump,
-                                    can_trench: trench,
-                                    pit_comments: comments,
-                                    robot_photo_url: imageUrl,
-                                    report_type: 'pit',
-                                    submitted_at: new Date().toISOString(),
-                                    driver_rating: 1,
-                                };
-
-                                
-                                setScoutingReport((prev: any) => ({
-                                    ...prev,
-                                    ...reportData,
-                                }));
-
-                            const { error } = await supabase
-                                .from('scouting_reports')
-                                .insert({
-                                    ...scoutingReport,
-                                    ...reportData,
-                                    submitted_id: user?.id
-                                })
-                                .select()
-                                .single();
-
-                            if (error) {
-                                console.error('Error submitting pit report:', error);
-                                
-                                const errorMsg = error.message?.toLowerCase() || '';
-                                const isPermissionError = errorMsg.includes('row-level') || 
-                                                        errorMsg.includes('unauthorized') ||
-                                                        errorMsg.includes('security policy') ||
-                                                        errorMsg.includes('table')
-                                
-                                if (isPermissionError) {
-                                    setErrorMessage('You do not have the permissions to submit a report. Please contact a member of 589 if you believe this is an error.');
-                                } else {
-                                    setErrorMessage('Submission Error: ' + error.message);
-                                }
-                                
-                                setShowError(true);
-                                return;
-                            }
-
-                                setShowSuccess(true);
-                            } catch (err: any) {
-                                console.error('Failed to submit pit report:', err);
-                                setErrorMessage('Submission Error: ' + (err.message || 'Failed to submit report.'));
-                                setShowError(true);
-                            }
-                        }}
+                        <Pressable
+                            style={[styles.buttonSubmit, isSubmitting && { opacity: 0.6 }]}
+                            onPress={handleSubmit}
+                            disabled={isSubmitting}
                     >
-                        <Text style={styles.algaeCountButtonText}>Submit</Text>
+                        {isSubmitting ? (
+                            <ActivityIndicator color="#fff" />
+                        ) : (
+                            <Text style={styles.algaeCountButtonText}>Submit</Text>
+                        )}
                     </Pressable>
 
                     <SuccessModal
@@ -576,7 +558,7 @@ const PitScouting = () => {
                         ]}
                         onDismiss={() => {
                             setShowSuccess(false);
-                            router.push("/(login)/home");
+                            router.replace("/(login)/home");
                         }}
                     />
 

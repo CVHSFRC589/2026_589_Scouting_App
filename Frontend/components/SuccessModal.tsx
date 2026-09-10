@@ -23,13 +23,14 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
 }) => {
     return (
         <Modal
+            accessibilityViewIsModal
             visible={visible}
             transparent={true}
             animationType="fade"
             onRequestClose={onDismiss}
         >
             <View style={styles.modalOverlay}>
-                <View style={styles.modalContent}>
+                <View accessibilityRole="alert" style={styles.modalContent}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.modalTitle}>{title}</Text>
                     </View>
@@ -37,7 +38,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
                     {details.length > 0 && (
                         <View style={styles.receiptDetails}>
                             {details.map((detail, index) => (
-                                <React.Fragment key={index}>
+                                <React.Fragment key={`${detail.label}-${index}`}>
                                     <Text style={styles.receiptLabel}>{detail.label}</Text>
                                     <Text style={styles.receiptValue}>{detail.value ?? ''}</Text>
                                 </React.Fragment>
@@ -45,7 +46,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
                         </View>
                     )}
 
-                    <TouchableOpacity style={styles.dismissButton} onPress={onDismiss}>
+                    <TouchableOpacity accessibilityRole="button" style={styles.dismissButton} onPress={onDismiss}>
                         <Text style={styles.dismissButtonText}>{buttonText}</Text>
                     </TouchableOpacity>
                 </View>

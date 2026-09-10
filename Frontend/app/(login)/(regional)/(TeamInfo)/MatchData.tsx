@@ -15,12 +15,13 @@ import {
 } from "react-native";
 import { Stack, useLocalSearchParams, useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
-import BackButton from "@/app/backButton";
+import BackButton from "@/components/BackButton";
 import { supabase } from "@/lib/supabase";
 import ErrorModal from '../../../../components/ErrorModal';
 import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
 import AppCache from "@/data/cache";
 import { useAuth } from "@/contexts/AuthContext";
+import { getAuthenticatedUsername } from '@/services/scoutingService';
 
 interface MatchReport {
   id: number;
@@ -123,7 +124,12 @@ const MatchData = () => {
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
   const [robotComments, setRobotComments] = useState<RobotComment[]>([]);
   const [matchNumber, setMatchNumber] = useState(0);
-  const roles: string[] = user?.app_metadata.roles ?? [];
+  const rawRoles = user?.app_metadata?.roles;
+  const roles: string[] = Array.isArray(rawRoles)
+    ? rawRoles
+    : typeof rawRoles === 'string'
+      ? [rawRoles]
+      : [];
   const canEdit = (roles.includes('mentor') || roles.includes('scout'));
   const isMentor = roles.includes('mentor');
   interface RobotComment {
@@ -174,7 +180,7 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
         .from('match_reports')
         .select('*')
         .eq('team_number', teamNum)
-        .eq('regional_code', regional)
+        .eq('regional_code', regionalCode)
         .order('match_number', { ascending: true });
 
       if (error) {
@@ -236,16 +242,25 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
       setTeleL1Status((initialMatch.tele_climb_level1 ? "success" : initialMatch.tele_climb_fail1 ? "fail" : "none"));
       setTeleL2Status((initialMatch.tele_climb_level2 ? "success" : initialMatch.tele_climb_fail2 ? "fail" : "none"));
       setTeleL3Status((initialMatch.tele_climb_level3 ? "success" : initialMatch.tele_climb_fail3 ? "fail" : "none"));
-      setTempAutoFuelScored(initialMatch.auto_fuel_scored || 0);
-      setTempAutoFuelPassed(initialMatch.auto_fuel_passed || 0);
-      setTempTeleFuelScored(initialMatch.tele_fuel_scored || 0);
-      setTempTeleFuelPassed(initialMatch.tele_fuel_passed || 0);
-      setTempTotalFuel(initialMatch.auto_fuel_scored  + initialMatch.auto_fuel_passed + initialMatch.tele_fuel_scored  + initialMatch.tele_fuel_passed);
-      setAutoFuelScored(initialMatch.auto_fuel_scored || 0);
-      setAutoFuelPassed(initialMatch.auto_fuel_passed || 0);
-      setTeleFuelScored(initialMatch.tele_fuel_scored || 0);
-      setTeleFuelPassed(initialMatch.tele_fuel_passed || 0);
-      setTotalFuel(initialMatch.auto_fuel_scored  + initialMatch.auto_fuel_passed + initialMatch.tele_fuel_scored  + initialMatch.tele_fuel_passed);
+      const initialAutoFuelScored = initialMatch.auto_fuel_scored ?? 0;
+      const initialAutoFuelPassed = initialMatch.auto_fuel_passed ?? 0;
+      const initialTeleFuelScored = initialMatch.tele_fuel_scored ?? 0;
+      const initialTeleFuelPassed = initialMatch.tele_fuel_passed ?? 0;
+      const initialTotalFuel =
+        initialAutoFuelScored +
+        initialAutoFuelPassed +
+        initialTeleFuelScored +
+        initialTeleFuelPassed;
+      setTempAutoFuelScored(String(initialAutoFuelScored));
+      setTempAutoFuelPassed(String(initialAutoFuelPassed));
+      setTempTeleFuelScored(String(initialTeleFuelScored));
+      setTempTeleFuelPassed(String(initialTeleFuelPassed));
+      setTempTotalFuel(initialTotalFuel);
+      setAutoFuelScored(initialAutoFuelScored);
+      setAutoFuelPassed(initialAutoFuelPassed);
+      setTeleFuelScored(initialTeleFuelScored);
+      setTeleFuelPassed(initialTeleFuelPassed);
+      setTotalFuel(initialTotalFuel);
       setMatchNumber(initialMatchNumber);
       await loadRobotComments(initialMatchNumber);
       setLoading(false);
@@ -255,7 +270,7 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
       setShowError(true);
       setLoading(false);
     }
-  }, [regional, params.matchNumber, loadRobotComments]);
+  }, [params.matchNumber, loadRobotComments]);
 
   useEffect(() => {
   const teamNum = params.team ? Number(params.team) : 0;
@@ -283,8 +298,9 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
       setTagNoShow(tempNo);
 
       const { error } = await supabase
-        .from('match_reports')
-        .update({ was_disabled: tempDef, was_no_show: tempNo, played_defense: tempDef, had_malfunction: tempMal})
+        .from('scouting_reports')
+        .update({ was_disabled: tempDis, was_no_show: tempNo, played_defense: tempDef, had_malfunction: tempMal})
+        .eq('report_type', 'match')
         .eq('id', currentMatch.id);
       if(error) {
         console.error(`Error updating Quick Tags`, error);
@@ -314,8 +330,9 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
       let oldValue = driverRating;
       setDriverRating(rating)
       const { error } = await supabase
-        .from('match_reports')
+        .from('scouting_reports')
         .update({driver_rating: rating})
+        .eq('report_type', 'match')
         .eq('id', currentMatch.id);
       if(error) {
         console.error(`Error updating ${rating}:`, error);
@@ -335,8 +352,9 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
       let oldValue = startingPosition;
       setStartingPosition(sP);
       const { error } = await supabase
-        .from('match_reports')
+        .from('scouting_reports')
         .update({starting_position: sP})
+        .eq('report_type', 'match')
         .eq('id', currentMatch.id);
       if(error) {
         console.error(`Error updating ${sP}`, error);
@@ -377,8 +395,9 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
         passValueSuccess = false;
       }
       const { error } = await supabase
-        .from('match_reports')
+        .from('scouting_reports')
         .update({auto_climb_level1: passValueSuccess, auto_climb_fail: passValueFail})
+        .eq('report_type', 'match')
         .eq('id', currentMatch.id);
       if(error) {
         console.error(`Error updating Auto Climb to ${climb}`, error);
@@ -393,7 +412,10 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
     }
   }, [currentMatch, autoL1Fail, autoL1Success, isEditingAutoL1])
   
-  const toggleTeleClimb = useCallback(async (status: "success" | "fail" | "none", climb: string) => {
+  const toggleTeleClimb = useCallback(async (
+    status: "success" | "fail" | "none",
+    climb: "l1" | "l2" | "l3",
+  ) => {
     if(!currentMatch || !isEditingTele) return;
     setIsSavingTele(true);
 
@@ -422,15 +444,14 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
         setTeleL1Fail(passValFail);
         setTeleL1Success(passValSuccess);
         const { error } =  await supabase
-          .from('match_reports')
+          .from('scouting_reports')
           .update({tele_climb_level1: passValSuccess, tele_climb_fail1: passValFail})
+          .eq('report_type', 'match')
           .eq('id', currentMatch.id);
         if(error) {
           setTeleL1Success(oldValSuccess);
           setTeleL1Fail(oldValFail);
           setTeleL1Status(oldValSuccess ? "success" : oldValFail ? "fail" : "none");
-          setTeleL2Status("none");
-          setTeleL3Status("none");
           console.error(`Error updating tele climbl1`, error);
         }
       }
@@ -439,15 +460,14 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
         setTeleL2Fail(passValFail);
         setTeleL2Success(passValSuccess);
         const { error } =  await supabase
-          .from('match_reports')
+          .from('scouting_reports')
           .update({tele_climb_level2: passValSuccess, tele_climb_fail2: passValFail})
+          .eq('report_type', 'match')
           .eq('id', currentMatch.id);
         if(error) {
           setTeleL2Success(oldValSuccess);
           setTeleL2Fail(oldValFail);
           setTeleL2Status(oldValSuccess ? "success" : oldValFail ? "fail" : "none");
-          setTeleL1Status("none");
-          setTeleL3Status("none");
           console.error(`Error updating tele climbl2`, error);
         }
       }
@@ -456,15 +476,14 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
         setTeleL3Fail(passValFail);
         setTeleL3Success(passValSuccess);
         const { error } =  await supabase
-          .from('match_reports')
+          .from('scouting_reports')
           .update({tele_climb_level3: passValSuccess, tele_climb_fail3: passValFail})
+          .eq('report_type', 'match')
           .eq('id', currentMatch.id);
         if(error) {
           setTeleL3Success(oldValSuccess);
           setTeleL3Fail(oldValFail);
           setTeleL3Status(oldValSuccess ? "success" : oldValFail ? "fail" : "none");
-          setTeleL2Status("none");
-          setTeleL1Status("none");
           console.error(`Error updating tele climbl3`, error);
         }
       }
@@ -477,26 +496,55 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
 
   const toggleFuel = useCallback(async () =>{
     if(!currentMatch || !isEditingFuel) return;
-    
+
+    const nextAutoFuelPassed = Number(tempAutoFuelPassed || 0);
+    const nextAutoFuelScored = Number(tempAutoFuelScored || 0);
+    const nextTeleFuelPassed = Number(tempTeleFuelPassed || 0);
+    const nextTeleFuelScored = Number(tempTeleFuelScored || 0);
+    if (
+      ![
+        nextAutoFuelPassed,
+        nextAutoFuelScored,
+        nextTeleFuelPassed,
+        nextTeleFuelScored,
+      ].every((value) => Number.isInteger(value) && value >= 0)
+    ) {
+      setErrorMessage('Fuel counts must be non-negative whole numbers.');
+      setShowError(true);
+      return;
+    }
+
+    setIsSavingFuel(true);
     try {
       let oldTotalFuel = totalFuel;
       let oldAutoPassed = autoFuelPassed;
       let oldAutoScored = autoFuelScored;
       let oldTelePassed = teleFuelPassed;
       let oldTeleScored = teleFuelScored;
-      setTotalFuel(Number(tempAutoFuelPassed || 0) + Number(tempAutoFuelScored || 0) + Number(tempTeleFuelPassed || 0) + Number(tempTeleFuelScored || 0));
-      setAutoFuelPassed(Number(tempAutoFuelPassed || 0));
-      setAutoFuelScored(Number(tempAutoFuelScored || 0));
-      setTeleFuelPassed(Number(tempTeleFuelPassed || 0));
-      setTeleFuelScored(Number(tempTeleFuelScored || 0));
-      setTempTotalFuel((Number(tempAutoFuelPassed || 0) + Number(tempAutoFuelScored || 0) + Number(tempTeleFuelPassed || 0) + Number(tempTeleFuelScored || 0)));
+      const nextTotalFuel =
+        nextAutoFuelPassed +
+        nextAutoFuelScored +
+        nextTeleFuelPassed +
+        nextTeleFuelScored;
+      setTotalFuel(nextTotalFuel);
+      setAutoFuelPassed(nextAutoFuelPassed);
+      setAutoFuelScored(nextAutoFuelScored);
+      setTeleFuelPassed(nextTeleFuelPassed);
+      setTeleFuelScored(nextTeleFuelScored);
+      setTempTotalFuel(nextTotalFuel);
       setTempAutoFuelPassed(tempAutoFuelPassed === "" ? "0" : tempAutoFuelPassed);
       setTempAutoFuelScored(tempAutoFuelScored === "" ? "0" : tempAutoFuelScored);
       setTempTeleFuelPassed(tempTeleFuelPassed === "" ? "0" : tempTeleFuelPassed);
       setTempTeleFuelScored(tempTeleFuelScored === "" ? "0" : tempTeleFuelScored);
       const { error } = await supabase
-        .from('match_reports')
-        .update({ tele_fuel_scored: Number(tempTeleFuelScored || 0), tele_fuel_passed: Number(tempTeleFuelPassed || 0), auto_fuel_passed: Number(tempAutoFuelPassed || 0), auto_fuel_scored: (tempAutoFuelScored || 0)})
+        .from('scouting_reports')
+        .update({
+          tele_fuel_scored: nextTeleFuelScored,
+          tele_fuel_passed: nextTeleFuelPassed,
+          auto_fuel_passed: nextAutoFuelPassed,
+          auto_fuel_scored: nextAutoFuelScored,
+        })
+        .eq('report_type', 'match')
         .eq('id', currentMatch.id);
       if(error) {
         setTotalFuel(oldTotalFuel);
@@ -546,11 +594,7 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
     setCommentError(null);
 
     try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('username')
-        .eq('id', user?.id)
-        .single();
+      const commenter = await getAuthenticatedUsername();
 
       const { error } = await supabase
         .from('comments')
@@ -559,7 +603,7 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
           team_num: Number(team),
           regional_code: regional,
           created_at: new Date().toISOString(),
-          commenter: profile?.username ?? 'unknown',
+          commenter,
           comment: newComment.trim(),
 
         });
@@ -573,9 +617,12 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
       setNewComment('');
       setShowCommentModal(false);
       await loadRobotComments();
-    } catch (err: any) {
-      console.error('Error submitting comment:', err);
-      setCommentError('Failed to submit comment: ' + (err.message || 'Unknown error'));
+    } catch (error: unknown) {
+      console.error('Error submitting comment:', error);
+      setCommentError(
+        'Failed to submit comment: ' +
+          (error instanceof Error ? error.message : 'Unknown error'),
+      );
     } finally {
       setIsSubmittingComment(false);
     }
@@ -650,7 +697,7 @@ const loadRobotComments = useCallback(async (matchNum?: number) => {
     );
   }
 
-const FuelBarChart = () => {
+const renderFuelBarChart = () => {
   const barWidth = 90;
   const chartHeight = 225;
   const chartPadding = { top: 10, right: 5, bottom: 15, left: 40 };
@@ -788,7 +835,7 @@ const FuelBarChart = () => {
 
 
 
-  const ClimbRow = ({ status, climb }: { status: "success" | "fail" | "none"; climb: "l1" | "l2" | "l3"  }) => (
+  const renderClimbRow = ({ status, climb }: { status: "success" | "fail" | "none"; climb: "l1" | "l2" | "l3"  }) => (
     <View style={styles.climbRow}>
       <Pressable
         disabled={!isEditingTele || isSavingTele}
@@ -870,7 +917,7 @@ const FuelBarChart = () => {
               <>
                 <View style={styles.fuelRow}>
                   <View style={{ width: 140 }}>
-                    <FuelBarChart />
+                    {renderFuelBarChart()}
                   </View>
                   <View style={styles.fuelStats}>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -1013,18 +1060,9 @@ const FuelBarChart = () => {
                     <Image source={require("@/assets/images/Climb4x.png")} style={styles.ladderImageSmall} />
                   </View>
                   <View style={styles.climbPanelRight}>
-                    <ClimbRow 
-                      status={teleL3Status}
-                      climb={"l3"}
-                    />
-                    <ClimbRow 
-                      status={teleL2Status}
-                      climb={"l2"}
-                    />
-                    <ClimbRow
-                      status={teleL1Status}
-                      climb={"l1"}
-                    />
+                    {renderClimbRow({ status: teleL3Status, climb: "l3" })}
+                    {renderClimbRow({ status: teleL2Status, climb: "l2" })}
+                    {renderClimbRow({ status: teleL1Status, climb: "l1" })}
                   </View>
                 </View>
                 {isEditingTele && (

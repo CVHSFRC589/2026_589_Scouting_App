@@ -1,33 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useGlobalSearchParams, useRouter, useFocusEffect } from "expo-router";
-import BackButton from '../../../../backButton';
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
+import BackButton from '@/components/BackButton';
+import React, { useState, useRef, useCallback } from "react";
 import { View, Text, Pressable, StyleSheet, Image, ScrollView, Animated } from "react-native";
 import * as Haptics from 'expo-haptics';
 import ProgressBar from '../../../../../components/ProgressBar'
-import { useScoutingReport } from '../../../../_ScoutingReportContext';
+import { useScoutingReport } from '@/components/ScoutingReportContext';
 
-
-type Data = {
-    key: string,
-    value: number,
-}
 
 const Tele = () => {
     const router = useRouter();
-    const {team} = useGlobalSearchParams<{ team:string } > ();
-    const {regional} = useGlobalSearchParams<{ regional:string } > ();
-    const {match} = useGlobalSearchParams<{ match:string } > ();
+    const { team, regional, regional_code: legacyRegional, match } = useLocalSearchParams<{
+        team: string;
+        regional: string;
+        regional_code?: string;
+        match: string;
+    }>();
    
-    const [tFS, setTFS] = useState<number>(0);
-    const [tFP, setTFP] = useState<number>(0);
-    const [tL1, setTL1] = useState<number>(0);
-    const [tL2, setTL2] = useState<number>(0);
-    const [tL3, setTL3] = useState<number>(0);
-    const [tF1, setTF1] = useState<number>(0);
-    const [tF2, setTF2] = useState<number>(0);
-    const [tF3, setTF3] = useState<number>(0);
-    const [data, setData] = useState<Data[]>([]);
     const fuelScoredMinus1 = useRef(new Animated.Value(0)).current;
     const fuelScoredMinus5 = useRef(new Animated.Value(0)).current;
     const fuelPassedMinus1 = useRef(new Animated.Value(0)).current;
@@ -38,7 +27,16 @@ const Tele = () => {
     const fuelPassedPlus5 = useRef(new Animated.Value(0)).current;
     const { setScoutingReport } = useScoutingReport();
 
-    const [counts, setCounts] = useState<{ [key: string]: number }>({});
+    const [counts, setCounts] = useState<{ [key: string]: number }>({
+        FuelScored: 0,
+        FuelPassed: 0,
+        Level1: 0,
+        Level2: 0,
+        Level3: 0,
+        Fail1: 0,
+        Fail2: 0,
+        Fail3: 0,
+    });
 
     const saveStorage = async (key: string, value: number) => {
         try {
@@ -48,26 +46,29 @@ const Tele = () => {
         }
     }
 
-    const loadStreage = async () => {
+    const loadStorage = async () => {
         try {
-            const tFS1 = await AsyncStorage.getItem('tFS');
-            const tFP1 = await AsyncStorage.getItem('tFP');
-            const tL11 = await AsyncStorage.getItem('tL1');
-            const tL21 = await AsyncStorage.getItem('tL2');
-            const tL31 = await AsyncStorage.getItem('tL3');
-            const tF11 = await AsyncStorage.getItem('tF1');
-            const tF21 = await AsyncStorage.getItem('tF2');
-            const tF31 = await AsyncStorage.getItem('tF3');
-            if(tFS1) setTFS((Number(JSON.parse(tFS1))) ?? 0);
-            if(tFP1) setTFP((Number(JSON.parse(tFP1))) ?? 0);
-            if(tL11) setTL1((Number(JSON.parse(tL11))) ?? 0);
-            if(tL21) setTL2((Number(JSON.parse(tL21))) ?? 0);
-            if(tL31) setTL3((Number(JSON.parse(tL31))) ?? 0);
-            if(tF11) setTF1((Number(JSON.parse(tF11))) ?? 0);
-            if(tF21) setTF2((Number(JSON.parse(tF21))) ?? 0);
-            if(tF31) setTF3((Number(JSON.parse(tF31))) ?? 0);
+            const stored = Object.fromEntries(
+                await AsyncStorage.multiGet(['tFS', 'tFP', 'tL1', 'tL2', 'tL3', 'tF1', 'tF2', 'tF3']),
+            );
+            const readNumber = (key: string) => {
+                const value = stored[key];
+                if (value === null || value === undefined) return 0;
+                const parsed = Number(JSON.parse(value));
+                return Number.isFinite(parsed) ? parsed : 0;
+            };
+            setCounts({
+                FuelScored: readNumber('tFS'),
+                FuelPassed: readNumber('tFP'),
+                Level1: readNumber('tL1'),
+                Level2: readNumber('tL2'),
+                Level3: readNumber('tL3'),
+                Fail1: readNumber('tF1'),
+                Fail2: readNumber('tF2'),
+                Fail3: readNumber('tF3'),
+            });
         } catch(error) {
-            console.log(error);
+            console.error('Unable to restore teleoperation draft:', error);
         }
     }
 
@@ -84,43 +85,22 @@ const Tele = () => {
 
     useFocusEffect(
         useCallback(() => {
-            loadStreage();
+            void loadStorage();
         }, [])
     );
-
-    useEffect(() => {
-        setData([
-            {key: 'tFS', value: tFS},
-            {key: 'tFP', value: tFP},
-            {key: 'tL1', value: tL1},
-            {key: 'tL2', value: tL2},
-            {key: 'tL3', value: tL3},
-            {key: 'tF1', value: tF1},
-            {key: 'tF2', value: tF2},
-            {key: 'tF3', value: tF3},
-        ]);
-        setCounts({
-            FuelScored: tFS,
-            FuelPassed: tFP,
-            Level1: tL1,
-            Level2: tL2,
-            Level3: tL3,
-            Fail1: tF1 ? 1 : 0,
-            Fail2: tF2 ? 1 : 0,
-            Fail3: tF3 ? 1 : 0,
-        });
-    }, [tFS, tFP, tL1, tL2, tL3, tF1, tF2, tF3])
     
     const animateButtonPress = (animatedValue: Animated.Value, isDisabled: boolean) => {
         if (isDisabled) return;
         Animated.sequence([
-            Animated.timing(animatedValue, { toValue: 1, duration: 150, useNativeDriver: false }),
-            Animated.timing(animatedValue, { toValue: 0, duration: 150, useNativeDriver: false }),
+            Animated.timing(animatedValue, { toValue: 1, duration: 150, useNativeDriver: true }),
+            Animated.timing(animatedValue, { toValue: 0, duration: 150, useNativeDriver: true }),
         ]).start();
     };
 
     const bubblyPop = () => {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {
+            // Haptics are optional on unsupported devices and web.
+        });
     };
 
     // Helper to set a climb selection and save all climb keys at once
@@ -145,7 +125,7 @@ const Tele = () => {
     return (
         <ScrollView>
         <View style={styles.container}>
-            <BackButton buttonName="Home Page" datas={data} isHome="!true" />
+            <BackButton buttonName="Previous step" />
             <ProgressBar currentStep="Tele" />
 
             <Text style={styles.title}>Teleoperation</Text>
@@ -405,7 +385,7 @@ const Tele = () => {
                         pathname: './Post',
                         params: {
                             team: team,
-                            regional: regional,
+                            regional: regional ?? legacyRegional ?? '',
                             match: match,
                         }
                     });

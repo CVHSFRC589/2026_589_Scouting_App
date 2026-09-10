@@ -18,20 +18,21 @@ const ErrorModal: React.FC<ErrorModalProps> = ({
 }) => {
     return (
         <Modal
+            accessibilityViewIsModal
             visible={visible}
             transparent={true}
             animationType="fade"
             onRequestClose={onDismiss}
         >
             <View style={styles.modalOverlay}>
-                <View style={styles.modalContent}>
+                <View accessibilityRole="alert" style={styles.modalContent}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.modalTitle}>{title}</Text>
                     </View>
 
                     <Text style={styles.messageText}>{message}</Text>
 
-                    <TouchableOpacity style={styles.dismissButton} onPress={onDismiss}>
+                    <TouchableOpacity accessibilityRole="button" style={styles.dismissButton} onPress={onDismiss}>
                         <Text style={styles.dismissButtonText}>{buttonText}</Text>
                     </TouchableOpacity>
                 </View>
