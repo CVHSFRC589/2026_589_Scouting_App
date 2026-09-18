@@ -110,6 +110,16 @@ EXPO_PUBLIC_TBA_API_KEY=your_api_key_here
 
 Replace `your_api_key_here` with the actual key from Step 3.
 
+> ⚠️ **The Supabase URL and key shown here are the 2026 project's.** If your team is on a
+> different Supabase project — a new organization account, a fresh 2027 project, or a
+> rebuilt copy — **both values are different**. Find yours at
+> **Supabase Dashboard → your project → Project Settings (gear icon) → API Keys**, and
+> copy the **Project URL** and the **Publishable key**. On older projects the same two
+> live under **Project Settings → API** as the Project URL and the **anon/public** key
+> (a long `eyJ...` JWT). Never use the **Secret** / `service_role` key in `.env`.
+> See [FRONTEND_CONNECTION_GUIDE.md](./FRONTEND_CONNECTION_GUIDE.md#where-these-come-from).
+
+
 ### Step 2: Verify `.gitignore`
 
 Make sure `.env` is listed in the `.gitignore` file so your API key doesn't get pushed to GitHub. Check the root `.gitignore`:

@@ -10,7 +10,8 @@ import ErrorModal from '../../../../components/ErrorModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from "@/lib/supabase";
-import { submitPitReport } from '@/services/scoutingService';
+import { submitPitReport } from "@/services/scoutingService";
+import { SEASON_YEAR as season } from "@/data/season"; // <-- add this import
 
 interface RobotOption {
     value: string;
@@ -362,7 +363,7 @@ const PitScouting = () => {
                                                         source={
                                                             imageErrors[item.value]
                                                                 ? require('../../../../assets/images/FIRST-Icon1.png')
-                                                                : { uri: `https://www.thebluealliance.com/avatar/2026/frc${item.value}.png` }
+                                                                : { uri: `https://www.thebluealliance.com/avatar/${season}/${item.value}.png` }
                                                         }
                                                         style={styles.teamAvatar}
                                                         resizeMode="contain"

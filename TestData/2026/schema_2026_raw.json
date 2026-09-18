@@ -1,0 +1,2884 @@
+{
+  "captured_at": "2026-08-30T21:23:52.952Z",
+  "project_ref": "zrgralboiwmbunmsrehz",
+  "data_exported": {
+    "profiles": 55,
+    "comments": 804,
+    "point_wagers": 117
+  },
+  "catalog": {
+    "columns": [
+      {
+        "table_name": "comments",
+        "relkind": "r",
+        "attnum": 1,
+        "attname": "id",
+        "data_type": "uuid",
+        "not_null": true,
+        "default_expr": "gen_random_uuid()",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "comments",
+        "relkind": "r",
+        "attnum": 2,
+        "attname": "match_num",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "comments",
+        "relkind": "r",
+        "attnum": 3,
+        "attname": "team_num",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "comments",
+        "relkind": "r",
+        "attnum": 4,
+        "attname": "regional_code",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "comments",
+        "relkind": "r",
+        "attnum": 5,
+        "attname": "created_at",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": "now()",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "comments",
+        "relkind": "r",
+        "attnum": 6,
+        "attname": "commenter",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "comments",
+        "relkind": "r",
+        "attnum": 7,
+        "attname": "comment",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "in_progress_reports",
+        "relkind": "r",
+        "attnum": 1,
+        "attname": "id",
+        "data_type": "bigint",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "d",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "in_progress_reports",
+        "relkind": "r",
+        "attnum": 2,
+        "attname": "regional_code",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "in_progress_reports",
+        "relkind": "r",
+        "attnum": 3,
+        "attname": "match_number",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "in_progress_reports",
+        "relkind": "r",
+        "attnum": 4,
+        "attname": "team_number",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "in_progress_reports",
+        "relkind": "r",
+        "attnum": 5,
+        "attname": "submitter_username",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 1,
+        "attname": "id",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 2,
+        "attname": "submitter_username",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 3,
+        "attname": "submitted_at",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 4,
+        "attname": "report_type",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 5,
+        "attname": "team_number",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 6,
+        "attname": "regional_code",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 7,
+        "attname": "match_number",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 8,
+        "attname": "starting_position",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 9,
+        "attname": "auto_fuel_scored",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 10,
+        "attname": "auto_fuel_passed",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 11,
+        "attname": "auto_climb_level1",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 12,
+        "attname": "auto_climb_fail",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 13,
+        "attname": "tele_fuel_scored",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 14,
+        "attname": "tele_fuel_passed",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 15,
+        "attname": "tele_climb_level1",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 16,
+        "attname": "tele_climb_level2",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 17,
+        "attname": "tele_climb_level3",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 18,
+        "attname": "tele_climb_fail1",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 19,
+        "attname": "tele_climb_fail2",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 20,
+        "attname": "tele_climb_fail3",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 21,
+        "attname": "driver_rating",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 22,
+        "attname": "was_disabled",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 23,
+        "attname": "was_no_show",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 24,
+        "attname": "played_defense",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 25,
+        "attname": "had_malfunction",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "match_reports",
+        "relkind": "v",
+        "attnum": 26,
+        "attname": "match_comments",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 1,
+        "attname": "id",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 2,
+        "attname": "submitter_username",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 3,
+        "attname": "submitted_at",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 4,
+        "attname": "report_type",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 5,
+        "attname": "team_number",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 6,
+        "attname": "regional_code",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 7,
+        "attname": "vision_system",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 8,
+        "attname": "drivetrain_type",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 9,
+        "attname": "fuel_capacity",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 10,
+        "attname": "ground_intake",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 11,
+        "attname": "outpost_intake",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 12,
+        "attname": "pit_climb_l1",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 13,
+        "attname": "pit_climb_l2",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 14,
+        "attname": "pit_climb_l3",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 15,
+        "attname": "pit_no_climb",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 16,
+        "attname": "can_bump",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 17,
+        "attname": "can_trench",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 18,
+        "attname": "pit_comments",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 19,
+        "attname": "robot_photo_url",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "pit_reports",
+        "relkind": "v",
+        "attnum": 20,
+        "attname": "shooter_type",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 1,
+        "attname": "id",
+        "data_type": "uuid",
+        "not_null": true,
+        "default_expr": "gen_random_uuid()",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 2,
+        "attname": "user_id",
+        "data_type": "uuid",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 3,
+        "attname": "username",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 4,
+        "attname": "regional_code",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 5,
+        "attname": "match_key",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 6,
+        "attname": "match_number",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 7,
+        "attname": "predicted_alliance",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 8,
+        "attname": "wager_amount",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 9,
+        "attname": "status",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": "'pending'::text",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 10,
+        "attname": "created_at",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": "now()",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 11,
+        "attname": "resolved_at",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "point_wagers",
+        "relkind": "r",
+        "attnum": 12,
+        "attname": "multiplier",
+        "data_type": "numeric(3,1)",
+        "not_null": true,
+        "default_expr": "1.2",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "profiles",
+        "relkind": "r",
+        "attnum": 1,
+        "attname": "id",
+        "data_type": "uuid",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "profiles",
+        "relkind": "r",
+        "attnum": 2,
+        "attname": "team_number",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "profiles",
+        "relkind": "r",
+        "attnum": 3,
+        "attname": "created_at",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": "now()",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "profiles",
+        "relkind": "r",
+        "attnum": 4,
+        "attname": "username",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "profiles",
+        "relkind": "r",
+        "attnum": 7,
+        "attname": "points",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": "0",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "push_tokens",
+        "relkind": "r",
+        "attnum": 1,
+        "attname": "id",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": "nextval('push_tokens_id_seq'::regclass)",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "push_tokens",
+        "relkind": "r",
+        "attnum": 2,
+        "attname": "user_id",
+        "data_type": "uuid",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "push_tokens",
+        "relkind": "r",
+        "attnum": 4,
+        "attname": "token",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "push_tokens",
+        "relkind": "r",
+        "attnum": 5,
+        "attname": "updated_at",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": "now()",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "push_tokens",
+        "relkind": "r",
+        "attnum": 8,
+        "attname": "username",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "robot_comments",
+        "relkind": "r",
+        "attnum": 1,
+        "attname": "id",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": "nextval('robot_comments_id_seq'::regclass)",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "robot_comments",
+        "relkind": "r",
+        "attnum": 2,
+        "attname": "team_number",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "robot_comments",
+        "relkind": "r",
+        "attnum": 3,
+        "attname": "regional_code",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "robot_comments",
+        "relkind": "r",
+        "attnum": 4,
+        "attname": "comment",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "robot_comments",
+        "relkind": "r",
+        "attnum": 5,
+        "attname": "submitter_username",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "robot_comments",
+        "relkind": "r",
+        "attnum": 6,
+        "attname": "submitted_at",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": "now()",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 1,
+        "attname": "id",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": "nextval('scouting_reports_id_seq'::regclass)",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 2,
+        "attname": "submitter_username",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 3,
+        "attname": "submitted_at",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": "now()",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 4,
+        "attname": "report_type",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 5,
+        "attname": "team_number",
+        "data_type": "integer",
+        "not_null": true,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 6,
+        "attname": "regional_code",
+        "data_type": "text",
+        "not_null": true,
+        "default_expr": "'CAFR'::text",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 7,
+        "attname": "match_number",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 9,
+        "attname": "starting_position",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 10,
+        "attname": "auto_fuel_scored",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": "0",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 11,
+        "attname": "auto_fuel_passed",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": "0",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 12,
+        "attname": "auto_climb_level1",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 13,
+        "attname": "auto_climb_fail",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 14,
+        "attname": "tele_fuel_scored",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": "0",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 15,
+        "attname": "tele_fuel_passed",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": "0",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 16,
+        "attname": "tele_climb_level1",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 17,
+        "attname": "tele_climb_level2",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 18,
+        "attname": "tele_climb_level3",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 19,
+        "attname": "tele_climb_fail1",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 20,
+        "attname": "tele_climb_fail2",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 21,
+        "attname": "tele_climb_fail3",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 22,
+        "attname": "driver_rating",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 23,
+        "attname": "was_disabled",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 24,
+        "attname": "was_no_show",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 25,
+        "attname": "played_defense",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 26,
+        "attname": "had_malfunction",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 27,
+        "attname": "match_comments",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 28,
+        "attname": "vision_system",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 29,
+        "attname": "drivetrain_type",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 30,
+        "attname": "fuel_capacity",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 31,
+        "attname": "ground_intake",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 32,
+        "attname": "outpost_intake",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 33,
+        "attname": "pit_climb_l1",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 34,
+        "attname": "pit_climb_l2",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 35,
+        "attname": "pit_climb_l3",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 36,
+        "attname": "pit_no_climb",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 37,
+        "attname": "can_bump",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 38,
+        "attname": "can_trench",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": "false",
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 39,
+        "attname": "pit_comments",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 40,
+        "attname": "robot_photo_url",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 41,
+        "attname": "submitted_id",
+        "data_type": "uuid",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "scouting_reports",
+        "relkind": "r",
+        "attnum": 42,
+        "attname": "shooter_type",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 1,
+        "attname": "team_number",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 2,
+        "attname": "regional_code",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 3,
+        "attname": "has_pit_data",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 4,
+        "attname": "vision_system",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 5,
+        "attname": "drivetrain_type",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 6,
+        "attname": "fuel_capacity",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 7,
+        "attname": "ground_intake",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 8,
+        "attname": "outpost_intake",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 9,
+        "attname": "can_climb_l1",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 10,
+        "attname": "can_climb_l2",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 11,
+        "attname": "can_climb_l3",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 12,
+        "attname": "pit_no_climb",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 13,
+        "attname": "can_bump",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 14,
+        "attname": "can_trench",
+        "data_type": "boolean",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 15,
+        "attname": "robot_photo_url",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 16,
+        "attname": "pit_comments",
+        "data_type": "text",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 17,
+        "attname": "matches_scouted",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 18,
+        "attname": "avg_total_fuel_scored",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 19,
+        "attname": "avg_total_fuel_passed",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 20,
+        "attname": "auto_l1_accuracy",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 21,
+        "attname": "tele_l1_accuracy",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 22,
+        "attname": "tele_l2_accuracy",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 23,
+        "attname": "tele_l3_accuracy",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 24,
+        "attname": "avg_driver_rating",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 25,
+        "attname": "last_updated",
+        "data_type": "timestamp with time zone",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 26,
+        "attname": "amtdisabled",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 27,
+        "attname": "amtnoshow",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 28,
+        "attname": "amtmalfunction",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 29,
+        "attname": "amtdefense",
+        "data_type": "integer",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 30,
+        "attname": "avg_auto_fuel",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 31,
+        "attname": "avg_tele_fuel",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      },
+      {
+        "table_name": "teams",
+        "relkind": "v",
+        "attnum": 32,
+        "attname": "climb_success_rate",
+        "data_type": "numeric",
+        "not_null": false,
+        "default_expr": null,
+        "attidentity": "",
+        "attgenerated": ""
+      }
+    ],
+    "constraints": [
+      {
+        "table_name": "comments",
+        "conname": "comments_pkey",
+        "contype": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "in_progress_reports",
+        "conname": "in_progress_reports_pkey",
+        "contype": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "point_wagers",
+        "conname": "point_wagers_pkey",
+        "contype": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "point_wagers",
+        "conname": "point_wagers_user_id_match_key_key",
+        "contype": "u",
+        "definition": "UNIQUE (user_id, match_key)"
+      },
+      {
+        "table_name": "point_wagers",
+        "conname": "point_wagers_user_id_fkey",
+        "contype": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE"
+      },
+      {
+        "table_name": "point_wagers",
+        "conname": "point_wagers_predicted_alliance_check",
+        "contype": "c",
+        "definition": "CHECK ((predicted_alliance = ANY (ARRAY['red'::text, 'blue'::text])))"
+      },
+      {
+        "table_name": "point_wagers",
+        "conname": "point_wagers_status_check",
+        "contype": "c",
+        "definition": "CHECK ((status = ANY (ARRAY['pending'::text, 'won'::text, 'lost'::text])))"
+      },
+      {
+        "table_name": "point_wagers",
+        "conname": "point_wagers_wager_amount_check",
+        "contype": "c",
+        "definition": "CHECK (((wager_amount >= 1) AND (wager_amount <= 100)))"
+      },
+      {
+        "table_name": "profiles",
+        "conname": "profiles_pkey",
+        "contype": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "profiles",
+        "conname": "profiles_user_unique",
+        "contype": "u",
+        "definition": "UNIQUE (id)"
+      },
+      {
+        "table_name": "profiles",
+        "conname": "profiles_username",
+        "contype": "u",
+        "definition": "UNIQUE (username)"
+      },
+      {
+        "table_name": "profiles",
+        "conname": "profiles_username_unique",
+        "contype": "u",
+        "definition": "UNIQUE (id)"
+      },
+      {
+        "table_name": "profiles",
+        "conname": "profiles_id_fkey",
+        "contype": "f",
+        "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table_name": "push_tokens",
+        "conname": "push_tokens_pkey",
+        "contype": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "push_tokens",
+        "conname": "push_tokens_user_id_key",
+        "contype": "u",
+        "definition": "UNIQUE (user_id)"
+      },
+      {
+        "table_name": "push_tokens",
+        "conname": "push_tokens_username_key",
+        "contype": "u",
+        "definition": "UNIQUE (username)"
+      },
+      {
+        "table_name": "push_tokens",
+        "conname": "push_tokens_user_id_fkey",
+        "contype": "f",
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+      },
+      {
+        "table_name": "push_tokens",
+        "conname": "push_tokens_username_fkey",
+        "contype": "f",
+        "definition": "FOREIGN KEY (username) REFERENCES profiles(username) ON UPDATE CASCADE ON DELETE CASCADE"
+      },
+      {
+        "table_name": "robot_comments",
+        "conname": "robot_comments_pkey",
+        "contype": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "scouting_reports_pkey",
+        "contype": "p",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "scouting_reports_unique_match",
+        "contype": "u",
+        "definition": "UNIQUE (regional_code, team_number, match_number, report_type)"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "chk_driver_rating",
+        "contype": "c",
+        "definition": "CHECK (((driver_rating IS NULL) OR ((driver_rating >= 1) AND (driver_rating <= 5))))"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "chk_match_has_match_number",
+        "contype": "c",
+        "definition": "CHECK (((report_type <> 'match'::text) OR (match_number IS NOT NULL)))"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "chk_report_type",
+        "contype": "c",
+        "definition": "CHECK ((report_type = ANY (ARRAY['match'::text, 'pit'::text])))"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "chk_team_number_positive",
+        "contype": "c",
+        "definition": "CHECK ((team_number > 0))"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "regional_code_check",
+        "contype": "c",
+        "definition": "CHECK ((regional_code = ANY (ARRAY['2026caasv'::text, '2026caven'::text, '2026cascmp'::text, '2026cmptx'::text, '2026cur'::text, 'Demo'::text, 'Scrimmage'::text])))"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "regional_code_not_empty",
+        "contype": "c",
+        "definition": "CHECK (((regional_code <> ''::text) AND (TRIM(BOTH FROM regional_code) <> ''::text)))"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "scouting_reports_driver_rating_check",
+        "contype": "c",
+        "definition": "CHECK (((driver_rating >= 1) AND (driver_rating <= 5)))"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "scouting_reports_report_type_check",
+        "contype": "c",
+        "definition": "CHECK ((report_type = ANY (ARRAY['pit'::text, 'match'::text])))"
+      },
+      {
+        "table_name": "scouting_reports",
+        "conname": "submitter_username_not_empty",
+        "contype": "c",
+        "definition": "CHECK (((submitter_username <> ''::text) AND (submitter_username IS NOT NULL)))"
+      }
+    ],
+    "indexes": [
+      {
+        "tablename": "comments",
+        "indexname": "comments_pkey",
+        "indexdef": "CREATE UNIQUE INDEX comments_pkey ON public.comments USING btree (id)"
+      },
+      {
+        "tablename": "in_progress_reports",
+        "indexname": "in_progress_reports_pkey",
+        "indexdef": "CREATE UNIQUE INDEX in_progress_reports_pkey ON public.in_progress_reports USING btree (id)"
+      },
+      {
+        "tablename": "point_wagers",
+        "indexname": "point_wagers_pkey",
+        "indexdef": "CREATE UNIQUE INDEX point_wagers_pkey ON public.point_wagers USING btree (id)"
+      },
+      {
+        "tablename": "point_wagers",
+        "indexname": "point_wagers_user_id_match_key_key",
+        "indexdef": "CREATE UNIQUE INDEX point_wagers_user_id_match_key_key ON public.point_wagers USING btree (user_id, match_key)"
+      },
+      {
+        "tablename": "profiles",
+        "indexname": "profiles_pkey",
+        "indexdef": "CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)"
+      },
+      {
+        "tablename": "profiles",
+        "indexname": "profiles_user_unique",
+        "indexdef": "CREATE UNIQUE INDEX profiles_user_unique ON public.profiles USING btree (id)"
+      },
+      {
+        "tablename": "profiles",
+        "indexname": "profiles_username",
+        "indexdef": "CREATE UNIQUE INDEX profiles_username ON public.profiles USING btree (username)"
+      },
+      {
+        "tablename": "profiles",
+        "indexname": "profiles_username_unique",
+        "indexdef": "CREATE UNIQUE INDEX profiles_username_unique ON public.profiles USING btree (id)"
+      },
+      {
+        "tablename": "push_tokens",
+        "indexname": "push_tokens_pkey",
+        "indexdef": "CREATE UNIQUE INDEX push_tokens_pkey ON public.push_tokens USING btree (id)"
+      },
+      {
+        "tablename": "push_tokens",
+        "indexname": "push_tokens_user_id_key",
+        "indexdef": "CREATE UNIQUE INDEX push_tokens_user_id_key ON public.push_tokens USING btree (user_id)"
+      },
+      {
+        "tablename": "push_tokens",
+        "indexname": "push_tokens_username_key",
+        "indexdef": "CREATE UNIQUE INDEX push_tokens_username_key ON public.push_tokens USING btree (username)"
+      },
+      {
+        "tablename": "robot_comments",
+        "indexname": "robot_comments_pkey",
+        "indexdef": "CREATE UNIQUE INDEX robot_comments_pkey ON public.robot_comments USING btree (id)"
+      },
+      {
+        "tablename": "scouting_reports",
+        "indexname": "idx_scouting_report_type",
+        "indexdef": "CREATE INDEX idx_scouting_report_type ON public.scouting_reports USING btree (report_type)"
+      },
+      {
+        "tablename": "scouting_reports",
+        "indexname": "idx_scouting_reports_report_type",
+        "indexdef": "CREATE INDEX idx_scouting_reports_report_type ON public.scouting_reports USING btree (report_type)"
+      },
+      {
+        "tablename": "scouting_reports",
+        "indexname": "idx_scouting_reports_team_regional",
+        "indexdef": "CREATE INDEX idx_scouting_reports_team_regional ON public.scouting_reports USING btree (team_number, regional_code)"
+      },
+      {
+        "tablename": "scouting_reports",
+        "indexname": "idx_scouting_reports_team_type",
+        "indexdef": "CREATE INDEX idx_scouting_reports_team_type ON public.scouting_reports USING btree (team_number, regional_code, report_type)"
+      },
+      {
+        "tablename": "scouting_reports",
+        "indexname": "idx_scouting_team_regional",
+        "indexdef": "CREATE INDEX idx_scouting_team_regional ON public.scouting_reports USING btree (team_number, regional_code)"
+      },
+      {
+        "tablename": "scouting_reports",
+        "indexname": "idx_unique_match_report",
+        "indexdef": "CREATE UNIQUE INDEX idx_unique_match_report ON public.scouting_reports USING btree (team_number, regional_code, match_number) WHERE (report_type = 'match'::text)"
+      },
+      {
+        "tablename": "scouting_reports",
+        "indexname": "idx_unique_pit_report",
+        "indexdef": "CREATE UNIQUE INDEX idx_unique_pit_report ON public.scouting_reports USING btree (team_number, regional_code) WHERE (report_type = 'pit'::text)"
+      },
+      {
+        "tablename": "scouting_reports",
+        "indexname": "scouting_reports_pkey",
+        "indexdef": "CREATE UNIQUE INDEX scouting_reports_pkey ON public.scouting_reports USING btree (id)"
+      },
+      {
+        "tablename": "scouting_reports",
+        "indexname": "scouting_reports_unique_match",
+        "indexdef": "CREATE UNIQUE INDEX scouting_reports_unique_match ON public.scouting_reports USING btree (regional_code, team_number, match_number, report_type)"
+      }
+    ],
+    "views": [
+      {
+        "name": "match_reports",
+        "definition": " SELECT id,\n    submitter_username,\n    submitted_at,\n    report_type,\n    team_number,\n    regional_code,\n    match_number,\n    starting_position,\n    auto_fuel_scored,\n    auto_fuel_passed,\n    auto_climb_level1,\n    auto_climb_fail,\n    tele_fuel_scored,\n    tele_fuel_passed,\n    tele_climb_level1,\n    tele_climb_level2,\n    tele_climb_level3,\n    tele_climb_fail1,\n    tele_climb_fail2,\n    tele_climb_fail3,\n    driver_rating,\n    was_disabled,\n    was_no_show,\n    played_defense,\n    had_malfunction,\n    match_comments\n   FROM scouting_reports\n  WHERE report_type = 'match'::text;"
+      },
+      {
+        "name": "pit_reports",
+        "definition": " SELECT id,\n    submitter_username,\n    submitted_at,\n    report_type,\n    team_number,\n    regional_code,\n    vision_system,\n    drivetrain_type,\n    fuel_capacity,\n    ground_intake,\n    outpost_intake,\n    pit_climb_l1,\n    pit_climb_l2,\n    pit_climb_l3,\n    pit_no_climb,\n    can_bump,\n    can_trench,\n    pit_comments,\n    robot_photo_url,\n    shooter_type\n   FROM scouting_reports\n  WHERE report_type = 'pit'::text;"
+      },
+      {
+        "name": "teams",
+        "definition": " WITH pit_data AS (\n         SELECT ranked.team_number,\n            ranked.vision_system,\n            ranked.drivetrain_type,\n            ranked.fuel_capacity,\n            ranked.ground_intake,\n            ranked.outpost_intake,\n            ranked.pit_climb_l1,\n            ranked.pit_climb_l2,\n            ranked.pit_climb_l3,\n            ranked.pit_no_climb,\n            ranked.can_bump,\n            ranked.can_trench,\n            ranked.robot_photo_url,\n            ranked.pit_comments,\n            COALESCE(ranked.regional_code, 'UNKNOWN'::text) AS regional_code,\n            ranked.submitted_at AS pit_submitted_at\n           FROM ( SELECT sr.id,\n                    sr.submitter_username,\n                    sr.submitted_at,\n                    sr.report_type,\n                    sr.team_number,\n                    sr.regional_code,\n                    sr.match_number,\n                    sr.starting_position,\n                    sr.auto_fuel_scored,\n                    sr.auto_fuel_passed,\n                    sr.auto_climb_level1,\n                    sr.auto_climb_fail,\n                    sr.tele_fuel_scored,\n                    sr.tele_fuel_passed,\n                    sr.tele_climb_level1,\n                    sr.tele_climb_level2,\n                    sr.tele_climb_level3,\n                    sr.tele_climb_fail1,\n                    sr.tele_climb_fail2,\n                    sr.tele_climb_fail3,\n                    sr.driver_rating,\n                    sr.was_disabled,\n                    sr.was_no_show,\n                    sr.played_defense,\n                    sr.had_malfunction,\n                    sr.match_comments,\n                    sr.vision_system,\n                    sr.drivetrain_type,\n                    sr.fuel_capacity,\n                    sr.ground_intake,\n                    sr.outpost_intake,\n                    sr.pit_climb_l1,\n                    sr.pit_climb_l2,\n                    sr.pit_climb_l3,\n                    sr.pit_no_climb,\n                    sr.can_bump,\n                    sr.can_trench,\n                    sr.pit_comments,\n                    sr.robot_photo_url,\n                    row_number() OVER (PARTITION BY sr.regional_code, sr.team_number ORDER BY sr.submitted_at DESC, sr.id DESC) AS rn\n                   FROM scouting_reports sr\n                  WHERE sr.report_type = 'pit'::text) ranked\n          WHERE ranked.rn = 1\n        ), match_stats AS (\n         SELECT sr.regional_code,\n            sr.team_number,\n            count(*)::integer AS matches_scouted,\n            round(avg(COALESCE(sr.auto_fuel_scored, 0) + COALESCE(sr.tele_fuel_scored, 0)), 2) AS avg_total_fuel_scored,\n            round(avg(COALESCE(sr.auto_fuel_passed, 0) + COALESCE(sr.tele_fuel_passed, 0)), 2) AS avg_total_fuel_passed,\n                CASE\n                    WHEN sum(\n                    CASE\n                        WHEN sr.auto_climb_level1 OR sr.auto_climb_fail THEN 1\n                        ELSE 0\n                    END) = 0 THEN NULL::numeric\n                    ELSE round(100.0 * sum(\n                    CASE\n                        WHEN sr.auto_climb_level1 THEN 1\n                        ELSE 0\n                    END)::numeric / NULLIF(sum(\n                    CASE\n                        WHEN sr.auto_climb_level1 OR sr.auto_climb_fail THEN 1\n                        ELSE 0\n                    END), 0)::numeric, 2)\n                END AS auto_l1_accuracy,\n                CASE\n                    WHEN sum(\n                    CASE\n                        WHEN sr.tele_climb_level1 OR sr.tele_climb_fail1 THEN 1\n                        ELSE 0\n                    END) = 0 THEN NULL::numeric\n                    ELSE round(100.0 * sum(\n                    CASE\n                        WHEN sr.tele_climb_level1 THEN 1\n                        ELSE 0\n                    END)::numeric / NULLIF(sum(\n                    CASE\n                        WHEN sr.tele_climb_level1 OR sr.tele_climb_fail1 THEN 1\n                        ELSE 0\n                    END), 0)::numeric, 2)\n                END AS tele_l1_accuracy,\n                CASE\n                    WHEN sum(\n                    CASE\n                        WHEN sr.tele_climb_level2 OR sr.tele_climb_fail2 THEN 1\n                        ELSE 0\n                    END) = 0 THEN NULL::numeric\n                    ELSE round(100.0 * sum(\n                    CASE\n                        WHEN sr.tele_climb_level2 THEN 1\n                        ELSE 0\n                    END)::numeric / NULLIF(sum(\n                    CASE\n                        WHEN sr.tele_climb_level2 OR sr.tele_climb_fail2 THEN 1\n                        ELSE 0\n                    END), 0)::numeric, 2)\n                END AS tele_l2_accuracy,\n                CASE\n                    WHEN sum(\n                    CASE\n                        WHEN sr.tele_climb_level3 OR sr.tele_climb_fail3 THEN 1\n                        ELSE 0\n                    END) = 0 THEN NULL::numeric\n                    ELSE round(100.0 * sum(\n                    CASE\n                        WHEN sr.tele_climb_level3 THEN 1\n                        ELSE 0\n                    END)::numeric / NULLIF(sum(\n                    CASE\n                        WHEN sr.tele_climb_level3 OR sr.tele_climb_fail3 THEN 1\n                        ELSE 0\n                    END), 0)::numeric, 2)\n                END AS tele_l3_accuracy,\n            round(avg(COALESCE(sr.driver_rating, 3)), 2) AS avg_driver_rating,\n            max(sr.submitted_at) AS match_submitted_at,\n            round(avg(COALESCE(sr.auto_fuel_scored, 0) + COALESCE(sr.auto_fuel_passed, 0)), 2) AS avg_auto_fuel,\n            round(avg(COALESCE(sr.tele_fuel_scored, 0) + COALESCE(sr.tele_fuel_passed, 0)), 2) AS avg_tele_fuel,\n                CASE\n                    WHEN (sum(\n                    CASE\n                        WHEN sr.auto_climb_level1 OR sr.auto_climb_fail THEN 1\n                        ELSE 0\n                    END) + sum(\n                    CASE\n                        WHEN sr.tele_climb_level1 OR sr.tele_climb_fail1 THEN 1\n                        ELSE 0\n                    END) + sum(\n                    CASE\n                        WHEN sr.tele_climb_level2 OR sr.tele_climb_fail2 THEN 1\n                        ELSE 0\n                    END) + sum(\n                    CASE\n                        WHEN sr.tele_climb_level3 OR sr.tele_climb_fail3 THEN 1\n                        ELSE 0\n                    END)) = 0 THEN NULL::numeric\n                    ELSE round(100.0 * (sum(\n                    CASE\n                        WHEN sr.auto_climb_level1 THEN 1\n                        ELSE 0\n                    END) + sum(\n                    CASE\n                        WHEN sr.tele_climb_level1 THEN 1\n                        ELSE 0\n                    END) + sum(\n                    CASE\n                        WHEN sr.tele_climb_level2 THEN 1\n                        ELSE 0\n                    END) + sum(\n                    CASE\n                        WHEN sr.tele_climb_level3 THEN 1\n                        ELSE 0\n                    END))::numeric / NULLIF(sum(\n                    CASE\n                        WHEN sr.auto_climb_level1 OR sr.auto_climb_fail THEN 1\n                        ELSE 0\n                    END) + sum(\n                    CASE\n                        WHEN sr.tele_climb_level1 OR sr.tele_climb_fail1 THEN 1\n                        ELSE 0\n                    END) + sum(\n                    CASE\n                        WHEN sr.tele_climb_level2 OR sr.tele_climb_fail2 THEN 1\n                        ELSE 0\n                    END) + sum(\n                    CASE\n                        WHEN sr.tele_climb_level3 OR sr.tele_climb_fail3 THEN 1\n                        ELSE 0\n                    END), 0)::numeric, 2)\n                END AS climb_success_rate\n           FROM scouting_reports sr\n          WHERE sr.report_type = 'match'::text\n          GROUP BY sr.regional_code, sr.team_number\n        ), event_counts AS (\n         SELECT sr.regional_code,\n            sr.team_number,\n            sum(\n                CASE\n                    WHEN sr.was_disabled THEN 1\n                    ELSE 0\n                END)::integer AS amtdisabled,\n            sum(\n                CASE\n                    WHEN sr.was_no_show THEN 1\n                    ELSE 0\n                END)::integer AS amtno_show,\n            sum(\n                CASE\n                    WHEN sr.had_malfunction THEN 1\n                    ELSE 0\n                END)::integer AS amtmalf,\n            sum(\n                CASE\n                    WHEN sr.played_defense THEN 1\n                    ELSE 0\n                END)::integer AS amtdefense\n           FROM scouting_reports sr\n          WHERE sr.report_type = 'match'::text\n          GROUP BY sr.regional_code, sr.team_number\n        )\n SELECT COALESCE(p.team_number, m.team_number) AS team_number,\n    COALESCE(p.regional_code, m.regional_code) AS regional_code,\n    p.team_number IS NOT NULL AS has_pit_data,\n    p.vision_system,\n    p.drivetrain_type,\n    p.fuel_capacity,\n    p.ground_intake,\n    p.outpost_intake,\n    p.pit_climb_l1 AS can_climb_l1,\n    p.pit_climb_l2 AS can_climb_l2,\n    p.pit_climb_l3 AS can_climb_l3,\n    p.pit_no_climb,\n    p.can_bump,\n    p.can_trench,\n    p.robot_photo_url,\n    p.pit_comments,\n    COALESCE(m.matches_scouted, 0) AS matches_scouted,\n    COALESCE(m.avg_total_fuel_scored, 0.00) AS avg_total_fuel_scored,\n    COALESCE(m.avg_total_fuel_passed, 0.00) AS avg_total_fuel_passed,\n    m.auto_l1_accuracy,\n    m.tele_l1_accuracy,\n    m.tele_l2_accuracy,\n    m.tele_l3_accuracy,\n    COALESCE(m.avg_driver_rating, 0.00) AS avg_driver_rating,\n    GREATEST(COALESCE(p.pit_submitted_at, '1970-01-01 00:00:00+00'::timestamp with time zone), COALESCE(m.match_submitted_at, '1970-01-01 00:00:00+00'::timestamp with time zone)) AS last_updated,\n    COALESCE(e.amtdisabled, 0) AS amtdisabled,\n    COALESCE(e.amtno_show, 0) AS amtnoshow,\n    COALESCE(e.amtmalf, 0) AS amtmalfunction,\n    COALESCE(e.amtdefense, 0) AS amtdefense,\n    COALESCE(m.avg_auto_fuel, 0.00) AS avg_auto_fuel,\n    COALESCE(m.avg_tele_fuel, 0.00) AS avg_tele_fuel,\n    m.climb_success_rate\n   FROM pit_data p\n     FULL JOIN match_stats m ON p.regional_code = m.regional_code AND p.team_number = m.team_number\n     LEFT JOIN event_counts e ON COALESCE(p.regional_code, m.regional_code) = e.regional_code AND COALESCE(p.team_number, m.team_number) = e.team_number\n  ORDER BY (COALESCE(p.team_number, m.team_number));"
+      }
+    ],
+    "functions": [
+      {
+        "name": "award_point_for_match_report",
+        "args": "",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.award_point_for_match_report()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nBEGIN\n  UPDATE profiles\n  SET points = points + 1\n  WHERE username = NEW.submitter_username;\n  \n  RETURN NEW;\nEND;\n$function$\n"
+      },
+      {
+        "name": "delete_own_account",
+        "args": "",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.delete_own_account()\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nBEGIN\n  DELETE FROM auth.users WHERE id = auth.uid();\nEND;\n$function$\n"
+      },
+      {
+        "name": "fill_submitter_username",
+        "args": "",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.fill_submitter_username()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nBEGIN\n  SELECT username INTO NEW.submitter_username\n  FROM profiles\n  WHERE id = NEW.submitted_id;\n  \n  RETURN NEW;\nEND;\n$function$\n"
+      },
+      {
+        "name": "get_manageable_profiles_users",
+        "args": "",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.get_manageable_profiles_users()\n RETURNS TABLE(user_id uuid, username text, team_number integer, roles text[])\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nbegin\n  if not exists (\n    select 1\n    from auth.users\n    where id = auth.uid()\n      and coalesce(raw_app_meta_data->'roles', '[]'::jsonb) ? 'mentor'\n  ) then\n    raise exception 'Only mentors can view manageable users';\n  end if;\n  return query\n  select\n    p.id as user_id,\n    p.username,\n    p.team_number,\n    coalesce(\n      array(\n        select jsonb_array_elements_text(\n          coalesce(u.raw_app_meta_data->'roles', '[]'::jsonb)\n        )\n      ),\n      array['viewer']\n    ) as roles\n  from profiles p\n  inner join auth.users u\n    on u.id = p.id\n  order by p.username;\nend;\n$function$\n"
+      },
+      {
+        "name": "get_points_leaderboard",
+        "args": "p_regional_code text",
+        "language": "plpgsql",
+        "security_definer": false,
+        "definition": "CREATE OR REPLACE FUNCTION public.get_points_leaderboard(p_regional_code text)\n RETURNS TABLE(username text, points integer, wagers_placed bigint, wagers_won bigint)\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  RETURN QUERY\n  SELECT\n    p.username,\n    p.points,\n    COUNT(w.id) AS wagers_placed,\n    COUNT(w.id) FILTER (WHERE w.status = 'won') AS wagers_won\n  FROM profiles p\n  LEFT JOIN point_wagers w\n    ON w.user_id = p.user_id\n    AND w.regional_code = p_regional_code\n  WHERE p.points > 0\n     OR w.id IS NOT NULL\n  GROUP BY p.username, p.points\n  ORDER BY p.points DESC;\nEND;\n$function$\n"
+      },
+      {
+        "name": "get_users_by_role",
+        "args": "role_name text",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.get_users_by_role(role_name text)\n RETURNS TABLE(user_id uuid, username text)\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nBEGIN\n  RETURN QUERY\n  SELECT \n    pt.user_id,\n    p.username\n  FROM push_tokens pt\n  INNER JOIN auth.users au ON au.id = pt.user_id\n  INNER JOIN profiles p ON p.id = pt.user_id\n  WHERE au.raw_app_meta_data->'roles' ? role_name;\nEND;\n$function$\n"
+      },
+      {
+        "name": "handle_new_user",
+        "args": "",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.handle_new_user()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nBEGIN\n  INSERT INTO public.profiles (id, team_number, username)\n  VALUES (\n    NEW.id,\n    (NEW.raw_user_meta_data->>'team_number')::integer,\n    NEW.raw_user_meta_data->>'username'\n  )\n  ON CONFLICT (id) DO UPDATE\n  SET username = EXCLUDED.username,\n      team_number = EXCLUDED.team_number;\n  RETURN NEW;\nEND;\n$function$\n"
+      },
+      {
+        "name": "place_wager",
+        "args": "p_user_id uuid, p_username text, p_regional_code text, p_match_key text, p_match_number integer, p_predicted_alliance text, p_wager_amount integer, p_multiplier numeric",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.place_wager(p_user_id uuid, p_username text, p_regional_code text, p_match_key text, p_match_number integer, p_predicted_alliance text, p_wager_amount integer, p_multiplier numeric)\n RETURNS text\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nDECLARE\n  current_points INTEGER;\nBEGIN\n  -- Lock the row to prevent race conditions\n  SELECT points INTO current_points\n  FROM profiles\n  WHERE id = p_user_id\n  FOR UPDATE;\n\n  IF current_points < p_wager_amount THEN\n    RETURN 'insufficient_points';\n  END IF;\n\n  -- Deduct points immediately at wager time\n  UPDATE profiles\n  SET points = points - p_wager_amount\n  WHERE id = p_user_id;\n\n  -- Insert the wager\n  INSERT INTO point_wagers (\n    user_id, username, regional_code, match_key,\n    match_number, predicted_alliance, wager_amount, multiplier\n  ) VALUES (\n    p_user_id, p_username, p_regional_code, p_match_key,\n    p_match_number, p_predicted_alliance, p_wager_amount, p_multiplier\n  );\n\n  RETURN 'success';\nEND;\n$function$\n"
+      },
+      {
+        "name": "resolve_match_wagers",
+        "args": "p_match_key text, p_winning_alliance text",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.resolve_match_wagers(p_match_key text, p_winning_alliance text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nBEGIN\n  -- Winners: add wager * multiplier\n  UPDATE profiles\n  SET points = points + ROUND(w.wager_amount * w.multiplier)\n  FROM point_wagers w\n  WHERE w.match_key = p_match_key\n    AND w.status = 'pending'\n    AND w.predicted_alliance = p_winning_alliance\n    AND profiles.username = w.username;\n\n  UPDATE point_wagers\n  SET status = 'won', resolved_at = now()\n  WHERE match_key = p_match_key\n    AND status = 'pending'\n    AND predicted_alliance = p_winning_alliance;\n\n  -- Losers: just mark as lost, points already deducted at wager time\n  UPDATE point_wagers\n  SET status = 'lost', resolved_at = now()\n  WHERE match_key = p_match_key\n    AND status = 'pending'\n    AND predicted_alliance != p_winning_alliance;\nEND;\n$function$\n"
+      },
+      {
+        "name": "set_default_app_metadata",
+        "args": "",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.set_default_app_metadata()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$BEGIN\n  UPDATE auth.users\n  SET raw_app_meta_data = raw_app_meta_data || '{\"roles\": [\"viewer\"]}'::jsonb\n  WHERE id = NEW.id;\n  RETURN NEW;\nEND;$function$\n"
+      },
+      {
+        "name": "set_user_role_by_email",
+        "args": "target_email text, new_role text",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.set_user_role_by_email(target_email text, new_role text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nbegin\n  update auth.users\n  set raw_app_meta_data =\n    coalesce(raw_app_meta_data, '{}'::jsonb) ||\n    jsonb_build_object('roles', jsonb_build_array(new_role))\n  where email = target_email;\nend;\n$function$\n"
+      },
+      {
+        "name": "set_user_role_by_id",
+        "args": "target_user_id uuid, new_role text",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.set_user_role_by_id(target_user_id uuid, new_role text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\nAS $function$\nbegin\n  if not (\n    exists (\n      select 1\n      from auth.users\n      where id = auth.uid()\n        and coalesce(raw_app_meta_data->'roles', '[]'::jsonb) ? 'mentor'\n    )\n  ) then\n    raise exception 'Only mentors can change roles';\n  end if;\n\n  update auth.users\n  set raw_app_meta_data =\n    coalesce(raw_app_meta_data, '{}'::jsonb) ||\n    jsonb_build_object('roles', jsonb_build_array(new_role))\n  where id = target_user_id;\nend;\n$function$\n"
+      },
+      {
+        "name": "set_user_role_by_id",
+        "args": "target_user_id uuid, new_roles text[]",
+        "language": "plpgsql",
+        "security_definer": true,
+        "definition": "CREATE OR REPLACE FUNCTION public.set_user_role_by_id(target_user_id uuid, new_roles text[])\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public', 'auth'\nAS $function$\nbegin\n  if not exists (\n    select 1\n    from auth.users\n    where id = auth.uid()\n      and coalesce(raw_app_meta_data->'roles', '[]'::jsonb) ? 'mentor'\n  ) then\n    raise exception 'Only mentors can change roles';\n  end if;\n\n  update auth.users\n  set raw_app_meta_data =\n    coalesce(raw_app_meta_data, '{}'::jsonb)\n    || jsonb_build_object('roles', to_jsonb(new_roles))\n  where id = target_user_id;\nend;\n$function$\n"
+      },
+      {
+        "name": "sync_comment_to_comments",
+        "args": "",
+        "language": "plpgsql",
+        "security_definer": false,
+        "definition": "CREATE OR REPLACE FUNCTION public.sync_comment_to_comments()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\nBEGIN\n  IF NEW.match_comments IS NOT NULL AND NEW.match_comments <> '' THEN\n    INSERT INTO comments (\n      match_num,\n      team_num,\n      regional_code,\n      commenter,\n      comment\n    ) VALUES (\n      NEW.match_number,\n      NEW.team_number,\n      NEW.regional_code,\n      NEW.submitter_username,\n      NEW.match_comments\n    );\n  END IF;\n\n  RETURN NEW;\nEND;\n$function$\n"
+      }
+    ],
+    "triggers": [
+      {
+        "schema": "auth",
+        "table_name": "users",
+        "name": "on_auth_user_created",
+        "definition": "CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user()"
+      },
+      {
+        "schema": "public",
+        "table_name": "scouting_reports",
+        "name": "on_match_report_inserted",
+        "definition": "CREATE TRIGGER on_match_report_inserted AFTER INSERT ON public.scouting_reports FOR EACH ROW EXECUTE FUNCTION award_point_for_match_report()"
+      },
+      {
+        "schema": "public",
+        "table_name": "scouting_reports",
+        "name": "on_scouting_report_insert",
+        "definition": "CREATE TRIGGER on_scouting_report_insert BEFORE INSERT ON public.scouting_reports FOR EACH ROW EXECUTE FUNCTION fill_submitter_username()"
+      },
+      {
+        "schema": "public",
+        "table_name": "scouting_reports",
+        "name": "trigger_sync_comment",
+        "definition": "CREATE TRIGGER trigger_sync_comment AFTER INSERT ON public.scouting_reports FOR EACH ROW EXECUTE FUNCTION sync_comment_to_comments()"
+      },
+      {
+        "schema": "storage",
+        "table_name": "buckets",
+        "name": "enforce_bucket_name_length_trigger",
+        "definition": "CREATE TRIGGER enforce_bucket_name_length_trigger BEFORE INSERT OR UPDATE OF name ON storage.buckets FOR EACH ROW EXECUTE FUNCTION storage.enforce_bucket_name_length()"
+      },
+      {
+        "schema": "storage",
+        "table_name": "buckets",
+        "name": "protect_buckets_delete",
+        "definition": "CREATE TRIGGER protect_buckets_delete BEFORE DELETE ON storage.buckets FOR EACH STATEMENT EXECUTE FUNCTION storage.protect_delete()"
+      },
+      {
+        "schema": "storage",
+        "table_name": "objects",
+        "name": "protect_objects_delete",
+        "definition": "CREATE TRIGGER protect_objects_delete BEFORE DELETE ON storage.objects FOR EACH STATEMENT EXECUTE FUNCTION storage.protect_delete()"
+      },
+      {
+        "schema": "storage",
+        "table_name": "objects",
+        "name": "update_objects_updated_at",
+        "definition": "CREATE TRIGGER update_objects_updated_at BEFORE UPDATE ON storage.objects FOR EACH ROW EXECUTE FUNCTION storage.update_updated_at_column()"
+      }
+    ],
+    "policies": [
+      {
+        "schemaname": "public",
+        "tablename": "comments",
+        "policyname": "Authenticated users can read comments",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "qual": "true",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "comments",
+        "policyname": "Scounts can comment",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "((((auth.jwt() -> 'app_metadata'::text) -> 'roles'::text) ? 'scout'::text) OR (((auth.jwt() -> 'app_metadata'::text) ->> 'roles'::text) = 'scout'::text))"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "in_progress_reports",
+        "policyname": "Enable insert for authenticated users only",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "true"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "in_progress_reports",
+        "policyname": "Enable read access for all users",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "true",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "point_wagers",
+        "policyname": "mentors can read all wagers",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(((auth.jwt() -> 'app_metadata'::text) -> 'roles'::text) ? 'mentor'::text)",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "point_wagers",
+        "policyname": "scouts can insert own wagers",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "(auth.uid() = user_id)"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "point_wagers",
+        "policyname": "scouts can read own wagers",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(auth.uid() = user_id)",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "profiles",
+        "policyname": "Allow authenticated users to read all profiles",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "qual": "true",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "profiles",
+        "policyname": "Mentors can update any profile",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "UPDATE",
+        "qual": "(COALESCE(((auth.jwt() -> 'app_metadata'::text) -> 'roles'::text), '[]'::jsonb) ? 'mentor'::text)",
+        "with_check": "(COALESCE(((auth.jwt() -> 'app_metadata'::text) -> 'roles'::text), '[]'::jsonb) ? 'mentor'::text)"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "profiles",
+        "policyname": "Users can read own profile",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(auth.uid() = id)",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "push_tokens",
+        "policyname": "Mentors can read all tokens",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "true",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "push_tokens",
+        "policyname": "Users can upsert their own token",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "ALL",
+        "qual": "(auth.uid() = user_id)",
+        "with_check": "(auth.uid() = user_id)"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "robot_comments",
+        "policyname": "Anyone can read robot_comments",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "true",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "robot_comments",
+        "policyname": "Authenticated users can insert robot_comments",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "(auth.uid() IS NOT NULL)"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "robot_comments",
+        "policyname": "drivers can comment2",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "(((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text) = 'driver'::text)"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "scouting_reports",
+        "policyname": "Allow mentors to delete scouting reports",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "DELETE",
+        "qual": "(COALESCE(((auth.jwt() -> 'app_metadata'::text) -> 'roles'::text), '[]'::jsonb) ? 'mentor'::text)",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "scouting_reports",
+        "policyname": "Allow public to view pit reports",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "true",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "scouting_reports",
+        "policyname": "Allow updates for service role",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "UPDATE",
+        "qual": "true",
+        "with_check": "true"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "scouting_reports",
+        "policyname": "Enable read access for all users",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "true",
+        "with_check": null
+      },
+      {
+        "schemaname": "public",
+        "tablename": "scouting_reports",
+        "policyname": "Scouts and mentors can insert2",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "((submitted_id = auth.uid()) AND ((((auth.jwt() -> 'app_metadata'::text) -> 'roles'::text) ? 'scout'::text) OR (((auth.jwt() -> 'app_metadata'::text) ->> 'roles'::text) = 'scout'::text)))"
+      },
+      {
+        "schemaname": "storage",
+        "tablename": "objects",
+        "policyname": "Allow authenticated uploads to pit images",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "(bucket_id = 'Pit Scouting Robot Images'::text)"
+      },
+      {
+        "schemaname": "storage",
+        "tablename": "objects",
+        "policyname": "Allow public to view pit images",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(bucket_id = 'Pit Scouting Robot Images'::text)",
+        "with_check": null
+      }
+    ],
+    "rls": [
+      {
+        "table_name": "comments",
+        "rls_enabled": true,
+        "rls_forced": false
+      },
+      {
+        "table_name": "in_progress_reports",
+        "rls_enabled": true,
+        "rls_forced": false
+      },
+      {
+        "table_name": "point_wagers",
+        "rls_enabled": true,
+        "rls_forced": false
+      },
+      {
+        "table_name": "profiles",
+        "rls_enabled": true,
+        "rls_forced": false
+      },
+      {
+        "table_name": "push_tokens",
+        "rls_enabled": true,
+        "rls_forced": false
+      },
+      {
+        "table_name": "robot_comments",
+        "rls_enabled": true,
+        "rls_forced": false
+      },
+      {
+        "table_name": "scouting_reports",
+        "rls_enabled": true,
+        "rls_forced": false
+      }
+    ],
+    "sequences": [
+      {
+        "name": "in_progress_reports_id_seq",
+        "data_type": "bigint",
+        "start_value": "1",
+        "increment_by": "1",
+        "last_value": "158"
+      },
+      {
+        "name": "push_tokens_id_seq",
+        "data_type": "integer",
+        "start_value": "1",
+        "increment_by": "1",
+        "last_value": "586"
+      },
+      {
+        "name": "robot_comments_id_seq",
+        "data_type": "integer",
+        "start_value": "1",
+        "increment_by": "1",
+        "last_value": "49"
+      },
+      {
+        "name": "scouting_reports_id_seq",
+        "data_type": "integer",
+        "start_value": "1",
+        "increment_by": "1",
+        "last_value": "2967"
+      }
+    ],
+    "buckets": [
+      {
+        "id": "Pit Scouting Robot Images",
+        "name": "Pit Scouting Robot Images",
+        "public": true,
+        "file_size_limit": null,
+        "allowed_mime_types": null,
+        "created_at": "2026-01-31T00:09:24.685Z"
+      }
+    ],
+    "extensions": [
+      {
+        "name": "http",
+        "version": "1.6"
+      },
+      {
+        "name": "pg_cron",
+        "version": "1.6.4"
+      },
+      {
+        "name": "pg_stat_statements",
+        "version": "1.11"
+      },
+      {
+        "name": "pgcrypto",
+        "version": "1.3"
+      },
+      {
+        "name": "plpgsql",
+        "version": "1.0"
+      },
+      {
+        "name": "supabase_vault",
+        "version": "0.3.1"
+      },
+      {
+        "name": "uuid-ossp",
+        "version": "1.1"
+      }
+    ],
+    "grants": [
+      {
+        "table_name": "comments",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "comments",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "comments",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "in_progress_reports",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "in_progress_reports",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "in_progress_reports",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "match_reports",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "match_reports",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "match_reports",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "pit_reports",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "pit_reports",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "pit_reports",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "point_wagers",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "point_wagers",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "point_wagers",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "push_tokens",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "push_tokens",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "push_tokens",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "robot_comments",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "robot_comments",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "robot_comments",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "scouting_reports",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "scouting_reports",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "scouting_reports",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "teams",
+        "grantee": "anon",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "teams",
+        "grantee": "authenticated",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      },
+      {
+        "table_name": "teams",
+        "grantee": "service_role",
+        "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE"
+      }
+    ],
+    "cron_jobs": [
+      {
+        "jobid": "8",
+        "jobname": "resolve-wagers-cron",
+        "schedule": "* * * * *",
+        "command": "\n  select extensions.http_post(\n    'https://zrgralboiwmbunmsrehz.supabase.co/functions/v1/resolve-wagers',\n    '{}'::varchar,\n    'application/json'::varchar\n  );\n  ",
+        "database": "postgres",
+        "username": "postgres",
+        "active": false
+      }
+    ],
+    "cron_recent_runs": [
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:43:00.239Z",
+        "end_time": "2026-07-12T04:43:01.066Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:42:00.015Z",
+        "end_time": "2026-07-12T04:42:00.395Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:41:00.015Z",
+        "end_time": "2026-07-12T04:41:00.486Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:40:00.015Z",
+        "end_time": "2026-07-12T04:40:00.320Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:39:00.017Z",
+        "end_time": "2026-07-12T04:39:00.355Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:38:00.015Z",
+        "end_time": "2026-07-12T04:38:00.346Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:37:00.016Z",
+        "end_time": "2026-07-12T04:37:00.475Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:36:00.125Z",
+        "end_time": "2026-07-12T04:36:01.190Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:35:00.018Z",
+        "end_time": "2026-07-12T04:35:00.409Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:34:00.026Z",
+        "end_time": "2026-07-12T04:34:00.933Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:33:00.016Z",
+        "end_time": "2026-07-12T04:33:00.421Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:32:00.021Z",
+        "end_time": "2026-07-12T04:32:00.458Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:31:00.144Z",
+        "end_time": "2026-07-12T04:31:00.793Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:30:00.016Z",
+        "end_time": "2026-07-12T04:30:00.555Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:29:00.019Z",
+        "end_time": "2026-07-12T04:29:00.685Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:28:00.014Z",
+        "end_time": "2026-07-12T04:28:00.676Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:27:00.016Z",
+        "end_time": "2026-07-12T04:27:00.441Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:26:00.015Z",
+        "end_time": "2026-07-12T04:26:00.791Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:25:00.017Z",
+        "end_time": "2026-07-12T04:25:00.310Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:24:00.174Z",
+        "end_time": "2026-07-12T04:24:00.844Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:23:00.016Z",
+        "end_time": "2026-07-12T04:23:00.216Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:22:00.016Z",
+        "end_time": "2026-07-12T04:22:00.404Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:21:00.018Z",
+        "end_time": "2026-07-12T04:21:00.308Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:20:00.058Z",
+        "end_time": "2026-07-12T04:20:00.722Z"
+      },
+      {
+        "jobid": "8",
+        "status": "succeeded",
+        "return_message": "1 row",
+        "start_time": "2026-07-12T04:19:00.021Z",
+        "end_time": "2026-07-12T04:19:00.425Z"
+      }
+    ]
+  }
+}

@@ -22,6 +22,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
 import { supabase } from "@/lib/supabase";
 import { tbaService } from "@/data/tbaService";
+import * as Notifications from 'expo-notifications';
+import { SEASON_YEAR as season } from "@/data/season"; // <-- add this import
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
@@ -924,6 +926,44 @@ const allianceHasMissingData = (teamKeys: string[]) =>
     };
   }, [regionalCode]);
 
+  const TeamImage = ({ team }: { team: Team | null }) => {
+    const [imageError, setImageError] = useState(false);
+
+    if (imageError || !team?.team_number) {
+      return (
+        <View style={styles.fallbackCircle}>
+          <Image
+            source={require("../../assets/images/FIRST-Icon1.png")}
+            style={styles.fallbackBadgeImage}
+            resizeMode="contain"
+          />
+        </View>
+      );
+    }
+
+    if (team.robot_photo_url && regionalCode !== "Demo") {
+      const photoUrls = team.robot_photo_url.split(',').map(url => url.trim()).filter(url => url);
+      const firstPhotoUrl = photoUrls[0];
+      return (
+        <Image
+          source={{ uri: firstPhotoUrl }}
+          style={styles.teamPhoto}
+          resizeMode="cover"
+          onError={() => setImageError(true)}
+        />
+      );
+    }
+
+    const tbaAvatarUrl = `https://www.thebluealliance.com/avatar/${season}/frc${team.team_number}.png`;
+    return (
+      <Image
+        source={{ uri: tbaAvatarUrl }}
+        style={styles.teamPhoto}
+        resizeMode="contain"
+        onError={() => setImageError(true)}
+      />
+    );
+  };
   const filteredScoutUsers = scoutUsers.filter((u) => {
   const query = notifySearchQuery.toLowerCase();
   const matchesUsername = u.username.toLowerCase().includes(query);
@@ -1069,7 +1109,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                     }
                   >
                     <View style={styles.photoContainer}>
-                      <TeamImage team={secondPlaceTeam} regionalCode={regionalCode} />
+                      <TeamImage team={secondPlaceTeam}/>
                     </View>
                     <View style={styles.bar2nd}>
                       <View style={styles.badgeOnBar}>
@@ -1099,7 +1139,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                     }
                   >
                     <View style={styles.photoContainer}>
-                      <TeamImage team={firstPlaceTeam} regionalCode={regionalCode} />
+                      <TeamImage team={firstPlaceTeam} />
                     </View>
                     <View style={styles.bar1st}>
                       <View style={styles.badgeOnBar}>
@@ -1129,7 +1169,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                     }
                   >
                     <View style={styles.photoContainer}>
-                      <TeamImage team={thirdPlaceTeam} regionalCode={regionalCode} />
+                      <TeamImage team={thirdPlaceTeam}/>
                     </View>
                     <View style={styles.bar3rd}>
                       <View style={styles.badgeOnBar}>
@@ -1308,7 +1348,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                                         avatarErrors[teamKey]
                                           ? require("../../assets/images/FIRST-Icon1.png")
                                           : {
-                                              uri: `https://www.thebluealliance.com/avatar/2026/${teamKey}.png`,
+                                              uri: `https://www.thebluealliance.com/avatar/${season}/${teamKey}.png`,
                                             }
                                       }
                                       style={styles.teamStatAvatar}
@@ -2281,7 +2321,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     paddingHorizontal: 3,
     lineHeight: 14,
-    marginTop: -20,
+    marginBottom: -20,
   },
   notifyButton: {
   backgroundColor: "#4FB2F4",

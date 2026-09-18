@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import AppCache from "@/data/cache";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { EVENTS } from "@/data/season";
 
 
 const Login: React.FC = () => {
@@ -28,7 +29,7 @@ const Login: React.FC = () => {
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
-    const secondOptions: string[] = [ 'FIRST Championship Curie Division','Socal District Championship','Ventura District Competition', 'Aerospace District Competition', 'SoCal Showdown'];
+    const secondOptions: string[] = [ EVENTS[0].label, EVENTS[1].label, EVENTS[2].label ];
     const [regional, setRegional] = useState<string>('')
 
     const passwordMismatch = isSignUp && confirmPassword.length > 0 && password !== confirmPassword;
@@ -49,33 +50,12 @@ const Login: React.FC = () => {
         setSearchSecondQuery('');
     };
 
-    const handleSecondSelect = (value: string): void => {
-        setSelectedSecondValue(value);
-        if (value === "FIRST Championship Curie Division") {
-        setRegional('2026cur')
-        }
-        else if (value === "Socal District Championship") {
-        setRegional('2026cascmp')
-        }
-        else if (value === "Aerospace District Competition") {
-            setRegional('2026caasv')
-        }
-        else if (value === "Ventura District Competition") {
-            setRegional('2026caven')  
-        }
-        else if (value === "SoCal Showdown") {
-            setRegional('2026cass')
-        }
-        // else if (value === "San Francisco") {
-        //     setRegional('2026casnf')
-        // }
-        // else if (value === "East Bay") {
-        //     setRegional('2026caetb')
-        // }
-        // else if (value === "Demo") {
-        //     setRegional('Demo')
-        // }
+    const handleSecondSelect = async (value: string): Promise<void> => {
+        const selectedEvent = EVENTS.find((event) => event.label === value);
+        if (!selectedEvent) return;
 
+        setSelectedSecondValue(selectedEvent.label);
+        setRegional(selectedEvent.code);
         setSecondDropdownVisible(false);
     };
 

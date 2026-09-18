@@ -496,6 +496,16 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_actual_key_here
 EXPO_PUBLIC_TBA_API_KEY=your_actual_tba_key_here
 ```
 
+> ⚠️ **The Supabase URL and key shown here are the 2026 project's.** If your team is on a
+> different Supabase project — a new organization account, a fresh 2027 project, or a
+> rebuilt copy — **both values are different**. Find yours at
+> **Supabase Dashboard → your project → Project Settings (gear icon) → API Keys**, and
+> copy the **Project URL** and the **Publishable key**. On older projects the same two
+> live under **Project Settings → API** as the Project URL and the **anon/public** key
+> (a long `eyJ...` JWT). Never use the **Secret** / `service_role` key in `.env`.
+> See [FRONTEND_CONNECTION_GUIDE.md](./FRONTEND_CONNECTION_GUIDE.md#where-these-come-from).
+
+
 ### Important Checks
 
 - [ ] The Supabase URL points to your **production** project (not a dev/testing project)
