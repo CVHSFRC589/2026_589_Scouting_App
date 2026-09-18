@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useFonts } from "expo-font";
-import BackButton from "@/app/backButton";
+import BackButton from "@/components/BackButton";
 import { supabase } from "@/lib/supabase";
 import Svg, { Rect, Text as SvgText, Line } from "react-native-svg";
 import AppCache from "@/data/cache";
@@ -372,7 +372,7 @@ const TeamData = () => {
     { label: "Climb Fail", color: "#4FB2F4" },
   ];
 
-  const CustomBarChart = () => {
+  const renderCustomBarChart = () => {
     const barWidth = 60;
     const barSpacing = 20;
     const chartHeight = 300;
@@ -940,7 +940,7 @@ if (allianceTeamsForMatch.length === 0) {
             <View style={styles.line} />
 
             <View style={{ height: 415, overflow: 'hidden', marginBottom: '-30%' }}>
-              <CustomBarChart />
+              {renderCustomBarChart()}
             </View>
 
             <View style={styles.legendContainer}>

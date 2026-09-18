@@ -1,41 +1,64 @@
 import { Stack } from "expo-router";
-import { ScoutingReportProvider } from './_ScoutingReportContext';
+import { ScoutingReportProvider } from '@/components/ScoutingReportContext';
 import React, { useEffect, useState } from "react";
 import { AuthProvider } from "../contexts/AuthContext";
 import * as SplashScreen from 'expo-splash-screen';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Image } from 'expo-image';
 
-import * as Notifications from 'expo-notifications';
+if (Platform.OS !== 'web') {
+  void import('expo-notifications').then((Notifications) => {
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+        shouldShowBanner: true,
+        shouldShowList: true,
+      }),
+    });
+  }).catch((error) => {
+    console.warn('Unable to configure notification handling:', error);
+  });
+}
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
-
-SplashScreen.preventAutoHideAsync();
+if (Platform.OS !== 'web') {
+  void SplashScreen.preventAutoHideAsync().catch(() => {
+    // The native splash may already be hidden during fast refresh.
+  });
+}
 
 const RootLayout = () => {
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
+    let splashTimer: ReturnType<typeof setTimeout> | undefined;
+
     const prepare = async () => {
-      await SplashScreen.hideAsync();
-      // Show GIF splash for 2.5 seconds
-      setTimeout(() => setShowSplash(false), 2500);
+      if (Platform.OS !== 'web') {
+        await SplashScreen.hideAsync().catch(() => {
+          // Continue to the in-app splash if the native splash is already hidden.
+        });
+      }
+
+      if (isMounted) {
+        splashTimer = setTimeout(() => setShowSplash(false), 2500);
+      }
     };
-    prepare();
+
+    void prepare();
+    return () => {
+      isMounted = false;
+      if (splashTimer) clearTimeout(splashTimer);
+    };
   }, []);
 
   if (showSplash) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#ffffff' }}>
         <Image
+          accessibilityLabel="Falkon Robotics"
           source={require('../assets/images/Gears_589.gif')}
           style={{ width: 300, height: 300 }}
           contentFit="contain"

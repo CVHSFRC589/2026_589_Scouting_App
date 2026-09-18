@@ -1,14 +1,16 @@
 import { useEffect, useState, useCallback } from "react";
 import { View, Image, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, KeyboardAvoidingView, Platform, Modal, RefreshControl } from "react-native";
-import { WebView } from 'react-native-webview';
 import { useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
 import { supabase } from "@/lib/supabase";
-import BackButton from "@/app/backButton";
+import BackButton from "@/components/BackButton";
 import AppCache from "@/data/cache";
 import { tbaService } from "@/data/tbaService";
 import { useAuth } from "@/contexts/AuthContext";
-import { updatePitReport } from "@/services/scoutingService";
+import {
+  getAuthenticatedUsername,
+  updatePitReport,
+} from "@/services/scoutingService";
 import * as ImagePicker from 'expo-image-picker';
 
 interface PitReport {
@@ -95,8 +97,10 @@ const RobotData = () => {
     pit_climb_l1: false,
     pit_climb_l2: false,
     pit_climb_l3: false,
+    pit_no_climb: false,
     can_bump: false,
     can_trench: false,
+    pit_comments: '',
   });
 
   // Photo edit state
@@ -107,12 +111,17 @@ const RobotData = () => {
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const [selectedPhotoUrl, setSelectedPhotoUrl] = useState<string>('');
 
-  const roles: string[] = user?.app_metadata?.roles ?? [];
+  const rawRoles = user?.app_metadata?.roles;
+  const roles: string[] = Array.isArray(rawRoles)
+    ? rawRoles
+    : typeof rawRoles === 'string'
+      ? [rawRoles]
+      : [];
   const isDriver = roles.includes('driver');
   const isMentor = roles.includes('mentor');
   const isScout = roles.includes('scout');
 
-  const fetchTeamNickname = async (teamNum: number) => {
+  const fetchTeamNickname = useCallback(async (teamNum: number) => {
     try {
       const teamData = await tbaService.getTeam(teamNum);
       setTeamNickname(teamData.nickname);
@@ -120,16 +129,7 @@ const RobotData = () => {
       console.error('Error fetching team nickname:', error);
       setTeamNickname('');
     }
-  };
-   useEffect(() => {
-          const getPermission = async () => {
-              const { status } = await ImagePicker.requestCameraPermissionsAsync();
-              if (status !== 'granted') {
-                  // console.log('Camera permission denied');
-              }
-          };
-          getPermission();
-      }, []);
+  }, []);
   
 
   useEffect(() => {
@@ -155,8 +155,10 @@ const RobotData = () => {
         pit_climb_l1: pitReport.pit_climb_l1 || false,
         pit_climb_l2: pitReport.pit_climb_l2 || false,
         pit_climb_l3: pitReport.pit_climb_l3 || false,
+        pit_no_climb: pitReport.pit_no_climb || false,
         can_bump: pitReport.can_bump || false,
         can_trench: pitReport.can_trench || false,
+        pit_comments: pitReport.pit_comments || '',
       });
       setExistingPhotos(
         pitReport.robot_photo_url
@@ -251,42 +253,15 @@ const RobotData = () => {
     setSelectedPhotoUrl('');
   };
 
-  const getPhotoHTML = (imageUrl: string) => {
-    return `
-      <html>
-        <head>
-          <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-          <style>
-            body { 
-              margin: 0; 
-              padding: 0; 
-              background: #000;
-              display: flex;
-              justify-content: center;
-              align-items: center;
-              height: 100vh;
-              width: 100vw;
-            }
-            img { 
-              max-width: 100%; 
-              max-height: 100%; 
-              object-fit: contain;
-            }
-          </style>
-        </head>
-        <body>
-          <img src="${imageUrl}" />
-        </body>
-      </html>
-    `;
-  };
-
   const uploadImageToSupabase = async (imageUri: string, teamNumber: number) => {
     try {
       const timestamp = new Date().getTime();
       const fileName = `team_${teamNumber}_${timestamp}.jpg`;
 
       const response = await fetch(imageUri);
+      if (!response.ok) {
+        throw new Error(`Unable to read the selected image (${response.status}).`);
+      }
       const blob = await response.blob();
 
       const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
@@ -326,13 +301,21 @@ const RobotData = () => {
       return;
     }
     try {
+      if (Platform.OS !== 'web') {
+        const { status } = await ImagePicker.requestCameraPermissionsAsync();
+        if (status !== 'granted') {
+          setEditError('Camera permission is required to take a robot photo.');
+          return;
+        }
+      }
+
       const result = await ImagePicker.launchCameraAsync({
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
       });
       if (!result.canceled && result.assets?.length > 0) {
-        setEditPhotos([...editPhotos, result.assets[0].uri]);
+        setEditPhotos((current) => [...current, result.assets[0].uri]);
       }
     } catch (error) {
       console.error('Error opening camera:', error);
@@ -349,11 +332,7 @@ const RobotData = () => {
     setDriverNotesError(null);
 
     try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('username')
-        .eq('id', user?.id)
-        .single();
+      const submitterUsername = await getAuthenticatedUsername();
 
       const { error } = await supabase
         .from('robot_comments')
@@ -361,7 +340,7 @@ const RobotData = () => {
           team_number: Number(team),
           regional_code: regional,
           comment: newDriverComment.trim(),
-          submitter_username: profile?.username ?? 'unknown',
+          submitter_username: submitterUsername,
           submitted_at: new Date().toISOString(),
         });
 
@@ -374,9 +353,12 @@ const RobotData = () => {
       setNewDriverComment('');
       setShowDriverCommentModal(false);
       await loadRobotDriverNotes();
-    } catch (err: any) {
-      console.error('Error submitting driver note: ', err);
-      setDriverNotesError('Failed to submit driver note: ' + (err.message || 'Unknown error'));
+    } catch (error: unknown) {
+      console.error('Error submitting driver note: ', error);
+      setDriverNotesError(
+        'Failed to submit driver note: ' +
+          (error instanceof Error ? error.message : 'Unknown error'),
+      );
     } finally {
       setIsSubmittingDriverNote(false);
     }
@@ -392,11 +374,7 @@ const RobotData = () => {
     setCommentError(null);
 
     try {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('username')
-        .eq('id', user?.id)
-        .single();
+      const commenter = await getAuthenticatedUsername();
 
         const { error } = await supabase
           .from('comments')
@@ -405,7 +383,7 @@ const RobotData = () => {
             team_num: Number(team),
             regional_code: regional,
             created_at: new Date().toISOString(),
-            commenter: profile?.username ?? 'unknown',
+            commenter,
             comment: newComment.trim(),
           });
 
@@ -418,9 +396,12 @@ const RobotData = () => {
         setNewComment('');
         setShowCommentModal(false);
         await loadRobotComment();
-    } catch(err: any) {
-      console.error('Error submitting comment: ', err);
-      setCommentError('Failed to submit comment: ' + (err.message || 'Unknown error'));
+    } catch(error: unknown) {
+      console.error('Error submitting comment: ', error);
+      setCommentError(
+        'Failed to submit comment: ' +
+          (error instanceof Error ? error.message : 'Unknown error'),
+      );
     } finally {
       setIsSubmittingComment(false);
     }
@@ -442,7 +423,7 @@ const RobotData = () => {
     } finally {
       setRefreshing(false);
     }
-  }, [team, regional, loadPitReport, loadRobotDriverNotes]);
+  }, [team, regional, loadPitReport, loadRobotDriverNotes, fetchTeamNickname]);
 
   useEffect(() => {
     if (team && regional) {
@@ -456,7 +437,7 @@ const RobotData = () => {
     if (team) {
       fetchTeamNickname(Number(team));
     }
-  }, [team]);
+  }, [team, fetchTeamNickname]);
 
   const handleSaveEdit = async () => {
     if (!pitReport) return;
@@ -526,6 +507,7 @@ const RobotData = () => {
   }
 
   const getClimbCapabilities = () => {
+    if (pitReport.pit_no_climb) return 'No Climb';
     const capabilities = [];
     if (pitReport.pit_climb_l1) capabilities.push('L1');
     if (pitReport.pit_climb_l2) capabilities.push('L2');
@@ -648,21 +630,48 @@ const RobotData = () => {
             <View style={styles.toggleContainer}>
               <TouchableOpacity
                 style={[styles.toggleButton, editedData.pit_climb_l1 && styles.toggleActive]}
-                onPress={() => setEditedData({ ...editedData, pit_climb_l1: !editedData.pit_climb_l1 })}
+                onPress={() => setEditedData((current) => ({
+                  ...current,
+                  pit_climb_l1: !current.pit_climb_l1,
+                  pit_no_climb: false,
+                }))}
               >
                 <Text style={[styles.toggleText, editedData.pit_climb_l1 && styles.toggleTextActive]}>L1</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.toggleButton, editedData.pit_climb_l2 && styles.toggleActive]}
-                onPress={() => setEditedData({ ...editedData, pit_climb_l2: !editedData.pit_climb_l2 })}
+                onPress={() => setEditedData((current) => ({
+                  ...current,
+                  pit_climb_l2: !current.pit_climb_l2,
+                  pit_no_climb: false,
+                }))}
               >
                 <Text style={[styles.toggleText, editedData.pit_climb_l2 && styles.toggleTextActive]}>L2</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.toggleButton, editedData.pit_climb_l3 && styles.toggleActive]}
-                onPress={() => setEditedData({ ...editedData, pit_climb_l3: !editedData.pit_climb_l3 })}
+                onPress={() => setEditedData((current) => ({
+                  ...current,
+                  pit_climb_l3: !current.pit_climb_l3,
+                  pit_no_climb: false,
+                }))}
               >
                 <Text style={[styles.toggleText, editedData.pit_climb_l3 && styles.toggleTextActive]}>L3</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.toggleButton, editedData.pit_no_climb && styles.toggleActive]}
+                onPress={() => setEditedData((current) => {
+                  const pitNoClimb = !current.pit_no_climb;
+                  return {
+                    ...current,
+                    pit_no_climb: pitNoClimb,
+                    pit_climb_l1: pitNoClimb ? false : current.pit_climb_l1,
+                    pit_climb_l2: pitNoClimb ? false : current.pit_climb_l2,
+                    pit_climb_l3: pitNoClimb ? false : current.pit_climb_l3,
+                  };
+                })}
+              >
+                <Text style={[styles.toggleText, editedData.pit_no_climb && styles.toggleTextActive]}>None</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -758,6 +767,30 @@ const RobotData = () => {
             />
           ) : (
             <Text style={styles.textsmall}>{pitReport.shooter_type || 'N/A'}</Text>
+          )}
+        </View>
+
+        <View style={{ marginTop: '2%' }}>
+          <Text style={styles.Commenttext}>Pit Report Notes</Text>
+          {isEditing ? (
+            <TextInput
+              style={[styles.commentBox, styles.pitNotesInput]}
+              multiline
+              maxLength={70}
+              placeholder="Enter pit report notes"
+              placeholderTextColor="#999"
+              value={editedData.pit_comments}
+              onChangeText={(pitComments) => setEditedData((current) => ({
+                ...current,
+                pit_comments: pitComments,
+              }))}
+            />
+          ) : (
+            <View style={styles.commentBox}>
+              <Text style={styles.textComment}>
+                {pitReport.pit_comments || 'No pit report notes'}
+              </Text>
+            </View>
           )}
         </View>
 
@@ -870,7 +903,7 @@ const RobotData = () => {
                   <Image source={{ uri: photoUrl.trim() }} style={styles.gridPhotoImage} />
                   <TouchableOpacity
                     style={styles.editPhotoDeleteBtn}
-                    onPress={() => setExistingPhotos(existingPhotos.filter((_, i) => i !== index))}
+                    onPress={() => setExistingPhotos((current) => current.filter((_, i) => i !== index))}
                   >
                     <Text style={styles.editPhotoDeleteText}>✕</Text>
                   </TouchableOpacity>
@@ -883,7 +916,7 @@ const RobotData = () => {
                   <Image source={{ uri }} style={styles.gridPhotoImage} />
                   <TouchableOpacity
                     style={styles.editPhotoDeleteBtn}
-                    onPress={() => setEditPhotos(editPhotos.filter((_, i) => i !== index))}
+                    onPress={() => setEditPhotos((current) => current.filter((_, i) => i !== index))}
                   >
                     <Text style={styles.editPhotoDeleteText}>✕</Text>
                   </TouchableOpacity>
@@ -1011,14 +1044,19 @@ const RobotData = () => {
         onRequestClose={closePhotoModal}
       >
         <View style={styles.photoFullscreenOverlay}>
-          <WebView
-            source={{ html: getPhotoHTML(selectedPhotoUrl) }}
-            style={styles.webview}
-            scalesPageToFit={true}
-            scrollEnabled={true}
-            pinchZoomEnabled={true}
-            startInLoadingState={false}
-          />
+          <ScrollView
+            contentContainerStyle={styles.photoZoomContent}
+            maximumZoomScale={5}
+            minimumZoomScale={1}
+            style={styles.photoZoom}
+          >
+            <Image
+              accessibilityLabel={`Full-size robot photo for Team ${team}`}
+              resizeMode="contain"
+              source={{ uri: selectedPhotoUrl }}
+              style={styles.fullscreenPhoto}
+            />
+          </ScrollView>
 
           <TouchableOpacity
             style={styles.photoFullscreenClose}
@@ -1307,6 +1345,10 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter',
     height: 45,
   },
+  pitNotesInput: {
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
   toggleContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1392,8 +1434,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000',
   },
-  webview: {
+  photoZoom: {
     flex: 1,
+  },
+  photoZoomContent: {
+    alignItems: 'center',
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  fullscreenPhoto: {
+    height: '100%',
+    width: '100%',
   },
   photoFullscreenClose: {
     position: 'absolute',

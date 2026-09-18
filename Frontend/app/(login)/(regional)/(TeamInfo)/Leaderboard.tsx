@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import LeaderboardView from '../../../../components/RobotLeaderboard'; 
 import AppCache from "@/data/cache";
 import { tbaService, TBARankings, TBAOPRs } from '@/data/tbaService';
-import BackButton from '../../../backButton';
+import BackButton from '@/components/BackButton';
 
 interface Team {
   team_number: number;

@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { useFonts } from 'expo-font';
 import StatsAccordion from './StatsAccordion';
 import { TBAOPRs, TBARankings } from '@/data/tbaService';
 
@@ -49,11 +50,12 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
   showLeaderboard,
   isLoading = false,
   error,
-  tbaRankings,
-  tbaOPRs
 }) => {
-  useEffect(() => {
-  }, [sortedStats, showLeaderboard, isLoading, error, tbaRankings, tbaOPRs]);
+  const [fontsLoaded] = useFonts({
+    Koulen: require('../assets/fonts/Koulen-Regular.ttf'),
+    InterBold: require('../assets/fonts/Inter_18pt-Bold.ttf'),
+    InterExtraBold: require('../assets/fonts/Inter_18pt-ExtraBold.ttf'),
+  });
 
   // If not meant to be shown, return null
   if (!showLeaderboard) {
@@ -62,7 +64,7 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
   }
 
   // Handle loading state
-  if (isLoading) {
+  if (isLoading || !fontsLoaded) {
     return (
       <View style={styles.centerContainer}>
         <ActivityIndicator size="large" color="#3B82F6" />
@@ -92,7 +94,7 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
       <ScrollView style={styles.scrollView}>
         {sortedStats.map((team, index) => {
           return (
-            <View key={`${team.team_number}-${team.regional_code}-${index}`} style={styles.rankContainer}>
+            <View key={`${team.team_number}-${team.regional_code}`} style={styles.rankContainer}>
               <View style={styles.accordionContainer}>
                 <StatsAccordion
                   stats={team}
@@ -112,7 +114,7 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    width: '120%',
+    width: '100%',
     alignSelf: 'center',
   },
   debugInfo: {

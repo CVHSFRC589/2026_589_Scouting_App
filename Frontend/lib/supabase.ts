@@ -2,11 +2,14 @@
 
 import 'react-native-url-polyfill/auto';
 import { createClient } from '@supabase/supabase-js';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { isWebServer, persistentStorage } from './storage';
 
 // Get environment variables
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabasePublishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const supabasePublishableKey =
+    process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 // Validate that credentials are present
 if (!supabaseUrl || !supabasePublishableKey) {
@@ -22,9 +25,9 @@ if (!supabaseUrl || !supabasePublishableKey) {
 // Create and export the Supabase client
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
         auth: {
-            storage: AsyncStorage,
-            autoRefreshToken: true,   // was false
-            persistSession: true,     // was false
+            storage: persistentStorage,
+            autoRefreshToken: !isWebServer,
+            persistSession: !isWebServer,
             detectSessionInUrl: false,
         },
 });

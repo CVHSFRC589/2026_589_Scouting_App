@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, LayoutAnimation, Platform, UIManager, Image } from 'react-native';
-import { useFonts } from "expo-font";
 import { router } from 'expo-router';
 import FavoritesStorage from '@/data/favorites';
 import { season } from "@/data/season"; // <-- add this import
@@ -54,21 +53,28 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
 }) => {   
   const [expanded, setExpanded] = useState(false);
   const [starred, setStarred] = useState(false);
+  const [favoriteUpdating, setFavoriteUpdating] = useState(false);
   const [imageErrors, setImageErrors] = useState<{[key: string]: boolean}>({});
 
   useEffect(() => {
+    let active = true;
     const loadFavoriteStatus = async () => {
       try {
         const isFav = await FavoritesStorage.isFavorited(stats.team_number, stats.regional_code);
-        setStarred(isFav);
+        if (active) setStarred(isFav);
       } catch (error) {
         console.error('Error loading favorite status:', error);
       }
     };
-    loadFavoriteStatus();
+    void loadFavoriteStatus();
+    return () => {
+      active = false;
+    };
   }, [stats.team_number, stats.regional_code]);
 
   const handleStarPress = async () => {
+    if (favoriteUpdating) return;
+    setFavoriteUpdating(true);
     try {
       const newStarredState = await FavoritesStorage.toggleFavorite(
         stats.team_number,
@@ -77,12 +83,14 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
       setStarred(newStarredState);
     } catch (error) {
       console.error('Error toggling favorite:', error);
+    } finally {
+      setFavoriteUpdating(false);
     }
   };
 
   const toggleExpand = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setExpanded(!expanded);
+    setExpanded((current) => !current);
   };
 
   const formatNumber = (num: number) => {
@@ -93,20 +101,6 @@ const StatsAccordion: React.FC<StatsAccordionProps> = ({
   if (accuracy === null || accuracy === undefined) return 'N/A';
   return `${accuracy.toFixed(2)}%`;
   };
-
-  const [fontLoaded] = useFonts({
-    Koulen: require("../assets/fonts/Koulen-Regular.ttf"),
-    InterBold: require("../assets/fonts/Inter_18pt-Bold.ttf"),
-    InterExtraBold: require("../assets/fonts/Inter_18pt-ExtraBold.ttf"),
-  });
-
-  if (!fontLoaded) {
-    return (
-      <View style={styles.container}>
-        <Text>Loading...</Text>
-      </View>
-    );
-  }
 
  const teleClimbAccuracies = [stats.tele_l1_accuracy, stats.tele_l2_accuracy, stats.tele_l3_accuracy]
   .filter((v): v is number => v !== null && v !== undefined);
@@ -126,7 +120,12 @@ const statsList = [
       <View style={styles.header}>
         {rank && <Text style={styles.ranktext}>{rank}.</Text>}
         <Pressable 
-          onPress={() => router.push(`../(TeamInfo)/(tabs)/RobotData?team=${stats.team_number}`)} 
+          accessibilityLabel={`Open Team ${stats.team_number} robot details`}
+          accessibilityRole="button"
+          onPress={() => router.push({
+            pathname: '/(login)/(regional)/(TeamInfo)/(tabs)/RobotData',
+            params: { team: String(stats.team_number) },
+          })}
           style={{ flex: 1 }}
         >
           <View style={styles.titleContainer}>
@@ -157,14 +156,27 @@ const statsList = [
           </View>
         </Pressable>
 
-        <Pressable onPress={handleStarPress}> 
+        <Pressable
+          accessibilityLabel={`${starred ? 'Remove' : 'Add'} Team ${stats.team_number} ${starred ? 'from' : 'to'} favorites`}
+          accessibilityRole="button"
+          accessibilityState={{ selected: starred, disabled: favoriteUpdating }}
+          disabled={favoriteUpdating}
+          hitSlop={8}
+          onPress={handleStarPress}
+        >
           <Image
             source={starred ? require('../assets/images/fullStar.png') : require('../assets/images/outlineStar.png')}
             style={styles.star}
           />
         </Pressable>
 
-        <Pressable onPress={toggleExpand}> 
+        <Pressable
+          accessibilityLabel={`${expanded ? 'Collapse' : 'Expand'} Team ${stats.team_number} statistics`}
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          hitSlop={8}
+          onPress={toggleExpand}
+        >
           <Image 
             source={require('../assets/images/arrow.png')} 
             style={[styles.arrow, { transform: [{ rotate: expanded ? '180deg' : '0deg' }] }]} 
@@ -176,8 +188,8 @@ const statsList = [
       {expanded && (
         <View style={styles.content}>
           <View style={styles.statsGrid}>
-            {statsList.map((stat, index) => (
-              <View key={index} style={styles.statItem}>
+            {statsList.map((stat) => (
+              <View key={stat.label} style={styles.statItem}>
                 <Text style={styles.statLabel}>{stat.label}</Text>
                 <Text style={styles.statValue}>
                   {stat.type === 'accuracy' 

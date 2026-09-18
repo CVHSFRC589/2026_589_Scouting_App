@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Modal,
   View,
@@ -37,45 +37,48 @@ export default function ProfileModal({ visible, onClose }: Props) {
   const [deleting, setDeleting] = useState(false);
   const [teamNumber, setTeamNumber] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (visible) fetchProfile();
-  }, [visible]);
-
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     setLoading(true);
     setDeleteMode(false);
     setPassword("");
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
 
-    if (!user) {
+      if (userError) throw userError;
+      if (!user) return;
+
+      setEmail(user.email ?? "");
+
+      const appMeta = user.app_metadata ?? {};
+      const rawRoles = appMeta.roles ?? appMeta.role ?? [];
+      setRoles(Array.isArray(rawRoles) ? rawRoles : rawRoles ? [rawRoles] : []);
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("username, team_number")
+        .eq("id", user.id)
+        .single();
+
+      if (error) throw error;
+      setUsername(data?.username ?? "Unknown");
+      setTeamNumber(data?.team_number ?? null);
+    } catch (profileError) {
+      console.error("Unable to load profile:", profileError);
+      setUsername("Unknown");
+      setRoles([]);
+      setTeamNumber(null);
+    } finally {
       setLoading(false);
-      return;
     }
+  }, []);
 
-    setEmail(user.email ?? "");
-
-    // Pull roles from raw_app_meta_data
-    const appMeta = user.app_metadata ?? {};
-    const rawRoles = appMeta.roles ?? appMeta.role ?? [];
-    setRoles(Array.isArray(rawRoles) ? rawRoles : [rawRoles]);
-
-    // Pull username from profiles table
-    const { data, error } = await supabase
-  .from("profiles")
-  .select("username, team_number")
-  .eq("id", user.id)
-  .single();
-
-  if (!error && data) {
-    setUsername(data.username ?? "Unknown");
-    setTeamNumber(data.team_number ?? null);
-  }
-
-    setLoading(false);
-  };
+  useEffect(() => {
+    if (visible) void fetchProfile();
+  }, [fetchProfile, visible]);
 
   const handleDeleteAccount = async () => {
   if (!password.trim()) {

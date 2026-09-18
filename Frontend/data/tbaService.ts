@@ -1,15 +1,16 @@
 const TBA_BASE_URL = 'https://www.thebluealliance.com/api/v3';
-const TBA_API_KEY = process.env.EXPO_PUBLIC_TBA_API_KEY;
+const TBA_API_KEY = process.env.EXPO_PUBLIC_TBA_API_KEY?.trim();
+const TBA_REQUEST_TIMEOUT_MS = 15_000;
 
 export interface TBATeam {
     key: string;
     team_number: number;
     nickname: string;
     name: string;
-    city: string;        
-    state_prov: string;   
-    country: string;      
-    rookie_year: number;   
+    city: string;
+    state_prov: string;
+    country: string;
+    rookie_year: number;
     website: string | null;
 }
 
@@ -21,6 +22,7 @@ export interface TBATeamSimple {
     state_prov: string | null;
     country: string | null;
 }
+
 export interface TBARankings {
     rankings: TBARankingEntry[];
 }
@@ -38,14 +40,16 @@ export interface TBARankingEntry {
     sort_orders: number[];
     extra_stats: number[];
 }
+
 export interface TBAOPRs {
-    oprs: { [teamKey: string]: number };
-    dprs: { [teamKey: string]: number };
-    ccwms: { [teamKey: string]: number };
+    oprs: Record<string, number>;
+    dprs: Record<string, number>;
+    ccwms: Record<string, number>;
 }
+
 export interface TBAMatchSimple {
     key: string;
-    comp_level: string;
+    comp_level: 'qm' | 'ef' | 'qf' | 'sf' | 'f';
     match_number: number;
     set_number: number;
     alliances: {
@@ -58,86 +62,175 @@ export interface TBAMatchSimple {
             score: number;
         };
     };
-    winning_alliance: string;
+    winning_alliance: 'red' | 'blue' | '';
     time: number | null;
+}
+
+class TBAHttpError extends Error {
+    constructor(
+        readonly status: number,
+        message: string,
+    ) {
+        super(message);
+        this.name = 'TBAHttpError';
+    }
+}
+
+function positiveInteger(value: number, label: string): number {
+    if (!Number.isInteger(value) || value <= 0) {
+        throw new Error(`${label} must be a positive whole number.`);
+    }
+    return value;
+}
+
+function nonNegativeInteger(value: number, label: string): number {
+    if (!Number.isInteger(value) || value < 0) {
+        throw new Error(`${label} must be a non-negative whole number.`);
+    }
+    return value;
+}
+
+function eventKeySegment(eventKey: string): string {
+    const normalized = typeof eventKey === 'string' ? eventKey.trim() : '';
+    if (!normalized) throw new Error('Event key is required.');
+    return encodeURIComponent(normalized);
 }
 
 async function tbaFetch<T>(endpoint: string): Promise<T> {
     if (!TBA_API_KEY) {
         throw new Error(
-            'TBA API key is missing! Add EXPO_PUBLIC_TBA_API_KEY to your .env file'
+            'TBA API key is missing! Add EXPO_PUBLIC_TBA_API_KEY to your .env file.',
         );
     }
 
-    const response = await fetch(`${TBA_BASE_URL}${endpoint}`, {
-        method: 'GET',
-        headers: {
-            'X-TBA-Auth-Key': TBA_API_KEY,
-            'Accept': 'application/json',
-        },
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), TBA_REQUEST_TIMEOUT_MS);
+    let response: Response;
 
-    if (!response.ok) {
-        if (response.status === 401) {
-            throw new Error('TBA API key is invalid. Check your .env file.');
+    try {
+        response = await fetch(`${TBA_BASE_URL}${endpoint}`, {
+            method: 'GET',
+            headers: {
+                'X-TBA-Auth-Key': TBA_API_KEY,
+                Accept: 'application/json',
+            },
+            signal: controller.signal,
+        });
+    } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') {
+            throw new Error('The Blue Alliance request timed out. Please try again.');
         }
-        throw new Error(`TBA API error: ${response.status} ${response.statusText}`);
+        throw new Error(
+            `Could not reach The Blue Alliance: ${
+                error instanceof Error ? error.message : 'unknown network error'
+            }`,
+        );
+    } finally {
+        clearTimeout(timeout);
     }
 
-    return response.json();
+    if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+            throw new TBAHttpError(
+                response.status,
+                'The Blue Alliance API key is invalid or unauthorized. Check your .env file.',
+            );
+        }
+        if (response.status === 429) {
+            throw new TBAHttpError(
+                response.status,
+                'The Blue Alliance request limit was reached. Please try again shortly.',
+            );
+        }
+
+        const statusDescription = response.statusText
+            ? ` ${response.statusText}`
+            : '';
+        throw new TBAHttpError(
+            response.status,
+            `The Blue Alliance API returned ${response.status}${statusDescription}.`,
+        );
+    }
+
+    try {
+        return await response.json() as T;
+    } catch {
+        throw new Error('The Blue Alliance returned an invalid response.');
+    }
+}
+
+async function optionalEventData<T>(endpoint: string): Promise<T | null> {
+    try {
+        return await tbaFetch<T | null>(endpoint);
+    } catch (error) {
+        // Rankings and OPRs legitimately return no data before an event starts.
+        // Do not hide authentication, rate-limit, or network failures as "no data".
+        if (error instanceof TBAHttpError && error.status === 404) return null;
+        throw error;
+    }
+}
+
+function roundedTenth(value: number): number {
+    return Math.round(value * 10) / 10;
 }
 
 export const tbaService = {
     getTeam: async (teamNumber: number): Promise<TBATeam> => {
-        return tbaFetch<TBATeam>(`/team/frc${teamNumber}`);
+        const team = positiveInteger(teamNumber, 'Team number');
+        return tbaFetch<TBATeam>(`/team/frc${team}`);
     },
+
     getEventTeams: async (eventKey: string): Promise<TBATeamSimple[]> => {
-        return tbaFetch<TBATeamSimple[]>(`/event/${eventKey}/teams/simple`);
+        const event = eventKeySegment(eventKey);
+        return tbaFetch<TBATeamSimple[]>(`/event/${event}/teams/simple`);
     },
+
     getEventRankings: async (eventKey: string): Promise<TBARankings | null> => {
-        try {
-            return await tbaFetch<TBARankings>(`/event/${eventKey}/rankings`);
-        } catch (error) {
-            // console.log('Rankings not available yet for', eventKey);
-            return null;
-        }
+        const event = eventKeySegment(eventKey);
+        return optionalEventData<TBARankings>(`/event/${event}/rankings`);
     },
+
     getEventOPRs: async (eventKey: string): Promise<TBAOPRs | null> => {
-        try {
-            return await tbaFetch<TBAOPRs>(`/event/${eventKey}/oprs`);
-        } catch (error) {
-            // console.log('OPR data not available yet for', eventKey);
-            return null;
-        }
+        const event = eventKeySegment(eventKey);
+        return optionalEventData<TBAOPRs>(`/event/${event}/oprs`);
     },
+
     getEventMatches: async (eventKey: string): Promise<TBAMatchSimple[]> => {
-        return tbaFetch<TBAMatchSimple[]>(`/event/${eventKey}/matches/simple`);
+        const event = eventKeySegment(eventKey);
+        return tbaFetch<TBAMatchSimple[]>(`/event/${event}/matches/simple`);
     },
+
     getTeamOPR: async (
         teamNumber: number,
-        eventKey: string
+        eventKey: string,
     ): Promise<{ opr: number; dpr: number; ccwm: number } | null> => {
+        const team = positiveInteger(teamNumber, 'Team number');
         const oprs = await tbaService.getEventOPRs(eventKey);
         if (!oprs) return null;
 
-        const teamKey = `frc${teamNumber}`;
-        if (!(teamKey in oprs.oprs)) return null;
+        const teamKey = `frc${team}`;
+        const opr = oprs.oprs[teamKey];
+        const dpr = oprs.dprs[teamKey];
+        const ccwm = oprs.ccwms[teamKey];
+        if (![opr, dpr, ccwm].every(Number.isFinite)) return null;
 
         return {
-            opr: Math.round(oprs.oprs[teamKey] * 10) / 10,
-            dpr: Math.round(oprs.dprs[teamKey] * 10) / 10,
-            ccwm: Math.round(oprs.ccwms[teamKey] * 10) / 10,
+            opr: roundedTenth(opr),
+            dpr: roundedTenth(dpr),
+            ccwm: roundedTenth(ccwm),
         };
     },
+
     getTeamRecord: async (
         teamNumber: number,
-        eventKey: string
+        eventKey: string,
     ): Promise<{ rank: number; wins: number; losses: number; ties: number } | null> => {
+        const team = positiveInteger(teamNumber, 'Team number');
         const rankings = await tbaService.getEventRankings(eventKey);
-        if (!rankings) return null;
+        if (!rankings || !Array.isArray(rankings.rankings)) return null;
 
-        const teamKey = `frc${teamNumber}`;
-        const entry = rankings.rankings.find(r => r.team_key === teamKey);
+        const teamKey = `frc${team}`;
+        const entry = rankings.rankings.find((ranking) => ranking.team_key === teamKey);
         if (!entry) return null;
 
         return {
@@ -147,7 +240,15 @@ export const tbaService = {
             ties: entry.record.ties,
         };
     },
-    getTeamsInYear: async (year: number, page: number = 0): Promise<TBATeamSimple[]> => {
-        return tbaFetch<TBATeamSimple[]>(`/teams/${year}/${page}/simple`);
+
+    getTeamsInYear: async (
+        year: number,
+        page: number = 0,
+    ): Promise<TBATeamSimple[]> => {
+        const normalizedYear = positiveInteger(year, 'Year');
+        const normalizedPage = nonNegativeInteger(page, 'Page');
+        return tbaFetch<TBATeamSimple[]>(
+            `/teams/${normalizedYear}/${normalizedPage}/simple`,
+        );
     },
 };

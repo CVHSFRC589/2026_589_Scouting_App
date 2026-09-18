@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useState, } from "react";
+import React, { useEffect, useCallback, useRef, useState } from "react";
 import {
   View,
   ScrollView,
@@ -23,7 +23,7 @@ import AppCache from "@/data/cache";
 import { supabase } from "@/lib/supabase";
 import { tbaService } from "@/data/tbaService";
 import * as Notifications from 'expo-notifications';
-import { season } from "@/data/season"; // <-- add this import
+import { SEASON_YEAR as season } from "@/data/season"; // <-- add this import
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
@@ -56,15 +56,52 @@ interface ScouterPointsLeaderboard {
   pitReportsScouted: number;
 }
 
+const TeamImage = ({ team, regionalCode }: { team: Team | null; regionalCode: string }) => {
+  const photoUrls = team?.robot_photo_url
+    ?.split(',')
+    .map((url) => url.trim())
+    .filter(Boolean);
+  const sourceUri = team?.team_number
+    ? photoUrls?.[0] && regionalCode !== "Demo"
+      ? photoUrls[0]
+      : `https://www.thebluealliance.com/avatar/2026/frc${team.team_number}.png`
+    : null;
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+
+  if (!sourceUri || failedUri === sourceUri) {
+    return (
+      <View style={styles.fallbackCircle}>
+        <Image
+          accessibilityLabel={team?.team_number ? `Team ${team.team_number} placeholder` : "Team placeholder"}
+          source={require("../../assets/images/FIRST-Icon1.png")}
+          style={styles.fallbackBadgeImage}
+          resizeMode="contain"
+        />
+      </View>
+    );
+  }
+
+  return (
+    <Image
+      accessibilityLabel={`Team ${team?.team_number} robot`}
+      source={{ uri: sourceUri }}
+      style={styles.teamPhoto}
+      resizeMode={photoUrls?.[0] && regionalCode !== "Demo" ? "cover" : "contain"}
+      onError={() => setFailedUri(sourceUri)}
+    />
+  );
+};
+
 const Home = () => {
   const router = useRouter();
-  const { signOut, user } = useAuth() as {
-    signOut: () => Promise<void>;
-    user: any;
-    session: any;
-  };
+  const { signOut, user, session, loading: authLoading } = useAuth();
 
-  const roles: string[] = user?.app_metadata?.roles ?? [];
+  const rawRoles = user?.app_metadata?.roles;
+  const roles: string[] = Array.isArray(rawRoles)
+    ? rawRoles
+    : typeof rawRoles === "string"
+      ? [rawRoles]
+      : [];
   const isMentor = roles.includes("mentor");
   const isViewer = roles.includes("viewer");
 
@@ -122,12 +159,35 @@ const Home = () => {
   const [editUsernameInput, setEditUsernameInput] = useState("");
   const [savingUsername, setSavingUsername] = useState(false);
   const [editTeamNumberInput, setEditTeamNumberInput] = useState("");
+  const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const notificationTimers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const statsRequestId = useRef(0);
+
+  useEffect(() => {
+    const timers = notificationTimers.current;
+    return () => {
+      if (navigationTimer.current) clearTimeout(navigationTimer.current);
+      timers.forEach(clearTimeout);
+      timers.clear();
+      statsRequestId.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace("/");
+    }
+  }, [authLoading, router, user]);
 
   const navigate = (path: string) => {
     if (isNavigating) return;
     setIsNavigating(true);
     router.push(path as any);
-    setTimeout(() => setIsNavigating(false), 1000);
+    if (navigationTimer.current) clearTimeout(navigationTimer.current);
+    navigationTimer.current = setTimeout(() => {
+      navigationTimer.current = null;
+      setIsNavigating(false);
+    }, 1000);
   };
 
   const navigateWithViewerCheck = (path: string | null) => {
@@ -232,15 +292,38 @@ const toggleScoutRole = async (scout: ScoutUser, role: "viewer" | "scout" | "dri
   setSendingTo(scout.user_id);
 
   const sendPush = async (title: string, body: string) => {
-    await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/smart-task`, {
+    const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+    const apiKey =
+      process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+      process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !apiKey || !session?.access_token) {
+      throw new Error("Push notification service is not configured.");
+    }
+
+    const response = await fetch(`${supabaseUrl}/functions/v1/smart-task`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY}`,
-        apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!,
+        Authorization: `Bearer ${session.access_token}`,
+        apikey: apiKey,
       },
       body: JSON.stringify({ token: scout.token, username: scout.username, title, body }),
     });
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      throw new Error(`Push service returned ${response.status}${detail ? `: ${detail}` : ""}`);
+    }
+  };
+
+  const schedulePush = (delay: number, title: string, body: string) => {
+    const timer = setTimeout(() => {
+      notificationTimers.current.delete(timer);
+      void sendPush(title, body).catch((error) => {
+        console.error('Failed to send scheduled notification:', error);
+      });
+    }, delay);
+    notificationTimers.current.add(timer);
   };
 
   try {
@@ -251,11 +334,16 @@ const toggleScoutRole = async (scout: ScoutUser, role: "viewer" | "scout" | "dri
 
     setSentTo((prev) => new Set(prev).add(scout.user_id));
 
-    setTimeout(() => {
-      sendPush('⚠️ 1 minute until Scouting Shift!', `${scout.username}, head to the stands ASAP!`);
-    }, 4 * 60 * 1000);
-
-    setTimeout(() => sendPush('🚨 Time is Up!', `${scout.username}, you should be scouting!`), 5 * 60 * 1000);
+    schedulePush(
+      4 * 60 * 1000,
+      '⚠️ 1 minute until Scouting Shift!',
+      `${scout.username}, head to the stands ASAP!`,
+    );
+    schedulePush(
+      5 * 60 * 1000,
+      '🚨 Time is Up!',
+      `${scout.username}, you should be scouting!`,
+    );
 
   } catch (err) {
     console.error('Failed to send notification:', err);
@@ -410,7 +498,7 @@ const saveUsername = async () => {
       )
     );
     setEditModalVisible(false);
-  } catch (err) {
+  } catch {
     Alert.alert("Error", "Failed to update profile. Please try again.");
   } finally {
     setSavingUsername(false);
@@ -422,7 +510,13 @@ const saveUsername = async () => {
 
   const loadUpcomingMatches = useCallback(async (regionalOverride?: string) => {
     const regionalToUse = regionalOverride ?? regionalCode;
-    if (!regionalToUse || regionalToUse === "Demo") return;
+    if (!regionalToUse || regionalToUse === "Demo") {
+      setAllUpcomingMatches([]);
+      setUpcomingMatches([]);
+      setSelectedUpcomingMatch(null);
+      setEventTeamMap({});
+      return;
+    }
 
     setLoadingUpcoming(true);
     try {
@@ -467,9 +561,12 @@ const saveUsername = async () => {
     setUpcomingSearchQuery(query);
 
     if (query.trim() === "") {
+      statsRequestId.current += 1;
       setUpcomingMatches(allUpcomingMatches);
       setSelectedUpcomingMatch(null);
       setUpcomingMatchTeamStats({});
+      setPredictedNotAuto("");
+      setLoadingUpcomingStats(false);
       return;
     }
 
@@ -491,7 +588,10 @@ const saveUsername = async () => {
   };
 
   const loadTeamStatsForMatch = async (match: any) => {
+    const requestId = ++statsRequestId.current;
     setLoadingUpcomingStats(true);
+    setUpcomingMatchTeamStats({});
+    setPredictedNotAuto("");
 
     try {
       const allTeamKeys = [
@@ -547,22 +647,6 @@ for (const t of teamNumbers) {
     numDefense: found?.amtdefense ?? 0,
   };
 }
-    const { data: teamData } = await supabase
-  .from("teams")
-  .select("team_number, climb_success_rate, amtdisabled, amtdefense, matches_scouted")
-  .eq("regional_code", regionalCode)
-  .in("team_number", teamNumbers);
-
-for (const t of teamNumbers) {
-  const found = teamData?.find((d: any) => d.team_number === t);
-  statsMap[`frc${t}`] = {
-    ...statsMap[`frc${t}`],
-    climb: found?.climb_success_rate ?? null,
-    numDisabled: found?.amtdisabled ?? 0,
-    numDefense: found?.amtdefense ?? 0,
-  };
-}
-
   const computeAllianceAvg = (teamKeys: string[]) => {
   const values = teamKeys
     .filter((k) => statsMap[k] && statsMap[k].numMatch > 0)
@@ -584,14 +668,16 @@ const allianceHasMissingData = (teamKeys: string[]) =>
       const computeAllianceDefense = (allTeamKeys: string[]) => {
         let def = new Map<string, boolean>();
         for(const team of allTeamKeys) {
-          def.set(team, (statsMap[team].numDefense/statsMap[team].numMatch >= 0.5));
+          const stats = statsMap[team];
+          def.set(team, !!stats && stats.numMatch > 0 && stats.numDefense / stats.numMatch >= 0.5);
         }
         return def;
       }
       const computeAllianceDisabled = (allTeamKeys: string[]) => {
         let dis = new Map<string, boolean>();
         for(const team of allTeamKeys) {
-          dis.set(team, (statsMap[team].numDisabled/statsMap[team].numMatch) >= 0.5);
+          const stats = statsMap[team];
+          dis.set(team, !!stats && stats.numMatch > 0 && stats.numDisabled / stats.numMatch >= 0.5);
         }
         return dis;
       }
@@ -619,6 +705,8 @@ const allianceHasMissingData = (teamKeys: string[]) =>
     const blueTeamAvg = computeTeamTotalAvg(match.alliances.blue.team_keys);
     const redTeamAvg = computeTeamTotalAvg(match.alliances.red.team_keys);
     const mergedTeamAvg = new Map([...blueTeamAvg, ...redTeamAvg]);
+    if (requestId !== statsRequestId.current) return;
+
     setRedAllianceAutoAverage(redAvg);
     setBlueAllianceAutoAverage(blueAvg);
     setRedAllianceTeleAverage(redTeleAvg);
@@ -632,14 +720,18 @@ const allianceHasMissingData = (teamKeys: string[]) =>
     if (Math.abs(blueAvg - redAvg) < THRESHOLD) {
       setPredictedNotAuto("tie");
     } else {
-      setPredictedNotAuto(blueAvg >= redAvg ? "red" : "blue");
+      setPredictedNotAuto(blueAvg > redAvg ? "blue" : "red");
     }
 
     setUpcomingMatchTeamStats(statsMap);
     } catch (err) {
       console.error("Failed to load team stats:", err);
+      if (requestId === statsRequestId.current) {
+        setUpcomingMatchTeamStats({});
+        setPredictedNotAuto("");
+      }
     } finally {
-      setLoadingUpcomingStats(false);
+      if (requestId === statsRequestId.current) setLoadingUpcomingStats(false);
     }
   };
     const onRefresh = useCallback(async () => {
@@ -662,7 +754,6 @@ const allianceHasMissingData = (teamKeys: string[]) =>
   
   useEffect(() => {
   const loadRegionalCode = async () => {
-    await Notifications.requestPermissionsAsync();
     try {
       if (paramRegionalCode && paramRegionalCode !== 'undefined') {
         setRegionalCode(paramRegionalCode);
@@ -692,7 +783,18 @@ const allianceHasMissingData = (teamKeys: string[]) =>
   }, [regionalCode, loadUpcomingMatches]);
 
   useEffect(() => {
+    setFirstPlaceTeam(null);
+    setSecondPlaceTeam(null);
+    setThirdPlaceTeam(null);
     if (!regionalCode) return;
+
+    let isCurrent = true;
+    const applyTopTeams = (teams: Team[]) => {
+      if (!isCurrent) return;
+      setFirstPlaceTeam(teams[0] ?? null);
+      setSecondPlaceTeam(teams[1] ?? null);
+      setThirdPlaceTeam(teams[2] ?? null);
+    };
 
     const getTopThreeTeams = async () => {
       try {
@@ -743,10 +845,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           });
 
           const sortedTeams = teams.sort((a, b) => a.team_number - b.team_number);
-          if (sortedTeams.length >= 1) setFirstPlaceTeam(sortedTeams[0]);
-          if (sortedTeams.length >= 2) setSecondPlaceTeam(sortedTeams[1]);
-          if (sortedTeams.length >= 3) setThirdPlaceTeam(sortedTeams[2]);
-          setIsLoading(false);
+          applyTopTeams(sortedTeams);
           return;
         }
 
@@ -809,20 +908,22 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           sortedTeams = [...teams].sort((a, b) => a.team_number - b.team_number);
         }
 
-        if (sortedTeams.length >= 1) setFirstPlaceTeam(sortedTeams[0]);
-        if (sortedTeams.length >= 2) setSecondPlaceTeam(sortedTeams[1]);
-        if (sortedTeams.length >= 3) setThirdPlaceTeam(sortedTeams[2]);
+        applyTopTeams(sortedTeams);
       } catch (err) {
+        if (!isCurrent) return;
         if (regionalCode !== "Demo") {
           console.error("Home - Error fetching top teams:", err);
         }
         setError(err instanceof Error ? err.message : "Unknown error");
       } finally {
-        setIsLoading(false);
+        if (isCurrent) setIsLoading(false);
       }
     };
 
-    getTopThreeTeams();
+    void getTopThreeTeams();
+    return () => {
+      isCurrent = false;
+    };
   }, [regionalCode]);
 
   const TeamImage = ({ team }: { team: Team | null }) => {
@@ -955,7 +1056,11 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           <View style={styles.group}>
             <Pressable
               style={styles.button}
-              onPress={() => navigate("../(login)/(regional)/(Scouting)/PitScouting")}
+              onPress={() =>
+                navigateWithViewerCheck(
+                  "/(login)/(regional)/(Scouting)/PitScouting",
+                )
+              }
             >
               <Text style={styles.text}>Pit</Text>
               <Image
@@ -966,8 +1071,8 @@ const allianceHasMissingData = (teamKeys: string[]) =>
 
             <Pressable
               style={styles.button}
-              onPress={() => navigate(
-                  "../(login)/(regional)/(Scouting)/(MatchScouting)/Pregame"
+              onPress={() => navigateWithViewerCheck(
+                  "/(login)/(regional)/(Scouting)/(MatchScouting)/Pregame"
                 )
               }
             >
@@ -982,7 +1087,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           <View style={styles.rankingContainer}>
             <Text style={styles.Rankingsubtitle}>Ranking</Text>
             <Pressable
-              onPress={() => navigate("../(login)/(regional)/(TeamInfo)/Leaderboard")}
+              onPress={() => navigate("/(login)/(regional)/(TeamInfo)/Leaderboard")}
             >
               <Image
                 source={require("../../assets/images/back 4x.png")}
@@ -999,12 +1104,12 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                     style={styles.barWrapper}
                     onPress={() =>
                       navigate(
-                        `../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${secondPlaceTeam.team_number}`
+                        `/(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${secondPlaceTeam.team_number}`
                       )
                     }
                   >
                     <View style={styles.photoContainer}>
-                      <TeamImage team={secondPlaceTeam} />
+                      <TeamImage team={secondPlaceTeam}/>
                     </View>
                     <View style={styles.bar2nd}>
                       <View style={styles.badgeOnBar}>
@@ -1029,7 +1134,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                     style={styles.barWrapper}
                     onPress={() =>
                       navigate(
-                        `../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${firstPlaceTeam.team_number}`
+                        `/(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${firstPlaceTeam.team_number}`
                       )
                     }
                   >
@@ -1059,12 +1164,12 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                     style={styles.barWrapper}
                     onPress={() =>
                       navigate(
-                        `../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${thirdPlaceTeam.team_number}`
+                        `/(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${thirdPlaceTeam.team_number}`
                       )
                     }
                   >
                     <View style={styles.photoContainer}>
-                      <TeamImage team={thirdPlaceTeam} />
+                      <TeamImage team={thirdPlaceTeam}/>
                     </View>
                     <View style={styles.bar3rd}>
                       <View style={styles.badgeOnBar}>
@@ -1095,7 +1200,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           ) : (
             <View style={styles.container2}>
               <Pressable
-                onPress={() => navigate("../(login)/(regional)/(TeamInfo)/Leaderboard")}
+                onPress={() => navigate("/(login)/(regional)/(TeamInfo)/Leaderboard")}
               >
                 <Image
                   source={require("../../assets/images/ranking image.png")}
@@ -1197,7 +1302,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                                   <Pressable
                                     onPress={() =>
                                       navigate(
-                                        `../(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${num}`
+                                        `/(login)/(regional)/(TeamInfo)/(tabs)/RobotData?team=${num}`
                                       )
                                     }
                                     style={styles.teamHeaderRow}
@@ -1303,19 +1408,19 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                       </>
                     ) : predictedNotAuto === "blue" ? (
                       <>
-                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
+                        <Text style={{ fontFamily: 'InterBold', color: "#1964D3" }}>
                           Blue Auto: {blueAllianceAutoAverage.toFixed(2)}
                         </Text>
-                        <Text style={{ fontFamily: 'InterBold', color: "#BF1414" }}>
+                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
                           Red Auto: {redAllianceAutoAverage.toFixed(2)}
                         </Text>
                       </>
                     ) : (
                       <>
-                        <Text style={{ fontFamily: 'InterBold', color: "#1964D3" }}>
+                        <Text style={{ fontFamily: 'Inter', color: "#1964D3" }}>
                           Blue Auto: {blueAllianceAutoAverage.toFixed(2)}
                         </Text>
-                        <Text style={{ fontFamily: 'Inter', color: "#BF1414" }}>
+                        <Text style={{ fontFamily: 'InterBold', color: "#BF1414" }}>
                           Red Auto: {redAllianceAutoAverage.toFixed(2)}
                         </Text>
                       </>
@@ -1367,7 +1472,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                             Red Total: {(redAllianceTeleAverage+redAllianceAutoAverage).toFixed(2)}
                           </Text>
                         </>
-                      ) : blueAllianceTeleAverage < redAllianceTeleAverage ? (
+                      ) : blueAllianceTeleAverage + blueAllianceAutoAverage < redAllianceTeleAverage + redAllianceAutoAverage ? (
                         <>
                           <Text style={{ fontFamily: 'Inter', color: "#1964D3"}}>
                             Blue Total: {(blueAllianceTeleAverage+blueAllianceAutoAverage).toFixed(2)}
@@ -1395,8 +1500,8 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                       redAvg={redAllianceAutoAverage + redAllianceTeleAverage}
                       blueAvg={blueAllianceAutoAverage + blueAllianceTeleAverage}
                       allianceHasMissingData={allianceHasMissingData}
-                      userId={user?.id}
-                      username={user?.user_metadata?.username ?? user?.email}
+                      userId={user?.id ?? ''}
+                      username={user?.user_metadata?.username ?? user?.email ?? ''}
                       hasPrev={allUpcomingMatches.findIndex(m => m.key === selectedUpcomingMatch.key) > 0}
                       hasNext={allUpcomingMatches.findIndex(m => m.key === selectedUpcomingMatch.key) < allUpcomingMatches.length - 1}
                       onPrevMatch={() => {
@@ -1735,7 +1840,10 @@ const allianceHasMissingData = (teamKeys: string[]) =>
             visible={viewerWarningVisible}
             transparent
             animationType="fade"
-            onRequestClose={() => setViewerWarningVisible(false)}
+            onRequestClose={() => {
+              setViewerWarningVisible(false);
+              setPendingPath(null);
+            }}
           >
             <View style={styles.viewerOverlay}>
               <View style={styles.viewerCard}>
@@ -1748,15 +1856,20 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                   <TouchableOpacity
                     style={styles.viewerBtnOk}
                     onPress={() => {
+                      const path = pendingPath;
                       setViewerWarningVisible(false);
-                      if (pendingPath) navigateWithViewerCheck(pendingPath);
+                      setPendingPath(null);
+                      if (path) navigate(path);
                     }}
                   >
                     <Text style={styles.viewerBtnText}>Continue</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.viewerBtnCancel}
-                    onPress={() => setViewerWarningVisible(false)}
+                    onPress={() => {
+                      setViewerWarningVisible(false);
+                      setPendingPath(null);
+                    }}
                   >
                     <Text style={styles.viewerBtnText}>Cancel</Text>
                   </TouchableOpacity>

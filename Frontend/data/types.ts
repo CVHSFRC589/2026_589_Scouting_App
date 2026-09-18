@@ -5,25 +5,19 @@ export interface TeamMatchBase {
 }
 
 export interface TeamMatchPregame extends TeamMatchBase {
-    auto_starting_position: number,
+    auto_starting_position: number;
 }
 
-export interface TeamMatchAuto {
-    team_num: number;
-    match_num: number;
-    regional: string;
+export interface TeamMatchAuto extends TeamMatchBase {
     submitter_username: string;
-    report_type: "match",
+    report_type: 'match';
     auto_fuel_scored?: number;
     auto_fuel_passed?: number;
     auto_climb_level1?: boolean;
     auto_climb_fail?: boolean;
 }
 
-export interface TeamMatchTele {
-    team_num: number;
-    match_num: number;
-    regional: string;
+export interface TeamMatchTele extends TeamMatchBase {
     tele_fuel_scored?: number;
     tele_fuel_passed?: number;
     tele_climb_level1?: boolean;
@@ -34,10 +28,7 @@ export interface TeamMatchTele {
     tele_climb_fail3?: boolean;
 }
 
-export interface TeamMatchPostGame {
-    team_number: number;
-    match_number: number;
-    regional: string;
+export interface TeamMatchPostGame extends TeamMatchBase {
     driver_rating?: number;
     match_comments?: string;
     was_disabled?: boolean;
@@ -50,47 +41,48 @@ export interface TeamMatch extends TeamMatchBase {
     auto_starting_position?: number;
 }
 
-export interface TeamMatchResponse extends TeamMatchBase {
+/** Match row returned by the Supabase `match_reports` view. */
+export interface TeamMatchResponse {
     id: number;
     team_number: number;
     match_number: number;
     regional_code: string;
     report_type: string;
     submitter_username: string;
-    submitted_at: string;
-    starting_position: string;
-    auto_fuel_scored: number;
-    auto_fuel_passed: number;
-    tele_fuel_scored: number;
-    tele_fuel_passed: number;
-    auto_climb_level1: boolean;
-    auto_climb_fail: boolean;
-    tele_climb_level1: boolean;
-    tele_climb_level2: boolean;
-    tele_climb_level3: boolean;
-    tele_climb_fail1: boolean;
-    tele_climb_fail2: boolean;
-    tele_climb_fail3: boolean;
-    driver_rating: number;
-    match_comments: string;
-    was_disabled?: boolean;
-    was_no_show?: boolean;
-    played_defense?: boolean;
-    had_malfunction?: boolean;
+    submitted_at: string | null;
+    starting_position: string | null;
+    auto_fuel_scored: number | null;
+    auto_fuel_passed: number | null;
+    tele_fuel_scored: number | null;
+    tele_fuel_passed: number | null;
+    auto_climb_level1: boolean | null;
+    auto_climb_fail: boolean | null;
+    tele_climb_level1: boolean | null;
+    tele_climb_level2: boolean | null;
+    tele_climb_level3: boolean | null;
+    tele_climb_fail1: boolean | null;
+    tele_climb_fail2: boolean | null;
+    tele_climb_fail3: boolean | null;
+    driver_rating: number | null;
+    match_comments: string | null;
+    was_disabled: boolean | null;
+    was_no_show: boolean | null;
+    played_defense: boolean | null;
+    had_malfunction: boolean | null;
 }
 
 export interface RobotPitData {
     vision?: string;
     drivetrain_type?: string;
-    fuel_capacity?: boolean;
-    gorund_intake?: boolean;
+    fuel_capacity?: string;
+    ground_intake?: boolean;
     outpost_intake?: boolean;
     climb_l1?: boolean;
     climb_l2?: boolean;
     climb_l3?: boolean;
     no_climb?: boolean;
-    can_climb?: boolean;
-    can_tench?: boolean;
+    can_bump?: boolean;
+    can_trench?: boolean;
     comments?: string;
 }
 

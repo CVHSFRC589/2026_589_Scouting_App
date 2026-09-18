@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -30,7 +30,9 @@ const getMultiplier = (redAvg: number, blueAvg: number): number => {
   return 1.2;
 };
 
-const isMatchLocked = (match: any): boolean => {
+const isMatchLocked = (match: any, nowMs = Date.now()): boolean => {
+  if (!match) return true;
+
   // Locked if already has scores (completed)
   if (
     match.alliances?.red?.score != null &&
@@ -43,7 +45,7 @@ const isMatchLocked = (match: any): boolean => {
   if (match.actual_time != null) return true;
 
   if (match.predicted_time != null) {
-    const nowSec = Date.now() / 1000;
+    const nowSec = nowMs / 1000;
     if (match.predicted_time - nowSec <= 0) return true;
   }
 
@@ -70,15 +72,17 @@ export default function WagerPanel({
   const [existingWager, setExistingWager] = useState<any | null>(null);
   const [loadingWager, setLoadingWager] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const loadRequestId = useRef(0);
 const hasMissingAllianceData =
-  match.alliances.red.team_keys.length < 3 ||
-  match.alliances.blue.team_keys.length < 3;
+  (match?.alliances?.red?.team_keys?.length ?? 0) < 3 ||
+  (match?.alliances?.blue?.team_keys?.length ?? 0) < 3;
   const multiplier =
   allianceHasMissingData || hasMissingAllianceData
     ? 1.2
     : getMultiplier(redAvg, blueAvg);
-  const locked = isMatchLocked(match);
-  const matchKey = match.key;
+  const locked = isMatchLocked(match, now);
+  const matchKey = match?.key ?? "";
 
 const finalBlueScore = match?.alliances?.blue?.score;
 const finalRedScore = match?.alliances?.red?.score;
@@ -91,8 +95,8 @@ const hasFinalScores =
 
 const hasStarted =
   hasFinalScores ||
-  match.actual_time != null ||
-  (match.predicted_time != null && Date.now() / 1000 >= match.predicted_time);
+  match?.actual_time != null ||
+  (match?.predicted_time != null && now / 1000 >= match.predicted_time);
 
 const officialWinner: "red" | "blue" | "tie" | null = hasFinalScores
   ? finalRedScore === finalBlueScore
@@ -118,17 +122,25 @@ const resolvedPointsDelta =
 
   // Format predicted start time
   const startTimeLabel = (() => {
-    const t = match.predicted_time ?? match.time;
+    const t = match?.predicted_time ?? match?.time;
     if (!t) return "Unknown";
     const date = new Date(t * 1000);
     return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   })();
 
   const loadWagerData = useCallback(async () => {
-  setError(null);
+  const requestId = ++loadRequestId.current;
+  if (!userId || !matchKey) {
+    if (requestId === loadRequestId.current) {
+      setUserPoints(null);
+      setExistingWager(null);
+      setError("Sign in to place a prediction.");
+    }
+    return;
+  }
 
-  const [{ data: profile }, { data: wager }] = await Promise.all([
-    supabase.from("profiles").select("points").eq("id", userId).single(),
+  const [profileResult, wagerResult] = await Promise.all([
+    supabase.from("profiles").select("points").eq("id", userId).maybeSingle(),
     supabase
       .from("point_wagers")
       .select("*")
@@ -137,74 +149,110 @@ const resolvedPointsDelta =
       .maybeSingle(),
   ]);
 
-  if (profile) setUserPoints(profile.points);
-  setExistingWager(wager ?? null);
+  if (requestId !== loadRequestId.current) return;
+  if (profileResult.error) {
+    setError("Unable to load your points. Please try again.");
+    return;
+  }
+  if (wagerResult.error) {
+    setError("Unable to load your prediction. Please try again.");
+    return;
+  }
+
+  setUserPoints(profileResult.data?.points ?? 0);
+  setExistingWager(wagerResult.data ?? null);
 }, [matchKey, userId]);
 
 useEffect(() => {
   if (!existingWager) return;
   if (!hasFinalScores) return;
-  if (existingWager.status === "won" || existingWager.status === "lost") return;
+  if (["won", "lost", "refunded"].includes(existingWager.status)) return;
 
   const interval = setInterval(() => {
-    loadWagerData();
+    void loadWagerData().catch((loadError) => {
+      console.error("Unable to refresh wager data:", loadError);
+    });
   }, 10000);
 
   return () => clearInterval(interval);
-}, [hasFinalScores, existingWager?.status, existingWager, loadWagerData]);
+}, [hasFinalScores, existingWager, loadWagerData]);
 
   useEffect(() => {
+    const interval = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+  let isCurrent = true;
   const init = async () => {
     setLoadingWager(true);
     setError(null);
+    setUserPoints(null);
     setExistingWager(null);
     setSelectedAlliance(null);
     setWagerInput("");
 
-    await loadWagerData();
-
-    setLoadingWager(false);
+    try {
+      await loadWagerData();
+    } catch (loadError) {
+      console.error("Unable to load wager data:", loadError);
+      if (isCurrent) setError("Unable to load prediction data. Check your connection and try again.");
+    } finally {
+      if (isCurrent) setLoadingWager(false);
+    }
   };
 
-  init();
+  void init();
+  return () => {
+    isCurrent = false;
+    loadRequestId.current += 1;
+  };
 }, [matchKey, userId, loadWagerData]);
 
 
 
   const handleSubmit = async () => {
     setError(null);
-    const amount = parseInt(wagerInput);
+    const amount = Number(wagerInput);
 
+    if (!userId || !matchKey) return setError("Sign in to place a prediction.");
     if (!selectedAlliance) return setError("Pick an alliance first.");
-    if (isNaN(amount) || amount < 1 || amount > 100)
+    if (!/^\d+$/.test(wagerInput) || !Number.isInteger(amount) || amount < 1 || amount > 100)
       return setError("Wager must be between 1 and 100.");
+    if (isMatchLocked(match)) return setError("This match has already started.");
     if (userPoints !== null && amount > userPoints)
       return setError("Not enough points.");
 
     setSubmitting(true);
-    const { data, error: rpcError } = await supabase.rpc("place_wager", {
-      p_user_id: userId,
-      p_username: username,
-      p_regional_code: regionalCode,
-      p_match_key: matchKey,
-      p_match_number: match.match_number,
-      p_predicted_alliance: selectedAlliance,
-      p_wager_amount: amount,
-      p_multiplier: multiplier,
-    });
-
-    if (rpcError || data !== "success") {
-      setError(data === "insufficient_points" ? "Not enough points." : "Failed to place wager.");
-    } else {
-      setUserPoints((prev) => (prev !== null ? prev - amount : null));
-      setExistingWager({
-        predicted_alliance: selectedAlliance,
-        wager_amount: amount,
-        multiplier,
-        status: "pending",
+    try {
+      const { data, error: rpcError } = await supabase.rpc("place_wager", {
+        p_user_id: userId,
+        p_username: username,
+        p_regional_code: regionalCode,
+        p_match_key: matchKey,
+        p_match_number: match.match_number,
+        p_predicted_alliance: selectedAlliance,
+        p_wager_amount: amount,
+        p_multiplier: multiplier,
       });
+
+      if (rpcError || data !== "success") {
+        setError(data === "insufficient_points" ? "Not enough points." : "Failed to place wager.");
+      } else {
+        setUserPoints((prev) => (prev !== null ? prev - amount : null));
+        setExistingWager({
+          predicted_alliance: selectedAlliance,
+          wager_amount: amount,
+          multiplier,
+          status: "pending",
+        });
+      }
+    } catch (submitError) {
+      console.error("Unable to place wager:", submitError);
+      setError("Failed to place wager. Check your connection and try again.");
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
   };
 
   if (loadingWager) {
@@ -289,6 +337,7 @@ useEffect(() => {
           </View>
             <View style={styles.inputRow}>
             <TextInput
+              accessibilityLabel="Prediction wager amount"
               style={styles.input}
               placeholder="Wager 1~100 to predict the winner"
               placeholderTextColor="#BDBDBD"
@@ -297,9 +346,9 @@ useEffect(() => {
               onChangeText={setWagerInput}
               maxLength={3}
             />
-            {selectedAlliance && wagerInput && !isNaN(parseInt(wagerInput)) && (
+            {selectedAlliance && /^\d+$/.test(wagerInput) && (
               <Text style={styles.previewText}>
-                Win: +{Math.round(parseInt(wagerInput) * multiplier)} pts
+                Win: +{Math.round(Number(wagerInput) * multiplier)} pts
               </Text>
             )}
           </View>

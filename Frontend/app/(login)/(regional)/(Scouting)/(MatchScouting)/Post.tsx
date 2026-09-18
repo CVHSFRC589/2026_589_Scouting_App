@@ -1,13 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {router} from "expo-router";
-import BackButton2 from "../../../../backButton2";
-import React, { useEffect, useRef, useState } from "react";
-import { View, Text, StyleSheet, Animated, Pressable, TextInput, Dimensions, ScrollView, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
+import BackButton from '@/components/BackButton';
+import React, { useEffect, useState } from "react";
+import { View, Text, StyleSheet, Pressable, TextInput, ScrollView, TouchableOpacity, Modal, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import SuccessModal from '../../../../../components/SuccessModal';
 import ConfirmationModal from '../../../../../components/ConfirmationModal';
 import ProgressBar from '../../../../../components/ProgressBar'
-import { submitMatchReport, SubmissionReceipt } from '../../../../../services/scoutingService';
-import { useScoutingReport } from '../../../../_ScoutingReportContext';
+import { submitMatchReport } from '../../../../../services/scoutingService';
+import { useScoutingReport } from '@/components/ScoutingReportContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 
@@ -16,137 +16,90 @@ type Data = {
     value: number,
 }
 
+const MATCH_DRAFT_KEYS = [
+  'tM', 'mN', 'sTP',
+  'aFS', 'aFP', 'aL1', 'aF1',
+  'tFS', 'tFP', 'tL1', 'tL2', 'tL3', 'tF1', 'tF2', 'tF3',
+  'dr', 'dis', 'nS', 'mal', 'def', 'cm',
+];
+const RATINGS: number[] = [1, 2, 3, 4, 5];
+
 const Post = () => {
   const { user } = useAuth();
 
   const [text, setText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [, setReceipt] = useState<SubmissionReceipt | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
-  const [, setSubmitError] = useState<string | null>(null);
   const [showSubmitError, setShowSubmitError] = useState(false);
   const [submitErrorMessage, setSubmitErrorMessage] = useState('');
   const [showConfirmation, setShowConfirmation] = useState(false);
 
   const [driverRating, setDriverRating] = useState<number>(3);
-  const pan = useRef(new Animated.Value(0)).current;
-  const screenWidth = Dimensions.get('window').width;
-  const trackWidth = screenWidth * 0.8;
-  const ratings = [1, 2, 3, 4, 5];
-  const tickSpacing = trackWidth / (ratings.length - 1);
-
   const handleRatingPress = (rating: number) => {
-    const ratingIndex = ratings.indexOf(rating);
-    const targetPosition = ratingIndex * tickSpacing;
-    pan.setValue(targetPosition);
     setDriverRating(rating);
-    setDR(rating);
     // Save immediately to AsyncStorage
-    AsyncStorage.setItem('dr', JSON.stringify(rating));
+    void AsyncStorage.setItem('dr', JSON.stringify(rating));
   };
 
-  const [disabled, set_disabled] = useState<boolean>(false);
-  const [noshow, set_noshow] = useState<boolean>(false);
-  const [defense, set_defense] = useState<boolean>(false);
-  const [malfunction, set_malfunction] = useState<boolean>(false);
   const {scoutingReport} = useScoutingReport();
   
-  const [dR, setDR] = useState<number>(3);
-  const [cm, setCM] = useState('');
   const [dis, setDis] = useState<number>(0);
   const [nS, setNS] = useState<number>(0);
   const [mal, setMal] = useState<number>(0);
   const [def, setDef] = useState<number>(0);
-  const [data, setData] = useState<Data[]>([]);
+  const disabled = dis === 1;
+  const noshow = nS === 1;
+  const malfunction = mal === 1;
+  const defense = def === 1;
+  const data: Data[] = [
+    {key: 'dr', value: driverRating},
+    {key: 'dis', value: dis},
+    {key: 'nS', value: nS},
+    {key: 'mal', value: mal},
+    {key: 'def', value: def},
+  ];
 
-  const handleUselessData = async () => {
+  const clearMatchDraft = async () => {
     try {
-        const keys = await AsyncStorage.getAllKeys();
-        for(const a of keys)
-        {
-            if(!(a === 'sb-zrgralboiwmbunmsrehz-auth-token' || a === 'app_cache_data'))
-                await AsyncStorage.removeItem(a);
-        }
+      await AsyncStorage.multiRemove(MATCH_DRAFT_KEYS);
     } catch(error) {
-        console.log(error);
+      console.error('Unable to clear the submitted match draft:', error);
     }
   }
   
 
-  const loadStreage = async () => {
-    try {
-      const cm1 = await AsyncStorage.getItem('cm');
-      const dR1 = await AsyncStorage.getItem('dr');
-      const dis1 = await AsyncStorage.getItem('dis');
-      const nS1 = await AsyncStorage.getItem('nS');
-      const mal1 = await AsyncStorage.getItem('mal');
-      const def1 = await AsyncStorage.getItem('def');
-      if(cm1)
-        setCM(cm1);
-      if(dR1) {
-        const parsedDR = Number(JSON.parse(dR1)) ?? 3;
-        setDR(parsedDR);
+  useEffect(() => {
+    const loadStorage = async () => {
+      try {
+        const stored = Object.fromEntries(
+          await AsyncStorage.multiGet(['cm', 'dr', 'dis', 'nS', 'mal', 'def']),
+        );
+        const readNumber = (key: string, fallback: number) => {
+          const value = stored[key];
+          if (value === null || value === undefined) return fallback;
+          const parsed = Number(JSON.parse(value));
+          return Number.isFinite(parsed) ? parsed : fallback;
+        };
+
+        setText(stored.cm ?? '');
+        const parsedDR = readNumber('dr', 3);
         setDriverRating(parsedDR);
-        // Restore slider position
-        const ratingIndex = ratings.indexOf(parsedDR);
-        if (ratingIndex !== -1) {
-          pan.setValue(ratingIndex * tickSpacing);
-        }
+        setDis(readNumber('dis', 0));
+        setNS(readNumber('nS', 0));
+        setMal(readNumber('mal', 0));
+        setDef(readNumber('def', 0));
+      } catch (storageError) {
+        console.error('Unable to restore the post-match draft:', storageError);
       }
-      if(dis1)
-        setDis((Number(JSON.parse(dis1))) ?? 1);
-      if(nS1)
-        setNS((Number(JSON.parse(nS1))) ?? 1);
-      if(mal1)
-        setMal((Number(JSON.parse(mal1))) ?? 1);
-      if(def1)
-        setDef((Number(JSON.parse(def1))) ?? 1);
-    }
-    catch(error) {
-      console.log(error);
-    }
-  }
+    };
 
-  useEffect(() => {
-    loadStreage();
-  })
-
-  useEffect(() => {
-    setData([
-      {key: 'dr', value: dR},
-      {key: 'dis', value: dis},
-      {key: 'nS', value: nS},
-      {key: 'mal', value: mal},
-      {key: 'def', value: def},
-    ])
-  }, [cm, dR, dis, nS, def, mal])
-
-  useEffect(() => {
-    set_disabled(dis === 1);
-  }, [dis])
-
-  useEffect(() => {
-    set_noshow(nS === 1);
-  }, [nS])
-
-  useEffect(() => {
-    set_defense(def === 1);
-  }, [def])
-
-  useEffect(() => {
-    set_malfunction(mal === 1);
-  }, [mal])
-
-  useEffect(() => {
-    setText(cm);
-    setDriverRating(dR); 
-  }, [data, cm, dR])
+    void loadStorage();
+  }, []);
 
 const handleSubmit = async () => {
     if (isSubmitting) return;
 
     setIsSubmitting(true);
-    setSubmitError(null);
 
     try {
       const username = user?.user_metadata?.username 
@@ -169,34 +122,65 @@ const handleSubmit = async () => {
         submitter_username: username
       };
 
-      const result = await submitMatchReport(finalReport);
+      await submitMatchReport(finalReport);
 
-      // 🔓 Delete the lock after successful submission
-      await supabase
+      const { error: lockCleanupError } = await supabase
         .from('match_locks')
         .delete()
         .eq('team_number', scoutingReport.team_number)
         .eq('match_number', scoutingReport.match_number)
         .eq('regional_code', scoutingReport.regional_code);
+      if (lockCleanupError) {
+        console.warn('Unable to clear the match lock:', lockCleanupError.message);
+      }
 
-      setReceipt(result);
+      const { error: progressCleanupError } = await supabase
+        .from('in_progress_reports')
+        .delete()
+        .eq('team_number', scoutingReport.team_number)
+        .eq('match_number', scoutingReport.match_number)
+        .eq('regional_code', scoutingReport.regional_code);
+      if (progressCleanupError) {
+        console.warn(
+          'Unable to clear the in-progress report:',
+          progressCleanupError.message,
+        );
+      }
+
+      await clearMatchDraft();
       setShowReceipt(true);
 
-    } catch(error: any) {
+    } catch(error: unknown) {
       console.error('Submission failed: ', error);
 
-      let userMessage = 'You do not have the permissions to submit a report. Please contact an administrator if you believe this is an error.';
+      const message = error instanceof Error
+        ? error.message
+        : 'Unknown error occurred';
+      const normalizedMessage = message.toLowerCase();
+      let userMessage = `Submission failed: ${message}`;
 
-      if(error.message?.includes('network'))
+      if (
+        normalizedMessage.includes('network') ||
+        normalizedMessage.includes('reach') ||
+        normalizedMessage.includes('timed out')
+      ) {
         userMessage = 'No internet connection. Please check your connection and try again.';
-      else if(error.message?.includes('duplicate'))
-          userMessage = 'This report may have already been submitted. Check with your lead.';
-      else if(error.message?.includes('required') || error.message?.includes('username'))
+      } else if (normalizedMessage.includes('duplicate')) {
+        userMessage = 'This report may have already been submitted. Check with your lead.';
+      } else if (
+        normalizedMessage.includes('required') ||
+        normalizedMessage.includes('username')
+      ) {
         userMessage = 'Username not found. Please log out and log back in.';
-      else if(error.code === '401' || error.message?.includes('unauthorized'))
+      } else if (
+        normalizedMessage.includes('401') ||
+        normalizedMessage.includes('unauthorized') ||
+        normalizedMessage.includes('row-level') ||
+        normalizedMessage.includes('permission denied')
+      ) {
         userMessage = 'Authentication error. Please restart the app or contact a mentor.';
+      }
 
-      setSubmitError(error.message || 'Unknown error occurred');
       setSubmitErrorMessage(userMessage);
       setShowSubmitError(true);
     } finally {
@@ -211,14 +195,14 @@ const handleSubmit = async () => {
     >
     <ScrollView>
     <View style={styles.container}>
-      <BackButton2 buttonName="Home Page" datas={data} isHome="!true" comment={cm}/>
+      <BackButton buttonName="Previous step" datas={data} saveDraft comment={text} />
       <ProgressBar currentStep="Post" />
       <Text style={styles.title}>Post Game</Text>
       <Text style={styles.subtitle}>Driver Rating</Text>
       <View style={styles.line}></View>
 
         <View style={styles.numberContainer}>
-          {ratings.map((rating) => (
+          {RATINGS.map((rating) => (
             <Pressable
               key={rating}
               onPress={() => {
@@ -247,9 +231,8 @@ const handleSubmit = async () => {
             <Pressable
               onPress={() => {
                 const newVal = disabled ? 0 : 1;
-                set_disabled(!disabled);
                 setDis(newVal);
-                AsyncStorage.setItem('dis', JSON.stringify(newVal));
+                void AsyncStorage.setItem('dis', JSON.stringify(newVal));
               }}
               style={[styles.quickTagBox, disabled && styles.pressed]}
             >
@@ -258,9 +241,8 @@ const handleSubmit = async () => {
             <Pressable
               onPress={() => {
                 const newVal = noshow ? 0 : 1;
-                set_noshow(!noshow);
                 setNS(newVal);
-                AsyncStorage.setItem('nS', JSON.stringify(newVal));
+                void AsyncStorage.setItem('nS', JSON.stringify(newVal));
               }}
               style={[styles.quickTagBox, noshow && styles.pressed]}
             >
@@ -271,9 +253,8 @@ const handleSubmit = async () => {
             <Pressable
               onPress={() => {
                 const newVal = malfunction ? 0 : 1;
-                set_malfunction(!malfunction);
                 setMal(newVal);
-                AsyncStorage.setItem('mal', JSON.stringify(newVal));
+                void AsyncStorage.setItem('mal', JSON.stringify(newVal));
               }}
               style={[styles.quickTagBox, malfunction && styles.pressed]}
             >
@@ -282,9 +263,8 @@ const handleSubmit = async () => {
             <Pressable
               onPress={() => {
                 const newVal = defense ? 0 : 1;
-                set_defense(!defense);
                 setDef(newVal);
-                AsyncStorage.setItem('def', JSON.stringify(newVal));
+                void AsyncStorage.setItem('def', JSON.stringify(newVal));
               }}
               style={[styles.quickTagBox, defense && styles.pressed]}
             >
@@ -302,8 +282,7 @@ const handleSubmit = async () => {
         value={text}
         onChangeText={(value) => {
           setText(value);
-          setCM(value);
-          AsyncStorage.setItem('cm', value);
+          void AsyncStorage.setItem('cm', value);
         }}
       />
 
@@ -329,8 +308,7 @@ const handleSubmit = async () => {
         cancelText="Cancel"
         onConfirm={() => {
           setShowConfirmation(false);
-          handleSubmit();
-          handleUselessData();
+          void handleSubmit();
         }}
         onCancel={() => {
           setShowConfirmation(false);
@@ -342,7 +320,7 @@ const handleSubmit = async () => {
         title="Report Submitted!"
         onDismiss={() => {
           setShowReceipt(false);
-          router.push("/(login)/home");
+          router.replace("/(login)/home");
         }}
       />
 
@@ -352,7 +330,6 @@ const handleSubmit = async () => {
         animationType="fade"
         onRequestClose={() => {
           setShowSubmitError(false);
-          setSubmitError(null);
         }}
       >
         <View style={styles.errorModalOverlay}>
@@ -366,7 +343,6 @@ const handleSubmit = async () => {
                 style={styles.errorModalButtonRetry}
                 onPress={() => {
                   setShowSubmitError(false);
-                  setSubmitError(null);
                 }}
               >
                 <Text style={styles.errorModalButtonText}>Try Again</Text>
@@ -375,7 +351,7 @@ const handleSubmit = async () => {
                 style={styles.errorModalButtonHome}
                 onPress={() => {
                   setShowSubmitError(false);
-                  router.push("/(login)/home");
+                  router.replace("/(login)/home");
                 }}
               >
                 <Text style={styles.errorModalButtonText}>Go Home</Text>

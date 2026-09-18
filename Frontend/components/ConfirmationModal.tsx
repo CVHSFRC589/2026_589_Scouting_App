@@ -22,13 +22,14 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
 }) => {
     return (
         <Modal
+            accessibilityViewIsModal
             visible={visible}
             transparent={true}
             animationType="fade"
             onRequestClose={onCancel}
         >
             <View style={styles.modalOverlay}>
-                <View style={styles.modalContent}>
+                <View accessibilityRole="alert" style={styles.modalContent}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.modalTitle}>{title}</Text>
                     </View>
@@ -36,10 +37,10 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
                     {message && <Text style={styles.messageText}>{message}</Text>}
 
                     <View style={styles.buttonContainer}>
-                        <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
+                        <TouchableOpacity accessibilityRole="button" style={styles.cancelButton} onPress={onCancel}>
                             <Text style={styles.cancelButtonText}>{cancelText}</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.confirmButton} onPress={onConfirm}>
+                        <TouchableOpacity accessibilityRole="button" style={styles.confirmButton} onPress={onConfirm}>
                             <Text style={styles.confirmButtonText}>{confirmText}</Text>
                         </TouchableOpacity>
                     </View>

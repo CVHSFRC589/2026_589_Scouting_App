@@ -1,6 +1,5 @@
 {
   "expo": {
-    "sdkVersion": "54.0.0",
     "name": "Falkon Scouting",
     "slug": "589REBUILTScoutingApp",
     "version": "2.1.1",
@@ -8,12 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "falkonscouting",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0071BC"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.falkonrobotics.scouting.rebuild",
@@ -28,6 +21,11 @@
         "foregroundImage": "./assets/images/adaptive-icon-foreground.png",
         "backgroundColor": "#0071BC"
       },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "package": "com.falkonrobotics.scouting.rebuild",
       "versionCode": 51
     },
@@ -39,7 +37,23 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": false,
+          "cameraPermission": "Allow Falkon Scouting to take robot photos for scouting reports.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0071BC"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
