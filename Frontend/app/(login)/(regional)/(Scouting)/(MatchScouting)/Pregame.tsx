@@ -12,8 +12,8 @@ import {
 import AppCache from "@/data/cache";
 import { tbaService, TBATeamSimple } from '@/data/tbaService';
 import { supabase } from '@/lib/supabase';
-import { EVENTS } from '@/data/season';
-import { season } from "@/data/season"; // <-- add this import
+import { EVENTS, teamAvatarUrl } from '@/data/season';
+import { getAuthenticatedUsername } from '@/services/scoutingService';
 
 let nextButtonClicked = false; // flag to track if next button has been clicked once for in-progress report warning
 
@@ -308,7 +308,7 @@ const Pregame = () => {
                                             source={
                                                 imageErrors[item.value]
                                                     ? require('../../../../../assets/images/FIRST-Icon1.png')
-                                                    : { uri: `https://www.thebluealliance.com/avatar/${season}/frc${item.value}.png` }
+                                                    : { uri: teamAvatarUrl(Number(item.value)) }
                                             }
                                             style={styles.teamAvatar}
                                             resizeMode="contain"
@@ -448,9 +448,8 @@ async function nextButton(
 ): Promise<string | undefined> {
     if (!regional || scoutTeamNumber === null) return "Please fill out all fields";
 
-    const INTERNAL_REGIONALS = [EVENTS[0].code, EVENTS[1].code, EVENTS[2].code]; 
     const is589Scout = scoutTeamNumber === 589;
-    const isInternal = INTERNAL_REGIONALS.includes(regional);
+    const isInternal = EVENTS.some((event) => event.code === regional && event.internal);
 
     if (is589Scout && !isInternal) return "589 scouts can only submit to internal regionals.";
     if (!is589Scout && isInternal) return "Public scouts cannot submit to 589 regionals.";

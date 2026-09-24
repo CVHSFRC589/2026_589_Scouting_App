@@ -29,7 +29,7 @@ const Login: React.FC = () => {
     const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
-    const secondOptions: string[] = [ EVENTS[0].label, EVENTS[1].label, EVENTS[2].label ];
+    const secondOptions: string[] = EVENTS.map((event) => event.label);
     const [regional, setRegional] = useState<string>('')
 
     const passwordMismatch = isSignUp && confirmPassword.length > 0 && password !== confirmPassword;

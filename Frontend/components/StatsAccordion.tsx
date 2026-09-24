@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, LayoutAnimation, Platform, UIManager, Image } from 'react-native';
 import { router } from 'expo-router';
 import FavoritesStorage from '@/data/favorites';
-import { season } from "@/data/season"; // <-- add this import
+import { teamAvatarUrl } from '@/data/season';
 
 if (Platform.OS === 'android') {
   if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -133,7 +133,7 @@ const statsList = [
               source={
                   imageErrors[stats.team_number]
                       ? require('../assets/images/FIRST-Icon1.png')
-                      : { uri: `https://www.thebluealliance.com/avatar/${season}/frc${stats.team_number}.png` }
+                      : { uri: teamAvatarUrl(stats.team_number) }
               }
               style={styles.teamAvatar}
               resizeMode="contain"
