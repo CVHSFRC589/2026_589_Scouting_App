@@ -1,4 +1,4 @@
-export const SEASON_YEAR = 2027;
+export const SEASON_YEAR = 2026;
 
 export const EVENTS = [
   { code: '2026cass',   label: 'SoCal Showdown',                    internal: true  },

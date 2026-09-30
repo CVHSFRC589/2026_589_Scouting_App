@@ -329,9 +329,9 @@ const Leaderboard = () => {
       <Text style={styles.title}>Leaderboard</Text>
       
       <View style={styles.navigationBar}>
-        <View style={[inputStyles.inputContainer, { width: '48%', height: 35 }]}>
+        <View style={[inputStyles.inputContainer, { width: '50%', height: 35 }]}>
           <TextInput
-            style={[inputStyles.inputInContainer, {fontSize: 11.5} , {marginTop: 5}]}
+            style={[inputStyles.inputInContainer, {fontSize: 11.5}]}
             placeholder="Search Team"
             onChangeText={handleSearch}
             maxLength={5}
@@ -417,9 +417,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-start',
-    paddingHorizontal: 25,
+    paddingHorizontal: 20,
     paddingTop: 25,
-    paddingBottom: 0,
   },
   buttonText: {
     fontSize: 15,

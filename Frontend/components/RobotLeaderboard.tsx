@@ -90,8 +90,7 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
   }
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.scrollView}>
+    <ScrollView style={styles.container}>
         {sortedStats.map((team, index) => {
           return (
             <View key={`${team.team_number}-${team.regional_code}`} style={styles.rankContainer}>
@@ -106,15 +105,13 @@ const LeaderboardView: React.FC<LeaderboardProps> = ({
             </View>
           );
         })}
-      </ScrollView>
-    </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    width: '100%',
+    width: '115%',
     alignSelf: 'center',
   },
   debugInfo: {
@@ -144,9 +141,6 @@ const styles = StyleSheet.create({
     color: '#1e293b',
     marginBottom: 16,
     textAlign: 'left',
-  },
-  scrollView: {
-    flex: 1,
   },
   rankContainer: {
     flexDirection: 'row',
