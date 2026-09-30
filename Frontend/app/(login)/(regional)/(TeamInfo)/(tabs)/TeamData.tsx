@@ -1852,7 +1852,7 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   matchesPlayed: {
-    fontFamily: "InterBold",
+    fontFamily: "Inter",
     fontSize: 20,
     color: "#000",
     textAlign: "left",

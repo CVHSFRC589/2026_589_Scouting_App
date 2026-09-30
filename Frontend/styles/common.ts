@@ -3,13 +3,13 @@ import { StyleSheet } from 'react-native';
 
 export const colors = {
   primary: '#0071bc',
-  primaryLight: '#e6f2fa',
-  border: '#d1d5db',
+  primaryLight: '#4FB2F4',
+  border: '#BDBDBD',
   borderFocus: '#0071bc',
   background: '#ffffff',
-  backgroundSecondary: '#f9fafb',
-  text: '#1f2937',
-  textPlaceholder: '#9ca3af',
+  backgroundSecondary: '#ccc',
+  text: '#000',
+  textPlaceholder: '#BDBDBD',
   error: '#dc2626',
 };
 
@@ -57,8 +57,7 @@ export const inputStyles = StyleSheet.create({
     flex: 1,
     height: '100%',
     fontSize: 10,
-    color: colors.text,
-    paddingHorizontal: 8,
+    color: colors.textPlaceholder,
   },
 
   // Multiline text area
