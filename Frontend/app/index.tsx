@@ -7,10 +7,13 @@ import AppCache from "@/data/cache";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { EVENTS } from "@/data/season";
+import { useCompetition } from '@/contexts/CompetitionContext';
 
 
 const Login: React.FC = () => {
     const { session, signIn, signUp, loading: authLoading } = useAuth();
+
+    const { regionalCode, switchCompetition } = useCompetition();
 
     // Auth form state
     const [email, setEmail] = useState<string>('');
@@ -26,11 +29,16 @@ const Login: React.FC = () => {
     const [showSignUpSuccess, setShowSignUpSuccess] = useState(false);
 
     const [isSecondDropdownVisible, setSecondDropdownVisible] = useState<boolean>(false);
-    const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(null);
+    const [selectedSecondValue, setSelectedSecondValue] = useState<string | null>(EVENTS.find(event => event.code === regionalCode)?.label ?? null);
     const [searchSecondQuery, setSearchSecondQuery] = useState<string>('');
 
     const secondOptions: string[] = EVENTS.map((event) => event.label);
-    const [regional, setRegional] = useState<string>('')
+    const [regional, setRegional] = useState<string>(EVENTS.some(event => event.code === regionalCode) ? regionalCode : '')
+
+    useEffect(() => {
+        setRegional(regionalCode);
+        setSelectedSecondValue(EVENTS.find(event => event.code === regionalCode)?.label ?? null);
+    }, [regionalCode]);
 
     const passwordMismatch = isSignUp && confirmPassword.length > 0 && password !== confirmPassword;
     const formIncomplete =
@@ -40,10 +48,10 @@ const Login: React.FC = () => {
         (!isSignUp && !regional);
 
     useEffect(() => {
-        if (session && !justSignedUp && !isSignUp) {
+        if (session && !justSignedUp && !isSignUp && !authSubmitting && !authError) {
             router.replace("/(login)/home");
         }
-    }, [session, justSignedUp, isSignUp]);
+    }, [session, justSignedUp, isSignUp, authSubmitting, authError]);
 
     const toggleSecondDropdown = (): void => {
         setSecondDropdownVisible((visible) => !visible);
@@ -136,8 +144,9 @@ const Login: React.FC = () => {
             if (userError) throw userError;
             const teamNum = data.user?.user_metadata?.team_number;
 
-            await AppCache.saveData(Number(teamNum) || 0, regional);
-            router.replace({ pathname: "/(login)/home", params: { regionalCode: regional } });
+            await AppCache.updateTeamNumber(Number(teamNum) || 0);
+            await switchCompetition(regional);
+            router.replace("/(login)/home");
         } catch (error) {
             setJustSignedUp(false);
             setAuthError(error instanceof Error ? error.message : 'Authentication failed. Please try again.');

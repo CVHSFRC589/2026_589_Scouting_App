@@ -17,16 +17,17 @@ import {
   Alert,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter } from "expo-router";
 import { useAuth } from "@/contexts/AuthContext";
 import AppCache from "@/data/cache";
 import { supabase } from "@/lib/supabase";
 import { tbaService } from "@/data/tbaService";
-import * as Notifications from 'expo-notifications';
 import { SEASON_YEAR as season } from "@/data/season"; // <-- add this import
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
+import CompetitionPicker from '@/components/CompetitionPicker';
+import { useCompetition } from '@/contexts/CompetitionContext';
 
 interface Team {
   team_number: number;
@@ -96,7 +97,7 @@ const Home = () => {
   const router = useRouter();
   const { signOut, user, session, loading: authLoading } = useAuth();
 
-  const rawRoles = user?.app_metadata?.roles;
+  const rawRoles = user?.app_metadata?.roles ?? user?.app_metadata?.role;
   const roles: string[] = Array.isArray(rawRoles)
     ? rawRoles
     : typeof rawRoles === "string"
@@ -115,11 +116,12 @@ const Home = () => {
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [regionalCode, setRegionalCode] = useState<string>("");
+  const { regionalCode } = useCompetition();
 
   const [notifyModalVisible, setNotifyModalVisible] = useState(false);
   const [scoutUsers, setScoutUsers] = useState<ScoutUser[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
+  const [usersError, setUsersError] = useState<string | null>(null);
   const [sendingTo, setSendingTo] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<Set<string>>(new Set());
 
@@ -128,7 +130,6 @@ const Home = () => {
   const [pointsLeaderboard, setPointsLeaderboard] = useState<ScouterPointsLeaderboard[]>([]);
   const [loadingPoints, setLoadingPoints] = useState(false);
 
-  const [, setScoutTeamNumber] = useState<number | null>(null);
 
   const [upcomingMatches, setUpcomingMatches] = useState<any[]>([]);
   const [allUpcomingMatches, setAllUpcomingMatches] = useState<any[]>([]);
@@ -137,11 +138,14 @@ const Home = () => {
   const [upcomingSearchQuery, setUpcomingSearchQuery] = useState("");
   const [upcomingMatchTeamStats, setUpcomingMatchTeamStats] = useState<Record<string, any>>({});
   const [loadingUpcoming, setLoadingUpcoming] = useState(false);
+  const [upcomingError, setUpcomingError] = useState<string | null>(null);
+  const [rankingsNotice, setRankingsNotice] = useState<string | null>(null);
+  const [rankingsRevision, setRankingsRevision] = useState(0);
   const [loadingUpcomingStats, setLoadingUpcomingStats] = useState(false);
   const [predictedNotAuto, setPredictedNotAuto] = useState<string>("");
   const [eventTeamMap, setEventTeamMap] = useState<Record<string, { nickname: string }>>({});
   const [avatarErrors, setAvatarErrors] = useState<Record<string, boolean>>({});
-  const { regionalCode: paramRegionalCode } = useLocalSearchParams<{ regionalCode?: string }>();
+
   const [notifySearchQuery, setNotifySearchQuery] = useState("");
   const [redAllianceAutoAverage, setRedAllianceAutoAverage] = useState<number>(0);
   const [blueAllianceAutoAverage, setBlueAllianceAutoAverage] = useState<number>(0);
@@ -202,8 +206,15 @@ const Home = () => {
   };
 
   const loadManageableUsers = useCallback(async () => {
+  // Refresh is available to everyone; this RPC and push-token list are mentor-only.
+  if (!isMentor) {
+    setScoutUsers([]);
+    setLoadingUsers(false);
+    return;
+  }
   setLoadingUsers(true);
-
+  setUsersError(null);
+  try {
   const { data, error: rpcError } = await supabase.rpc("get_manageable_profiles_users");
 
   if (!rpcError && data) {
@@ -239,14 +250,26 @@ const Home = () => {
 
 setScoutUsers(merged);
     } else {
-      console.error("Error loading push tokens:", tokenError);
+      setScoutUsers([]);
+      setUsersError("Could not load notification settings. Close this window and try again.");
+      console.warn("Error loading push tokens:", tokenError);
     }
   } else {
-    console.error("Error loading manageable users:", rpcError);
+    setScoutUsers([]);
+    setUsersError(rpcError?.code === 'P0001'
+      ? 'Your account does not have permission to manage users.'
+      : 'Could not load users. Check your connection and try again.');
+    console.warn("Error loading manageable users:", rpcError);
   }
 
-  setLoadingUsers(false);
-}, [user?.id]);
+  } catch (err) {
+    setScoutUsers([]);
+    setUsersError('Could not load users. Check your connection and try again.');
+    console.warn('Could not load manageable users:', err);
+  } finally {
+    setLoadingUsers(false);
+  }
+}, [isMentor, user?.id]);
 
 const toggleScoutRole = async (scout: ScoutUser, role: "viewer" | "scout" | "driver") => {
   setChangingRoleFor(scout.user_id);
@@ -519,6 +542,7 @@ const saveUsername = async () => {
     }
 
     setLoadingUpcoming(true);
+    setUpcomingError(null);
     try {
       const [matches, teams] = await Promise.all([
         tbaService.getEventMatches(regionalToUse),
@@ -545,7 +569,8 @@ const saveUsername = async () => {
       setAllUpcomingMatches(matches);
       setUpcomingMatches(matches);
     } catch (err) {
-      console.error("Failed to load upcoming matches:", err);
+      setUpcomingError('Could not load upcoming matches. Check your connection and pull down to retry.');
+      console.warn("Failed to load upcoming matches:", err);
     } finally {
       setLoadingUpcoming(false);
     }
@@ -736,16 +761,12 @@ const allianceHasMissingData = (teamKeys: string[]) =>
   };
     const onRefresh = useCallback(async () => {
     setRefreshing(true);
+    setRankingsRevision(value => value + 1);
     try {
-      const cache = await AppCache.getData();
-      const currentRegional = cache?.regional ?? regionalCode;
-      if(cache?.regional) {
-        setRegionalCode(cache.regional);
-      }
       await Promise.all([
         loadManageableUsers(),
         loadPointsLeaderboard(),
-        loadUpcomingMatches(currentRegional),
+        loadUpcomingMatches(regionalCode),
       ])
     } finally {
       setRefreshing(false);
@@ -753,36 +774,13 @@ const allianceHasMissingData = (teamKeys: string[]) =>
   }, [regionalCode, loadUpcomingMatches, loadPointsLeaderboard, loadManageableUsers]);
   
   useEffect(() => {
-  const loadRegionalCode = async () => {
-    try {
-      if (paramRegionalCode && paramRegionalCode !== 'undefined') {
-        setRegionalCode(paramRegionalCode);
-      } else {
-        const cache = await AppCache.getData();
-        if (cache?.regional) {
-          setRegionalCode(cache.regional);
-        } else {
-          await AppCache.updateRegional("Demo");
-          setRegionalCode("Demo");
-        }
-      }
-      const teamNum = user?.user_metadata?.team_number;
-      setScoutTeamNumber(teamNum ? Number(teamNum) : null);
-    } catch (err) {
-      console.error("Home - Error loading regional code:", err);
-      setRegionalCode("Demo");
-    }
-  };
-  loadRegionalCode();
-}, [user, paramRegionalCode]);
-
-  useEffect(() => {
     if (regionalCode && regionalCode !== "Demo") {
       loadUpcomingMatches();
     }
   }, [regionalCode, loadUpcomingMatches]);
 
   useEffect(() => {
+    setRankingsNotice(null);
     setFirstPlaceTeam(null);
     setSecondPlaceTeam(null);
     setThirdPlaceTeam(null);
@@ -862,7 +860,11 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           .eq("regional_code", regionalCode)
           .in("team_number", teamNumbers);
 
-        if (scoutError) console.error("Home - Supabase error:", scoutError);
+        if (scoutError) {
+          if (!isCurrent) return;
+          setRankingsNotice('Scouting stats are unavailable. Showing team information from The Blue Alliance. Pull down to retry.');
+          console.warn("Home - Supabase error:", scoutError.message || scoutError);
+        }
 
         const teams: Team[] = tbaTeams.map((tbaTeam: any) => {
           const scoutData = scoutingData?.find(
@@ -912,9 +914,9 @@ const allianceHasMissingData = (teamKeys: string[]) =>
       } catch (err) {
         if (!isCurrent) return;
         if (regionalCode !== "Demo") {
-          console.error("Home - Error fetching top teams:", err);
+          console.warn("Home - Error fetching top teams:", err);
         }
-        setError(err instanceof Error ? err.message : "Unknown error");
+        setError("Could not load rankings. Check your connection and pull down to retry.");
       } finally {
         if (isCurrent) setIsLoading(false);
       }
@@ -924,46 +926,8 @@ const allianceHasMissingData = (teamKeys: string[]) =>
     return () => {
       isCurrent = false;
     };
-  }, [regionalCode]);
+  }, [regionalCode, rankingsRevision]);
 
-  const TeamImage = ({ team }: { team: Team | null }) => {
-    const [imageError, setImageError] = useState(false);
-
-    if (imageError || !team?.team_number) {
-      return (
-        <View style={styles.fallbackCircle}>
-          <Image
-            source={require("../../assets/images/FIRST-Icon1.png")}
-            style={styles.fallbackBadgeImage}
-            resizeMode="contain"
-          />
-        </View>
-      );
-    }
-
-    if (team.robot_photo_url && regionalCode !== "Demo") {
-      const photoUrls = team.robot_photo_url.split(',').map(url => url.trim()).filter(url => url);
-      const firstPhotoUrl = photoUrls[0];
-      return (
-        <Image
-          source={{ uri: firstPhotoUrl }}
-          style={styles.teamPhoto}
-          resizeMode="cover"
-          onError={() => setImageError(true)}
-        />
-      );
-    }
-
-    const tbaAvatarUrl = `https://www.thebluealliance.com/avatar/${season}/frc${team.team_number}.png`;
-    return (
-      <Image
-        source={{ uri: tbaAvatarUrl }}
-        style={styles.teamPhoto}
-        resizeMode="contain"
-        onError={() => setImageError(true)}
-      />
-    );
-  };
   const filteredScoutUsers = scoutUsers.filter((u) => {
   const query = notifySearchQuery.toLowerCase();
   const matchesUsername = u.username.toLowerCase().includes(query);
@@ -1045,6 +1009,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
         onClose={() => setProfileModalVisible(false)}
       />
         <View style={styles.line}/>
+        <CompetitionPicker />
 
         <MatchReportsModal
           visible={reportsModalVisible}
@@ -1052,7 +1017,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           regionalCode={regionalCode}
         />
 
-          <Text style={styles.subtitle}>Scouting</Text>
+          <Text style={[styles.subtitle, styles.scoutingSubtitle]}>Scouting</Text>
           <View style={styles.group}>
             <Pressable
               style={styles.button}
@@ -1109,7 +1074,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                     }
                   >
                     <View style={styles.photoContainer}>
-                      <TeamImage team={secondPlaceTeam}/>
+                      <TeamImage team={secondPlaceTeam} regionalCode={regionalCode} />
                     </View>
                     <View style={styles.bar2nd}>
                       <View style={styles.badgeOnBar}>
@@ -1139,7 +1104,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                     }
                   >
                     <View style={styles.photoContainer}>
-                      <TeamImage team={firstPlaceTeam} />
+                      <TeamImage team={firstPlaceTeam} regionalCode={regionalCode} />
                     </View>
                     <View style={styles.bar1st}>
                       <View style={styles.badgeOnBar}>
@@ -1169,7 +1134,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                     }
                   >
                     <View style={styles.photoContainer}>
-                      <TeamImage team={thirdPlaceTeam}/>
+                      <TeamImage team={thirdPlaceTeam} regionalCode={regionalCode} />
                     </View>
                     <View style={styles.bar3rd}>
                       <View style={styles.badgeOnBar}>
@@ -1211,7 +1176,9 @@ const allianceHasMissingData = (teamKeys: string[]) =>
             </View>
           )}
 
+          {rankingsNotice && <Text accessibilityLiveRegion="polite" style={styles.errorText}>{rankingsNotice}</Text>}
           <Text style={styles.subtitle}>Upcoming</Text>
+          {upcomingError && <Text accessibilityLiveRegion="polite" style={styles.errorText}>{upcomingError}</Text>}
 
           {regionalCode === "Demo" ? (
             <Text style={styles.demoText}>Not available in Demo mode.</Text>
@@ -1595,6 +1562,8 @@ const allianceHasMissingData = (teamKeys: string[]) =>
                   color="#0071BC"
                   style={{ marginTop: 40 }}
                 />
+              ) : usersError ? (
+                <Text accessibilityRole="alert" style={styles.modalEmpty}>{usersError}</Text>
               ) : scoutUsers.length === 0 ? (
                 <Text style={styles.modalEmpty}>
                   No scouts have notifications enabled.
@@ -2065,6 +2034,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     color: "#0071BC",
   },
+  scoutingSubtitle: { marginTop: 0, includeFontPadding: false, lineHeight: 30 },
   Rankingsubtitle: {
     fontFamily: "InterBold",
     fontSize: 30,

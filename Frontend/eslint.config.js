@@ -4,8 +4,9 @@ const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expoConfig,
+  { ignores: ['.expo/**', 'dist/**'] },
   {
-    ignores: ['dist/*'],
+    ignores: ['dist/*', '.expo/**'],
     rules: {
       // React Native's Animated.Value objects are intentionally stored in refs
       // and interpolated in styles during render. The compiler-oriented rule

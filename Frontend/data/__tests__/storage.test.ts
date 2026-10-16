@@ -2,6 +2,7 @@
 
 import AppCache from '../cache';
 import FavoritesStorage from '../favorites';
+import { persistentStorage } from '../../lib/storage';
 
 const mockStore = new Map<string, string>();
 
@@ -42,6 +43,30 @@ describe('AppCache', () => {
       teamNumber: 589,
       regional: '2026cass',
     });
+  });
+
+  it('switches competitions and restores the choice without losing the scout team or favorites', async () => {
+    await AppCache.saveData(589, '2026cass');
+    await FavoritesStorage.addFavorite(254, '2026cass');
+
+    await AppCache.updateRegional('Demo');
+    await expect(AppCache.getData()).resolves.toEqual({ teamNumber: 589, regional: 'Demo' });
+    await expect(FavoritesStorage.getFavorites()).resolves.toEqual(['254-2026cass']);
+
+    await AppCache.updateRegional('2026cass');
+    await expect(AppCache.getData()).resolves.toEqual({ teamNumber: 589, regional: '2026cass' });
+  });
+
+  it('keeps the current competition after a failed save and allows retrying', async () => {
+    await AppCache.saveData(589, '2026cass');
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    jest.mocked(persistentStorage.setItem).mockRejectedValueOnce(new Error('Storage unavailable'));
+
+    await expect(AppCache.updateRegional('Demo')).rejects.toThrow('Storage unavailable');
+    await expect(AppCache.getData()).resolves.toEqual({ teamNumber: 589, regional: '2026cass' });
+
+    await AppCache.updateRegional('Demo');
+    await expect(AppCache.getData()).resolves.toEqual({ teamNumber: 589, regional: 'Demo' });
   });
 
   it('treats malformed persisted JSON as an empty cache', async () => {

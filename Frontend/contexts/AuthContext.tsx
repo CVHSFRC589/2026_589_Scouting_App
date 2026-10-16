@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { loadPushNotifications } from '@/lib/notifications';
 import type { Session, User } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
 import React, {
@@ -31,15 +32,13 @@ export const registerPushToken = async (
   userId: string,
   fallbackUsername?: string,
 ): Promise<void> => {
-  // expo-notifications does not support web push. Loading it during Expo
-  // Router's server render also emits web-only warnings, so import it lazily.
+  // The shared loader skips web and Expo Go before importing notifications.
   if (!userId || Platform.OS === 'web') return;
 
   try {
-    const [Notifications, Device] = await Promise.all([
-      import('expo-notifications'),
-      import('expo-device'),
-    ]);
+    const Notifications = await loadPushNotifications();
+    if (!Notifications) return;
+    const Device = await import('expo-device');
 
     if (!Device.isDevice) return;
 

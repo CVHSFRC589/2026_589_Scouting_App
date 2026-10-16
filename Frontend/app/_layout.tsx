@@ -1,13 +1,15 @@
 import { Stack } from "expo-router";
-import { ScoutingReportProvider } from '@/components/ScoutingReportContext';
+import { CompetitionProvider } from '@/contexts/CompetitionContext';
 import React, { useEffect, useState } from "react";
 import { AuthProvider } from "../contexts/AuthContext";
 import * as SplashScreen from 'expo-splash-screen';
 import { Platform, View } from 'react-native';
 import { Image } from 'expo-image';
+import { loadPushNotifications } from '@/lib/notifications';
 
 if (Platform.OS !== 'web') {
-  void import('expo-notifications').then((Notifications) => {
+  void loadPushNotifications().then((Notifications) => {
+    if (!Notifications) return;
     Notifications.setNotificationHandler({
       handleNotification: async () => ({
         shouldShowAlert: true,
@@ -68,7 +70,7 @@ const RootLayout = () => {
   }
 
   return (
-    <ScoutingReportProvider>
+    <CompetitionProvider>
       <AuthProvider>
         <Stack screenOptions={{ headerShown: false, contentStyle: {} }}>
           <Stack.Screen
@@ -80,7 +82,7 @@ const RootLayout = () => {
           />
         </Stack>
       </AuthProvider>
-    </ScoutingReportProvider>
+    </CompetitionProvider>
   );
 };
 

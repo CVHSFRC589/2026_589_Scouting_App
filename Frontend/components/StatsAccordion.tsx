@@ -1,14 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable, StyleSheet, LayoutAnimation, Platform, UIManager, Image } from 'react-native';
+import { View, Text, Pressable, StyleSheet, LayoutAnimation, Image } from 'react-native';
 import { router } from 'expo-router';
 import FavoritesStorage from '@/data/favorites';
 import { teamAvatarUrl } from '@/data/season';
-
-if (Platform.OS === 'android') {
-  if (UIManager.setLayoutAnimationEnabledExperimental) {
-    UIManager.setLayoutAnimationEnabledExperimental(true);
-  }
-}
 
 interface Team {
   team_number: number;
