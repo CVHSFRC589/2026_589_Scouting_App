@@ -26,6 +26,8 @@ import { SEASON_YEAR as season } from "@/data/season"; // <-- add this import
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
+import ScheduleModal from "@/components/ScheduleModal";
+
 import CompetitionPicker from '@/components/CompetitionPicker';
 import { useCompetition } from '@/contexts/CompetitionContext';
 
@@ -159,6 +161,7 @@ const Home = () => {
   const [reportsModalVisible, setReportsModalVisible] = useState(false);
   const [profileModalVisible, setProfileModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [scheduleVisible, setScheduleVisible] = useState(false);
   const [editingUser, setEditingUser] = useState<typeof scoutUsers[0] | null>(null);
   const [editUsernameInput, setEditUsernameInput] = useState("");
   const [savingUsername, setSavingUsername] = useState(false);
@@ -960,6 +963,31 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           style={styles.buttonImage2}
         />
 
+        <TouchableOpacity
+            onPress={() => setScheduleVisible(true)}
+            style={{
+              position: "absolute",
+              right: '24%',
+              width: 34,
+              height: 34,
+              borderRadius: 8,
+              backgroundColor: "#0071BC",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Image
+              source={require("../../assets/images/schedule.png")}
+              style={{ width: 18, height: 18 }}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        
+        <ScheduleModal
+          visible={reportsModalVisible}
+          onClose={() => setScheduleVisible(false)}
+        />
+
         {isMentor && (
           <TouchableOpacity
             onPress={() => setReportsModalVisible(true)}
@@ -982,7 +1010,6 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           </TouchableOpacity>
         )}
 
-        {/* Profile icon — visible to everyone */}
         <TouchableOpacity
           onPress={() => setProfileModalVisible(true)}
           style={{
