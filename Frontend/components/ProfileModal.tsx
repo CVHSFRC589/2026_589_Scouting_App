@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { supabase } from "@/lib/supabase";
 import { router } from "expo-router";
+import CompetitionPicker from "@/components/CompetitionPicker";
 
 interface Props {
   visible: boolean;
@@ -210,6 +211,9 @@ const confirmDelete = () => {
                 </View>
               </View>
 
+              <CompetitionPicker />
+
+              <View style={styles.deleteSection}>
               {/* Delete Section */}
               {!deleteMode ? (
                 <TouchableOpacity
@@ -259,6 +263,7 @@ const confirmDelete = () => {
                   </View>
                 </View>
               )}
+              </View>
             </ScrollView>
           )}
         </View>
@@ -305,6 +310,7 @@ const styles = StyleSheet.create({
   // — Scrollable body —
   scrollContent: {
     padding: 20,
+    flexGrow: 1,
     alignItems: "center",
   },
 
@@ -381,6 +387,12 @@ const styles = StyleSheet.create({
   },
 
   // — Delete button (outline, matches relScoreButton radius style) —
+  deleteSection: {
+    width: "100%",
+    marginTop: "auto",
+    paddingTop: 24,
+    paddingBottom: 16,
+  },
   deleteButton: {
     width: "100%",
     borderRadius: 10,

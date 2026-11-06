@@ -26,7 +26,6 @@ import { SEASON_YEAR as season } from "@/data/season"; // <-- add this import
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
-import CompetitionPicker from '@/components/CompetitionPicker';
 import { useCompetition } from '@/contexts/CompetitionContext';
 
 interface Team {
@@ -1009,7 +1008,6 @@ const allianceHasMissingData = (teamKeys: string[]) =>
         onClose={() => setProfileModalVisible(false)}
       />
         <View style={styles.line}/>
-        <CompetitionPicker />
 
         <MatchReportsModal
           visible={reportsModalVisible}
