@@ -10,7 +10,7 @@ export default function CompetitionLayout() {
   // A new event gets fresh routes, forms and requests, while AuthProvider stays mounted.
   return (
     <ScoutingReportProvider key={regionalCode}>
-      <Stack key={regionalCode} initialRouteName="home" screenOptions={{ headerShown: false }} />
+      <Stack key={regionalCode} screenOptions={{ headerShown: false }} />
     </ScoutingReportProvider>
   );
 }
