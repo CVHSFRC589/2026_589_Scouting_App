@@ -15,6 +15,8 @@ import {
 import { supabase } from "@/lib/supabase";
 import { router } from "expo-router";
 import CompetitionPicker from "@/components/CompetitionPicker";
+import UserAvatar from "@/components/UserAvatar";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface Props {
   visible: boolean;
@@ -29,6 +31,7 @@ function formatRole(role: string): string {
 }
 
 export default function ProfileModal({ visible, onClose }: Props) {
+  const { user } = useAuth();
   const [username, setUsername] = useState("");
   const [roles, setRoles] = useState<string[]>([]);
   const [email, setEmail] = useState("");
@@ -163,9 +166,7 @@ const confirmDelete = () => {
             >
               {/* Avatar */}
               <View style={styles.avatarCircle}>
-                <Text style={styles.avatarInitial}>
-                  {username ? username[0].toUpperCase() : "?"}
-                </Text>
+                <UserAvatar userId={user?.id} name={username} fallbackName={email} size={80} />
               </View>
 
               {/* Info Card */}
@@ -319,17 +320,12 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: "#0071BC",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 24,
     marginTop: 8,
   },
-  avatarInitial: {
-    fontFamily: "InterBold",
-    fontSize: 32,
-    color: "#fff",
-  },
+
 
   // — Info card —
   infoCard: {
