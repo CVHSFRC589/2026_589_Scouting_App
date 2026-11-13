@@ -25,7 +25,7 @@ const PitScouting = () => {
     const squareSize = Math.min(screenWidth - 40, screenHeight - 200);
     const [photos, setPhotos] = useState<string[]>([]);
     const router = useRouter();
-    const scrollViewRef = useRef<ScrollView>(null);
+    const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
     const [comments, setComments] = useState('');
     const [fontLoaded] = useFonts({

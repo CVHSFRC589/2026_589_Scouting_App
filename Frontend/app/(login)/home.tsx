@@ -26,10 +26,10 @@ import { SEASON_YEAR as season } from "@/data/season"; // <-- add this import
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
+import UserAvatar from "@/components/UserAvatar";
 import ScheduleModal from "@/components/ScheduleModal";
 import SettingsModal from "@/components/SettingsModal";
 
-import CompetitionPicker from '@/components/CompetitionPicker';
 import { useCompetition } from '@/contexts/CompetitionContext';
 
 interface Team {
@@ -1035,6 +1035,8 @@ const allianceHasMissingData = (teamKeys: string[]) =>
         )}
 
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Open your profile"
           onPress={() => setProfileModalVisible(true)}
           style={{
             position: "absolute",
@@ -1047,11 +1049,10 @@ const allianceHasMissingData = (teamKeys: string[]) =>
             justifyContent: "center",
           }}
         >
-          <Image
-              source={require("../../assets/images/profile.png")}
-              style={{ width: 35, height: 35 }}
-              resizeMode="contain"
-            />
+          <UserAvatar
+            userId={user?.id}
+            fallbackName={user?.user_metadata?.username ?? user?.email ?? ''}
+          />
         </TouchableOpacity>
       </View>
 
@@ -1060,7 +1061,6 @@ const allianceHasMissingData = (teamKeys: string[]) =>
         onClose={() => setProfileModalVisible(false)}
       />
         <View style={styles.line}/>
-        <CompetitionPicker />
 
         <MatchReportsModal
           visible={reportsModalVisible}
@@ -2091,7 +2091,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     color: "#0071BC",
   },
-  scoutingSubtitle: { marginTop: 0, includeFontPadding: false, lineHeight: 30 },
+  scoutingSubtitle: { marginTop: 0, includeFontPadding: false, lineHeight: 36 },
   Rankingsubtitle: {
     fontFamily: "InterBold",
     fontSize: 30,
@@ -2117,6 +2117,7 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: "#000",
     marginTop: -15,
+    marginBottom: 10,
     borderRadius: 5,
   },
   line2: {
