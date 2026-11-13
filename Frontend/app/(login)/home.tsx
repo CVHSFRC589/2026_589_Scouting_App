@@ -27,6 +27,7 @@ import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
 import ScheduleModal from "@/components/ScheduleModal";
+import SettingsModal from "@/components/SettingsModal";
 
 import CompetitionPicker from '@/components/CompetitionPicker';
 import { useCompetition } from '@/contexts/CompetitionContext';
@@ -162,6 +163,7 @@ const Home = () => {
   const [profileModalVisible, setProfileModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [scheduleVisible, setScheduleVisible] = useState(false);
+  const [settingsVisible, setSettingsVisible] = useState(false);
   const [editingUser, setEditingUser] = useState<typeof scoutUsers[0] | null>(null);
   const [editUsernameInput, setEditUsernameInput] = useState("");
   const [savingUsername, setSavingUsername] = useState(false);
@@ -967,7 +969,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
             onPress={() => setScheduleVisible(true)}
             style={{
               position: "absolute",
-              right: '24%',
+              right: '36%',
               width: 34,
               height: 34,
               borderRadius: 8,
@@ -984,9 +986,31 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           </TouchableOpacity>
         
         <ScheduleModal
-          visible={reportsModalVisible}
+          visible={scheduleVisible}
           onClose={() => setScheduleVisible(false)}
         />
+
+        {isMentor && (
+          <TouchableOpacity
+            onPress={() => setSettingsVisible(true)}
+            style={{
+              position: "absolute",
+              right: '24%',
+              width: 34,
+              height: 34,
+              borderRadius: 8,
+              backgroundColor: "#0071BC",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Image
+              source={require("../../assets/images/settings.png")}
+              style={{ width: 18, height: 18 }}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        )}
 
         {isMentor && (
           <TouchableOpacity
@@ -1042,6 +1066,11 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           visible={reportsModalVisible}
           onClose={() => setReportsModalVisible(false)}
           regionalCode={regionalCode}
+        />
+
+        <SettingsModal
+          visible={settingsVisible}
+          onClose={() => setSettingsVisible(false)}
         />
 
           <Text style={[styles.subtitle, styles.scoutingSubtitle]}>Scouting</Text>
@@ -2045,6 +2074,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 10,
     marginTop: 10,
+    width: "100%",
   },
   title: {
     fontFamily: "Koulen",
