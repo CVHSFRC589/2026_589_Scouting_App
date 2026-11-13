@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -81,7 +81,7 @@ const hasMissingAllianceData =
   allianceHasMissingData || hasMissingAllianceData
     ? 1.2
     : getMultiplier(redAvg, blueAvg);
-  const locked = isMatchLocked(match, now);
+  const locked = isMatchLocked(match, now)
   const matchKey = match?.key ?? "";
 
 const finalBlueScore = match?.alliances?.blue?.score;
@@ -116,7 +116,8 @@ const didWin =
 const resolvedPointsDelta =
   isResolved
     ? didWin
-      ? Math.round(existingWager.wager_amount * existingWager.multiplier)
+      ? Math.round(existingWager.wager_amount * existingWager.multiplier) -
+        existingWager.wager_amount
       : -existingWager.wager_amount
     : null;
 
@@ -347,8 +348,8 @@ useEffect(() => {
               maxLength={3}
             />
             {selectedAlliance && /^\d+$/.test(wagerInput) && (
-              <Text style={styles.previewText}>
-                Win: +{Math.round(Number(wagerInput) * multiplier)} pts
+             <Text style={styles.previewText}>
+             Win: +{Math.round(Number(wagerInput) * multiplier) - Number(wagerInput)} pts
               </Text>
             )}
           </View>

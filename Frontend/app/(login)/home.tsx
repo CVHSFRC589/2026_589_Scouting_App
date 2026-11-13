@@ -27,7 +27,7 @@ import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
 import ScheduleModal from "@/components/ScheduleModal";
-
+import { getDemoMatches } from "@/data/demoMatches";
 import CompetitionPicker from '@/components/CompetitionPicker';
 import { useCompetition } from '@/contexts/CompetitionContext';
 
@@ -535,14 +535,28 @@ const saveUsername = async () => {
 
 
   const loadUpcomingMatches = useCallback(async (regionalOverride?: string) => {
-    const regionalToUse = regionalOverride ?? regionalCode;
-    if (!regionalToUse || regionalToUse === "Demo") {
-      setAllUpcomingMatches([]);
-      setUpcomingMatches([]);
-      setSelectedUpcomingMatch(null);
-      setEventTeamMap({});
-      return;
+   const regionalToUse = regionalOverride ?? regionalCode;
+if (!regionalToUse) {
+  setAllUpcomingMatches([]);
+  setUpcomingMatches([]);
+  setSelectedUpcomingMatch(null);
+  setEventTeamMap({});
+  return;
+}
+
+if (regionalToUse === "Demo") {
+  const demoMatches = getDemoMatches();
+  const teamMap: Record<string, { nickname: string }> = {};
+  for (const m of demoMatches) {
+    for (const key of [...m.alliances.red.team_keys, ...m.alliances.blue.team_keys]) {
+      teamMap[key] = { nickname: `Team ${key.replace("frc", "")}` };
     }
+  }
+  setEventTeamMap(teamMap);
+  setAllUpcomingMatches(demoMatches);
+  setUpcomingMatches(demoMatches);
+  return;
+}
 
     setLoadingUpcoming(true);
     setUpcomingError(null);
@@ -776,11 +790,11 @@ const allianceHasMissingData = (teamKeys: string[]) =>
     }
   }, [regionalCode, loadUpcomingMatches, loadPointsLeaderboard, loadManageableUsers]);
   
-  useEffect(() => {
-    if (regionalCode && regionalCode !== "Demo") {
-      loadUpcomingMatches();
-    }
-  }, [regionalCode, loadUpcomingMatches]);
+ useEffect(() => {
+  if (regionalCode) {
+    loadUpcomingMatches();
+  }
+}, [regionalCode, loadUpcomingMatches]);
 
   useEffect(() => {
     setRankingsNotice(null);
@@ -1207,7 +1221,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           <Text style={styles.subtitle}>Upcoming</Text>
           {upcomingError && <Text accessibilityLiveRegion="polite" style={styles.errorText}>{upcomingError}</Text>}
 
-          {regionalCode === "Demo" ? (
+          {!regionalCode ? (
             <Text style={styles.demoText}>Not available in Demo mode.</Text>
           ) : (
             <View style={styles.upcomingContainer}>
