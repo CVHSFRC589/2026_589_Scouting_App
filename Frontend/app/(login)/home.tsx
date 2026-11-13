@@ -26,9 +26,11 @@ import { SEASON_YEAR as season } from "@/data/season"; // <-- add this import
 import WagerPanel from "@/components/WagerPanel";
 import MatchReportsModal from "@/components/MatchReportsModal";
 import ProfileModal from "@/components/ProfileModal";
+import UserAvatar from "@/components/UserAvatar";
 import ScheduleModal from "@/components/ScheduleModal";
 import { getDemoMatches } from "@/data/demoMatches";
-import CompetitionPicker from '@/components/CompetitionPicker';
+import SettingsModal from "@/components/SettingsModal";
+
 import { useCompetition } from '@/contexts/CompetitionContext';
 
 interface Team {
@@ -162,6 +164,7 @@ const Home = () => {
   const [profileModalVisible, setProfileModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [scheduleVisible, setScheduleVisible] = useState(false);
+  const [settingsVisible, setSettingsVisible] = useState(false);
   const [editingUser, setEditingUser] = useState<typeof scoutUsers[0] | null>(null);
   const [editUsernameInput, setEditUsernameInput] = useState("");
   const [savingUsername, setSavingUsername] = useState(false);
@@ -981,7 +984,7 @@ const allianceHasMissingData = (teamKeys: string[]) =>
             onPress={() => setScheduleVisible(true)}
             style={{
               position: "absolute",
-              right: '24%',
+              right: '36%',
               width: 34,
               height: 34,
               borderRadius: 8,
@@ -998,9 +1001,31 @@ const allianceHasMissingData = (teamKeys: string[]) =>
           </TouchableOpacity>
         
         <ScheduleModal
-          visible={reportsModalVisible}
+          visible={scheduleVisible}
           onClose={() => setScheduleVisible(false)}
         />
+
+        {isMentor && (
+          <TouchableOpacity
+            onPress={() => setSettingsVisible(true)}
+            style={{
+              position: "absolute",
+              right: '24%',
+              width: 34,
+              height: 34,
+              borderRadius: 8,
+              backgroundColor: "#0071BC",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Image
+              source={require("../../assets/images/settings.png")}
+              style={{ width: 18, height: 18 }}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        )}
 
         {isMentor && (
           <TouchableOpacity
@@ -1025,6 +1050,8 @@ const allianceHasMissingData = (teamKeys: string[]) =>
         )}
 
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Open your profile"
           onPress={() => setProfileModalVisible(true)}
           style={{
             position: "absolute",
@@ -1037,11 +1064,10 @@ const allianceHasMissingData = (teamKeys: string[]) =>
             justifyContent: "center",
           }}
         >
-          <Image
-              source={require("../../assets/images/profile.png")}
-              style={{ width: 35, height: 35 }}
-              resizeMode="contain"
-            />
+          <UserAvatar
+            userId={user?.id}
+            fallbackName={user?.user_metadata?.username ?? user?.email ?? ''}
+          />
         </TouchableOpacity>
       </View>
 
@@ -1050,12 +1076,16 @@ const allianceHasMissingData = (teamKeys: string[]) =>
         onClose={() => setProfileModalVisible(false)}
       />
         <View style={styles.line}/>
-        <CompetitionPicker />
 
         <MatchReportsModal
           visible={reportsModalVisible}
           onClose={() => setReportsModalVisible(false)}
           regionalCode={regionalCode}
+        />
+
+        <SettingsModal
+          visible={settingsVisible}
+          onClose={() => setSettingsVisible(false)}
         />
 
           <Text style={[styles.subtitle, styles.scoutingSubtitle]}>Scouting</Text>
@@ -2059,6 +2089,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 10,
     marginTop: 10,
+    width: "100%",
   },
   title: {
     fontFamily: "Koulen",
@@ -2075,7 +2106,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     color: "#0071BC",
   },
-  scoutingSubtitle: { marginTop: 0, includeFontPadding: false, lineHeight: 30 },
+  scoutingSubtitle: { marginTop: 0, includeFontPadding: false, lineHeight: 36 },
   Rankingsubtitle: {
     fontFamily: "InterBold",
     fontSize: 30,
@@ -2101,6 +2132,7 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: "#000",
     marginTop: -15,
+    marginBottom: 10,
     borderRadius: 5,
   },
   line2: {
