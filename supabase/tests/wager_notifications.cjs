@@ -1,0 +1,40 @@
+const { PGlite } = require('@electric-sql/pglite');
+const { readFileSync } = require('node:fs');
+const assert = require('node:assert/strict');
+async function main() {
+const db = new PGlite();
+await db.exec(`create role anon; create role authenticated; create role service_role;
+create schema auth; create table auth.users(id uuid primary key);
+create table public.point_wagers(id uuid primary key, user_id uuid, match_key text, match_number integer, regional_code text, status text, wager_amount integer, multiplier numeric);
+insert into auth.users values ('00000000-0000-0000-0000-000000000001');
+insert into point_wagers values ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','2026cass_qm1',1,'2026cass','won',20,3);`);
+await db.exec(readFileSync('supabase/migrations/20261113000000_wager_notifications.sql','utf8'));
+const count = async () => (await db.query('select * from wager_notifications')).rows;
+assert.equal((await count()).length,0,'No historical backfill');
+await db.exec(`insert into point_wagers values ('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000001','2026cass_qm2',2,'2026cass','pending',20,3);
+update point_wagers set status='won' where match_number=2;`);
+assert.equal((await count())[0].payout,60);
+await db.exec(`update point_wagers set status='won' where match_number=2`);
+assert.equal((await count()).length,1,'Repeated resolution is not queued twice');
+let claimed = (await db.query('select * from claim_wager_notifications()')).rows;
+assert.equal(claimed.length,1);
+assert.ok(claimed[0].claim_id);
+assert.equal((await db.query('select * from claim_wager_notifications()')).rows.length,0,'Active lease excluded');
+await db.exec(`update wager_notifications set next_attempt_at = now() - interval '1 minute'`);
+let retry = (await db.query('select * from claim_wager_notifications()')).rows;
+assert.equal(retry.length,1,'Expired lease reclaimed');
+assert.notEqual(retry[0].claim_id,claimed[0].claim_id);
+await db.exec(`update wager_notifications set completed_at=now(), next_attempt_at=now();`);
+assert.equal((await db.query('select * from claim_wager_notifications()')).rows.length,0,'Completed job excluded');
+await db.exec(`begin; update point_wagers set status='pending' where match_number=1; update point_wagers set status='lost' where match_number=1; rollback;`);
+assert.equal((await count()).length,1,'Rollback discards queued alert');
+await db.exec(`insert into point_wagers values ('00000000-0000-0000-0000-000000000004','00000000-0000-0000-0000-000000000001','2026cass_qm3',3,'2026cass','pending',20,3); update point_wagers set status='lost' where match_number=3;`);
+assert.equal((await db.query("select payout from wager_notifications where outcome='lost'")).rows[0].payout,0);
+const permissions = await db.query("select has_table_privilege('authenticated','public.wager_notifications','SELECT') as can_read, has_function_privilege('authenticated','public.claim_wager_notifications()','EXECUTE') as can_claim");
+assert.equal(permissions.rows[0].can_read,false);
+assert.equal(permissions.rows[0].can_claim,false);
+console.log('Migration verified: no backfill, win/loss payouts, deduplication, leases, retry, completed jobs, rollback, client permissions.');
+await db.close();
+
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
