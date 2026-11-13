@@ -108,6 +108,7 @@ const Home = () => {
       : [];
   const isMentor = roles.includes("mentor");
   const isViewer = roles.includes("viewer");
+  const isScout = roles.includes("scout");
 
   const [isNavigating, setIsNavigating] = useState(false);
   const [viewerWarningVisible, setViewerWarningVisible] = useState(false);
@@ -988,6 +989,9 @@ const allianceHasMissingData = (teamKeys: string[]) =>
         <ScheduleModal
           visible={scheduleVisible}
           onClose={() => setScheduleVisible(false)}
+          isMentor={isMentor}
+          canView={isMentor || isScout}
+          regionalCode={regionalCode}
         />
 
         {isMentor && (
