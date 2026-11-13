@@ -89,11 +89,7 @@ A conflict means two people changed the same lines and Git will not guess. That'
 tool being careful, not the tool being broken.
 
 ```
-<<<<<<< HEAD
-const THRESHOLD = 3;
-=======
 const THRESHOLD = 5;
->>>>>>> main
 ```
 
 - Above `=======` is **yours**
