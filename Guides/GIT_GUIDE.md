@@ -223,11 +223,7 @@ git push origin main
 
 **What you'll see in the file**:
 ```
-<<<<<<< HEAD
-your version of the code
-=======
 their version of the code
->>>>>>> abc123
 ```
 
 **Solution**:
